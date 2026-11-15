@@ -17,12 +17,15 @@ test('the approved Firefox minimum passes the actual complete Baseline guard', (
   assert.match(result.stdout, /Baseline 守卫通过/u)
 })
 
-for (const [browser, staleMinimum] of [["firefox", 124], ["chrome", 123], ["edge", 123]]) {
+for (const [browser, staleMinimum] of [
+  ["firefox", 124], ["chrome", 123], ["edge", 123],
+  ["firefox", 125], ["safari", 17.4], ["ios_saf", 17.4],
+]) {
   test(`the actual guard rejects stale ${browser} minimum ${staleMinimum}`, () => {
     const fixture = mkdtempSync(join(tmpdir(), 'dpmaster-baseline-review-'))
     try {
       const original = readFileSync(join(ROOT, 'baseline.config.json'), 'utf8')
-      const stale = original.replace(new RegExp(`"${browser}":\\s*\\d+`, 'u'), `"${browser}": ${staleMinimum}`)
+      const stale = original.replace(new RegExp(`"${browser}":\\s*\\d+(?:\\.\\d+)?`, 'u'), `"${browser}": ${staleMinimum}`)
       assert.notEqual(stale, original)
       const policy = JSON.parse(original)
       writeFileSync(join(fixture, 'baseline.config.json'), stale)
@@ -35,7 +38,8 @@ for (const [browser, staleMinimum] of [["firefox", 124], ["chrome", 123], ["edge
       })
       assert.equal(result.error, undefined)
       assert.equal(result.status, 1)
-      assert.match(result.stderr, new RegExp(`${browser} 的最低版本从批准的 ${staleMinimum} 前移到 \\d+，必须人工复核`, 'u'))
+      const stalePattern = String(staleMinimum).replaceAll('.', '\\.')
+      assert.match(result.stderr, new RegExp(`${browser} 的最低版本从批准的 ${stalePattern} 前移到 \\d+(?:\\.\\d+)?，必须人工复核`, 'u'))
     } finally {
       rmSync(fixture, { recursive: true, force: true })
     }
