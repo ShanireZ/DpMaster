@@ -50,6 +50,5 @@ Thumbs.db
 /.local/
 /.scratch/
 /handoff/
-/vardata/
 /credentials/
 /*.bundle
