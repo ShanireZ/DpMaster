@@ -4851,9 +4851,18 @@ function nestedYamlValue(entry, name, sectionIndent) {
   return null
 }
 
-function registryResolutionIntegrity(entry) {
+function validRegistryIntegrity(integrity) {
   const supportedIntegrity = /^(sha256|sha384|sha512)-([A-Za-z0-9+/]+={0,2})$/u
   const digestLengths = { sha256: 32, sha384: 48, sha512: 64 }
+  const match = typeof integrity === 'string' ? integrity.match(supportedIntegrity) : null
+  if (!match) return null
+  const digest = Buffer.from(match[2], 'base64')
+  return digest.length === digestLengths[match[1]] && digest.toString('base64') === match[2]
+    ? integrity
+    : null
+}
+
+function registryResolutionIntegrity(entry) {
   for (let index = 1; index < entry.lines.length; index += 1) {
     const resolution = yamlMapEntry(entry.lines[index], 4)
     if (resolution?.key !== 'resolution') continue
@@ -4874,17 +4883,7 @@ function registryResolutionIntegrity(entry) {
         }
       }
     }
-    const match = integrity?.match(supportedIntegrity)
-    if (!match) return null
-    try {
-      const digest = Buffer.from(match[2], 'base64')
-      return digest.length === digestLengths[match[1]]
-        && digest.toString('base64') === match[2]
-        ? integrity
-        : null
-    } catch {
-      return null
-    }
+    return validRegistryIntegrity(integrity)
   }
   return null
 }
@@ -4913,79 +4912,128 @@ function runtimePackageJsonProjection(source, runtimePackages) {
   return JSON.stringify(Object.fromEntries(selected.map((name) => [name, dependencies[name]])))
 }
 
-function runtimeLockProjection(source, runtimePackages) {
-  const lines = source.replaceAll('\r\n', '\n').replaceAll('\r', '\n').split('\n')
-  const importerEntries = yamlSectionEntries(lines, 'importers', 0, 2)
-  const rootImporter = importerEntries.filter((entry) => entry.key === '.').at(-1)
-  const rootDependencies = rootImporter
-    ? yamlSectionEntries(rootImporter.lines, 'dependencies', 4, 6)
-    : []
-  const selectedNames = selectedRuntimePackageNames(
-    runtimePackages,
-    rootDependencies.map((dependency) => dependency.key),
+// v9：YAML 區塊。歷史提交的 lockfile 仍是這個格式，lastmod 取證要能讀。
+function readYamlLock(source) {
+  const lines = source.split('\n')
+  const rootImporter = yamlSectionEntries(lines, 'importers', 0, 2)
+    .filter((entry) => entry.key === '.').at(-1)
+  const entriesByKey = (section) => new Map(
+    yamlSectionEntries(lines, section, 0, 2).map((entry) => [entry.key, entry]),
   )
-  if (selectedNames.length > 0 && !rootImporter) {
+  const packages = entriesByKey('packages')
+  const snapshots = entriesByKey('snapshots')
+  return {
+    roots: rootImporter && new Map(
+      yamlSectionEntries(rootImporter.lines, 'dependencies', 4, 6).map((dependency) => [
+        dependency.key,
+        {
+          specifier: nestedYamlValue(dependency, 'specifier', 6),
+          version: nestedYamlValue(dependency, 'version', 6),
+        },
+      ]),
+    ),
+    resolve(key) {
+      const snapshot = snapshots.get(key)
+      if (!snapshot) throw new Error(`Missing locked snapshot ${key}`)
+      const packageEntry = packages.get(key) ?? packages.get(withoutPeerSuffix(key))
+      if (!packageEntry) throw new Error(`Missing locked package ${withoutPeerSuffix(key)}`)
+      return {
+        integrity: registryResolutionIntegrity(packageEntry),
+        dependencies: ['dependencies', 'optionalDependencies'].flatMap((section) => (
+          yamlSectionEntries(snapshot.lines, section, 4, 6).map((dependency) => [
+            dependency.key,
+            dependency.value || nestedYamlValue(dependency, 'version', 6),
+          ])
+        )),
+      }
+    },
+  }
+}
+
+// v13：兩份文件，第一份只記 pnpm 自身，第二份是行尾帶逗號的 JSON。
+function readPnpm13Lock(source) {
+  const lock = JSON.parse(source.replace(/,\n(\s*[}\]])/gu, '\n$1'))
+  if (lock.lockfileVersion !== '13.0') {
+    throw new Error(`Unsupported lockfile version ${lock.lockfileVersion}`)
+  }
+  const root = lock.projects?.['.']
+  const packages = new Map(Object.entries(lock.packages ?? {}))
+  return {
+    // 精確固定的直接相依只寫一個字串，範圍與版本相同。
+    roots: root && new Map(Object.entries(root.dependencies ?? {}).map(([name, locked]) => [
+      name,
+      typeof locked === 'string' ? { specifier: locked, version: locked } : locked,
+    ])),
+    resolve(key) {
+      const entry = packages.get(key)
+      if (!entry) throw new Error(`Missing locked package ${key}`)
+      // 同一版本有多組 peer 時才有這一欄；執行期套件出現時要先決定怎麼取證。
+      if (entry.snapshots) throw new Error(`Unsupported locked instances ${key}`)
+      return {
+        integrity: validRegistryIntegrity(entry.integrity),
+        dependencies: [
+          ...Object.entries(entry.dependencies ?? {}),
+          ...Object.entries(entry.optionalDependencies ?? {}),
+          // `below` 是下層套件的 peer，由下層自己列出。沒有 version 的 peer 沒有安裝。
+          ...Object.entries(entry.peerDependencies ?? {})
+            .filter(([, peer]) => peer.version && !peer.below)
+            .map(([name, peer]) => [name, peer.version]),
+        ],
+      }
+    },
+  }
+}
+
+function withoutPeerSuffix(value) {
+  return value.replace(/\(.+$/u, '')
+}
+
+// 投影只留套件版本、integrity 與相依關係，兩種 lockfile 格式得到同一個結果。
+// `@types/*` 沒有執行期程式碼，而 v13 會替每個 peer 補上一個，因此不計入。
+function runtimeLockProjection(source, runtimePackages) {
+  const document = source.replaceAll('\r\n', '\n').replaceAll('\r', '\n').split(/^---\n/mu).at(-1)
+  const lock = document.startsWith('{') ? readPnpm13Lock(document) : readYamlLock(document)
+  const selectedNames = selectedRuntimePackageNames(runtimePackages, lock.roots?.keys() ?? [])
+  if (selectedNames.length > 0 && !lock.roots) {
     throw new Error('Missing root lock importer')
   }
-  const roots = new Map()
-  if (rootImporter) {
-    for (const dependency of rootDependencies) {
-      if (!selectedNames.includes(dependency.key)) continue
-      const specifier = nestedYamlValue(dependency, 'specifier', 6)
-      const version = nestedYamlValue(dependency, 'version', 6)
-      if (!specifier || !version) {
-        throw new Error(`Missing locked root ${dependency.key}`)
-      }
-      roots.set(dependency.key, { specifier, version })
-    }
-  }
+  const roots = {}
+  const pending = []
   for (const name of selectedNames) {
-    if (!roots.has(name)) throw new Error(`Missing locked root ${name}`)
+    const { specifier, version } = lock.roots.get(name) ?? {}
+    if (!specifier || !version) throw new Error(`Missing locked root ${name}`)
+    roots[name] = { specifier, version: withoutPeerSuffix(version) }
+    pending.push(`${name}@${version}`)
   }
 
-  const packageEntries = new Map(
-    yamlSectionEntries(lines, 'packages', 0, 2).map((entry) => [entry.key, entry]),
-  )
-  const snapshotEntries = new Map(
-    yamlSectionEntries(lines, 'snapshots', 0, 2).map((entry) => [entry.key, entry]),
-  )
-  const selectedPackages = new Map()
-  const selectedSnapshots = new Map()
-  const pending = [...roots].map(([name, { version }]) => `${name}@${version}`)
+  const packages = new Map()
   const visited = new Set()
   while (pending.length > 0) {
     const key = pending.pop()
-    if (!key || visited.has(key) || /^(?:link|workspace):/u.test(key)) continue
+    if (visited.has(key)) continue
     visited.add(key)
-    const snapshot = snapshotEntries.get(key)
-    if (!snapshot) throw new Error(`Missing locked snapshot ${key}`)
-    selectedSnapshots.set(key, snapshot.lines.join('\n'))
-    for (const section of ['dependencies', 'optionalDependencies']) {
-      for (const dependency of yamlSectionEntries(snapshot.lines, section, 4, 6)) {
-        const version = dependency.value
-          || nestedYamlValue(dependency, 'version', 6)
-        if (version && !/^(?:link|workspace):/u.test(version)) {
-          pending.push(`${dependency.key}@${version}`)
-        }
-      }
-    }
-    const packageKey = key.replace(/\(.+$/u, '')
-    const packageEntry = packageEntries.get(key) ?? packageEntries.get(packageKey)
-    if (!packageEntry) throw new Error(`Missing locked package ${packageKey}`)
-    const packageSource = packageEntry.lines.join('\n')
-    if (!registryResolutionIntegrity(packageEntry)) {
-      throw new Error(`Missing registry integrity ${packageEntry.key}`)
-    }
-    selectedPackages.set(packageEntry.key, packageSource)
+    const { integrity, dependencies } = lock.resolve(key)
+    const packageKey = withoutPeerSuffix(key)
+    if (!integrity) throw new Error(`Missing registry integrity ${packageKey}`)
+    const runtimeDependencies = dependencies
+      .filter(([name, version]) => (
+        version && !name.startsWith('@types/') && !/^(?:link|workspace):/u.test(version)
+      ))
+      .map(([name, version]) => `${name}@${version}`)
+    pending.push(...runtimeDependencies)
+    const known = packages.get(packageKey)?.dependencies ?? []
+    packages.set(packageKey, {
+      integrity,
+      dependencies: [
+        ...new Set([...known, ...runtimeDependencies.map(withoutPeerSuffix)]),
+      ].sort(),
+    })
   }
-
-  const sortedObject = (entries) => Object.fromEntries([...entries].sort(([left], [right]) => (
-    left.localeCompare(right)
-  )))
   return JSON.stringify({
-    roots: sortedObject(roots),
-    packages: sortedObject(selectedPackages),
-    snapshots: sortedObject(selectedSnapshots),
+    roots,
+    packages: Object.fromEntries([...packages].sort(([left], [right]) => (
+      left < right ? -1 : 1
+    ))),
   })
 }
 

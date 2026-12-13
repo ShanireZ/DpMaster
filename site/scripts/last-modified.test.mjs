@@ -1,10 +1,13 @@
 import assert from 'node:assert/strict'
-import { execFileSync } from 'node:child_process'
-import { readFileSync } from 'node:fs'
+import { execFileSync, spawnSync } from 'node:child_process'
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { dirname, join } from 'node:path'
 import test from 'node:test'
 
 import {
   normalizeContentForDigest,
+  recordedSource,
   resolveContentLastModified,
   semanticProjectionChanged,
 } from './last-modified.mjs'
@@ -181,4 +184,35 @@ test('historical client-effect maintenance stays outside public lastmod evidence
     )
     assert.equal(semanticProjectionChanged(file, after, before), false, file)
   }
+})
+
+test('recorded evidence is compared with the commit that stored it, not with its date', (t) => {
+  const repo = mkdtempSync(join(tmpdir(), 'dpmaster-evidence-'))
+  t.after(() => rmSync(repo, { recursive: true, force: true }))
+  const evidenceFile = 'site/src/data/routeLastModified.ts'
+  const commit = (committedAt, files) => {
+    for (const [path, content] of Object.entries(files)) {
+      mkdirSync(dirname(join(repo, path)), { recursive: true })
+      writeFileSync(join(repo, path), content)
+    }
+    for (const args of [
+      ['add', '-A'],
+      ['-c', 'user.name=t', '-c', 'user.email=t@example.invalid', '-c', 'commit.gpgsign=false', 'commit', '-q', '-m', 'x'],
+    ]) {
+      const result = spawnSync('git', args, {
+        cwd: repo,
+        encoding: 'utf8',
+        env: { ...process.env, GIT_AUTHOR_DATE: committedAt, GIT_COMMITTER_DATE: committedAt },
+      })
+      assert.equal(result.status, 0, result.stderr)
+    }
+  }
+  assert.equal(spawnSync('git', ['init', '-q'], { cwd: repo }).status, 0)
+  assert.equal(recordedSource('lock', repo), null)
+  commit('2026-01-01T08:00:00Z', { lock: 'old', [evidenceFile]: 'lastmod 2026-01-01' })
+  // lastmod 取自提交前的檔案時間 08:42，證據與相依在 08:54 才一起提交。
+  commit('2026-01-02T08:54:00Z', { lock: 'new', [evidenceFile]: 'lastmod 2026-01-02T08:42:00Z' })
+  assert.equal(recordedSource('lock', repo).toString(), 'new')
+  commit('2026-01-03T08:00:00Z', { lock: 'newer' })
+  assert.equal(recordedSource('lock', repo).toString(), 'new')
 })

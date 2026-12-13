@@ -11,9 +11,9 @@ import {
 } from './semantic-source-graph.mjs'
 
 const projectRoot = fileURLToPath(new URL('../../', import.meta.url))
-export const ROUTE_CONTENT_DIGEST_VERSION = 19
+export const ROUTE_CONTENT_DIGEST_VERSION = 20
 
-const historicalSourceCache = new Map()
+const recordedSourceCache = new Map()
 const headSourceCache = new Map()
 const routeProjectionCache = new Map()
 const semanticFileEvidenceCache = new Map()
@@ -79,28 +79,28 @@ function routeContentDigest(files, runtimePackages) {
   return digest.digest('hex')
 }
 
-function gitSource(file, revision) {
+function gitSource(file, revision, root = projectRoot) {
   const result = spawnSync('git', ['show', `${revision}:${file}`], {
-    cwd: projectRoot,
+    cwd: root,
   })
   return result.status === 0 ? result.stdout : null
 }
 
-function historicalSource(file, lastModified) {
-  const cacheKey = `${file}\0${lastModified}`
-  if (historicalSourceCache.has(cacheKey)) return historicalSourceCache.get(cacheKey)
+// 上一份證據的摘要描述的是提交它的那個版本。不能用 lastmod 的時間找：
+// 它可能取自提交前的檔案時間，那次提交就會落在時間點之後，未變的內容因此被當成已變。
+export function recordedSource(file, root = projectRoot) {
   const revision = spawnSync(
     'git',
-    ['log', '-1', '--format=%H', `--until=${lastModified}`, '--', file],
-    { cwd: projectRoot, encoding: 'utf8' },
+    ['log', '-1', '--format=%H', '--', 'site/src/data/routeLastModified.ts'],
+    { cwd: root, encoding: 'utf8' },
   )
-  if (revision.status !== 0) {
-    throw new Error(`Unable to inspect historical semantic source ${file}: ${revision.stderr.trim()}`)
+  const hash = revision.status === 0 ? revision.stdout.trim() : ''
+  if (!hash) return null
+  const cacheKey = `${hash}\0${file}`
+  if (!recordedSourceCache.has(cacheKey)) {
+    recordedSourceCache.set(cacheKey, gitSource(file, hash, root))
   }
-  const hash = revision.stdout.trim()
-  const source = hash ? gitSource(file, hash) : null
-  historicalSourceCache.set(cacheKey, source)
-  return source
+  return recordedSourceCache.get(cacheKey)
 }
 
 function headSource(file) {
@@ -162,7 +162,7 @@ function semanticChangeEvidence(files, previousLastModified, runtimePackages) {
       if (semanticProjectionChanged(
         file,
         currentSource,
-        historicalSource(file, previousLastModified),
+        recordedSource(file),
         options,
       )) {
         const currentDiffersFromHead = semanticProjectionChanged(

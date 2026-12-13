@@ -1679,6 +1679,109 @@ snapshots:
     /Missing locked root/,
   )
 
+  // pnpm 13 的同一份相依：第一份文件只記 pnpm 自身，第二份是帶尾逗號的 JSON。
+  const pnpm13Source = `---
+lockfileVersion: '9.0'
+importers:
+  .:
+    packageManagerDependencies:
+      pnpm:
+        specifier: 13.0.0-alpha.0
+        version: 13.0.0-alpha.0
+packages:
+  pnpm@13.0.0-alpha.0:
+    resolution: {integrity: sha512-pdBTuBIiIq6ICUAgspm42tMvNa5kaWM9QGO2iizUvhfugjjIdNLJrQI7HRku/RswNK9NkxL4sTiZOQnHzY38Vg==}
+snapshots:
+  pnpm@13.0.0-alpha.0: {}
+---
+{
+	"lockfileVersion": "13.0",
+	"projects": {
+		".": {
+			"dependencies": {
+				"react": {
+					"specifier": "^19.2.8",
+					"version": "19.2.8",
+				},
+			},
+		},
+	},
+	"packages": {
+		"@types/react@19.2.18": {
+			"integrity": "sha512-G0HZh9nVyIeffTOZmtwLJidbk2FIw9UCsHCwIJFHtdHzjMrsZUJrxlwUHqQqlGY/9KmU0otwCkc3hhDmXfg13A==",
+		},
+		"loose-envify@1.4.0": {
+			"integrity": "sha512-JRXu9u5IaP6L7ojL5HGIPUTtKOy+3eOYlwW08+edE5tRNFk7BQLjXJ2f4k/W3gCuzl2SXzeW5kR4h3RQ9WYTmw==",
+		},
+		"react@19.2.8": {
+			"integrity": "sha512-pdBTuBIiIq6ICUAgspm42tMvNa5kaWM9QGO2iizUvhfugjjIdNLJrQI7HRku/RswNK9NkxL4sTiZOQnHzY38Vg==",
+			"peerDependencies": {
+				"@types/react": {
+					"specifier": "*",
+					"version": "19.2.18",
+					"optional": true,
+				},
+			},
+			"dependencies": {
+				"loose-envify": "1.4.0",
+			},
+		},
+	},
+}
+`
+  const projectPnpm13 = (lock) => semanticSourceForDigest('site/pnpm-lock.yaml', lock)
+  // 換 lockfile 格式不算內容變更，否則每頁的 lastmod 都會被推進。
+  assert.equal(projectPnpm13(pnpm13Source), lockProjection)
+  assert.equal(projectPnpm13(pnpm13Source.replaceAll('\n', '\r\n')), lockProjection)
+  assert.notEqual(
+    projectPnpm13(pnpm13Source.replace(
+      'sha512-JRXu9u5IaP6L7ojL5HGIPUTtKOy+3eOYlwW08+edE5tRNFk7BQLjXJ2f4k/W3gCuzl2SXzeW5kR4h3RQ9WYTmw==',
+      'sha512-hAKZnwK0TlZOH7R1+W6I7GL+LdvsEcgBASecV4nRlDgLp5g+C8G7sHWLmI4+bO2kzdTJjTmzR+BEjZ72taEplA==',
+    )),
+    lockProjection,
+  )
+  assert.throws(
+    () => projectPnpm13(pnpm13Source.replace('"loose-envify@1.4.0": {', '"loose-envify@1.5.0": {')),
+    /Missing locked package loose-envify@1\.4\.0/,
+  )
+  assert.throws(
+    () => projectPnpm13(pnpm13Source.replace('"integrity": "sha512-JRXu9u5I', '"integrity": "sha512-')),
+    /Missing registry integrity loose-envify@1\.4\.0/,
+  )
+  assert.throws(
+    () => projectPnpm13(pnpm13Source.replace('"loose-envify": "1.4.0",\n\t\t\t},', '"loose-envify": "1.4.0",\n\t\t\t},\n\t\t\t"snapshots": [],')),
+    /Unsupported locked instances react@19\.2\.8/,
+  )
+  assert.throws(
+    () => projectPnpm13(pnpm13Source.replace('"lockfileVersion": "13.0"', '"lockfileVersion": "14.0"')),
+    /Unsupported lockfile version 14\.0/,
+  )
+  assert.throws(
+    () => semanticSourceForDigest(
+      'site/pnpm-lock.yaml',
+      pnpm13Source,
+      { runtimePackages: new Set(['gsap']) },
+    ),
+    /Missing locked root gsap/,
+  )
+  // 精確固定的直接相依在 v13 只寫一個字串。
+  assert.equal(
+    projectPnpm13(pnpm13Source.replace(/"react": \{[^}]*\}/u, '"react": "19.2.8"')),
+    projectPnpm13(lockSource.replace('specifier: ^19.2.8', 'specifier: 19.2.8')),
+  )
+  // 有 peer 的套件：v9 把它寫進版本後綴，v13 另列一欄，兩者須得到同一組相依。
+  const withPeer = {
+    v9: lockSource
+      .replace('        version: 19.2.8\n', '        version: 19.2.8(scheduler@0.27.0)\n')
+      .replace('snapshots:\n', '  scheduler@0.27.0:\n    resolution: {integrity: sha512-6wXHBFSd0w9CGUZNY9y8kwsZgmcG2DsY+ku3fIRabFn/AlA9y1dorDEJdHw+HrvpbgTLDb9bAXTAqlk5XhjRug==}\nsnapshots:\n  scheduler@0.27.0: {}\n')
+      .replace('  react@19.2.8:\n    dependencies:\n', '  react@19.2.8(scheduler@0.27.0):\n    dependencies:\n      scheduler: 0.27.0\n'),
+    v13: pnpm13Source
+      .replace('\t\t\t"peerDependencies": {\n', '\t\t\t"peerDependencies": {\n\t\t\t\t"scheduler": {\n\t\t\t\t\t"specifier": "*",\n\t\t\t\t\t"version": "0.27.0",\n\t\t\t\t},\n\t\t\t\t"absent-peer": "*",\n')
+      .replace('\t\t"react@19.2.8": {', '\t\t"scheduler@0.27.0": {\n\t\t\t"integrity": "sha512-6wXHBFSd0w9CGUZNY9y8kwsZgmcG2DsY+ku3fIRabFn/AlA9y1dorDEJdHw+HrvpbgTLDb9bAXTAqlk5XhjRug==",\n\t\t},\n\t\t"react@19.2.8": {'),
+  }
+  assert.match(projectPnpm13(withPeer.v13), /scheduler@0\.27\.0/)
+  assert.equal(projectPnpm13(withPeer.v13), projectPnpm13(withPeer.v9))
+
   const homePackages = new Set(semanticRuntimePackageNamesForRoute('/'))
   assert.ok(homePackages.has('react'))
   assert.equal(homePackages.has('gsap'), false)
