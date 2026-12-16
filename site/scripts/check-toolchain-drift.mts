@@ -27,7 +27,7 @@ interface ApprovedPin {
 interface Check {
   label: string
   current: string | undefined
-  latest: string | undefined
+  latest: string
   drifted: boolean
   approval: string | undefined
 }
@@ -169,7 +169,7 @@ async function record<Current extends string | undefined>(
   label: string,
   current: Current,
   getLatest: () => Promise<string | undefined>,
-  isDrifted: (declared: Current, latest: string | undefined) => boolean = (
+  isDrifted: (declared: Current, latest: string) => boolean = (
     declared,
     latest,
   ) => declared !== latest,
@@ -177,6 +177,10 @@ async function record<Current extends string | undefined>(
 ) {
   try {
     const latest = await getLatest()
+    if (latest === undefined) {
+      failures.push({ label, message: '没有找到满足条件的最新稳定版本' })
+      return
+    }
     checks.push({
       label,
       current,
@@ -198,7 +202,7 @@ await Promise.all([
     'pnpm',
     packageJson.packageManager.replace(/^pnpm@/, ''),
     () => latestPackageVersion('pnpm'),
-    (current, latest) => compareVersions(current, latest!) < 0,
+    (current, latest) => compareVersions(current, latest) < 0,
   ),
   record('Wrangler CLI（全局）', globalCliBaselines.wrangler, () =>
     latestPackageVersion('wrangler'),

@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { spawnSync } from 'node:child_process'
 import {
   existsSync,
   readFileSync,
@@ -56,6 +57,32 @@ test('the package root pins one pnpm version consistently', () => {
   assert.match(settings, /^minimumReleaseAgeStrict: true$/m)
   assert.match(settings, /^allowBuilds:$/m)
   assert.doesNotMatch(settings, /onlyBuiltDependencies/)
+})
+
+// registry 只有預發佈或未滿 24 小時的版本時，巡檢要報出可讀的失敗，
+// 不能把 undefined 交給版本比較而只留下一句 TypeError。
+test('the drift report names a lookup that found no stable release', () => {
+  const stubFetch = `globalThis.fetch = async (input) => {
+    const url = String(input)
+    const body = url.startsWith('https://registry.npmjs.org/')
+      ? { versions: { '99.0.0-alpha.0': {} }, time: {} }
+      : url.startsWith('https://nodejs.org/') ? [] : { tag_name: 'v7' }
+    return new Response(JSON.stringify(body), { status: 200 })
+  }`
+  const result = spawnSync(
+    process.execPath,
+    [
+      '--import',
+      `data:text/javascript,${encodeURIComponent(stubFetch)}`,
+      join(siteDir, 'scripts', 'check-toolchain-drift.mts'),
+    ],
+    { encoding: 'utf8' },
+  )
+
+  assert.equal(result.status, 2, result.stderr)
+  assert.match(result.stdout, /^- pnpm: 没有找到满足条件的最新稳定版本$/m)
+  assert.match(result.stdout, /^- Node\.js \d+: 没有找到满足条件的最新稳定版本$/m)
+  assert.doesNotMatch(result.stdout, /Cannot read properties|\| undefined \|/)
 })
 
 test('CI fetches complete history for Git-derived route metadata', () => {

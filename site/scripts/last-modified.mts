@@ -45,6 +45,7 @@ const TEXT_SOURCE_EXTENSIONS = new Set([
   '.json',
   '.md',
   '.mjs',
+  '.mts',
   '.svg',
   '.ts',
   '.tsx',

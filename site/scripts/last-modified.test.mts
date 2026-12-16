@@ -111,6 +111,20 @@ test('binary route dependencies compare their exact bytes', () => {
   )
 })
 
+test('ESM route dependencies compare their semantic projection', () => {
+  for (const extension of ['.mjs', '.mts']) {
+    assert.equal(
+      semanticProjectionChanged(
+        `site/src/lib/example${extension}`,
+        Buffer.from('export const value = 1 // 一'),
+        Buffer.from('export const value = 1 // 二'),
+      ),
+      false,
+      extension,
+    )
+  }
+})
+
 test('schema migrations distinguish pruned client edits from semantic edits', () => {
   const before = `import { useEffect } from 'react'\nfunction AppContent() { useEffect(() => first()); return <Routes><p>正文一</p></Routes> }`
   assert.equal(

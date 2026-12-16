@@ -652,7 +652,7 @@ test('a forged relay IP cannot shift the limiter bucket without the secret', asy
   )
   assert.equal(first.status, 200)
 
-  // 換一個偽造 IP 再提交：限流鍵必須仍是平台 IP（9.9.9.9），而不是偽造值。
+  // 換一個偽造 IP 再提交：限流鍵必須仍是平台 IP（203.0.113.42），而不是偽造值。
   const second = await feedback.handleFeedback(
     forged('203.0.113.78'),
     { FEEDBACK_WEBHOOK_URL: 'https://hooks.example.test', FEEDBACK_RELAY_SECRET: 'right-secret' },

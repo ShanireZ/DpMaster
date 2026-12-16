@@ -230,6 +230,21 @@ test('runtime AST projection ignores proven client-effect callback bodies', () =
   )
 })
 
+test('runtime AST projection serializes BigInt literals by value', () => {
+  const digest = (source: string) => semanticSourceForDigest('site/src/lib/sample.ts', source)
+
+  assert.equal(digest('export const big = 10n // 一'), digest('export const big = 10n // 二'))
+  assert.notEqual(digest('export const big = 10n'), digest('export const big = 11n'))
+  assert.notEqual(digest('export const big = 10n'), digest(`export const big = '10n'`))
+})
+
+test('semantic digests parse TypeScript ESM modules', () => {
+  const digest = (source: string) => semanticSourceForDigest('site/src/lib/sample.mts', source)
+
+  assert.equal(digest('export const value: number = 1 // 一'), digest('export const value = 1 // 二'))
+  assert.notEqual(digest('export const value = 1'), digest('export const value = 2'))
+})
+
 test('mixed-module closure follows lexical symbols instead of bare names', () => {
   const shadowBefore = `const label = '正文一'\nfunction AppContent() { return <Routes>{label}</Routes> }\nfunction clientOnly() { const label = '客户端一'; return label }`
   const shadowAfterSemanticChange = shadowBefore.replace('正文一', '正文二')
@@ -1005,6 +1020,9 @@ test('secondary review boundaries preserve SSR precision and fail closed', () =>
     `import { unused } from '../../scripts/fixtures/semantic-patch-react.mjs'\nimport { useEffect } from 'react'\nfunction AppContent() { useEffect(() => track('同步一'), []); return <Routes>正文</Routes> }`,
     `await import('opaque-patcher')\nfunction AppContent() { setTimeout(() => track('同步一'), 0); return <Routes>正文</Routes> }`,
     `await Promise.resolve().then(() => import('../../scripts/fixtures/semantic-patch-timer.mjs'))\nfunction AppContent() { setTimeout(() => track('同步一'), 0); return <Routes>正文</Routes> }`,
+    `import '../../scripts/fixtures/semantic-patch-typed-timer.mts'\nfunction AppContent() { setTimeout(() => track('同步一'), 0); return <Routes>正文</Routes> }`,
+    `export * from './missing-module'\nfunction AppContent() { setTimeout(() => track('同步一'), 0); return <Routes>正文</Routes> }`,
+    `await import('./missing-module')\nfunction AppContent() { setTimeout(() => track('同步一'), 0); return <Routes>正文</Routes> }`,
   ]) {
     assert.throws(
       () => semanticSourceForDigest('site/src/app/AppContent.tsx', importedPatch),

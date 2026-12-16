@@ -59,7 +59,7 @@ interface LookupWeakSet<T extends WeakKey> extends WeakSet<T> {
 type LookupList = readonly unknown[]
 
 const projectRoot = fileURLToPath(new URL('../../', import.meta.url))
-const PARSED_EXTENSIONS = new Set(['.js', '.jsx', '.mjs', '.ts', '.tsx'])
+const PARSED_EXTENSIONS = new Set(['.js', '.jsx', '.mjs', '.mts', '.ts', '.tsx'])
 const RESOLVED_EXTENSIONS = ['.ts', '.tsx', '.js', '.jsx', '.mjs', '.json']
 const SELF_GENERATED_FILES = new Set(['site/src/data/routeLastModified.ts'])
 const TRUSTED_RUNTIME_PACKAGES = new Set([
@@ -319,6 +319,7 @@ function runtimeAstProjection(value: unknown, options: ProjectionOptions = {}): 
   if (typeof value === 'string') {
     return value.replaceAll('\r\n', '\n').replaceAll('\r', '\n')
   }
+  if (typeof value === 'bigint') return `${value}n`
   if (!value || typeof value !== 'object') return value
   if (!isAstNode(value)) return projectRuntimeObject(value, {}, options)
   if (value.type === 'CallExpression' && options.isClientEffectCall?.(value)) {
@@ -4274,7 +4275,7 @@ function semanticBindingGraph(
           for (const [child] of childNodes(node)) findRuntimeReference(child)
         }
         findRuntimeReference(program)
-        if ((declaration?.specifiers!.length ?? 0) === 0 || !hasRuntimeReference) {
+        if ((declaration?.specifiers?.length ?? 0) === 0 || !hasRuntimeReference) {
           for (const owner of TRACKED_GLOBAL_OWNERS) summary.patchedStaticOwners.add(owner)
           summary.patchesReact = true
         }

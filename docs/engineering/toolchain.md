@@ -45,7 +45,7 @@ Web Platform Baseline uses `newly` as the feature ceiling. Vite does not consume
 
 # Maintenance and release
 
-Dependency upgrades are independent tasks. `pnpm maintenance:check` compares the declared Node, pnpm, package, external deployment CLI, and GitHub Action baselines with the latest stable versions that have completed the 24-hour quarantine.
+Dependency upgrades are independent tasks. `pnpm maintenance:check` compares the declared Node, pnpm, package, external deployment CLI, and GitHub Action baselines with the latest stable versions that have completed the 24-hour quarantine. A lookup that finds no such version is reported as a check failure, not as drift.
 
 Shiki is deliberately fixed at 4.3.1: 4.4.3 increased the lazily loaded C++ grammar chunk from about 733 KB to 869 KB and broke both the per-file and total asset budgets. The maintenance checker treats this as an explicit approved pin, not as silent drift; remove it only after a smaller upstream release or a verified split-loading design passes `pnpm verify`.
 
