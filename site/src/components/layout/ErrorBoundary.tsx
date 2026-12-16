@@ -4,6 +4,8 @@ import { clientErrorFrame } from '../../analytics/clientError.ts'
 import {
   isDocumentDeparting,
   isModuleLoadError,
+  isRecoveryReloadPending,
+  reloadForModuleRecovery,
   reserveModuleLoadRecovery,
 } from '../../app/preloadRecovery.ts'
 import './ErrorBoundary.css'
@@ -76,7 +78,9 @@ export default class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBo
     const moduleLoadFailure = isModuleLoadError(error)
     if (moduleLoadFailure && isDocumentDeparting()) return
     // 額度與 preload 那條路徑共用，用盡即退回人工路徑 —— 見 preloadRecovery.ts。
-    const willReload = moduleLoadFailure && reserveModuleLoadRecovery()
+    // 那條路徑通常先收到同一次失敗並已在刷新：此時額度是被這次恢復用掉的，不是用盡。
+    const reloadPending = moduleLoadFailure && isRecoveryReloadPending()
+    const willReload = moduleLoadFailure && !reloadPending && reserveModuleLoadRecovery()
     const frame = clientErrorFrame(error)
 
     console.error('[DP大师] 路由渲染出错：', error, info.componentStack)
@@ -91,7 +95,7 @@ export default class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBo
         // ★ 自動刷新必須留痕。靜默恢復會讓這類告警整體消失，而「告警不再出現」
         //   與「問題不再發生」是兩回事 —— recovery=auto_reload 的持續增長正是
         //   「資源在反覆取不到」的信號，別把它優化掉。
-        recovery: willReload
+        recovery: reloadPending || willReload
           ? 'auto_reload'
           : moduleLoadFailure
             ? 'exhausted'
@@ -100,7 +104,7 @@ export default class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBo
     })
 
     // 上報走 sendBeacon / keepalive fetch，兩者都能挺過隨後的導覽，所以先報後刷。
-    if (willReload) window.location.reload()
+    if (willReload) reloadForModuleRecovery()
   }
 
   render(): ReactNode {

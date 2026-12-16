@@ -113,6 +113,7 @@ describe('isModuleLoadError', () => {
     'Cannot read properties of undefined (reading "default")',
     "Cannot read property 'default' of undefined",
     "undefined is not an object (evaluating 'e.default')",
+    'Unable to preload CSS for https://dp.round1.cc/assets/PartPage-DfIYeER2.css',
   ])('recognises %s', (message) => {
     expect(isModuleLoadError(new Error(message))).toBe(true)
   })

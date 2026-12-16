@@ -73,6 +73,94 @@ for (const [family, heading, homeChunk] of [
   })
 }
 
+for (const [family, asset, kind] of [
+  ['c', 'PartPage-[^/]+\\.css', 'route stylesheet'],
+  ['d', 'matrix-[^/]+\\.js', 'family art module'],
+] as const) {
+  test(`@cross-browser a ${kind} failure on the way to ${family} reports the reload already under way`, async ({ page, baseURL, browserName }) => {
+    const path = `/part/${family}`
+    const origin = 'https://dp.round1.cc'
+    const failing = new RegExp(`^/assets/${asset}$`, 'u')
+    // Every response passes through route.fetch, which slows WebKit's home hydration well past its usual 15 s.
+    test.slow(browserName === 'webkit')
+    const startupTimeout = browserName === 'webkit' ? 45_000 : 5_000
+    const clientErrors: { metadata: Record<string, unknown> }[] = []
+    let reported = () => {}
+    const report = new Promise<void>((resolve) => { reported = resolve })
+    let reloads = 0
+    let failures = 0
+
+    // Exercise the production-only analytics sender, serving every response from the local fixture.
+    await page.route('**/*', async (route) => {
+      const request = route.request()
+      const url = new URL(request.url())
+      if (url.origin !== origin) return route.abort()
+      if (url.pathname === '/api/analytics' && request.method() === 'POST') {
+        const payload = request.postDataJSON() as { event: string, metadata: Record<string, unknown> } | null
+        if (payload?.event === 'client_error') {
+          clientErrors.push(payload)
+          reported()
+        }
+        return route.fulfill({ status: 204 })
+      }
+      if (request.isNavigationRequest() && url.pathname === path) {
+        reloads++
+        // Give the departing document time to report; production networks are slower than this fixture.
+        await Promise.race([report, new Promise((resolve) => setTimeout(resolve, 3000))])
+      }
+      if (reloads === 0 && failing.test(url.pathname)) {
+        failures++
+        return route.fulfill({ status: 503, headers: { 'cache-control': 'no-store' } })
+      }
+      try {
+        const response = await route.fetch({ url: new URL(url.pathname, baseURL).href, maxRedirects: 0 })
+        return await route.fulfill({ response })
+      } catch {
+        // The reload cancels requests that still belong to the departing document.
+        return route.abort().catch(() => {})
+      }
+    })
+    await page.addInitScript((useFetch) => {
+      // WebKit's request interception does not expose the beacon's Blob body.
+      if (useFetch) Object.defineProperty(navigator, 'sendBeacon', { value: () => false })
+      window.addEventListener('vite:preloadError', (event) => {
+        const { payload } = event as Event & { payload?: unknown }
+        if (payload instanceof Error && !sessionStorage.getItem('test:preload-message')) {
+          sessionStorage.setItem('test:preload-message', payload.message)
+        }
+      })
+    }, browserName === 'webkit')
+
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.goto(`${origin}/`)
+    const themeToggle = page.getByRole('button', { name: '切换深浅色' })
+    await expect.poll(() => themeToggle.evaluate((button: HTMLButtonElement) => {
+      if (document.documentElement.dataset.theme === 'light') return true
+      button.click()
+      return false
+    }), { timeout: startupTimeout }).toBe(true)
+    const link = page.locator(`nav[aria-label="主导航"] a[href="${path}"]`)
+    await link.focus()
+    await link.press('Enter')
+    await expect.poll(() => reloads, { timeout: startupTimeout }).toBe(1)
+    await expect(page.getByRole('heading', { level: 1, name: family === 'c' ? '区间 DP' : '矩阵 DP' })).toBeVisible()
+    expect(failures).toBeGreaterThan(0)
+
+    const originalMessage = await page.evaluate(() => sessionStorage.getItem('test:preload-message'))
+    expect(originalMessage).toBeTruthy()
+    await expect.poll(() => clientErrors.length, { timeout: startupTimeout }).toBeGreaterThan(0)
+    expect(clientErrors[0]).toMatchObject({
+      event: 'client_error',
+      path,
+      metadata: { source: 'react_boundary', recovery: 'auto_reload' },
+    })
+    // Firefox aborts other chunks' stylesheet preloads once the reload starts, and the boundary may catch that first.
+    expect(clientErrors[0].metadata.message).toMatch(/dynamically imported module|Importing a module script failed|Unable to preload CSS/u)
+    // WebKit can reuse the failed module preload after reload (bug 270357) and then reports that second failure.
+    if (browserName !== 'webkit') expect(clientErrors).toHaveLength(1)
+  })
+}
+
 for (const [family, chunk] of [['c', 'interval'], ['d', 'matrix']] as const) {
   test(`@cross-browser ${family} art failure preserves the import error and reloads the current SPA route once`, async ({ page, browserName }) => {
     const startupTimeout = browserName === 'webkit' ? 15_000 : 5_000

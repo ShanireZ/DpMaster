@@ -21,6 +21,7 @@ import {
   installVitePreloadRecovery,
   isDocumentDeparting,
   isModuleLoadError,
+  isRecoveryReloadPending,
   refreshRouteModulePreloads,
 } from './app/preloadRecovery.ts'
 import { getLesson } from './data/catalog.ts'
@@ -28,7 +29,7 @@ import type { StaticLessonContents } from './app/StaticLessonContent.ts'
 import { loadFamilyArtForPath } from './components/art/familyArtRegistry.ts'
 import { PageLoadError } from './components/layout/ErrorBoundary.tsx'
 
-const isPreloadReloadPending = installVitePreloadRecovery()
+installVitePreloadRecovery()
 
 const container = document.getElementById('root')
 if (!container) throw new Error('Missing #root container')
@@ -49,7 +50,7 @@ if (container.hasChildNodes()) {
     loadInitialLessonContents(path),
     loadFamilyArtForPath(path),
   ]).catch((error: unknown) => {
-    if (isPreloadReloadPending()) return
+    if (isRecoveryReloadPending()) return
 
     const message = clientErrorMessage(error)
     const moduleLoadFailure = isModuleLoadError(error)

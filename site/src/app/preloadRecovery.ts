@@ -17,18 +17,34 @@ interface PreloadRecoveryOptions {
  * Chrome/Edge：Failed to fetch dynamically imported module: <url> / Cannot read properties of undefined (reading 'default')
  * Firefox：    error loading dynamically imported module: <url>
  * Safari：     Importing a module script failed. / Failed to load module script... / undefined is not an object (evaluating '...default')
+ * Vite：       Unable to preload CSS for <url>（動態 chunk 的樣式表沒取到，各瀏覽器同一措辭）
  *
  * 判據刻意只認這幾種「取不到模組/懶載入模組異常」的措辭，不認泛化的網路錯誤 —— 自動刷新只對
  * 「資源當時拿不到」有意義；元件自己拋的執行環境異常刷多少次都一樣，那種情況必須
  * 留給錯誤邊界的人工路徑，否則就是拿刷新去掩蓋真 bug。
  */
 const MODULE_LOAD_FAILURE =
-  /failed to fetch dynamically imported module|error loading dynamically imported module|importing a module script failed|failed to load module script|Cannot read properties of undefined \(reading ['"]default['"]\)|Cannot read property ['"]default['"] of undefined|undefined is not an object \(evaluating ['"].*default['"]\)/iu
+  /failed to fetch dynamically imported module|error loading dynamically imported module|importing a module script failed|failed to load module script|unable to preload css for|Cannot read properties of undefined \(reading ['"]default['"]\)|Cannot read property ['"]default['"] of undefined|undefined is not an object \(evaluating ['"].*default['"]\)/iu
 
 let departure: BeforeUnloadEvent | undefined
+let reloadPending = false
 
 export function isDocumentDeparting(): boolean {
   return departure !== undefined && !departure.defaultPrevented
+}
+
+/**
+ * 同一次失敗會先後到達 `vite:preloadError` 與錯誤邊界。先到的那條路徑用掉額度並刷新後，
+ * 後到的路徑必須認得「刷新已在進行」，否則它預定不到額度，就會把正在自動恢復的頁面
+ * 報成 exhausted。
+ */
+export function isRecoveryReloadPending(): boolean {
+  return reloadPending
+}
+
+export function reloadForModuleRecovery(): void {
+  reloadPending = true
+  window.location.reload()
 }
 
 export function isModuleLoadError(error: unknown): boolean {
@@ -92,9 +108,7 @@ function browserRecovery() {
   return createModuleLoadRecovery({
     buildId: import.meta.env.VITE_BUILD_ID || 'local',
     pathname: window.location.pathname,
-    reload: () => {
-      window.location.reload()
-    },
+    reload: reloadForModuleRecovery,
     storage: readSessionStorage(),
   })
 }
@@ -119,9 +133,8 @@ export async function refreshRouteModulePreloads(): Promise<void> {
   }))
 }
 
-export function installVitePreloadRecovery(): () => boolean {
-  let reloadPending = false
-  if (typeof window === 'undefined') return () => reloadPending
+export function installVitePreloadRecovery(): void {
+  if (typeof window === 'undefined') return
 
   const resume = () => { departure = undefined }
   // WebKit rejects abandoned imports after beforeunload and before pagehide.
@@ -138,14 +151,10 @@ export function installVitePreloadRecovery(): () => boolean {
   const handler = createVitePreloadRecoveryHandler({
     buildId: import.meta.env.VITE_BUILD_ID || 'local',
     pathname: () => window.location.pathname,
-    reload: () => {
-      reloadPending = true
-      window.location.reload()
-    },
+    reload: reloadForModuleRecovery,
     storage: readSessionStorage(),
   })
   window.addEventListener('vite:preloadError', (event) => {
     if (!isDocumentDeparting()) handler(event)
   })
-  return () => reloadPending
 }

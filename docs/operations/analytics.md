@@ -106,7 +106,7 @@ The root cause of the historical `tagName` alerts and the anonymous home-page `c
 
 For new alerts, use the `frame` field to locate the exception and the `file` field to locate window errors. Both fields were added in `e88a5b1`. Match the build and chunk before mapping the position. Querying past events through Workers Observability returned HTTP 403 with the existing credentials.
 
-A sustained chunk failure can interrupt startup before React mounts. The retry panel appears alongside the prerendered content, and startup reports the original rejection directly as `source=startup`. For module-load failures, `recovery=exhausted` means the page has reached the manual retry path. A subsequent manual retry that fails reports the new rejection and keeps the same automatic reload limit.
+A sustained chunk failure can interrupt startup before React mounts. The retry panel appears alongside the prerendered content, and startup reports the original rejection directly as `source=startup`. For module-load failures, including a lazy chunk's stylesheet that fails to preload, `recovery=auto_reload` means an automatic reload is under way, whichever recovery path started it, and `recovery=exhausted` means the page has reached the manual retry path. A subsequent manual retry that fails reports the new rejection and keeps the same automatic reload limit.
 
 # Release Checks
 
