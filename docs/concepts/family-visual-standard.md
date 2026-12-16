@@ -53,4 +53,4 @@ Large tables scroll inside their own viewport. Mobile layouts preserve the main 
 
 Check light/dark and reduced motion, plus 1600×1000, 1440×900, 1024px, 820px, and 390×844 layouts. Require no page overflow, one family hero, a same-motif journey, a unique accessible lesson plate per ready slug, no production `PartGlyph` fallback, and one independent static demo hero per lesson. The current route loads only its own family art module/assets.
 
-Asset limits remain 760 KB per file and 80 KB per CSS file; the total build budget is enforced by [check-assets.mjs](../../site/scripts/check-assets.mjs). Optimize assets rather than increasing limits.
+Asset limits remain 760 KB per file and 80 KB per CSS file; the total build budget is enforced by [check-assets.mts](../../site/scripts/check-assets.mts). Optimize assets rather than increasing limits.

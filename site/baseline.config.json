@@ -54,8 +54,8 @@
         "scope": [
           "worker.js",
           "worker/content-negotiation.js",
-          "scripts/prerender.mjs",
-          "scripts/markdown-representation.mjs"
+          "scripts/prerender.mts",
+          "scripts/markdown-representation.mts"
         ]
       }
     ],
@@ -63,8 +63,8 @@
       "src/**",
       "worker.js",
       "worker/**",
-      "scripts/prerender.mjs",
-      "scripts/markdown-representation.mjs"
+      "scripts/prerender.mts",
+      "scripts/markdown-representation.mts"
     ],
     "deviations": [],
     "verification": [
@@ -90,7 +90,7 @@
   "markdownNegotiation": {
     "status": "enabled",
     "paths": ["src/lib/publicRoutes.ts#PUBLIC_PATHS"],
-    "source": "scripts/prerender.mjs 的本地 React SSR 语义 HTML",
+    "source": "scripts/prerender.mts 的本地 React SSR 语义 HTML",
     "mediaType": "text/markdown; charset=utf-8",
     "contentLanguage": "zh-CN",
     "contentSignal": {

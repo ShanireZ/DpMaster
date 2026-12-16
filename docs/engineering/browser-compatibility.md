@@ -9,7 +9,7 @@ sources:
   - resource: ../../site/baseline.config.json
   - resource: ../../site/baseline-targets.ts
   - resource: ../../site/vite.config.ts
-  - resource: ../../site/scripts/check-baseline.mjs
+  - resource: ../../site/scripts/check-baseline.mts
 ---
 
 # Browser compatibility

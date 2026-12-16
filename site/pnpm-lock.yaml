@@ -249,6 +249,10 @@ snapshots:
 					"specifier": "^14.6.7",
 					"version": "14.6.7",
 				},
+				"@types/jsdom": {
+					"specifier": "^30.0.0",
+					"version": "30.0.0",
+				},
 				"@types/node": {
 					"specifier": "^26.6.5",
 					"version": "26.6.5",
@@ -1176,6 +1180,16 @@ snapshots:
 			},
 		},
 
+		"@types/jsdom@30.0.0": {
+			"integrity": "sha512-uAHGxujGE0cDaKGdK28zgDotFtNA7MKq5DXl8LrfdxdCI8VHcg15oJz+amHTChPNI5JpgEPQWc2xFdrw3em/nQ==",
+			"dependencies": {
+				"@types/node": "26.6.5",
+				"@types/tough-cookie": "4.0.5",
+				"parse5": "8.0.1",
+				"undici-types": "8.9.0",
+			},
+		},
+
 		"@types/mdast@4.0.4": {
 			"integrity": "sha512-kGaNbPh1k7AFzgpud/gMdvIm5xuECykRR+JnWKQno9TAXVa6WIVCGTPvYGekIDL4uwCZQSYbUxNBSb1aUo79oA==",
 			"dependencies": {
@@ -1205,6 +1219,10 @@ snapshots:
 			"dependencies": {
 				"csstype": "3.2.3",
 			},
+		},
+
+		"@types/tough-cookie@4.0.5": {
+			"integrity": "sha512-/Ad8+nIOV7Rl++6f1BdKxFSMgmoqEoYbHRpPcx3JEfv8VRsQe9Z4mCXeJBzxs7mbHY/XOZZuXlRNfhpVPbs6ZA==",
 		},
 
 		"@types/unist@3.0.3": {
@@ -2778,6 +2796,7 @@ snapshots:
 				},
 				"@types/jsdom": {
 					"specifier": "*",
+					"version": "30.0.0",
 					"optional": true,
 				},
 				"@types/node": {

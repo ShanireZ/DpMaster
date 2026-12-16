@@ -47,7 +47,7 @@ Discovery checks require agreement among catalog routes, sitemap, prerendered HT
 Run the documentation contract directly from the repository root:
 
 ```bash
-node --test site/scripts/okf-contract.test.mjs
+node --test site/scripts/okf-contract.test.mts
 ```
 
 The public bundle starts at `docs/index.md` with `okf_version: "0.2"`. Every published concept has YAML frontmatter with `type`, `status`, and real producer metadata. Use `sources[].resource` for provenance, and keep every concept reachable from the index with valid repository-local links. The family specification template is the sole intentional non-navigation document.

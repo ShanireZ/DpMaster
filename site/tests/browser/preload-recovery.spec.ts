@@ -8,8 +8,7 @@ for (const [family, heading, homeChunk] of [
     const target = `/part/${family}`
     const chunk = new RegExp(`/assets/${homeChunk}-[^/]+\\.js$`, 'u')
     const documents: string[] = []
-    let release = () => {}
-    const hold = new Promise<void>((resolve) => { release = resolve })
+    const { promise: hold, resolve: release } = Promise.withResolvers<void>()
     let held = false
 
     page.on('request', (request) => {
@@ -85,8 +84,7 @@ for (const [family, asset, kind] of [
     test.slow(browserName === 'webkit')
     const startupTimeout = browserName === 'webkit' ? 45_000 : 5_000
     const clientErrors: { metadata: Record<string, unknown> }[] = []
-    let reported = () => {}
-    const report = new Promise<void>((resolve) => { reported = resolve })
+    const { promise: report, resolve: reported } = Promise.withResolvers<void>()
     let reloads = 0
     let failures = 0
 

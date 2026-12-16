@@ -10,7 +10,7 @@ sources:
   - resource: ../../site/src/lib/publicWebContract.ts
   - resource: ../../site/src/lib/discovery.ts
   - resource: ../../site/worker/content-negotiation.js
-  - resource: ../../site/scripts/generate-seo.mjs
+  - resource: ../../site/scripts/generate-seo.mts
 ---
 
 # Public HTTP contract
@@ -19,7 +19,7 @@ sources:
 
 ## Discovery
 
-`/sitemap.xml` is UTF-8 sitemap XML, deduplicated and sorted by canonical URL. `lastmod` derives from a semantically changed source's Git or working-tree evidence, never build time. [semantic-source-graph.mjs](../../site/scripts/semantic-source-graph.mjs) owns that projection. Do not hand-edit generated discovery artifacts or maintain another URL list. An empty public set must not publish an empty advertised sitemap.
+`/sitemap.xml` is UTF-8 sitemap XML, deduplicated and sorted by canonical URL. `lastmod` derives from a semantically changed source's Git or working-tree evidence, never build time. [semantic-source-graph.mts](../../site/scripts/semantic-source-graph.mts) owns that projection. Do not hand-edit generated discovery artifacts or maintain another URL list. An empty public set must not publish an empty advertised sitemap.
 
 Robots, `llms.txt`, and route summaries derive from the same source set. Public-content policy is `Content-Signal: search=yes, ai-train=yes, ai-input=yes`; repository robots permits the declared crawlers and contains no `Disallow`. Final edge policy must agree. See [deployment](../../deploy.md#edge-and-discovery-contract) for the zone-wide control-plane boundary.
 

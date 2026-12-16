@@ -11,7 +11,7 @@
 
 # 生成物與測試規範檔案強制 LF 行尾。
 # 修復 Windows(autocrlf) 上 npm run verify 誤報 stale / 測試掛紅的問題：
-# generate-*.mjs 用 \n(LF) 拼字串做逐位元組比對，而 Windows 檢出的檔案是 CRLF，
+# generate-*.mts 用 \n(LF) 拼字串做逐位元組比對，而 Windows 檢出的檔案是 CRLF，
 # 導致 check:content / check:seo 永遠報 stale、accessibility-contract 測試 #4/#69 失敗。
 site/src/data/problems.ts text eol=lf
 site/public/sitemap.xml text eol=lf
@@ -25,6 +25,6 @@ site/tests/browser/routes.spec.ts text eol=lf
 #   ★★ 而它在開發機上幾乎看不見：`git status` 乾淨（索引裡仍是 LF），
 #   Linux CI 也全綠 —— 只有在 Windows 上跑那條工作區級命令才看得見。
 # ★ 釘在這裡而不是靠每臺機器自己設 `core.autocrlf`：後者帶不過機器。
-# ⚠ 只點名這一個檔案：`site/scripts/` 下另外 53 個 .mjs 現在工作樹多是 CRLF，
-#   用 glob 會一次改動四十來個檔案 —— 那是另一件事，別順手幹。
+# ⚠ 只點名這一個檔案：`site/scripts/` 下其餘 .mts 由上方 `* text=auto eol=lf` 管，
+#   2026-12-16 改名後索引與工作樹均為 LF。
 site/scripts/check-baseline-copy.mts text eol=lf

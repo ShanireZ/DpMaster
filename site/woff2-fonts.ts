@@ -5,7 +5,7 @@ import type { Plugin } from 'vite'
  * woff2 / woff / ttf；Baseline 目標瀏覽器全部支援 woff2，舊格式永遠不會被下載，
  * 卻會被 Vite 當作資產發佈並計入資源預算。這裡在 Vite 處理 CSS 之前把 `src`
  * 只留下 woff2 條目；某個 @font-face 沒有 woff2 時直接回報錯誤，不悄悄丟字體。
- * scripts/check-assets.mjs 在產物側再鎖一次：dist/assets 不得出現舊格式字體。
+ * scripts/check-assets.mts 在產物側再鎖一次：dist/assets 不得出現舊格式字體。
  */
 const FONT_FACE = /@font-face\s*\{[^}]*\}/g
 const SRC_PREFIX = /[{;]\s*src\s*:\s*/g

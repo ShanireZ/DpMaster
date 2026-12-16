@@ -2,7 +2,7 @@ import { defineConfig } from 'vitest/config'
 import react from '@vitejs/plugin-react'
 
 // Fast unit-test suite for pure logic + React components.
-// Kept separate from the node `scripts/*.test.mjs` contract tests and the
+// Kept separate from the node `scripts/*.test.mts` contract tests and the
 // Playwright browser smoke tests (tests/browser).
 export default defineConfig({
   plugins: [react()],

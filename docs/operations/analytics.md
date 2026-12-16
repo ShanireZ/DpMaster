@@ -7,8 +7,8 @@ status: stable
 generated: { by: openai/codex, at: 2026-10-28T05:02:45.233Z }
 sources:
   - resource: ../../site/src/analytics/
-  - resource: ../../site/scripts/prerender.mjs
-  - resource: ../../site/scripts/check-html.mjs
+  - resource: ../../site/scripts/prerender.mts
+  - resource: ../../site/scripts/check-html.mts
   - resource: ../../site/worker/analytics-core.js
   - resource: ../../site/worker/feedback-core.js
   - resource: ../../site/worker/egress-probe.js

@@ -6,7 +6,7 @@ Run commands from `site/`. The only production target is `site/dist/` → Cloudf
 
 Install the Node and pnpm versions declared by [site/.node-version](site/.node-version) and [package.json](site/package.json) globally, without Corepack. Install Wrangler globally and authenticate it to an account authorized for the Worker and its custom domain. Keep tokens and authentication caches outside Git.
 
-The following table is parsed by `scripts/check-toolchain-drift.mjs`; update it after a separately approved global CLI upgrade and rerun verification.
+The following table is parsed by `scripts/check-toolchain-drift.mts`; update it after a separately approved global CLI upgrade and rerun verification.
 
 | CLI | Baseline |
 | --- | --- |

@@ -28,11 +28,11 @@ sources:
   - resource: ../../site/src/entry-server.tsx
   - resource: ../../site/worker.js
   - resource: ../../site/worker/
-  - resource: ../../site/scripts/build.mjs
-  - resource: ../../site/scripts/prerender.mjs
-  - resource: ../../site/scripts/markdown-representation.mjs
+  - resource: ../../site/scripts/build.mts
+  - resource: ../../site/scripts/prerender.mts
+  - resource: ../../site/scripts/markdown-representation.mts
   - resource: ../../site/worker/content-negotiation.js
-  - resource: ../../site/scripts/generate-seo.mjs
+  - resource: ../../site/scripts/generate-seo.mts
   - resource: ../../site/tests/browser/
 ---
 
@@ -78,9 +78,9 @@ The manifest intentionally keeps only dependencies imported by current source. D
 | `site/src/components/seo/RouteMeta.tsx` | Applies route metadata to the live document head after client navigation. |
 | `site/src/analytics/` | First-party event interface; posts to the same-origin endpoint on the production host only. |
 | `site/src/entry-server.tsx` | React 19 static rendering entry used by the prerender build. |
-| `site/scripts/build.mjs` | Builds the client plus an isolated production SSR bundle, then prerenders. |
-| `site/scripts/prerender.mjs` | Writes route HTML, one Markdown representation per public route, 404.html, and discovery files. |
-| `site/scripts/markdown-representation.mjs` | Deterministic DOM-based projection from locally prerendered semantic HTML to compact Markdown with a normalized legal heading outline; it is not a second hand-written content source. |
+| `site/scripts/build.mts` | Builds the client plus an isolated production SSR bundle, then prerenders. |
+| `site/scripts/prerender.mts` | Writes route HTML, one Markdown representation per public route, 404.html, and discovery files. |
+| `site/scripts/markdown-representation.mts` | Deterministic DOM-based projection from locally prerendered semantic HTML to compact Markdown with a normalized legal heading outline; it is not a second hand-written content source. |
 | `site/worker/` | Shared feedback, privacy-bounded first-party analytics, and egress-probe cores. |
 | `site/worker.js` + `site/worker/` | The single deployment adapter: public-page content negotiation plus same-origin feedback, analytics, and egress diagnostics. |
 
@@ -100,7 +100,7 @@ Family art is a second, deliberately smaller registry: `familyArtRegistry.ts` ma
 
 Family pages wrap the catalog-owned lazy game in `DeferredGame`. Its one-way `IntersectionObserver` gate starts rendering about 400 px before the game reaches the viewport; there is no manual load path, and browsers without IntersectionObserver render immediately. Creating a lazy React element does not invoke its dynamic import until the gate renders it, so the game JS/CSS chunks stay off the initial family-page request when the section is not yet near.
 
-Problem metadata is extracted from lesson JSX by `site/scripts/generate-problems.mjs`. Run `pnpm content:generate` after changing `ExampleCard` or `Exercise`; `pnpm check:content` rejects drift.
+Problem metadata is extracted from lesson JSX by `site/scripts/generate-problems.mts`. Run `pnpm content:generate` after changing `ExampleCard` or `Exercise`; `pnpm check:content` rejects drift.
 
 All 29 teaching solver surfaces are Adapters over the algorithm boundary: public callers import `site/src/algorithms/<domain>/index.ts`, while the adjacent internal Module owns the sole transition loop and emits UI-neutral domain events. Teaching code records those events and adapts them to `VizModel`; games and ordinary readouts use public typed results and must not import internal Modules or recover answers from teaching frames. Executable architecture tests enumerate the 29 Adapters. The 39 public solver entry points that return one of the 38 named `*Result` Interfaces each have an independent small-case oracle or property for their primary outcome. Key witness and auxiliary fields also have explicit legality or consistency invariants, including `chosen`, `guards`, and `layout`, plus representative path, index, argument, and ordering fields; this coverage claim does not extend to every incidental field. The UI-only `solveRerootDistanceBrute` helper returns an anonymous object and is outside this 39-entry named-Result count.
 
@@ -116,7 +116,7 @@ The Worker preserves the validator supplied by Static Assets for each representa
 
 `seoHead.ts` renders the same head contract at build time that `RouteMeta` maintains after client navigation: title, description, citable abstract, robots, canonical, Open Graph, Twitter, and a Schema.org graph. Every indexable page includes Organization and WebSite nodes and states `isAccessibleForFree`; the WebSite node declares a `SearchAction` pointing at the real `?q=` problem search. Lessons add Course/LearningResource/TechArticle with `educationalUse` and an `EducationalAudience`, family pages add CollectionPage plus an ItemList of their ready lessons, other pages add WebPage, and routes with hierarchy add BreadcrumbList. Course duration is deliberately not declared: there is no trustworthy source for it, so `hasCourseInstance` is omitted rather than fabricated.
 
-`site/scripts/generate-seo.mjs` writes the checked-in baseline for `sitemap.xml`, `robots.txt`, `llms.txt`, `route-summaries.json`, and the home-route head inside `index.html`; the prerender step regenerates the four discovery files into the build output. All of them derive from the same 47-path catalog contract: home, seven families, 37 completed lessons, method, and problem index. Sitemap entries are sorted by canonical URL. `semantic-source-graph.mjs` follows the real SSR injection chain from `entry-server.tsx` through the static application/providers and route tree, together with metadata roots and the exact route page, lesson, and family-art modules.
+`site/scripts/generate-seo.mts` writes the checked-in baseline for `sitemap.xml`, `robots.txt`, `llms.txt`, `route-summaries.json`, and the home-route head inside `index.html`; the prerender step regenerates the four discovery files into the build output. All of them derive from the same 47-path catalog contract: home, seven families, 37 completed lessons, method, and problem index. Sitemap entries are sorted by canonical URL. `semantic-source-graph.mts` follows the real SSR injection chain from `entry-server.tsx` through the static application/providers and route tree, together with metadata roots and the exact route page, lesson, and family-art modules.
 
 The semantic-source graph follows runtime-bearing source contributions, route-specific imports, CSS, binary assets, and the audited dependency graph. It prunes proven client-only branches and fails closed on ambiguous provenance or incomplete lock evidence. Unchanged digests preserve prior times; changed semantic projections advance from actual source evidence. The executable regression tests own the detailed parser and provenance cases. See [public HTTP](public-http.md) for discovery and negotiation requirements.
 
