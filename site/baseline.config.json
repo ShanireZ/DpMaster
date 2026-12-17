@@ -108,7 +108,7 @@
   "snapshot": {
     "approvedAt": "2026-11-15",
     "browserslist": "4.28.8",
-    "vite": "8.2.2",
+    "vite": "8.4.4",
     "baselineBrowserMapping": "2.11.17",
     "caniuseLite": "1.0.30001809"
   }

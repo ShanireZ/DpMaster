@@ -82,11 +82,13 @@ test('the Vite plugin runs before core CSS handling and only touches stylesheets
   const css = '@font-face{src:url(a.woff2) format("woff2"),url(a.ttf) format("truetype")}'
   const transform = plugin.transform
   assert.ok(typeof transform === 'function')
-  // The hook never reads `this`; an empty object stands in for Rolldown's plugin context.
-  assert.deepEqual(transform.call({} as Rolldown.TransformPluginContext, css, '/x/katex.min.css?used'), {
+  // The hook never reads `this` or its `meta` argument; empty objects stand in for them.
+  const context = {} as Rolldown.TransformPluginContext
+  const meta = {} as Parameters<typeof transform>[2]
+  assert.deepEqual(transform.call(context, css, '/x/katex.min.css?used', meta), {
     code: '@font-face{src:url(a.woff2) format("woff2")}',
     map: null,
   })
-  assert.equal(transform.call({} as Rolldown.TransformPluginContext, css, '/x/module.ts'), null)
-  assert.equal(transform.call({} as Rolldown.TransformPluginContext, '.a{}', '/x/plain.css'), null)
+  assert.equal(transform.call(context, css, '/x/module.ts', meta), null)
+  assert.equal(transform.call(context, '.a{}', '/x/plain.css', meta), null)
 })
