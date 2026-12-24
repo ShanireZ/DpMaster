@@ -245,11 +245,7 @@ export default function RerootBasic() {
 
       <section className="lesson">
         <h2 className="section-title">看两遍扫描跑起来</h2>
-        <div className="demo">
-          <div className="demo__body">
-            <RerootTwoPassDemo />
-          </div>
-        </div>
+        <RerootTwoPassDemo />
       </section>
 
       <section className="lesson">

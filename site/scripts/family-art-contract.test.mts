@@ -72,10 +72,17 @@ test('non-backpack demos consume the shared workbench stylesheet', () => {
     const component = readFileSync(file, 'utf8')
     assert.doesNotMatch(component, /knapsack\/knapsack-demo\.css/, file.pathname)
   }
-  assert.equal(
-    nonBackpackComponents.filter((file) => /shared\/demo-workbench\.css/.test(readFileSync(file, 'utf8'))).length,
-    32,
-  )
+  const importers = (pattern: RegExp) => nonBackpackComponents
+    .filter((file) => pattern.test(readFileSync(file, 'utf8')))
+    .map((file) => file.pathname.split('/').at(-1))
+  const workbench = importers(/shared\/demo-workbench\.css/)
+  const consoles = importers(/^import .*console\/DemoConsole\.tsx/m)
+  assert.equal(workbench.length, 25)
+  // 搬到參數台的演示不再載入舊工作檯樣式；兩者不得並存於同一個元件。
+  for (const name of ['LCSDemo.tsx', 'MaxSquareDemo.tsx', 'TwoPathDemo.tsx', 'StoneMergeDemo.tsx', 'StoneMinMaxDemo.tsx']) {
+    assert.ok(consoles.includes(name), `${name} must use the demo console`)
+  }
+  assert.deepEqual(consoles.filter((name) => workbench.includes(name)), [])
   assert.match(sharedCss, /\.stepper__row/)
   assert.match(sharedCss, /\.demo-control__toolbar/)
   assert.match(knapsackCss, /@import '\.\.\/shared\/demo-workbench\.css'/)

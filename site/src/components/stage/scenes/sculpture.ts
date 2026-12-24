@@ -4,7 +4,6 @@ import {
   InstancedMesh,
   Matrix4,
   Mesh,
-  MeshLambertMaterial,
   PerspectiveCamera,
   PlaneGeometry,
   Scene,
@@ -12,6 +11,8 @@ import {
   Vector3,
 } from 'three'
 import type { BufferGeometry } from 'three'
+import { Craft } from '../craft.ts'
+import type { Finish } from '../craft.ts'
 import { approach, clamp, disposeTree, lightRig } from '../kit.ts'
 import type { Spot, StageContext, StageScene, StageTheme } from '../kit.ts'
 
@@ -44,6 +45,34 @@ export interface SculptureOptions {
 }
 
 const FOV = 24
+
+/** 離指標最近、且落在自己半徑內的零件；座標與半徑都是場景內的單位。 */
+export function nearest(
+  spots: readonly { id: number; at: Vector3 }[],
+  reach: number,
+  group: Group,
+  camera: PerspectiveCamera,
+  x: number,
+  y: number,
+): number | null {
+  let best: number | null = null
+  let closest = Infinity
+  for (const { id, at } of spots) {
+    group.localToWorld(PROBE.copy(at))
+    RIM.setFromMatrixColumn(camera.matrixWorld, 1).multiplyScalar(reach).add(PROBE).project(camera)
+    PROBE.project(camera)
+    const radius = Math.hypot((RIM.x - PROBE.x) * camera.aspect, RIM.y - PROBE.y)
+    const away = Math.hypot((PROBE.x - x) * camera.aspect, PROBE.y - y)
+    if (away <= radius && away < closest) {
+      best = id
+      closest = away
+    }
+  }
+  return best
+}
+
+const PROBE = new Vector3()
+const RIM = new Vector3()
 
 export function sculptureScene<P>(
   context: StageContext,
@@ -128,12 +157,12 @@ export function sculptureScene<P>(
 }
 
 /** 一群同形零件：各自朝自己的位置、大小與顏色靠近，合成一次繪製。 */
-export class Swarm extends InstancedMesh<BufferGeometry, MeshLambertMaterial> {
+export class Swarm extends InstancedMesh<BufferGeometry, Craft> {
   private readonly parts: { at: Vector3; goal: Vector3; size: number; sizeGoal: number; hue: Color; hueGoal: Color; wait: number; fresh: boolean }[]
   private readonly rate: number
 
-  constructor(geometry: BufferGeometry, capacity: number, rate = 8) {
-    super(geometry, new MeshLambertMaterial({ vertexColors: true, flatShading: true }), capacity)
+  constructor(geometry: BufferGeometry, capacity: number, rate = 8, finish: Finish = 'paper') {
+    super(geometry, new Craft(finish), capacity)
     this.rate = rate
     this.parts = Array.from({ length: capacity }, () => ({
       at: new Vector3(), goal: new Vector3(), size: 0, sizeGoal: 0, hue: new Color(), hueGoal: new Color(), wait: 0, fresh: true,

@@ -12,7 +12,6 @@
   background: var(--surface-2);
   border: 1px solid var(--border);
 }
-.bm__toolbar--board,
 .bm__toolbar--subset {
   align-items: center;
   justify-content: space-between;
@@ -179,34 +178,6 @@
 }
 
 /* ---- 棋盤（互不侵犯）舞臺 ---- */
-.bm__steppers {
-  display: flex;
-  gap: var(--sp-5);
-}
-.bm__legend-mini {
-  display: flex;
-  gap: var(--sp-4);
-  font-size: 12px;
-  color: var(--text-3);
-}
-.bm__legend-mini span {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-.bm__sw {
-  width: 13px;
-  height: 13px;
-  border-radius: 4px;
-  display: inline-block;
-}
-.bm__sw--king {
-  background: var(--grad-accent);
-}
-.bm__sw--active {
-  background: color-mix(in srgb, var(--viz-current) 20%, var(--surface-3));
-  border: 1.5px solid var(--viz-current);
-}
 .bm__board-stage {
   display: flex;
   justify-content: center;

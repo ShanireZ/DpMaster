@@ -13,12 +13,18 @@ const LOADERS: Record<StageProp['kind'], LoadProp> = {
 }
 
 /** 表旁的情境道具。它只重述表格與講解已經說過的事，所以對讀屏隱藏。 */
-export function StageProps({ prop, step, stepMs }: { prop: StageProp; step: number; stepMs: number }) {
+export function StageProps({ prop, step, stepMs, selected, onSelect }: {
+  prop: StageProp
+  step: number
+  stepMs: number
+  selected: number | null
+  onSelect?: (id: number) => void
+}) {
   const [status, setStatus] = useState<StageStatus>('pending')
-  const props = useMemo(() => ({ prop, step, stepMs }) as never, [prop, step, stepMs])
+  const props = useMemo(() => ({ prop, step, stepMs, selected }) as never, [prop, step, stepMs, selected])
   return (
     <div className="stage-prop" data-stage={status} data-stage-prop={prop.kind}>
-      <StageCanvas load={LOADERS[prop.kind]} props={props} status={status} onStatus={setStatus} turns />
+      <StageCanvas load={LOADERS[prop.kind]} props={props} status={status} onStatus={setStatus} onPick={onSelect} turns />
     </div>
   )
 }

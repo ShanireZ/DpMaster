@@ -53,35 +53,6 @@
   color: var(--text-on-accent);
 }
 
-.rr__phase-row {
-  display: flex;
-  align-items: center;
-  margin-bottom: var(--sp-2);
-}
-.rr__phase-row + .playback {
-  margin-bottom: var(--sp-4);
-}
-.rr__phase {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 3px 10px;
-  border-radius: var(--r-full);
-  font-size: 12px;
-  font-weight: 600;
-  border: 1px solid var(--border);
-  color: var(--text-2);
-  background: var(--surface-3);
-}
-.rr__phase.p1 {
-  color: var(--viz-source);
-  border-color: color-mix(in srgb, var(--viz-source) 45%, transparent);
-}
-.rr__phase.p2 {
-  color: var(--accent-1);
-  border-color: color-mix(in srgb, var(--accent-1) 45%, transparent);
-}
-
 /* ---------- 樹畫布 ---------- */
 .rr__stage {
   padding: var(--sp-4) var(--sp-3);
@@ -133,58 +104,7 @@
   overflow-x: auto;
 }
 
-/* ---------- 對照讀數（O(n²) vs O(n)） ---------- */
-.rr__cmp {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--sp-3);
-  margin-top: var(--sp-4);
-}
-.rr__cmp-card {
-  flex: 1;
-  min-width: 160px;
-  padding: var(--sp-3) var(--sp-4);
-  border-radius: var(--r-2);
-  background: var(--surface-2);
-  border: 1px solid var(--border);
-}
-.rr__cmp-card .k {
-  font-size: 11px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--text-3);
-}
-.rr__cmp-card .v {
-  font-family: var(--font-mono);
-  font-size: 20px;
-  font-weight: 700;
-  margin-top: 4px;
-  color: var(--text-1);
-}
-.rr__cmp-card.brute .v {
-  color: var(--viz-invalid);
-}
-.rr__cmp-card.reroot .v {
-  color: var(--viz-chosen);
-}
-
 /* ---------- 距離和讀數條（distsum 演示：點節點看它作根的距離和） ---------- */
-.rr__dist-legend {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--sp-3) var(--sp-5);
-  margin-top: var(--sp-4);
-  font-size: 13px;
-  color: var(--text-2);
-}
-.rr__dist-legend .sw {
-  display: inline-block;
-  width: 12px;
-  height: 12px;
-  border-radius: 3px;
-  margin-right: 6px;
-  vertical-align: -1px;
-}
 .rr__hint {
   font-size: 14px;
   color: var(--text-2);
@@ -257,4 +177,20 @@
 }
 .rr__split-card.tot .v {
   color: var(--viz-chosen);
+}
+
+.rr__cost {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--sp-2) var(--sp-3);
+  margin: 0;
+  color: var(--text-2);
+  font-size: 14px;
+}
+
+.rr__cost dd {
+  margin: 0;
+  color: var(--text-1);
+  font-family: var(--font-mono);
+  font-weight: 650;
 }

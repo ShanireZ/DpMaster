@@ -5,59 +5,42 @@ import { useStepPlayer } from '../../dp-engine/playback/useStepPlayer'
 import { StageFigure } from '../../stage/StageFigure.tsx'
 import { STEP_SHARE } from '../../stage/stageTypes.ts'
 import { rerootStage } from '../../stage/treeModel.ts'
-import { InstrumentRail, VizStateKey } from '../shared'
+import { useRestart } from '../../dp-engine/playback/useRestart.ts'
+import { StageLegend } from '../../stage/StageLegend.tsx'
+import { DemoConsole } from '../console/DemoConsole.tsx'
+import { Field } from '../console/fields.tsx'
+import { ShapeField } from '../console/ShapeField.tsx'
+import type { TreeShape } from '../console/ShapeField.tsx'
+import { InstrumentRail } from '../shared'
 import { buildTree, layoutTree, rerootDistSum, rerootFrames, bruteDistSum } from './rerootSolver'
 import type { Edge } from './rerootSolver'
 import { TreeCanvas } from './TreeCanvas'
 import type { NodeStyle, EdgeStyle } from './TreeCanvas'
 import './reroot-demo.css'
 
-// 三棵預置小樹（0-based 邊）。故意選形狀不同，讓「換根系數」的正負對比明顯。
-const TREES: { key: string; label: string; n: number; edges: Edge[] }[] = [
-  {
-    key: 'chain',
-    label: '链 (6 点)',
-    n: 6,
-    edges: [
-      { u: 0, v: 1 },
-      { u: 1, v: 2 },
-      { u: 2, v: 3 },
-      { u: 3, v: 4 },
-      { u: 4, v: 5 },
-    ],
-  },
-  {
-    key: 'star',
-    label: '星形 (6 点)',
-    n: 6,
-    edges: [
-      { u: 0, v: 1 },
-      { u: 0, v: 2 },
-      { u: 0, v: 3 },
-      { u: 0, v: 4 },
-      { u: 0, v: 5 },
-    ],
-  },
-  {
-    key: 'bushy',
-    label: '分叉树 (7 点)',
-    n: 7,
-    edges: [
-      { u: 0, v: 1 },
-      { u: 0, v: 2 },
-      { u: 1, v: 3 },
-      { u: 1, v: 4 },
-      { u: 2, v: 5 },
-      { u: 2, v: 6 },
-    ],
-  },
+// 故意選形狀不同的小樹，讓「換根係數」的正負對比明顯。
+const SHAPES: TreeShape[] = [
+  { id: 'bushy', label: '分叉树', parents: [-1, 0, 0, 1, 1, 2, 2] },
+  { id: 'chain', label: '一条链', parents: [-1, 0, 1, 2, 3, 4] },
+  { id: 'star', label: '星形', parents: [-1, 0, 0, 0, 0, 0] },
+  { id: 'broom', label: '扫帚', parents: [-1, 0, 1, 2, 2, 2] },
 ]
+
+const RESTORE = [{ name: SHAPES[0].label, value: SHAPES[0].id }]
 
 const loadTree = () => import('../../stage/scenes/tree.ts')
 
 export default function RerootTwoPassDemo() {
-  const [treeKey, setTreeKey] = useState('bushy')
-  const spec = TREES.find((t) => t.key === treeKey) ?? TREES[2]
+  const [shapeId, setShapeId] = useState(SHAPES[0].id)
+  const [selected, setSelected] = useState<number | null>(null)
+  const spec = useMemo(() => {
+    const { parents } = SHAPES.find((shape) => shape.id === shapeId)!
+    return { n: parents.length, edges: parents.flatMap((u, v): Edge[] => (u < 0 ? [] : [{ u, v }])) }
+  }, [shapeId])
+  const choose = (id: string) => {
+    setSelected(null)
+    setShapeId(id)
+  }
 
   const { nodes, maxDepth, res, frames, brute, stages, levels } = useMemo(() => {
     const tree = buildTree(spec.n, spec.edges, 0)
@@ -71,14 +54,16 @@ export default function RerootTwoPassDemo() {
   }, [spec])
 
   const player = useStepPlayer(frames.length)
+  useRestart(player, spec)
   const step = Math.min(player.index, frames.length - 1)
   const f = frames[step]
   const stage = stages[step]
   const stepMs = (640 / player.speed) * STEP_SHARE
-  const sceneProps = useMemo(() => ({ tree: stage, levels, step, stepMs }), [stage, levels, step, stepMs])
+  const sceneProps = useMemo(() => ({ tree: stage, levels, selected, step, stepMs }), [stage, levels, selected, step, stepMs])
 
   // 點節點：跳到它在目前這一遍被結算的那一步。
   const jumpTo = (id: number) => {
+    setSelected(id)
     const pass = f.phase === 'pass2' || f.phase === 'done' ? 'pass2' : 'pass1'
     const target = frames.findIndex((frame) => frame.phase === pass && frame.active === id)
     if (target < 0) return
@@ -147,27 +132,34 @@ export default function RerootTwoPassDemo() {
     return f.distKnown[id] ? `f${res.dist[id]}` : null
   }
 
-  const phasePill =
-    f.phase === 'pass1' || f.phase === 'pass1done' ? (
-      <span className="rr__phase p1">第一遍 · 求 sz[]</span>
-    ) : f.phase === 'pass2' ? (
-      <span className="rr__phase p2">第二遍 · 换根</span>
-    ) : f.phase === 'done' ? (
-      <span className="rr__phase p2">完成 · O(n)</span>
-    ) : (
-      <span className="rr__phase">准备</span>
-    )
-
   // 對照讀數：暴力 BFS 的訪問次數 vs 換根的一遍規模
   const n = spec.n
 
   return (
-    <div>
-      <div className="rr__phase-row">{phasePill}</div>
+    <DemoConsole
+      label="换根 DP 推演"
+      value={shapeId}
+      onChange={choose}
+      examples={RESTORE}
+      panel={(
+        <>
+          <ShapeField shapes={SHAPES} value={shapeId} onChange={(shape) => choose(shape.id)} />
+          <Field label="这棵树要走多少步">
+            <dl className="rr__cost">
+              <dt>每点各跑一遍 BFS，<M>{'O(n^2)'}</M></dt>
+              <dd>{brute.ops}</dd>
+              <dt>换根两遍 DFS，<M>{'O(n)'}</M></dt>
+              <dd>{2 * n}</dd>
+            </dl>
+          </Field>
+        </>
+      )}
+    >
       <StageFigure
         load={loadTree}
         props={sceneProps}
         onPick={jumpTo}
+        legend={<StageLegend current="正在处理" source="值从这里来" chosen="换根经过" settled="已求出" />}
         height={Math.min(560, 170 + levels * 100)}
         flat={(
           <div className="rr__stage">
@@ -196,56 +188,9 @@ export default function RerootTwoPassDemo() {
       <InstrumentRail
         player={player}
         label="换根 DP 两遍扫描逐帧播放"
-        secondary={<VizStateKey />}
       />
 
       <SafeCaption html={f.caption} className="rr__caption" />
-
-      <div className="rr__toolbar">
-        <span className="rr__toolbar-label">选一棵树</span>
-        <div className="rr__tree-picker" role="group" aria-label="选择树形">
-          {TREES.map((t) => (
-            <button type="button"
-              key={t.key}
-              className={`rr__tree-pill${t.key === treeKey ? ' on' : ''}`}
-              onClick={() => {
-                player.reset()
-                setTreeKey(t.key)
-              }}
-              aria-pressed={t.key === treeKey}
-            >
-              {t.label}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      <div className="rr__cmp">
-        <div className="rr__cmp-card brute">
-          <div className="k">暴力 · 每点各跑一遍 BFS</div>
-          <div className="v">
-            O(n²) · 共访问 {brute.ops} 次
-          </div>
-        </div>
-        <div className="rr__cmp-card reroot">
-          <div className="k">换根 · 两遍 DFS 合计</div>
-          <div className="v">O(n) · 约 {2 * n} 步</div>
-        </div>
-      </div>
-      <div className="rr__dist-legend">
-        <span>
-          <span className="sw" style={{ background: 'var(--viz-source)' }} />第一遍点亮 = sz[] 已求
-        </span>
-        <span>
-          <span className="sw" style={{ background: 'var(--viz-chosen)' }} />第二遍点亮 = 该点距离和已求
-        </span>
-        <span>
-          <span className="sw" style={{ background: 'var(--accent-1)' }} />当前处理 / 当前根
-        </span>
-      </div>
-      <p style={{ marginTop: 'var(--sp-3)', fontSize: 13, color: 'var(--text-3)' }}>
-        暴力的 <M>{'O(n^2)'}</M> 是「每个点都从头 BFS 一遍」；换根只走两遍 DFS 就把全部 <M>{'n'}</M> 个点的答案填满。
-      </p>
-    </div>
+    </DemoConsole>
   )
 }

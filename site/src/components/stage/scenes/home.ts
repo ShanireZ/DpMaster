@@ -3,15 +3,13 @@ import {
   CanvasTexture,
   CatmullRomCurve3,
   Color,
+  CylinderGeometry,
   Fog,
   InstancedMesh,
-  LineBasicMaterial,
-  LineSegments,
   BufferGeometry,
   Matrix4,
   Mesh,
   MeshBasicMaterial,
-  MeshLambertMaterial,
   NormalBlending,
   PerspectiveCamera,
   PlaneGeometry,
@@ -28,6 +26,7 @@ import { bestInto, bestPathFrom, bestPathTo, homeGraph } from '../heroModels.ts'
 import type { HeroProps } from '../stageTypes.ts'
 import { approach, clamp, disposeTree, easeInOut, facet, lightRig, loft, paper, Rod } from '../kit.ts'
 import type { SceneFactory, StageTheme } from '../kit.ts'
+import { crystalGeometry } from './gems.ts'
 
 const TUBE_SEGMENTS = 160
 
@@ -38,32 +37,45 @@ const createHomeScene: SceneFactory<HeroProps> = (context) => {
   const scene = new Scene()
   const camera = new PerspectiveCamera(30, 1, 1, 90)
   const rig = lightRig(scene, 13, 2048)
+  // 地形幾乎不動，影子只在格子升降時重算。
+  rig.key.shadow.autoUpdate = false
   const ray = new Raycaster()
-  let theme: StageTheme
+  let theme!: StageTheme
 
   // 地形由近到遠微微起伏；高度只影響外觀，不影響路徑。
   const height = (x: number, z: number) => Math.sin(x * 0.42 + 0.6) * 0.42 + Math.cos(z * 0.55 - x * 0.2) * 0.36
   const spots = graph.nodes.map((node) => new Vector3(node.x, height(node.x, node.z), node.z))
 
   const tiles = new InstancedMesh(
-    facet(loft([[-0.16, 1, 1], [0.06, 1, 1], [0.16, 0.88, 0.88]], 8, Math.PI / 8), 4, 0, 0.12),
-    new MeshLambertMaterial({ vertexColors: true, flatShading: true }),
+    facet(loft([[-0.42, 0.7, 0.7], [-0.3, 0.98, 0.98], [-0.06, 1, 1], [0, 0.94, 0.94], [0, 0.86, 0.86], [0.12, 0.84, 0.84], [0.17, 0.77, 0.77]], 8, Math.PI / 8), 4, 0, 0.2),
+    paper('stone'),
     graph.nodes.length,
   )
-  tiles.castShadow = true
-  tiles.receiveShadow = true
+  // 每一格是一座石礎：銅箍一圈，中央鑲一顆晶體；光到了，晶體才立起來。
+  const hoops = new InstancedMesh(
+    facet(loft([[-0.02, 0.88, 0.88], [0.0, 0.97, 0.97], [0.05, 0.97, 0.97], [0.07, 0.9, 0.9], [0.05, 0.85, 0.85]], 8, Math.PI / 8), 3, 0, 0.06),
+    paper('brass'),
+    graph.nodes.length,
+  )
+  const seats = new InstancedMesh(
+    facet(loft([[0.15, 0.4, 0.4], [0.2, 0.42, 0.42], [0.23, 0.36, 0.36], [0.18, 0.3, 0.3]], 8, Math.PI / 8), 2, 0, 0.06),
+    hoops.material,
+    graph.nodes.length,
+  )
+  const gems = new InstancedMesh(crystalGeometry(0.34, 5, 1.2), paper('crystal'), graph.nodes.length)
+  for (const mesh of [tiles, hoops, seats, gems]) {
+    mesh.castShadow = true
+    mesh.receiveShadow = true
+    mesh.frustumCulled = false
+  }
   const lifts = graph.nodes.map(() => 0)
   /** 標題後方的格子退到底色裡：0 不變、1 最淡。 */
   const veils = graph.nodes.map(() => 0)
   const glows = graph.nodes.map(() => 0)
 
-  const threads = new LineSegments(
-    new BufferGeometry().setFromPoints(graph.edges.flatMap((edge) => {
-      const curve = [spots[edge.from], spots[edge.to]]
-      return curve.map((point) => point.clone().setY(point.y - 0.02))
-    })),
-    new LineBasicMaterial({ transparent: true }),
-  )
+  // 格與格之間是細銅桿，埋在石礎下緣。
+  const threads = new InstancedMesh(facet(new CylinderGeometry(0.028, 0.028, 1, 5), 2, 0, 0.06), paper('brass'), graph.edges.length)
+  threads.frustumCulled = false
 
   const core = new Mesh(new BufferGeometry(), new MeshBasicMaterial())
   const halo = new Mesh(new BufferGeometry(), new MeshBasicMaterial({ transparent: true, depthWrite: false }))
@@ -78,7 +90,7 @@ const createHomeScene: SceneFactory<HeroProps> = (context) => {
   const winner = paper()
   const other = paper()
   const incoming = Array.from({ length: 8 }, () => new Rod(other, 0.045, 5))
-  scene.add(tiles, threads, core, halo, lamp, lead, beam, ...rings, ...incoming)
+  scene.add(tiles, hoops, seats, gems, threads, core, halo, lamp, lead, beam, ...rings, ...incoming)
   scene.fog = new Fog(0x000000, 25, 48)
 
   let start = graph.start
@@ -95,15 +107,27 @@ const createHomeScene: SceneFactory<HeroProps> = (context) => {
   const lean = { x: 0, y: 0, goalX: 0, goalY: 0 }
   const origin = spots[start].clone()
   const tint = new Color()
+  const bead = new Color()
   const at = new Vector3()
   const size = new Vector3()
   const up = new Vector3()
   const still = new Quaternion()
   const matrix = new Matrix4()
+  graph.edges.forEach((edge, i) => {
+    const [a, b] = [spots[edge.from], spots[edge.to]]
+    at.subVectors(b, a)
+    const length = at.length()
+    still.setFromUnitVectors(up.set(0, 1, 0), at.divideScalar(length))
+    threads.setMatrixAt(i, matrix.compose(at.copy(a).add(b).multiplyScalar(0.5).setY(at.y - 0.1), still, size.set(1, length, 1)))
+  })
+  still.identity()
+  /** 銅桿與銅件在標題後方一樣要退淡。 */
+  const fade = () => graph.edges.forEach((edge, i) => threads.setColorAt(i, tint.copy(metal).lerp(theme.canvas, Math.max(veils[edge.from], veils[edge.to]) * 1.2 + 0.18)))
+  const metal = new Color()
 
   function trace(nodes: number[]): CatmullRomCurve3 | null {
     if (nodes.length < 2) return null
-    return new CatmullRomCurve3(nodes.map((id) => spots[id].clone().setY(spots[id].y + 0.24)), false, 'catmullrom', 0.6)
+    return new CatmullRomCurve3(nodes.map((id) => spots[id].clone().setY(spots[id].y + 0.42)), false, 'catmullrom', 0.6)
   }
 
   function lay(): void {
@@ -137,6 +161,8 @@ const createHomeScene: SceneFactory<HeroProps> = (context) => {
       const away = Math.hypot((at.x - title.x) / title.w, (at.y - title.y) / title.h)
       veils[i] = clamp((1.15 - away) / 0.5) * 0.62
     })
+    if (theme) fade()
+    if (threads.instanceColor) threads.instanceColor.needsUpdate = true
   }
 
   lay()
@@ -208,6 +234,7 @@ const createHomeScene: SceneFactory<HeroProps> = (context) => {
       const reach = travel * (path.length - 1) + 0.25
       const shownAt = focus()
       const sources = shownAt === null ? [] : states[shownAt].sources
+      let stirred = false
       graph.nodes.forEach((node, i) => {
         const step = path.indexOf(i)
         const lit = step >= 0 && step <= reach ? 1 : 0
@@ -215,7 +242,7 @@ const createHomeScene: SceneFactory<HeroProps> = (context) => {
         const lift = shownAt === i ? 0.2 : source ? 0.1 : 0
         const nextLift = reduced ? lift : approach(lifts[i], lift, delta, 10)
         const nextGlow = reduced ? lit : approach(glows[i], lit, delta, 5)
-        if (nextLift !== lifts[i] || nextGlow !== glows[i]) moving = true
+        if (nextLift !== lifts[i] || nextGlow !== glows[i]) stirred = true
         lifts[i] = nextLift
         glows[i] = nextGlow
         at.copy(spots[i])
@@ -227,7 +254,22 @@ const createHomeScene: SceneFactory<HeroProps> = (context) => {
         if (shownAt === i) tint.lerp(theme.text, 0.3)
         else if (source) tint.lerp(source.chosen ? theme.gold : theme.source, 0.6)
         tiles.setColorAt(i, tint)
+        hoops.setMatrixAt(i, matrix)
+        seats.setMatrixAt(i, matrix)
+        hoops.setColorAt(i, bead.copy(metal).lerp(theme.canvas, veils[i] * 1.1))
+        seats.setColorAt(i, bead)
+        // 晶體平時嵌在座裡，只露一點；被光走過或被指到才立起。
+        const risen = Math.max(glows[i], lifts[i] * 4)
+        const full = node.size * 0.74 * (0.62 + risen * 0.62)
+        at.y += 0.16 + risen * 0.16
+        gems.setMatrixAt(i, matrix.compose(at, still, size.set(full, full, full)))
+        gems.setColorAt(i, bead.copy(theme.family[node.family]).lerp(theme.gold, glows[i] * 0.85).lerp(theme.canvas, veils[i]))
       })
+      for (const mesh of [hoops, seats, gems]) {
+        mesh.instanceMatrix.needsUpdate = true
+        if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true
+      }
+      if (stirred) rig.key.shadow.needsUpdate = moving = true
       tiles.instanceMatrix.needsUpdate = true
       if (tiles.instanceColor) tiles.instanceColor.needsUpdate = true
       incoming.forEach((rod, i) => {
@@ -235,7 +277,7 @@ const createHomeScene: SceneFactory<HeroProps> = (context) => {
         rod.visible = source !== undefined
         if (!source) return
         rod.material = source.chosen ? winner : other
-        rod.place(at.copy(spots[source.from]).setY(spots[source.from].y + 0.3), size.copy(spots[shownAt!]).setY(spots[shownAt!].y + 0.36))
+        rod.place(at.copy(spots[source.from]).setY(spots[source.from].y + 0.42), size.copy(spots[shownAt!]).setY(spots[shownAt!].y + 0.56))
       })
       return moving || context.idle()
     },
@@ -243,6 +285,7 @@ const createHomeScene: SceneFactory<HeroProps> = (context) => {
       theme = next
       rig.paint(next)
       rig.key.intensity *= next.dark ? 0.42 : 0.9
+      rig.key.shadow.needsUpdate = true
       ;(scene.fog as Fog).color.copy(next.canvas)
       const blending = next.dark ? AdditiveBlending : NormalBlending
       // 光暈是疊加上去的，芯線自己不能太亮，否則紅色先飽和、整條偏綠。
@@ -254,8 +297,9 @@ const createHomeScene: SceneFactory<HeroProps> = (context) => {
       }
       halo.material.opacity = 0.2
       beam.material.opacity = next.dark ? 0.85 : 0.6
-      threads.material.color.copy(next.text).lerp(next.canvas, 0.35)
-      threads.material.opacity = next.dark ? 0.26 : 0.34
+      metal.copy(next.gold).lerp(next.text, next.dark ? 0.22 : 0.06)
+      fade()
+      if (threads.instanceColor) threads.instanceColor.needsUpdate = true
       lamp.color.copy(next.gold)
       lead.color.copy(next.gold)
       winner.color.copy(next.gold)

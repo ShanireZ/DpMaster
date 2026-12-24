@@ -239,7 +239,7 @@ test('the table stage answers hover and click with the same data as its table', 
   const canvas = demo.locator('.stage-canvas').first()
   await expect.poll(async () => (await picture(canvas)).ink).toBeGreaterThan(2000)
   await demo.getByRole('button', { name: '俯视' }).click()
-  const next = demo.getByRole('button', { name: '下一步' })
+  const next = page.locator('.demo-console').first().getByRole('button', { name: '下一步' })
   for (let i = 0; i < 12; i++) await next.click()
   // 初始化那一步沒有目前格，回傳 null。
   const at = () => demo.locator('td[aria-current="step"]').evaluateAll((cells: HTMLTableCellElement[]) => cells[0]?.cellIndex ?? null)
@@ -251,11 +251,15 @@ test('the table stage answers hover and click with the same data as its table', 
   // 第 0 行是初始值，沒有寫入它的步驟；一路往下找到真正算過的那一格。
   const box = (await canvas.boundingBox())!
   const cell = await demo.locator('.stage-grid col').nth(1).evaluate((col: HTMLTableColElement) => Number.parseFloat(col.style.width))
+  // 表比畫布窄時置中。
+  const inset = await canvas.evaluate((element) => Math.max(0,
+    (element.clientWidth - Number.parseFloat(getComputedStyle(element.closest('.stage-table')!).getPropertyValue('--stage-width'))) / 2))
+  const column = box.x + inset + 46 + (now - 1.5) * cell
   const hits: { x: number; y: number }[] = []
   for (let y = 60; y < box.height - 10; y += 16) {
-    await page.mouse.move(box.x + 46 + (now - 1.5) * cell, box.y + y)
+    await page.mouse.move(column, box.y + y)
     await page.waitForTimeout(60)
-    if ((await picture(canvas)).hash !== quiet.hash) hits.push({ x: box.x + 46 + (now - 1.5) * cell, y: box.y + y })
+    if ((await picture(canvas)).hash !== quiet.hash) hits.push({ x: column, y: box.y + y })
   }
   expect(hits.length, 'hovering a written cell lights it').toBeGreaterThan(0)
   let landed: number | null = now
@@ -272,20 +276,20 @@ test('editing the numbers mid-playback restarts on the new table', async ({ page
   const problems = collectProblems(page)
   await page.setViewportSize({ width: 1440, height: 900 })
   await page.goto('/part/a/01')
-  const demo = page.locator('.kd.demo-editor').first()
+  const demo = page.locator('.demo-console').first()
   const stage = demo.locator('.dpviz--stage')
   await stage.scrollIntoViewIfNeeded()
   await expect(stage).toHaveAttribute('data-stage', 'ready', { timeout: 15_000 })
   const headers = await stage.locator('thead th').count()
-  await stage.getByRole('button', { name: /^播放/ }).click()
+  await demo.getByRole('button', { name: /^播放/ }).click()
   await page.waitForTimeout(1500)
-  if (!(await demo.getByRole('spinbutton', { name: 'm 数值' }).isVisible())) await demo.locator('.knapsack-settings > summary').click()
-  const capacity = demo.getByRole('spinbutton', { name: 'm 数值' })
+  const capacity = demo.getByRole('spinbutton', { name: '背包容量 m' })
   await capacity.fill('15')
   await capacity.press('Tab')
   await expect(stage.locator('thead th')).not.toHaveCount(headers)
   await expect(stage.locator('thead th')).toHaveCount(16)
-  await expect(stage.getByRole('button', { name: /^播放/ })).toBeVisible()
+  await expect(demo.getByRole('button', { name: /^播放/ })).toBeVisible()
+  await expect(demo.locator('.playback__count')).toHaveText(/^1\s*\//)
   await expect(stage).toHaveAttribute('data-stage', 'ready')
   expect(problems).toEqual([])
 })
@@ -329,7 +333,7 @@ test('without WebGL the old pictures, trees and tables take over', async ({ page
   await table.scrollIntoViewIfNeeded()
   await expect(table).toHaveAttribute('data-stage', 'failed', { timeout: 15_000 })
   await expect(table.locator('.stage-grid').first()).toBeVisible()
-  await table.getByRole('button', { name: '下一步' }).click()
+  await page.locator('.demo-console').first().getByRole('button', { name: '下一步' }).click()
   await expect(table.locator('td[aria-current="step"]')).toHaveCount(1)
 
   await page.goto('/part/f/select')
@@ -380,17 +384,17 @@ test('the widest table scrolls inside its frame on a phone', async ({ page }) =>
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/part/a/01')
-  const demo = page.locator('.kd.demo-editor').first()
+  const demo = page.locator('.demo-console').first()
   const stage = demo.locator('.dpviz--stage')
   await stage.scrollIntoViewIfNeeded()
   await expect(stage).toHaveAttribute('data-stage', 'ready', { timeout: 15_000 })
-  if (!(await demo.getByRole('spinbutton', { name: 'm 数值' }).isVisible())) await demo.locator('.knapsack-settings > summary').click()
-  const capacity = demo.getByRole('spinbutton', { name: 'm 数值' })
-  await capacity.fill('999')
-  await capacity.press('Tab')
-  const add = demo.getByRole('button', { name: '加物品' })
+  await demo.getByRole('button', { name: '参数' }).click()
+  const sheet = page.getByRole('dialog', { name: '参数' })
+  await sheet.getByRole('spinbutton', { name: '背包容量 m' }).fill('60')
+  const add = sheet.getByRole('button', { name: '加物品' })
   // 到達上限後按鈕會整個移除。
   while (await add.count() > 0) await add.click()
+  await sheet.getByRole('button', { name: '关闭参数' }).click()
   await expect(stage.locator('tbody tr')).toHaveCount(9)
   await expect(stage.locator('thead th')).toHaveCount(61)
   const canvas = stage.locator('.stage-canvas').first()

@@ -1,4 +1,5 @@
-import { PCFShadowMap, WebGLRenderer } from 'three'
+import { NeutralToneMapping, PCFShadowMap, WebGLRenderer } from 'three'
+import { Studio } from './craft.ts'
 import { readTheme } from './kit.ts'
 import type { SceneFactory, Spot, StageContext, StageScene } from './kit.ts'
 
@@ -39,7 +40,10 @@ interface View {
   context: CanvasRenderingContext2D
   width: number
   height: number
+  /** 螢幕的像素比；停下來時一律用它，文字才清楚。 */
   ratio: number
+  /** 動的時候解析度打幾折：1 不打折。 */
+  pace: number
   visible: boolean
   dirty: boolean
   ready: boolean
@@ -48,6 +52,8 @@ interface View {
 }
 
 const DRAG_THRESHOLD = 6
+/** 沒有顯示卡的電腦：動的時候最低降到這個像素比。 */
+const MIN_RATIO = 0.5
 const reducedQuery = () => window.matchMedia('(prefers-reduced-motion: reduce)')
 
 class Runtime {
@@ -56,9 +62,12 @@ class Runtime {
   private last = 0
   private lost = false
   private readonly renderer: WebGLRenderer
+  private readonly studio: Studio
 
   constructor(renderer: WebGLRenderer) {
     this.renderer = renderer
+    this.studio = new Studio(renderer)
+    renderer.toneMapping = NeutralToneMapping
     renderer.setPixelRatio(1)
     renderer.setClearAlpha(0)
     renderer.autoClear = true
@@ -75,6 +84,7 @@ class Runtime {
     })
     renderer.domElement.addEventListener('webglcontextrestored', () => {
       this.lost = false
+      this.studio.forget()
       this.repaint()
     })
     new MutationObserver(() => this.repaint()).observe(document.documentElement, {
@@ -87,10 +97,17 @@ class Runtime {
 
   private repaint(): void {
     for (const view of this.views) {
-      view.scene.paint(readTheme(view.options.canvas))
+      this.paint(view)
       view.dirty = true
     }
     this.request()
+  }
+
+  /** 換色，並換上同一主題的反光。 */
+  paint(view: View): void {
+    const theme = readTheme(view.options.canvas)
+    view.scene.scene.environment = this.studio.room(theme.dark)
+    view.scene.paint(theme)
   }
 
   request(): void {
@@ -108,6 +125,7 @@ class Runtime {
     for (const view of this.views) {
       if (!view.visible || view.width === 0) continue
       const moving = view.scene.tick(delta)
+      if (view.pace < 1) this.measure(view, moving ? view.pace : 1)
       if (moving || view.dirty) this.draw(view)
       if (moving) {
         again = true
@@ -118,24 +136,26 @@ class Runtime {
     if (again) this.request()
   }
 
-  /** 持續低於約 24 fps：先降解析度，再不行就停掉閒置緩動。教學步驟不受影響。 */
+  /** 持續低於約 24 fps：先降低移動中的解析度，再不行就停掉閒置緩動。停下來時恢復全解析度，教學步驟不受影響。 */
   private watchPace(view: View, gap: number): void {
-    view.slow = gap > 0.042 ? view.slow + 1 : Math.max(0, view.slow - 1)
+    view.slow = gap > 0.042 ? view.slow + Math.min(4, gap / 0.042) : Math.max(0, view.slow - 1)
     if (view.slow < 24) return
     view.slow = 0
-    if (view.ratio > 1) this.measure(view, Math.max(1, view.ratio * 0.7))
+    if (view.ratio * view.pace > MIN_RATIO) view.pace = Math.max(MIN_RATIO / view.ratio, view.pace * 0.7)
     else view.calm = true
   }
 
-  measure(view: View, ratio = view.ratio): void {
+  measure(view: View, share = 1): void {
     const { canvas } = view.options
-    view.ratio = ratio
+    const ratio = view.ratio * share
     const width = Math.round(canvas.clientWidth * ratio)
     const height = Math.round(canvas.clientHeight * ratio)
     if (width === 0 || height === 0) {
       view.width = 0
       return
     }
+    // 大小沒變就什麼都不做；靜止的場景才不會一直要求下一影格。
+    if (view.width === width && view.height === height) return
     if (canvas.width !== width) canvas.width = width
     if (canvas.height !== height) canvas.height = height
     view.width = width
@@ -204,6 +224,7 @@ export function mountStage<P>(options: StageOptions<P>): StageHandle<P> | null {
     width: 0,
     height: 0,
     ratio: pixelRatio(),
+    pace: 1,
     visible: false,
     dirty: true,
     ready: false,
@@ -211,7 +232,7 @@ export function mountStage<P>(options: StageOptions<P>): StageHandle<P> | null {
     slow: 0,
   }
   mounted = view
-  scene.paint(readTheme(options.canvas))
+  shared.paint(view)
   scene.update(options.props)
   shared.views.add(view)
 

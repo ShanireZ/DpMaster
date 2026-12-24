@@ -1,63 +1,82 @@
-import { BoxGeometry, Color, CylinderGeometry, Group, IcosahedronGeometry, LineBasicMaterial, MeshLambertMaterial, OctahedronGeometry, TorusGeometry } from 'three'
-import type { BufferGeometry, Mesh } from 'three'
-import { carve, creaseMaterial, facet, loft, paper } from '../kit.ts'
+import { BoxGeometry, Color, CylinderGeometry, Group, IcosahedronGeometry, Mesh, MeshBasicMaterial, TorusGeometry } from 'three'
+import type { BufferGeometry, Vector3 } from 'three'
+import type { Craft, Finish } from '../craft.ts'
+import { carve, facet, loft, paper } from '../kit.ts'
+import type { StageTheme } from '../kit.ts'
+import { jewelGeometry } from './gems.ts'
 
 /** 一組共用材質；紙雕零件都從這裡取色，換主題只改這幾個。 */
 export class Palette {
-  readonly crease: LineBasicMaterial = creaseMaterial()
-  private readonly papers: { material: MeshLambertMaterial; mix: (out: Color) => void }[] = []
-  paper(mix: (out: Color) => void): MeshLambertMaterial {
-    const material = paper()
+  private readonly papers: { material: Craft; mix: (out: Color) => void }[] = []
+  paper(mix: (out: Color) => void, finish?: Finish): Craft {
+    const material = paper(finish)
     this.papers.push({ material, mix })
+    // 上色之後才做的零件（例如改了尺寸重做的銅框）也要立刻有顏色。
+    if (this.theme) mix(material.color)
     return material
   }
-  repaint(): void {
+  declare theme: StageTheme
+  /** 接頭、箍與鉚釘：所有場景共用的一種黃銅。 */
+  protected readonly alloy = (out: Color): void => {
+    out.copy(this.theme.gold).lerp(this.theme.text, this.theme.dark ? 0.22 : 0.06)
+  }
+  private metal: Craft | null = null
+  brass = (): Craft => (this.metal ??= this.paper(this.alloy, 'brass'))
+  repaint(theme: StageTheme): void {
+    this.theme = theme
     for (const { material, mix } of this.papers) mix(material.color)
   }
-  carve(geometry: BufferGeometry, material: MeshLambertMaterial): Mesh {
-    return carve(geometry, material, this.crease)
+  carve(geometry: BufferGeometry, material: Craft): Mesh<BufferGeometry, Craft> {
+    return carve(geometry, material)
   }
 }
 
-/** 物品的形狀輪流取自既有插畫：方塊、八面體、圓石、角柱。 */
-export function itemGeometry(index: number, size: number): BufferGeometry {
+/** 物品的形狀輪流取自既有插畫：木箱、切割寶石、圓石、角柱；各有自己的銅件。 */
+export function itemPiece(palette: Palette, index: number, size: number, tone: (finish: Finish) => Craft, brass: Craft): Group {
+  const piece = new Group()
+  const band = (y: number, half: number) => {
+    const mesh = palette.carve(facet(loft([[y - 0.03, half, half], [y + 0.03, half, half]], index % 4 === 0 ? 4 : 6, index % 4 === 0 ? Math.PI / 4 : 0), 2, 0, 0.08), brass)
+    piece.add(mesh)
+  }
   switch (index % 4) {
-    case 0: return facet(new BoxGeometry(size * 1.5, size * 1.5, size * 1.5), index + 1)
-    case 1: return facet(new OctahedronGeometry(size * 1.12), index + 1)
-    case 2: return facet(new IcosahedronGeometry(size, 1), index + 1)
-    default: return facet(new CylinderGeometry(size * 0.85, size, size * 1.6, 6), index + 1)
+    case 0:
+      piece.add(palette.carve(facet(new BoxGeometry(size * 1.5, size * 1.5, size * 1.5), index + 1, 0, 0.24), tone('bark')))
+      for (const y of [-0.6, 0.6]) band(y * size, size * 1.12)
+      break
+    case 1:
+      piece.add(palette.carve(jewelGeometry(size * 1.05, index + 1, 1.15), tone('crystal')))
+      break
+    case 2:
+      piece.add(palette.carve(facet(new IcosahedronGeometry(size, 1).scale(1, 0.9, 1), index + 1, size * 0.16, 0.34), tone('stone')))
+      break
+    default:
+      piece.add(palette.carve(facet(new CylinderGeometry(size * 0.85, size * 0.95, size * 1.6, 6), index + 1, 0, 0.26), tone('stone')))
+      for (const y of [-0.62, 0.62]) band(y * size, size * 1)
   }
+  return piece
 }
 
-/** 摺紙背包：開口朝上，前袋、扣帶與提把都是獨立紙片。 */
-export function backpack(palette: Palette, body: MeshLambertMaterial, trim: MeshLambertMaterial, inside: MeshLambertMaterial): Group {
-  const bag = new Group()
-  const shell = palette.carve(
-    facet(loft([[0, 0.78, 0.58], [0.22, 0.98, 0.72], [0.95, 1.02, 0.74], [1.62, 0.88, 0.62], [1.86, 0.82, 0.56]], 8, Math.PI / 8), 5, 0.05),
-    body,
-  )
-  const mouth = palette.carve(facet(loft([[1.74, 0.68, 0.44], [1.875, 0.7, 0.46]], 8, Math.PI / 8), 6), inside)
-  const pocket = palette.carve(facet(loft([[0, 0.5, 0.2], [0.12, 0.56, 0.26], [0.56, 0.54, 0.25], [0.68, 0.48, 0.2]], 6), 7, 0.03), body)
-  pocket.position.set(0, 0.26, 0.6)
-  bag.add(shell, mouth, pocket)
-  for (const side of [-1, 1]) {
-    const strap = palette.carve(facet(new BoxGeometry(0.11, 0.62, 0.07), 8), trim)
-    strap.position.set(side * 0.24, 0.72, 0.87)
-    const loop = palette.carve(facet(new TorusGeometry(0.4, 0.075, 5, 8, Math.PI), 9), trim)
-    loop.rotation.set(0, Math.PI / 2, side > 0 ? -Math.PI / 2 : Math.PI / 2)
-    loop.rotation.order = 'ZYX'
-    loop.position.set(side * 0.98, 0.9, -0.12)
-    bag.add(strap, loop)
-  }
-  const handle = palette.carve(facet(new TorusGeometry(0.27, 0.06, 5, 8, Math.PI), 10), trim)
-  handle.position.set(0, 1.84, -0.52)
-  bag.add(handle)
-  return bag
-}
+/** 圓牌：朝向鏡頭的厚片，正面平整留給文字；銅框另外一件，兩者一起移動。 */
+export const medalGeometry = (radius: number, thick: number, sides = 12): BufferGeometry =>
+  facet(loft([[-thick / 2, radius * 0.9, radius * 0.9], [thick * 0.2, radius * 0.94, radius * 0.94], [thick / 2, radius * 0.84, radius * 0.84]], sides, Math.PI / sides).rotateX(Math.PI / 2), 5, 0, 0.05)
 
-export function tray(palette: Palette, material: MeshLambertMaterial, halfWidth: number, halfDepth: number): Mesh {
-  return palette.carve(
-    facet(loft([[0, halfWidth * 0.94, halfDepth * 0.9], [0.13, halfWidth, halfDepth], [0.2, halfWidth * 0.97, halfDepth * 0.94]], 8, Math.PI / 8), 21),
-    material,
-  )
+export const medalRim = (radius: number, thick: number, sides = 12): BufferGeometry =>
+  facet(loft([
+    [-thick * 0.6, radius * 0.86, radius * 0.86], [-thick * 0.6, radius, radius], [thick * 0.36, radius * 1.04, radius * 1.04],
+    [thick * 0.52, radius, radius], [thick * 0.46, radius * 0.9, radius * 0.9], [-thick * 0.1, radius * 0.88, radius * 0.88],
+  ], sides, Math.PI / sides).rotateX(Math.PI / 2), 3, 0, 0.08)
+
+/** 參數台選中某一件時套在它身上的圈。 */
+export class Halo extends Mesh<TorusGeometry, MeshBasicMaterial> {
+  constructor(radius: number, flat: boolean) {
+    super(new TorusGeometry(radius, 0.04, 6, 40), new MeshBasicMaterial({ toneMapped: false }))
+    if (flat) this.rotation.x = -Math.PI / 2
+    this.visible = false
+  }
+
+  /** 換了位置才需要再畫一影格。 */
+  ring(at: Vector3 | null): void {
+    this.visible = at !== null
+    if (at) this.position.copy(at)
+  }
 }

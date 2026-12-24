@@ -253,11 +253,7 @@ export default function BitBoard() {
 
       <section className="lesson">
         <h2 className="section-title">逐行放王，再数尽所有方案</h2>
-        <div className="demo">
-          <div className="demo__body">
-            <BoardDemo />
-          </div>
-        </div>
+        <BoardDemo />
       </section>
 
       <section className="lesson">

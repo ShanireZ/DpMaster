@@ -235,13 +235,11 @@ test('C–G representative lesson demos perform a real state change', async ({ p
   test.setTimeout(60_000)
 
   await page.goto('/part/c/stone')
-  const stoneValue = page
-    .locator('.demo-control__item')
-    .first()
-    .locator('.stepper__val')
-  await expect(stoneValue).toHaveText('7')
-  await page.getByRole('button', { name: '石子数 a 加' }).first().click()
-  await expect(stoneValue).toHaveText('8')
+  const stones = page.locator('.demo-console').first()
+  await stones.getByRole('spinbutton', { name: '堆 0 石子数 a' }).fill('8')
+  for (let step = 0; step < 7; step += 1) await stones.getByRole('button', { name: '下一步' }).click()
+  // 8、6、5、4：(8+6) + (5+4) + 23 = 46。
+  await expect(stones.locator('.stage-grid tbody tr').first().locator('td').last()).toHaveText('46')
 
   await page.goto('/part/d/matpow')
   await expect(page.locator('.mpw__result-line')).toContainText('F(6)')

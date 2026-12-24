@@ -1,6 +1,7 @@
 import { Color, Mesh, MeshBasicMaterial, OctahedronGeometry, TubeGeometry, Vector3 } from 'three'
-import type { BufferGeometry, Curve, Group, MeshLambertMaterial, Object3D } from 'three'
-import { facet, loft } from '../kit.ts'
+import type { BufferGeometry, Curve, Group, Object3D } from 'three'
+import type { Craft, Finish } from '../craft.ts'
+import { facet } from '../kit.ts'
 import type { SceneFactory, StageTheme } from '../kit.ts'
 import { Palette } from './pieces.ts'
 import { sculptureScene } from './sculpture.ts'
@@ -14,41 +15,44 @@ export interface Hero {
   group: Group
   seconds: number
   size: { width: number; height: number; y: number }
-  pose(u: number, theme: StageTheme): void
+  /** drift 是閒置時的秒數，只用來做風與微光，不影響教學內容。 */
+  pose(u: number, theme: StageTheme, drift: number): void
   /** 每個節點由哪些零件組成；順序就是 heroNodes 的編號。 */
   parts: Object3D[][]
 }
 
 /** 主視覺用的三階紙色，全部由家族色推得。 */
 export class HeroPalette extends Palette {
-  theme!: StageTheme
   private readonly cream = new Color()
   private readonly mix = (weight: number) => (out: Color) => {
     out.copy(this.theme.accent).lerp(this.cream, weight)
   }
-  pale = (): MeshLambertMaterial => this.paper(this.mix(0.62))
-  soft = (): MeshLambertMaterial => this.paper(this.mix(0.3))
-  bold = (): MeshLambertMaterial => this.paper(this.mix(0))
-  deep = (): MeshLambertMaterial => this.paper((out) => out.copy(this.theme.accentDeep).lerp(this.theme.canvas, this.theme.dark ? 0.18 : 0))
-  shade = (): MeshLambertMaterial => this.paper((out) => out.copy(this.theme.accentDeep).lerp(this.theme.dark ? this.theme.canvas : this.theme.text, this.theme.dark ? 0.62 : 0.4))
+  pale = (finish?: Finish): Craft => this.paper(this.mix(0.62), finish)
+  soft = (finish?: Finish): Craft => this.paper(this.mix(0.3), finish)
+  bold = (finish?: Finish): Craft => this.paper(this.mix(0), finish)
+  deep = (finish?: Finish): Craft => this.paper((out) => out.copy(this.theme.accentDeep).lerp(this.theme.canvas, this.theme.dark ? 0.18 : 0), finish)
+  shade = (finish?: Finish): Craft => this.paper((out) => out.copy(this.theme.accentDeep).lerp(this.theme.dark ? this.theme.canvas : this.theme.text, this.theme.dark ? 0.62 : 0.4), finish)
+  /** 裝著數值的晶體：比紙色飽和，亮起時像有光在裡面。 */
+  crystal = (): Craft => this.paper((out) => out.copy(this.theme.accent).lerp(this.theme.dark ? this.theme.text : this.theme.canvas, 0.16), 'crystal')
+  /** 主視覺的銅件各自發光，所以每次都給新的一份。 */
+  override brass = (): Craft => this.paper(this.alloy, 'brass')
   apply(theme: StageTheme): void {
-    this.theme = theme
     this.cream.copy(theme.dark ? theme.text : theme.canvas)
-    this.repaint()
+    this.repaint(theme)
   }
 }
 
 /** 自發光：只表示「這一刻有值經過」，不改零件本身的紙色。 */
 export function glow(mesh: Mesh, color: Color, amount: number): void {
-  const material = mesh.material as MeshLambertMaterial
+  const material = mesh.material as Craft
   material.emissive.copy(color)
   material.emissiveIntensity = amount
 }
 
 /** 沿曲線的刻面桿，可從起點長到終點。 */
-export class Stem extends Mesh<BufferGeometry, MeshLambertMaterial> {
+export class Stem extends Mesh<BufferGeometry, Craft> {
   private readonly vertices: number
-  constructor(curve: Curve<Vector3>, radius: number, material: MeshLambertMaterial, segments = 12, sides = 6, seed = 3) {
+  constructor(curve: Curve<Vector3>, radius: number, material: Craft, segments = 12, sides = 6, seed = 3) {
     super(facet(new TubeGeometry(curve, segments, radius, sides), seed, radius * 0.22, 0.24), material)
     this.vertices = this.geometry.getAttribute('position').count
     this.castShadow = true
@@ -70,6 +74,7 @@ export function hero(nodes: () => StageNode[], build: (palette: HeroPalette) => 
     let u = context.reduced() ? 1 : 0
     let hold = 0.35
     let replays = 0
+    let drift = 0
     return sculptureScene<HeroProps>(context, {
       group: piece.group,
       frame: () => piece.size,
@@ -83,19 +88,20 @@ export function hero(nodes: () => StageNode[], build: (palette: HeroPalette) => 
         u = 0
         hold = 0.15
       },
-      pose(delta) {
+      pose(delta, seconds) {
+        drift = seconds
         const running = u < 1
         // 先靜一拍再開始，淡入時才看得到起點。
         if (running && hold > 0 && delta < 1) hold -= delta
         else u = Math.min(1, u + delta / piece.seconds)
         light.release()
-        piece.pose(u, palette.theme)
+        piece.pose(u, palette.theme, drift)
         return light.light(palette.theme, delta) || running
       },
       paint(theme) {
         light.release()
         palette.apply(theme)
-        piece.pose(u, theme)
+        piece.pose(u, theme, drift)
         light.light(theme, 0)
       },
       pick: (x, y, camera, size) => light.pick(x, y, camera, size),
@@ -107,14 +113,10 @@ export function hero(nodes: () => StageNode[], build: (palette: HeroPalette) => 
   }
 }
 
-/** 上下收尖的寶石，既有插畫裡「狀態」的共同造型。 */
-export const gemGeometry = (radius: number, seed: number, stretch = 1.35): BufferGeometry =>
-  facet(loft([[-radius * stretch, 0.001, 0.001], [0, radius, radius], [radius * stretch, 0.001, 0.001]], 6, Math.PI / 6), seed, 0, 0.26)
-
 /** 一顆沿路徑移動的光。 */
 export class Spark extends Mesh<BufferGeometry, MeshBasicMaterial> {
   constructor(radius = 0.09) {
-    super(new OctahedronGeometry(radius), new MeshBasicMaterial())
+    super(new OctahedronGeometry(radius), new MeshBasicMaterial({ toneMapped: false }))
     this.visible = false
   }
   /** t 在 0..1 之間才看得見。 */

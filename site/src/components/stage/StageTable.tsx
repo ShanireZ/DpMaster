@@ -1,16 +1,20 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
-import type { CSSProperties } from 'react'
+import { useMemo, useRef, useState } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
 import { Table2, View } from 'lucide-react'
 import { MB } from '../ui/Math'
 import { SafeCaption } from '../dp-engine/SafeCaption'
 import { useStepPlayer } from '../dp-engine/playback/useStepPlayer'
+import { useRestart } from '../dp-engine/playback/useRestart.ts'
+import type { StepPlayer } from '../dp-engine/playback/types.ts'
 import type { VizModel } from '../dp-engine/types'
-import { DemoTableViewport, InstrumentRail, VizStateKey } from '../demos/shared'
+import { DemoTableViewport, InstrumentRail } from '../demos/shared'
 import { StageCanvas } from './StageCanvas.tsx'
+import { StageLegend } from './StageLegend.tsx'
 import { StageProps } from './StageProps.tsx'
 import { describeTable, writerIndex } from './tableModel.ts'
 import { HEAD_COL, HEAD_ROW, stageHeight, stageWidth } from './tableLayout.ts'
 import { STEP_SHARE, type StageStatus, type TableStage } from './stageTypes.ts'
+import '../dp-engine/dp-viz.css'
 
 const loadTable = () => import('./scenes/table.ts')
 
@@ -68,10 +72,18 @@ function DataTable({ model, stage, cell }: { model: VizModel; stage: TableStage;
   )
 }
 
-/** DP 表的立體舞台：畫面在上，播放緊接其下，再來才是公式與講解。 */
-export function StageTable({ model }: { model: VizModel }) {
-  const player = useStepPlayer(model.frames.length)
-  const { pause, reset, setIndex } = player
+interface Pieces {
+  /** 參數台選中的零件；點情境道具會選中對應的那一件。 */
+  selected?: number | null
+  onSelect?: (id: number) => void
+}
+
+/** 一張立體表與它旁邊的情境道具；播到哪一步由外面的播放器決定。 */
+function StageTableView({ model, player, title, selected = null, onSelect }: Pieces & {
+  model: VizModel
+  player: StepPlayer
+  title?: ReactNode
+}) {
   const [status, setStatus] = useState<StageStatus>('pending')
   const [tableOpen, setTableOpen] = useState(false)
   const [flat, setFlat] = useState(false)
@@ -88,31 +100,18 @@ export function StageTable({ model }: { model: VizModel }) {
     [model, index, cell, stepMs, flat],
   )
 
-  // 改了題目數值：停下並回到第一步，舞台原地換成新表。
-  const seen = useRef(model)
-  useEffect(() => {
-    if (seen.current === model) return
-    seen.current = model
-    queueMicrotask(reset)
-  }, [model, reset])
-
   const jumpTo = (id: number) => {
     const target = writerIndex(model, index, { r: Math.floor(id / model.cols), c: id % model.cols })
     if (target < 0) return
-    pause()
-    setIndex(target)
+    player.pause()
+    player.setIndex(target)
   }
 
   const showsTable = tableOpen || status !== 'ready'
   return (
     <div className="dpviz dpviz--stage" data-stage={status} data-table={tableOpen ? 'open' : 'closed'}>
       <div className="stage-bar">
-        <div className="stage-bar__legend">
-          <span><i data-role="current" /> 当前计算</span>
-          <span><i data-role="source" /> 依赖来源</span>
-          <span><i data-role="chosen" /> 被选转移</span>
-          <span><i /> 已确定</span>
-        </div>
+        {title ? <h3 className="stage-bar__title">{title}</h3> : <StageLegend />}
         {status === 'ready' && !tableOpen && (
           <button type="button" aria-pressed={flat} onClick={() => setFlat((value) => !value)}>
             <View size={16} aria-hidden="true" /> 俯视
@@ -153,18 +152,56 @@ export function StageTable({ model }: { model: VizModel }) {
             </div>
           </div>
         </DemoTableViewport>
-        {frame.prop && <StageProps prop={frame.prop} step={index} stepMs={stepMs} />}
+        {frame.prop && <StageProps prop={frame.prop} step={index} stepMs={stepMs} selected={selected} onSelect={onSelect} />}
       </div>
+    </div>
+  )
+}
 
-      <InstrumentRail player={player} label="DP 表格逐帧播放" secondary={<VizStateKey />} />
+function StageNotes({ model, index }: { model: VizModel; index: number }) {
+  const frame = model.frames[Math.min(index, model.frames.length - 1)]
+  return (
+    <div className="dpviz__panel">
+      {frame.formula && (
+        <div className="dpviz__formula">
+          <MB>{frame.formula}</MB>
+        </div>
+      )}
+      {frame.caption && <SafeCaption html={frame.caption} className="dpviz__caption" />}
+    </div>
+  )
+}
 
-      <div className="dpviz__panel">
-        {frame.formula && (
-          <div className="dpviz__formula">
-            <MB>{frame.formula}</MB>
-          </div>
-        )}
-        {frame.caption && <SafeCaption html={frame.caption} className="dpviz__caption" />}
+/** DP 表的立體舞台：畫面在上，播放緊接其下，再來才是公式與講解。 */
+export function StageTable({ model, ...pieces }: Pieces & { model: VizModel }) {
+  const player = useStepPlayer(model.frames.length)
+  useRestart(player, model)
+  return (
+    <div className="stage-run">
+      <StageTableView model={model} player={player} {...pieces} />
+      <InstrumentRail player={player} label="DP 表格逐帧播放" />
+      <StageNotes model={model} index={player.index} />
+    </div>
+  )
+}
+
+export interface StageSide {
+  title: ReactNode
+  model: VizModel
+}
+
+/** 同一份輸入的兩種算法：同一條播放軌，兩張表走在同一步上。 */
+export function StagePair({ sides, ...pieces }: Pieces & { sides: readonly [StageSide, StageSide] }) {
+  const player = useStepPlayer(Math.max(...sides.map(({ model }) => model.frames.length)))
+  useRestart(player, sides[0].model)
+  return (
+    <div className="stage-run">
+      {sides.map(({ title, model }, i) => (
+        <StageTableView key={i} title={title} model={model} player={player} {...pieces} />
+      ))}
+      <InstrumentRail player={player} label="DP 表格逐帧播放" />
+      <div className="stage-run__notes">
+        {sides.map(({ model }, i) => <StageNotes key={i} model={model} index={player.index} />)}
       </div>
     </div>
   )

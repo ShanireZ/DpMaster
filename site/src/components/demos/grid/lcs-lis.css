@@ -2,42 +2,6 @@
    工具條沿用 lp__ 視覺基調，獨立前綴 ll__，配色只用設計權杖。
    ★不做 opacity:0 起步動畫——內容預設可見。 */
 
-.ll__toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--sp-3) var(--sp-5);
-  margin-bottom: var(--sp-5);
-  padding: var(--sp-4);
-  border-radius: var(--r-2);
-  background: var(--surface-2);
-  border: 1px solid var(--border);
-}
-.ll__modes {
-  display: flex;
-  gap: 6px;
-  flex-wrap: wrap;
-}
-.ll__mode {
-  padding: 7px 13px;
-  border-radius: var(--r-2);
-  font-size: 13px;
-  font-weight: 600;
-  border: 1px solid var(--border);
-  color: var(--text-2);
-  background: var(--surface-2);
-  transition: color var(--t-fast, 0.18s), border-color var(--t-fast, 0.18s);
-}
-.ll__mode:hover {
-  color: var(--text-1);
-  border-color: var(--accent-2);
-}
-.ll__mode.on {
-  color: var(--text-on-accent);
-  background: var(--grad-accent);
-  border-color: transparent;
-}
-
 /* ---------- 段落容器 ---------- */
 .ll__block {
   padding: var(--sp-5) var(--sp-4);

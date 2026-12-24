@@ -283,11 +283,7 @@ export default function LCS() {
 
       <section className="lesson">
         <h2 className="section-title">看它一格一格长出来，再回溯出答案</h2>
-        <div className="demo">
-          <div className="demo__body">
-            <LCSDemo />
-          </div>
-        </div>
+        <LCSDemo />
       </section>
 
       <section className="lesson">
@@ -342,11 +338,7 @@ export default function LCS() {
           <MousePointerClick size={18} />
           下面的转化器把这套映射<strong>逐步演示</strong>：逐个把 B 的值换成它在 A 里的位置，映完再点亮位置序列里的一条 LIS——它的长度就是 LCS。换第二个预设（A 乱序）看一般映射。
         </div>
-        <div className="demo">
-          <div className="demo__body">
-            <LCSToLISDemo />
-          </div>
-        </div>
+        <LCSToLISDemo />
         <InfoBox kind="warn" title="边界 · 只对「排列 / 无重复」直接成立">
           「LCS→LIS」的降维<strong>前提</strong>是「一串里每个值唯一」（映射才是单值函数）。若值<strong>有界重复</strong>（如每种恰好出现 <M>{'k'}</M> 次），需把一个值<strong>展开成它的多个位置、且按位置降序铺开</strong>再求 LIS——见例题 <strong>P4303</strong>。若是<strong>普通带重复的两串</strong>，则老老实实用 <M>{'O(|A|\\cdot|B|)'}</M> 的二维 DP，别硬套。另有一类叫 <strong>LCIS（最长公共上升子序列）</strong>，要求公共子序列同时<strong>严格上升</strong>——它是「LCS 的匹配 + LIS 的上升」两个约束的复合，需设<strong>二维状态</strong> <M>{'f[i][j]'}</M>「用到 <M>{'a_i'}</M>、且以 <M>{'b_j'}</M> 结尾」并配合前缀最优优化到 <M>{'O(nm)'}</M>；洛谷原生 P/B 题库暂无纯 LCIS 模板，此处只作为概念点点到，不强凑题号。
         </InfoBox>

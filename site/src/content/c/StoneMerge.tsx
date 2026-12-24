@@ -169,11 +169,7 @@ export default function StoneMerge() {
 
       <section className="lesson">
         <h2 className="section-title">看三角表一层一层长出来 · 枚举分割点、区间和相加</h2>
-        <div className="demo">
-          <div className="demo__body">
-            <StoneMergeDemo />
-          </div>
-        </div>
+        <StoneMergeDemo />
       </section>
 
       <section className="lesson">
@@ -228,11 +224,7 @@ export default function StoneMerge() {
             两问共用同一套三层循环，用两张表 <M>{'f'}</M>（最小）、<M>{'g'}</M>（最大）并行填即可。下面把二者<strong>并排跑给你看</strong>：左边求最小、右边求最大。默认还是 <M>{'a=[7,6,5,4]'}</M>——最小 <M>{'44'}</M>、最大 <M>{'53'}</M>。改改石子数，看两个答案与各自选中的分割点如何分道扬镳。
           </p>
         </div>
-        <div className="demo">
-          <div className="demo__body">
-            <StoneMinMaxDemo />
-          </div>
-        </div>
+        <StoneMinMaxDemo />
         <InfoBox kind="warn" title="别忘了：这排石子其实是环">
           P1880 原题里，石子摆成一个<strong>环</strong>——第 <M>{'n'}</M> 堆与第 <M>{'1'}</M> 堆也相邻。本页先把它当作<strong>链</strong>讲透区间 DP 的内核；处理「环」的通法（<strong>断环为链</strong>：复制一倍接成 <M>{'2n'}</M> 长，枚举所有长度为 <M>{'n'}</M> 的窗口）留到 <Link to="/part/c/ring" style={{ color: 'var(--accent-2)' }}>环形区间 DP</Link> 一节专门拆解。链形基底是环形的地基。
         </InfoBox>

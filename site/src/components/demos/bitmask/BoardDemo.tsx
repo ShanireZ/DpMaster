@@ -1,12 +1,15 @@
 import { useMemo, useState } from 'react'
-import { Minus, Plus, Sigma } from 'lucide-react'
+import { Sigma } from 'lucide-react'
 import { SafeCaption } from '../../dp-engine/SafeCaption'
 import { useStepPlayer } from '../../dp-engine/playback/useStepPlayer'
 import { StageFigure } from '../../stage/StageFigure.tsx'
-import { InstrumentRail, VizStateKey } from '../shared'
+import { DemoConsole } from '../console/DemoConsole.tsx'
+import type { ConsoleExample } from '../console/DemoConsole.tsx'
+import { RangeField } from '../console/fields.tsx'
+import { between } from '../console/random.ts'
+import { InstrumentRail } from '../shared'
 import { layoutFrames } from './boardSolver'
 import { solveKingsBoard } from '../../../algorithms/bitmask-board/index.ts'
-import '../shared/demo-workbench.css'
 import './bitmask-demo.css'
 
 /** 狀壓的一行 → 人讀得懂的列號（1-based）。 */
@@ -15,9 +18,26 @@ const columnsOf = (mask: number, size: number) =>
 
 const loadBoard = () => import('../../stage/scenes/board.ts')
 
+interface Params {
+  size: number
+  kings: number
+}
+
+const EXAMPLES: ConsoleExample<Params>[] = [
+  { name: '4×4 放 4 个', value: { size: 4, kings: 4 } },
+  { name: '5×5 只有一种放法', value: { size: 5, kings: 9 } },
+  { name: '6×6 放满 9 个', value: { size: 6, kings: 9 } },
+  { name: '4×4 放不下 5 个', value: { size: 4, kings: 5 } },
+]
+
+const random = (): Params => {
+  const size = between(3, 6)
+  return { size, kings: between(1, Math.ceil(size / 2) ** 2) }
+}
+
 export default function BoardDemo() {
-  const [N, setN] = useState(4)
-  const [K, setK] = useState(4)
+  const [params, setParams] = useState(EXAMPLES[0].value)
+  const { size: N, kings: K } = params
   const [showCount, setShowCount] = useState(false)
 
   const solution = useMemo(() => solveKingsBoard(N, K), [N, K])
@@ -31,20 +51,10 @@ export default function BoardDemo() {
   const p = useStepPlayer(frames.length)
   const frame = frames.length ? frames[Math.min(p.index, frames.length - 1)] : null
 
-  // 改 N/K 時重置播放與計數
-  const resetAll = (nextN = N, nextK = K) => {
+  const change = (next: Params) => {
     setShowCount(false)
     p.reset()
-    setN(nextN)
-    setK(nextK)
-  }
-  const changeN = (v: number) => {
-    const nn = Math.max(3, Math.min(6, v))
-    resetAll(nn, Math.min(K, nn * nn))
-  }
-  const changeK = (v: number) => {
-    const kk = Math.max(1, Math.min(N * N, v))
-    resetAll(N, kk)
+    setParams({ ...next, kings: Math.min(next.kings, next.size ** 2) })
   }
 
   const CELL = 44
@@ -63,7 +73,19 @@ export default function BoardDemo() {
   const { rows, blocked } = sceneProps
 
   return (
-    <div>
+    <DemoConsole
+      label="互不侵犯推演"
+      value={params}
+      onChange={change}
+      examples={EXAMPLES}
+      random={random}
+      panel={(
+        <>
+          <RangeField label="棋盘边长 N" value={N} min={3} max={6} onChange={(size) => change({ size, kings: K })} />
+          <RangeField label="放几个王 K" value={K} min={1} max={N * N} onChange={(kings) => change({ size: N, kings })} />
+        </>
+      )}
+    >
       {!layout ? (
         <div className="bm__note bm__note--warn">
           在 {N}×{N} 的棋盘上放不下 <b>{K}</b> 个互不攻击的王（K 太大）——减小 K 或增大 N 再试。
@@ -145,7 +167,6 @@ export default function BoardDemo() {
           <InstrumentRail
             player={p}
             label="棋盘布局逐帧播放"
-            secondary={<VizStateKey />}
           />
 
           <SafeCaption html={frame?.caption ?? ''} className="bm__caption" />
@@ -162,35 +183,6 @@ export default function BoardDemo() {
           </div>
         </>
       )}
-
-      <div className="bm__toolbar bm__toolbar--board">
-        <div className="bm__steppers">
-          <div>
-            <div className="stepper__lab">棋盘边长 N</div>
-            <div className="stepper__row">
-              <button type="button" onClick={() => changeN(N - 1)} disabled={N <= 3} aria-label="N 减">
-                <Minus size={13} />
-              </button>
-              <span className="stepper__val">{N}</span>
-              <button type="button" onClick={() => changeN(N + 1)} disabled={N >= 6} aria-label="N 加">
-                <Plus size={13} />
-              </button>
-            </div>
-          </div>
-          <div>
-            <div className="stepper__lab">放置王数 K</div>
-            <div className="stepper__row">
-              <button type="button" onClick={() => changeK(K - 1)} disabled={K <= 1} aria-label="K 减">
-                <Minus size={13} />
-              </button>
-              <span className="stepper__val">{K}</span>
-              <button type="button" onClick={() => changeK(K + 1)} disabled={K >= N * N} aria-label="K 加">
-                <Plus size={13} />
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
+    </DemoConsole>
   )
 }

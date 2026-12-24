@@ -1,11 +1,13 @@
-import { BoxGeometry, Color, Group, Vector3 } from 'three'
-import { carve, facet, LabelField, pebble } from '../kit.ts'
+import { Color, Group, Vector3 } from 'three'
+import { carve, disposeTree, facet, LabelField, loft, pebble, tileGeometry } from '../kit.ts'
 import type { SceneFactory, StageTheme } from '../kit.ts'
 import type { PropSceneProps } from '../stageTypes.ts'
-import { Palette } from './pieces.ts'
-import { sculptureScene, Swarm } from './sculpture.ts'
+import { brassFrame } from './joinery.ts'
+import { Halo, Palette } from './pieces.ts'
+import { nearest, sculptureScene, Swarm } from './sculpture.ts'
 
 const MAX_STONES = 150
+const MAX_PILES = 10
 const D = 0.34
 const SPACING = 1.5
 
@@ -37,16 +39,43 @@ function heap(count: number): Vector3[] {
 const createPilesScene: SceneFactory<PropSceneProps<'piles'>> = (context) => {
   const palette = new Palette()
   let theme: StageTheme
-  const slate = palette.paper((c) => c.copy(theme.surface).lerp(theme.accentDeep, 0.35))
+  const slate = palette.paper((c) => c.copy(theme.surface).lerp(theme.accentDeep, 0.35), 'stone')
+  const dish = palette.paper((c) => c.copy(theme.cellSettled).lerp(theme.accent, 0.3), 'stone')
+  const brass = palette.brass()
   const group = new Group()
-  const stones = new Swarm(pebble(D * 0.56, 2), MAX_STONES, 7)
+  const stones = new Swarm(pebble(D * 0.56, 2), MAX_STONES, 7, 'stone')
   const labels = new LabelField(8, undefined, 160)
   void labels.atlas.settleFonts().then(context.invalidate)
-  const board = carve(facet(new BoxGeometry(1, 0.12, 2.6), 3, 0, 0.06), slate)
-  board.position.y = -0.07
-  group.add(stones, labels, board)
+  // 石板鑲銅框；每堆石子各有一只銅邊淺盤。
+  const board = new Group()
+  board.position.y = -0.13
+  const dishes = Array.from({ length: MAX_PILES }, (_, i) => {
+    const plate = new Group()
+    plate.add(
+      carve(facet(loft([[-0.04, 0.6, 0.6], [0.02, 0.68, 0.68], [0.05, 0.66, 0.66], [0.0, 0.58, 0.58]], 20), i + 2, 0, 0.14), dish),
+      carve(facet(loft([[0.0, 0.68, 0.68], [0.06, 0.71, 0.71], [0.08, 0.68, 0.68], [0.05, 0.65, 0.65]], 20), i, 0, 0.06), brass),
+    )
+    group.add(plate)
+    return plate
+  })
+  let laid = 0
+  const lay = (count: number) => {
+    if (count === laid) return
+    laid = count
+    disposeTree(board)
+    board.clear()
+    const wide = count * SPACING + 0.5
+    board.add(carve(facet(tileGeometry(wide, 0.2, 2.6, 0.04), 3, 0, 0.16), slate), brassFrame(palette, wide, 2.6, 0.24))
+    dishes.forEach((plate, i) => {
+      plate.visible = i < count
+      if (plate.visible) plate.position.x = pileX(i)
+    })
+  }
+  const halo = new Halo(0.62, true)
+  group.add(stones, labels, board, halo)
 
   let prop: PropSceneProps<'piles'>['prop'] | null = null
+  let selected: number | null = null
   let step = -1
   let clock = 1
   const tint = new Color()
@@ -90,7 +119,7 @@ const createPilesScene: SceneFactory<PropSceneProps<'piles'>> = (context) => {
     group,
     frame() {
       const count = prop?.piles.length ?? 4
-      board.scale.x = count * SPACING + 0.5
+      lay(count)
       return { width: count * SPACING + 1.3, height: 3.4, y: 0.92 }
     },
     update(next: PropSceneProps<'piles'>) {
@@ -98,6 +127,8 @@ const createPilesScene: SceneFactory<PropSceneProps<'piles'>> = (context) => {
       const same = next.step === step && JSON.stringify(next.prop) === JSON.stringify(prop)
       prop = next.prop
       step = next.step
+      selected = next.selected
+      halo.ring(selected !== null && selected < prop.piles.length ? spot.set(pileX(selected), 0.03, 0) : null)
       if (same) return
       if (prop.merge && forward && !context.reduced()) {
         clock = 0
@@ -131,9 +162,12 @@ const createPilesScene: SceneFactory<PropSceneProps<'piles'>> = (context) => {
       labels.end()
       return moving
     },
+    pick: (x, y, camera) =>
+      nearest(prop?.piles.map((_, id) => ({ id, at: new Vector3(pileX(id), 0.35, 0) })) ?? [], 0.72, group, camera, x, y),
     paint(next) {
       theme = next
-      palette.repaint()
+      halo.material.color.copy(next.text)
+      palette.repaint(next)
       arrange(clock >= 0.55, false)
     },
   }, { pitch: 0.5, turnLimit: 0.8 })

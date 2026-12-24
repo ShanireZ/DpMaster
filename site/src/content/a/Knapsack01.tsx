@@ -3,7 +3,7 @@ import { MousePointerClick, Gamepad2 } from 'lucide-react'
 import { M, MB } from '../../components/ui/Math'
 import InfoBox from '../../components/ui/InfoBox'
 import CodeBlock from '../../components/ui/CodeBlock'
-import KnapsackDemo from '../../components/demos/knapsack/KnapsackDemo'
+import ZeroOneDemo from '../../components/demos/knapsack/ZeroOneDemo.tsx'
 import ForwardBugDemo from '../../components/demos/knapsack/ForwardBugDemo'
 import { ExampleCard, Field, Exercise } from '../../components/ui/ProblemBits'
 import { SetupFigure, DecisionFigure, ForwardBugFigure } from './KnapsackArt'
@@ -178,11 +178,7 @@ export default function Knapsack01() {
 
       <section className="lesson lesson--instrument-terminal">
         <h2 className="section-title">看它一格一格长出来</h2>
-        <div className="demo">
-          <div className="demo__body demo__body--terminal-rail">
-            <KnapsackDemo variant="01" />
-          </div>
-        </div>
+        <ZeroOneDemo />
       </section>
 
       <section className="lesson">
@@ -236,11 +232,7 @@ export default function Knapsack01() {
             下面把两个方向<strong>并排跑给你看</strong>，改物品的 <M>{'w,v'}</M> 或容量：左边逆推恒等于一件的价值，右边正推随容量成倍上涨。
           </p>
         </div>
-        <div className="demo">
-          <div className="demo__body">
-            <ForwardBugDemo />
-          </div>
-        </div>
+        <ForwardBugDemo />
         <div className="pointer-cue">
           <Gamepad2 size={18} />
           想更直观？到 <Link to="/part/a" style={{ color: 'var(--accent-1)', fontWeight: 600 }}>A 部分页的「装包大师」</Link>亲手挑物品，再点「看 DP 最优」，体验一次贪心为何会输给 DP。

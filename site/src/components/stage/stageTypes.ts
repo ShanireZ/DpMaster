@@ -98,6 +98,11 @@ export const STEP_SHARE = 0.86
 /** 情境道具場景的輸入。 */
 export interface PropSceneProps<K extends StageProp['kind']> {
   prop: Extract<StageProp, { kind: K }>
+  /** 參數台選中的零件（物品、石堆、字元、格子），畫面同步圈出來。 */
+  selected: number | null
   step: number
   stepMs: number
 }
+
+/** 字珠零件的編號：第一串從 0 起，第二串從這裡起。 */
+export const SECOND_STRING = 12

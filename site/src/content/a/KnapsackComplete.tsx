@@ -209,7 +209,7 @@ export default function KnapsackComplete() {
         </div>
         <div className="demo">
           <div className="demo__body demo__body--terminal-rail">
-            <KnapsackDemo variant="complete" />
+            <KnapsackDemo />
           </div>
         </div>
       </section>

@@ -245,11 +245,7 @@ export default function GridDP() {
 
       <section className="lesson">
         <h2 className="section-title">看正方形一格一格长出来</h2>
-        <div className="demo">
-          <div className="demo__body">
-            <MaxSquareDemo />
-          </div>
-        </div>
+        <MaxSquareDemo />
       </section>
 
       <section className="lesson">
@@ -308,11 +304,7 @@ answer = dp[最后一层][R-1][R-1]     # 两条路都到右下角`}
 
       <section className="lesson">
         <h2 className="section-title">看两条路同步推进</h2>
-        <div className="demo">
-          <div className="demo__body">
-            <TwoPathDemo />
-          </div>
-        </div>
+        <TwoPathDemo />
       </section>
 
       <section className="lesson">

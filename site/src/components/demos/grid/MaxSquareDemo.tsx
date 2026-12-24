@@ -1,123 +1,53 @@
 import { useMemo, useState } from 'react'
-import { Minus, Plus } from 'lucide-react'
-import DPViz from '../../dp-engine/DPViz'
+import { StageTable } from '../../stage/StageTable.tsx'
+import { DemoConsole } from '../console/DemoConsole.tsx'
+import type { ConsoleExample } from '../console/DemoConsole.tsx'
+import { GridField, RangeField } from '../console/fields.tsx'
+import { between, list, resized } from '../console/random.ts'
 import { maxSquare2D } from './maxSquareSolver'
-import '../shared/demo-workbench.css'
 
-function Stepper({
-  label,
-  value,
-  min,
-  max,
-  onChange,
-}: {
-  label: string
-  value: number
-  min: number
-  max: number
-  onChange: (v: number) => void
-}) {
-  return (
-    <div>
-      <div className="stepper__lab">{label}</div>
-      <div className="stepper__row">
-        <button type="button" onClick={() => onChange(value - 1)} disabled={value <= min} aria-label={`${label} 减`}>
-          <Minus size={13} />
-        </button>
-        <span className="stepper__val">{value}</span>
-        <button type="button" onClick={() => onChange(value + 1)} disabled={value >= max} aria-label={`${label} 加`}>
-          <Plus size={13} />
-        </button>
-      </div>
-    </div>
-  )
-}
-
-// 預設 4 行 × 5 列，內含一個 3×3 全 1 塊 → 最大正方形邊長 3、面積 9。
-const DEFAULT_GRID: number[][] = [
-  [1, 0, 1, 1, 0],
-  [1, 1, 1, 1, 0],
-  [0, 1, 1, 1, 1],
-  [1, 1, 1, 1, 1],
+const EXAMPLES: ConsoleExample<number[][]>[] = [
+  { name: '藏着一个 3×3', value: [[1, 0, 1, 1, 0], [1, 1, 1, 1, 0], [0, 1, 1, 1, 1], [1, 1, 1, 1, 1]] },
+  { name: '正中间有个洞', value: list(5, (r) => list(5, (c) => (r === 2 && c === 2 ? 0 : 1))) },
+  { name: '全是 1', value: list(4, () => list(4, () => 1)) },
+  { name: '黑白相间', value: list(4, (r) => list(4, (c) => (r + c) % 2)) },
 ]
 
-function resizeGrid(g: number[][], rows: number, cols: number): number[][] {
-  const out: number[][] = []
-  for (let i = 0; i < rows; i++) {
-    const src = g[i] ?? []
-    const row: number[] = []
-    for (let j = 0; j < cols; j++) row.push(src[j] ?? 1) // 新格預設 1
-    out.push(row)
-  }
-  return out
+const random = () => {
+  const cols = between(4, 6)
+  return list(between(4, 5), () => list(cols, () => (Math.random() < 0.78 ? 1 : 0)))
 }
 
-/** 最大正方形演示：可編輯 0/1 矩陣（點格子翻 0↔1），逐格填 dp[i][j]=以(i,j)為右下角的最大全 1 正方形邊長。 */
+/** 最大正方形：點格子翻 0↔1，逐格填 dp[i][j]＝以 (i,j) 為右下角的最大全 1 正方形邊長。 */
 export default function MaxSquareDemo() {
-  const [rows, setRows] = useState(4)
-  const [cols, setCols] = useState(5)
-  const [grid, setGrid] = useState<number[][]>(DEFAULT_GRID)
-
-  const shown = useMemo(() => resizeGrid(grid, rows, cols), [grid, rows, cols])
-  const model = useMemo(() => maxSquare2D(shown), [shown])
-
-  const toggle = (i: number, j: number) =>
-    setGrid(() => {
-      const base = resizeGrid(shown, rows, cols)
-      base[i] = base[i].slice()
-      base[i][j] = base[i][j] === 1 ? 0 : 1
-      return base
-    })
+  const [cells, setCells] = useState(EXAMPLES[0].value)
+  const [selected, setSelected] = useState<number | null>(null)
+  const model = useMemo(() => maxSquare2D(cells), [cells])
+  const change = (next: number[][]) => {
+    if (next[0].length !== cells[0].length) setSelected(null)
+    setCells(next)
+  }
+  const size = (rows: number, cols: number) => change(resized(cells, rows, cols, () => 1))
 
   return (
-    <div>
-      <DPViz model={model} stage />
-
-      <div className="demo-control__toolbar">
-        <div>
-          <div className="demo-control__group-label">0 / 1 矩阵（点格子翻转 · 1 = 可用，0 = 空洞 · 找最大全 1 正方形）</div>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 6, alignItems: 'flex-start' }}>
-            {shown.map((row, i) => (
-              <div key={i} style={{ display: 'flex', gap: 6 }}>
-                {row.map((val, j) => (
-                  <button type="button"
-                    key={j}
-                    onClick={() => toggle(i, j)}
-                    aria-label={`格 (${i},${j}) = ${val}，点击翻转`}
-                    className="mono"
-                    style={{
-                      width: 38,
-                      height: 38,
-                      borderRadius: 8,
-                      fontSize: 16,
-                      fontWeight: 700,
-                      display: 'grid',
-                      placeItems: 'center',
-                      cursor: 'pointer',
-                      border: val === 1 ? '1.5px solid var(--accent-2)' : '1.5px solid var(--border-strong)',
-                      background:
-                        val === 1 ? 'color-mix(in srgb, var(--accent-1) 22%, var(--surface-3))' : 'var(--surface-2)',
-                      color: val === 1 ? 'var(--accent-1)' : 'var(--text-3)',
-                    }}
-                  >
-                    {val}
-                  </button>
-                ))}
-              </div>
-            ))}
-          </div>
-        </div>
-        <div style={{ display: 'flex', gap: 'var(--sp-4)' }}>
-          <div>
-            <div className="demo-control__group-label">行数</div>
-            <Stepper label="行" value={rows} min={2} max={6} onChange={setRows} />
-          </div>
-          <div>
-            <div className="demo-control__group-label">列数</div>
-            <Stepper label="列" value={cols} min={2} max={6} onChange={setCols} />
-          </div>
-        </div>
-      </div>
-    </div>
+    <DemoConsole
+      label="最大正方形推演"
+      value={cells}
+      onChange={(next) => {
+        setSelected(null)
+        setCells(next)
+      }}
+      examples={EXAMPLES}
+      random={random}
+      panel={(
+        <>
+          <GridField label="0/1 矩阵，点一下翻转" cells={cells} flips selected={selected} onSelect={setSelected} onChange={change} />
+          <RangeField label="行数" value={cells.length} min={2} max={6} onChange={(rows) => size(rows, cells[0].length)} />
+          <RangeField label="列数" value={cells[0].length} min={2} max={6} onChange={(cols) => size(cells.length, cols)} />
+        </>
+      )}
+    >
+      <StageTable model={model} selected={selected} onSelect={setSelected} />
+    </DemoConsole>
   )
 }

@@ -2,14 +2,33 @@ import { useMemo, useState } from 'react'
 import { useStepPlayer } from '../../dp-engine/playback/useStepPlayer'
 import { StageFigure } from '../../stage/StageFigure.tsx'
 import { STEP_SHARE } from '../../stage/stageTypes.ts'
-import { InstrumentRail, VizStateKey } from '../shared'
+import { useRestart } from '../../dp-engine/playback/useRestart.ts'
+import { SECOND_STRING } from '../../stage/stageTypes.ts'
+import { DemoConsole } from '../console/DemoConsole.tsx'
+import type { ConsoleExample } from '../console/DemoConsole.tsx'
+import { TileField } from '../console/fields.tsx'
+import { shuffled } from '../console/random.ts'
+import { InstrumentRail } from '../shared'
 import './lcs-lis.css'
 
-// 兩個都是 1..n 的排列。第一組取恆等排列 A，映射最直觀（值即位置）；第二組 A 打亂，見一般映射。
-const PRESETS: { label: string; a: number[]; b: number[] }[] = [
-  { label: 'A 已排序 1 2 3 4 5', a: [1, 2, 3, 4, 5], b: [2, 4, 1, 5, 3] },
-  { label: 'A 乱序 2 5 3 1 4', a: [2, 5, 3, 1, 4], b: [3, 5, 1, 4, 2] },
+interface Params {
+  a: number[]
+  b: number[]
+}
+
+// 兩個都是 1..n 的排列。第一組 A 已排序，值恰好等於位置，映射最直觀。
+const EXAMPLES: ConsoleExample<Params>[] = [
+  { name: 'A 已排序', value: { a: [1, 2, 3, 4, 5], b: [2, 4, 1, 5, 3] } },
+  { name: 'A 是乱序', value: { a: [2, 5, 3, 1, 4], b: [3, 5, 1, 4, 2] } },
+  { name: '两个排列一样', value: { a: [3, 1, 4, 5, 2], b: [3, 1, 4, 5, 2] } },
+  { name: '正好颠倒', value: { a: [1, 2, 3, 4, 5], b: [5, 4, 3, 2, 1] } },
 ]
+
+const random = (): Params => ({ a: shuffled(EXAMPLES[0].value.a), b: shuffled(EXAMPLES[0].value.a) })
+
+/** 排列裡填一個數，就和原本拿著它的那一格對調，永遠還是排列。 */
+const swapIn = (list: number[], i: number, value: number) =>
+  list.map((old, k) => (k === i ? value : old === value ? list[i] : old))
 
 // 位置映射：值 → 它在 A 中的位置（1-based）。
 function posMap(a: number[]): Map<number, number> {
@@ -55,8 +74,9 @@ const loadMap = () => import('../../stage/scenes/lisMap.ts')
  * 步進：先逐個把 B[i] 映射成位置，映完再點亮位置序列裡的一條 LIS。
  */
 export default function LCSToLISDemo() {
-  const [a, setA] = useState<number[]>(PRESETS[0].a)
-  const [b, setB] = useState<number[]>(PRESETS[0].b)
+  const [params, setParams] = useState(EXAMPLES[0].value)
+  const [selected, setSelected] = useState<number | null>(null)
+  const { a, b } = params
 
   const map = useMemo(() => posMap(a), [a])
   const mapped = useMemo(() => b.map((v) => map.get(v)!), [b, map])
@@ -66,6 +86,7 @@ export default function LCSToLISDemo() {
   // 演算法影格 0..b.length-1 是逐項映射；b.length 是映射完成、點亮 LIS。
   const total = b.length + 1 // 映射 n 步 + 收尾 1 步
   const player = useStepPlayer(total + 1)
+  useRestart(player, params)
   const idx = player.index - 1 // player 0 是顯式初始影格。
   const mappedCount = Math.min(idx + 1, b.length) // 已映射的個數
   const done = idx >= b.length // 是否進入「點亮 LIS」階段
@@ -79,21 +100,53 @@ export default function LCSToLISDemo() {
     mapped: mappedCount,
     current: curCol,
     picked: done ? [...lisPick].sort((m, n) => m - n) : [],
+    selected,
     step: player.index,
     stepMs,
-  }), [a, b, mapped, mappedCount, curCol, done, lisPick, player.index, stepMs])
+  }), [a, b, mapped, mappedCount, curCol, done, lisPick, selected, player.index, stepMs])
 
-  const setPreset = (p: { a: number[]; b: number[] }) => {
-    player.reset()
-    setA(p.a)
-    setB(p.b)
+  const row = (key: 'a' | 'b', label: string, offset: number) => {
+    const list = params[key]
+    const inside = selected !== null && selected >= offset && selected < offset + list.length
+    const put = (i: number, value: number) => setParams({ ...params, [key]: swapIn(list, i, value) })
+    return (
+      <TileField
+        label={label}
+        tiles={list.map(String)}
+        selected={inside ? selected - offset : null}
+        onSelect={(i) => setSelected(i === null ? null : i + offset)}
+        onType={(i, typed) => {
+          const value = Number(typed)
+          if (!list.includes(value)) return `排列只用 1–${list.length}，已保留 ${list[i]}`
+          put(i, value)
+          return null
+        }}
+        onStep={(i, direction) => put(i, ((list[i] - 1 + direction + list.length) % list.length) + 1)}
+      />
+    )
   }
 
   return (
-    <div>
+    <DemoConsole
+      label="排列 LCS 转 LIS 推演"
+      value={params}
+      onChange={(next) => {
+        setSelected(null)
+        setParams(next)
+      }}
+      examples={EXAMPLES}
+      random={random}
+      panel={(
+        <>
+          {row('a', '排列 A', 0)}
+          {row('b', '排列 B', SECOND_STRING)}
+        </>
+      )}
+    >
       <StageFigure
         load={loadMap}
         props={sceneProps}
+        onPick={setSelected}
         height={400}
         legend={<span>柱高＝B 的值在 A 里排第几位</span>}
         flat={(
@@ -174,8 +227,6 @@ export default function LCSToLISDemo() {
       <InstrumentRail
         player={player}
         label="排列 LCS 转 LIS 逐帧播放"
-        className="ll__ctl"
-        secondary={<VizStateKey />}
       />
 
       {/* 讀數 */}
@@ -197,20 +248,6 @@ export default function LCSToLISDemo() {
           </>
         )}
       </div>
-
-      <div className="ll__toolbar">
-        <div className="ll__modes">
-          {PRESETS.map((p) => (
-            <button type="button"
-              key={p.label}
-              className={`ll__mode${a.join(',') === p.a.join(',') && b.join(',') === p.b.join(',') ? ' on' : ''}`}
-              onClick={() => setPreset(p)}
-            >
-              {p.label}
-            </button>
-          ))}
-        </div>
-      </div>
-    </div>
+    </DemoConsole>
   )
 }

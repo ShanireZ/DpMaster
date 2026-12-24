@@ -1,103 +1,84 @@
 import { useMemo, useState } from 'react'
-import { Minus, Plus, Check, X } from 'lucide-react'
-import DPViz from '../../dp-engine/DPViz'
-import { knapsack1D } from './solvers'
+import { Check, X } from 'lucide-react'
+import { StagePair } from '../../stage/StageTable.tsx'
 import type { VizModel } from '../../dp-engine/types'
-import './knapsack-demo.css'
+import { DemoConsole } from '../console/DemoConsole.tsx'
+import type { ConsoleExample } from '../console/DemoConsole.tsx'
+import { NumberTable, RangeField } from '../console/fields.tsx'
+import { between } from '../console/random.ts'
+import { knapsack1D } from './solvers'
 
-function Stepper({
-  label,
-  value,
-  min,
-  max,
-  onChange,
-}: {
-  label: string
-  value: number
-  min: number
-  max: number
-  onChange: (v: number) => void
-}) {
-  return (
-    <div>
-      <div className="stepper__lab">{label}</div>
-      <div className="stepper__row">
-        <button type="button" onClick={() => onChange(value - 1)} disabled={value <= min} aria-label={`${label} 减`}>
-          <Minus size={13} />
-        </button>
-        <span className="stepper__val">{value}</span>
-        <button type="button" onClick={() => onChange(value + 1)} disabled={value >= max} aria-label={`${label} 加`}>
-          <Plus size={13} />
-        </button>
-      </div>
-    </div>
-  )
+interface Params {
+  w: number
+  v: number
+  cap: number
 }
 
-const finalCap = (m: VizModel, cap: number): number => {
-  const x = m.frames[m.frames.length - 1].values[0][cap]
-  return x == null ? 0 : x
-}
+const EXAMPLES: ConsoleExample<Params>[] = [
+  { name: '同一件装了三次', value: { w: 2, v: 3, cap: 6 } },
+  { name: '物品越轻错得越多', value: { w: 1, v: 2, cap: 8 } },
+  { name: '容量不够重复装', value: { w: 4, v: 5, cap: 6 } },
+]
 
-/** 單件物品的逆推(正確) vs 順推(錯誤)並排對照，直觀揭示"01 揹包為何不能正推"。 */
+const random = (): Params => ({ w: between(1, 3), v: between(1, 9), cap: between(6, 12) })
+
+const finalValue = (model: VizModel, cap: number) => model.frames.at(-1)!.values[0][cap] ?? 0
+
+/** 單件物品的逆推（正確）與正推（錯誤）：同一條播放軌，看它們在哪一步分道揚鑣。 */
 export default function ForwardBugDemo() {
-  const [w, setW] = useState(2)
-  const [v, setV] = useState(3)
-  const [cap, setCap] = useState(6)
-
-  const items = useMemo(() => [{ w, v }], [w, v])
-  const reverse = useMemo(() => knapsack1D(items, cap, 'reverse'), [items, cap])
-  const forward = useMemo(() => knapsack1D(items, cap, 'forward'), [items, cap])
-  const fRev = finalCap(reverse, cap)
-  const fFwd = finalCap(forward, cap)
-  const times = v > 0 ? Math.round(fFwd / v) : 0
-
-  const setCapClamped = (c: number) => {
-    setCap(c)
-    if (w > c) setW(c)
-  }
+  const [params, setParams] = useState(EXAMPLES[0].value)
+  const [selected, setSelected] = useState<number | null>(null)
+  const { w, v, cap } = params
+  const [reverse, forward] = useMemo(
+    () => [knapsack1D([{ w, v }], cap, 'reverse'), knapsack1D([{ w, v }], cap, 'forward')],
+    [w, v, cap],
+  )
+  const wrong = finalValue(forward, cap)
+  const times = Math.round(wrong / v)
 
   return (
-    <div>
-      <div className="demo-contrast__pair">
-        <div>
-          <div className="demo-contrast__side-label ok">
-            <Check size={15} /> 逆推 · 正确（每件至多一次）
-          </div>
-          <DPViz model={reverse} stage />
-        </div>
-        <div>
-          <div className="demo-contrast__side-label bad">
-            <X size={15} /> 正推 · 错误（同一件被重复计入）
-          </div>
-          <DPViz model={forward} stage />
-        </div>
-      </div>
-
-      <div className="demo-contrast__readout">
-        逆推 <b className="ok">f[{cap}] = {fRev}</b>（只装 1 件） · 正推 <b className="bad">f[{cap}] = {fFwd}</b>
-        {times > 1 ? (
-          <>
-            （同一件被装了 <b className="bad">{times}</b> 次！）
-          </>
-        ) : (
-          <>（容量不足以重复装）</>
-        )}
-      </div>
-
-      <div className="demo-contrast__toolbar">
-        <div>
-          <div className="demo-control__group-label">一件物品（可改重量 / 价值）</div>
-          <div className="demo-contrast__steppers">
-            <Stepper label="重量 w" value={w} min={1} max={cap} onChange={setW} />
-            <Stepper label="价值 v" value={v} min={1} max={30} onChange={setV} />
-          </div>
-        </div>
-        <div>
-          <div className="demo-control__group-label">背包容量</div>
-          <Stepper label="m" value={cap} min={2} max={12} onChange={setCapClamped} />
-        </div>
-      </div>
-    </div>
+    <DemoConsole
+      label="逆推与正推对照"
+      value={params}
+      onChange={setParams}
+      examples={EXAMPLES}
+      random={random}
+      panel={(
+        <>
+          <NumberTable
+            label="只有一件物品"
+            unit="物品"
+            columns={[
+              { key: 'w', label: '重量 w', min: 1, max: cap },
+              { key: 'v', label: '价值 v', min: 1, max: 30 },
+            ]}
+            rows={[{ w, v }]}
+            selected={selected}
+            onSelect={setSelected}
+            onChange={([item]) => setParams({ ...item, cap })}
+          />
+          <RangeField
+            label="背包容量 m"
+            value={cap}
+            min={2}
+            max={12}
+            onChange={(next) => setParams({ v, cap: next, w: Math.min(w, next) })}
+          />
+        </>
+      )}
+    >
+      <StagePair
+        sides={[
+          { title: <span data-tone="ok"><Check size={16} aria-hidden="true" /> 逆推</span>, model: reverse },
+          { title: <span data-tone="bad"><X size={16} aria-hidden="true" /> 正推</span>, model: forward },
+        ]}
+        selected={selected}
+        onSelect={setSelected}
+      />
+      <p className="demo-console__result">
+        逆推 <b className="ok">f[{cap}] = {finalValue(reverse, cap)}</b>，只装 1 件；正推 <b className="bad">f[{cap}] = {wrong}</b>
+        {times > 1 ? <>，同一件被装了 <b className="bad">{times}</b> 次。</> : '，容量不够重复装，两边碰巧一样。'}
+      </p>
+    </DemoConsole>
   )
 }

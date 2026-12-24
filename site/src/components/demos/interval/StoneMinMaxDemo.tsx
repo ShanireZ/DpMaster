@@ -1,100 +1,46 @@
 import { useMemo, useState } from 'react'
-import { Minus, Plus, ArrowDownWideNarrow, ArrowUpWideNarrow, X } from 'lucide-react'
-import DPViz from '../../dp-engine/DPViz'
-import { stoneMerge } from './stoneSolver'
+import { ArrowDownWideNarrow, ArrowUpWideNarrow } from 'lucide-react'
+import { StagePair } from '../../stage/StageTable.tsx'
 import { solveStoneMerge } from '../../../algorithms/stone-merge/index.ts'
-import '../shared/demo-workbench.css'
+import { DemoConsole } from '../console/DemoConsole.tsx'
+import { StonePanel } from './StonePanel.tsx'
+import { randomStones, STONE_EXAMPLES } from './stoneParams.ts'
+import { stoneMerge } from './stoneSolver'
 
-function Stepper({
-  label,
-  value,
-  min,
-  max,
-  onChange,
-}: {
-  label: string
-  value: number
-  min: number
-  max: number
-  onChange: (v: number) => void
-}) {
-  return (
-    <div>
-      <div className="stepper__lab">{label}</div>
-      <div className="stepper__row">
-        <button type="button" onClick={() => onChange(value - 1)} disabled={value <= min} aria-label={`${label} 减`}>
-          <Minus size={13} />
-        </button>
-        <span className="stepper__val">{value}</span>
-        <button type="button" onClick={() => onChange(value + 1)} disabled={value >= max} aria-label={`${label} 加`}>
-          <Plus size={13} />
-        </button>
-      </div>
-    </div>
-  )
-}
-
-/** 同一排石子：左求最小合併代價、右求最大，並排兩張三角表——點明「一題雙問」。 */
+/** 同一排石子：最小與最大合併代價共用一條播放軌——點明「一題雙問」。 */
 export default function StoneMinMaxDemo() {
-  const [stones, setStones] = useState<number[]>([7, 6, 5, 4])
-
-  const minModel = useMemo(() => stoneMerge(stones, 'min'), [stones])
-  const maxModel = useMemo(() => stoneMerge(stones, 'max'), [stones])
-  const aMin = useMemo(() => solveStoneMerge(stones, 'min').cost, [stones])
-  const aMax = useMemo(() => solveStoneMerge(stones, 'max').cost, [stones])
-
-  const setStone = (i: number, val: number) =>
-    setStones((arr) => arr.map((s, j) => (j === i ? val : s)))
-  const addStone = () => setStones((arr) => (arr.length < 5 ? [...arr, 3] : arr))
-  const removeStone = (i: number) =>
-    setStones((arr) => (arr.length > 3 ? arr.filter((_, j) => j !== i) : arr))
+  const [stones, setStones] = useState(STONE_EXAMPLES[0].value)
+  const [selected, setSelected] = useState<number | null>(null)
+  const [least, most] = useMemo(() => [stoneMerge(stones, 'min'), stoneMerge(stones, 'max')], [stones])
+  const [low, high] = useMemo(
+    () => [solveStoneMerge(stones, 'min').cost, solveStoneMerge(stones, 'max').cost],
+    [stones],
+  )
 
   return (
-    <div>
-      <div className="demo-contrast__pair">
-        <div>
-          <div className="demo-contrast__side-label ok">
-            <ArrowDownWideNarrow size={15} /> 最小合并代价（opt = min）
-          </div>
-          <DPViz model={minModel} stage />
-        </div>
-        <div>
-          <div className="demo-contrast__side-label you">
-            <ArrowUpWideNarrow size={15} /> 最大合并代价（opt = max）
-          </div>
-          <DPViz model={maxModel} stage />
-        </div>
-      </div>
-
-      <div className="demo-contrast__readout">
-        最小合并代价 <b className="ok">dp[0][{stones.length - 1}] = {aMin}</b> · 最大合并代价{' '}
-        <b className="you">dp[0][{stones.length - 1}] = {aMax}</b> · 同一组石子、同一套转移，只把{' '}
-        <b>opt</b> 从 <b>min</b> 换成 <b>max</b>，两问差 <b>{aMax - aMin}</b>。
-      </div>
-
-      <div className="demo-contrast__toolbar">
-        <div>
-          <div className="demo-control__group-label">同一排石子（两侧共用 · 可改数值 / 增删堆）</div>
-          <div className="demo-control__items">
-            {stones.map((s, i) => (
-              <div className="demo-control__item" key={i}>
-                <span className="demo-control__item-i">{i}</span>
-                {stones.length > 3 && (
-                  <button type="button" className="demo-control__remove" onClick={() => removeStone(i)} aria-label="删除该堆">
-                    <X size={12} />
-                  </button>
-                )}
-                <Stepper label="石子数 a" value={s} min={1} max={30} onChange={(v) => setStone(i, v)} />
-              </div>
-            ))}
-            {stones.length < 5 && (
-              <button type="button" className="demo-control__add" onClick={addStone}>
-                <Plus size={14} /> 加一堆
-              </button>
-            )}
-          </div>
-        </div>
-      </div>
-    </div>
+    <DemoConsole
+      label="最小与最大合并代价对照"
+      value={stones}
+      onChange={(next) => {
+        setSelected(null)
+        setStones(next)
+      }}
+      examples={STONE_EXAMPLES}
+      random={randomStones}
+      panel={<StonePanel stones={stones} selected={selected} onSelect={setSelected} onChange={setStones} />}
+    >
+      <StagePair
+        sides={[
+          { title: <><ArrowDownWideNarrow size={16} aria-hidden="true" /> 最小代价</>, model: least },
+          { title: <><ArrowUpWideNarrow size={16} aria-hidden="true" /> 最大代价</>, model: most },
+        ]}
+        selected={selected}
+        onSelect={setSelected}
+      />
+      <p className="demo-console__result">
+        <b className="ok">dp[0][{stones.length - 1}]</b> 最小 <b className="ok">{low}</b>，最大 <b className="you">{high}</b>：
+        同一组石子、同一套转移，只把 opt 从 min 换成 max，就差 <b>{high - low}</b>。
+      </p>
+    </DemoConsole>
   )
 }

@@ -1,0 +1,559 @@
+/* 推演操作台：一個框、一條分隔線，沒有裝飾條和多層內距。 */
+.demo-console {
+  container-name: demo-console;
+  container-type: inline-size;
+  margin-block: clamp(var(--sp-6), 5vw, 64px);
+  border: 1px solid var(--border-strong);
+  color: var(--text-1);
+  background: var(--surface-1);
+}
+
+.lesson--instrument-terminal .demo-console {
+  margin-block-end: 0;
+}
+
+.demo-console :is(button, input, select):focus-visible,
+.parameter-sheet :is(button, input, select):focus-visible {
+  outline: 2px solid var(--accent-2);
+  outline-offset: 2px;
+}
+
+/* ---------- 上方：模式、例子、随机、还原 ---------- */
+.demo-console__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  justify-content: space-between;
+  border-block-end: 1px solid var(--border);
+}
+
+.demo-console__modes,
+.demo-console__tools {
+  display: flex;
+  align-items: stretch;
+}
+
+.demo-console__tools {
+  flex-wrap: wrap;
+  margin-inline-start: auto;
+}
+
+.demo-console__bar :is(button, select) {
+  display: inline-flex;
+  min-height: 48px;
+  align-items: center;
+  gap: 6px;
+  padding-inline: var(--sp-4);
+  border: 0;
+  color: var(--text-2);
+  background-color: transparent;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.demo-console__bar :is(button, select):hover:not(:disabled) {
+  color: var(--text-1);
+}
+
+.demo-console__bar select {
+  color: var(--text-1);
+  font-weight: 600;
+}
+
+.demo-console__bar option {
+  color: var(--text-1);
+  background: var(--surface-1);
+}
+
+.demo-console__bar button:disabled {
+  cursor: default;
+  opacity: 0.45;
+}
+
+.demo-console__modes button[aria-pressed='true'] {
+  color: var(--text-1);
+  font-weight: 650;
+  box-shadow: inset 0 -3px var(--accent-1);
+}
+
+.demo-console__modes button[data-danger][aria-pressed='true'] {
+  color: var(--viz-invalid);
+  box-shadow: inset 0 -3px var(--viz-invalid);
+}
+
+.demo-console__bar .demo-console__open {
+  color: var(--text-1);
+  font-weight: 650;
+}
+
+/* ---------- 舞台與參數台 ---------- */
+.demo-console__body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(236px, 30%, 330px);
+  scroll-margin-block-start: calc(var(--topbar-h) + 8px);
+}
+
+.demo-console__stage {
+  min-width: 0;
+  padding: 0 var(--sp-4) var(--sp-4);
+}
+
+.demo-console__panel {
+  position: relative;
+  padding: var(--sp-4);
+  border-inline-start: 1px solid var(--border);
+  background: color-mix(in srgb, var(--surface-2) 60%, transparent);
+}
+
+/* 舞台比參數台高（兩張並排的表、手風琴式講解）時，參數跟著視窗走。 */
+.demo-console__fields {
+  position: sticky;
+  top: calc(var(--topbar-h) + var(--sp-4));
+  display: grid;
+  gap: var(--sp-5);
+}
+
+@container demo-console (max-width: 679.98px) {
+  .demo-console__body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .demo-console__panel {
+    display: none;
+  }
+
+  .demo-console__stage {
+    padding-inline: var(--sp-3);
+  }
+
+  .demo-console__modes,
+  .demo-console__tools {
+    flex: 1 1 100%;
+  }
+
+  .demo-console__modes + .demo-console__tools {
+    border-block-start: 1px solid var(--border);
+  }
+
+  .demo-console__bar :is(button, select) {
+    flex: 1 1 auto;
+    justify-content: center;
+    padding-inline: var(--sp-2);
+    white-space: nowrap;
+  }
+
+  .demo-console__bar select {
+    min-width: 0;
+    flex: 1 1 100px;
+  }
+}
+
+/* 結論與講解都是同一欄文字，不再各包一個框。 */
+.demo-console__stage :is(.demo-console__result, .rr__caption, .ll__readout, .td__panel, .td__readout, .bm__caption) {
+  min-height: 0;
+  margin: 0;
+  padding: var(--sp-3) 0 0;
+  border: 0;
+  border-radius: 0;
+  color: var(--text-2);
+  background: none;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.demo-console__result b {
+  color: var(--text-1);
+  font-weight: 700;
+}
+
+.demo-console__result .ok { color: var(--viz-chosen); }
+.demo-console__result .bad { color: var(--viz-invalid); }
+
+/* 播放列只佔一行；操作台比視窗高時，它停在視窗底部，看著舞台就能操作。 */
+.demo-console .instrument-rail {
+  position: sticky;
+  z-index: 2;
+  bottom: 0;
+  background: var(--surface-1);
+}
+
+.demo-console .instrument-rail__primary {
+  padding: 0;
+}
+
+.demo-console .playback {
+  padding-block: var(--sp-2);
+}
+
+@container instrument-rail (min-width: 480px) {
+  .demo-console .instrument-rail .playback {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: var(--sp-3);
+  }
+
+  .demo-console .instrument-rail :is(.playback__transport, .playback__progress, .playback__speed) {
+    grid-row: 1;
+    grid-column: auto;
+    min-width: 0;
+  }
+
+  .demo-console .instrument-rail .playback__progress {
+    grid-column: 2;
+  }
+
+  .demo-console .instrument-rail .playback__speed {
+    grid-column: 3;
+  }
+}
+
+/* 手機上播放鍵只留圖示，速度才排得進同一行。 */
+@container instrument-rail (min-width: 308px) and (max-width: 400px) {
+  .demo-console .instrument-rail .playback {
+    grid-template-columns: auto auto;
+    justify-content: space-between;
+    gap: 0;
+  }
+
+  .demo-console .instrument-rail .playback__speed {
+    grid-row: 1;
+    grid-column: 2;
+  }
+
+  .demo-console .instrument-rail .playback__progress {
+    grid-column: 1 / -1;
+  }
+
+  .demo-console .instrument-rail .playback__primary {
+    min-width: 44px;
+    padding: 0;
+  }
+
+  .demo-console .instrument-rail .playback__primary span {
+    display: none;
+  }
+
+  .demo-console .instrument-rail .playback__speed button {
+    padding: 0;
+  }
+}
+
+/* 窄畫面裡，圖的高度跟著寬度走，不留大片空白。 */
+.demo-console .stage-figure__view {
+  min-height: min(var(--stage-height), 96cqi);
+}
+
+/* 整張表都看得見時，不需要橫向位置條。 */
+.demo-console [data-can-scroll-start='false'][data-can-scroll-end='false'] .demo-table-viewport__overview {
+  display: none;
+}
+
+/* ---------- 窄畫面的抽屜 ---------- */
+.parameter-sheet {
+  position: fixed;
+  z-index: var(--z-overlay);
+  inset: auto 0 0 auto;
+  width: min(100%, 460px);
+  max-height: 46dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--sp-4) var(--sp-4) calc(var(--sp-4) + env(safe-area-inset-bottom));
+  border: 1px solid var(--border-strong);
+  border-block-end: 0;
+  border-radius: var(--r-3) var(--r-3) 0 0;
+  color: var(--text-1);
+  background: var(--surface-1);
+  box-shadow: var(--shadow-2);
+  animation: parameter-sheet-in var(--t-med) var(--ease-out);
+}
+
+.parameter-sheet:focus {
+  outline: none;
+}
+
+.parameter-sheet__close {
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  float: inline-end;
+  display: grid;
+  width: 44px;
+  height: 44px;
+  margin: -8px -8px 0 0;
+  place-items: center;
+  border-radius: var(--r-full);
+  color: var(--text-2);
+  background: var(--surface-1);
+}
+
+.parameter-sheet__close:hover {
+  color: var(--text-1);
+}
+
+.parameter-sheet .demo-console__fields {
+  position: static;
+}
+
+@keyframes parameter-sheet-in {
+  from {
+    transform: translateY(24px);
+    opacity: 0;
+  }
+}
+
+@media (max-width: 480px) {
+  .parameter-sheet {
+    inset-inline: 0;
+  }
+}
+
+/* ---------- 參數控制項 ---------- */
+.demo-field {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.demo-field legend {
+  margin-block-end: var(--sp-2);
+  padding: 0;
+  color: var(--text-1);
+  font-size: 14px;
+  font-weight: 650;
+}
+
+.demo-field__error {
+  margin: var(--sp-2) 0 0;
+  color: var(--viz-invalid);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.demo-field__add {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 6px;
+  color: var(--accent-1);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.demo-number {
+  width: 100%;
+  min-width: 0;
+  height: 36px;
+  padding: 0 4px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-1);
+  color: var(--text-1);
+  background: var(--canvas);
+  font-family: var(--font-mono);
+  font-size: 16px;
+  font-weight: 600;
+  text-align: center;
+  touch-action: pan-y;
+}
+
+.demo-number:not(:focus) {
+  cursor: ew-resize;
+}
+
+.demo-number[aria-invalid='true'] {
+  border-color: var(--viz-invalid);
+}
+
+.demo-range {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 60px;
+  align-items: center;
+  gap: var(--sp-3);
+}
+
+.demo-range input[type='range'] {
+  width: 100%;
+  height: 44px;
+  margin: 0;
+  accent-color: var(--accent-1);
+}
+
+.demo-numbers {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.demo-numbers th,
+.demo-numbers td {
+  padding: 4px;
+  color: var(--text-2);
+  font-weight: 500;
+  text-align: center;
+}
+
+.demo-numbers thead th {
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.demo-numbers tbody tr {
+  border-block-start: 1px solid var(--border);
+}
+
+.demo-numbers tbody th {
+  color: var(--text-1);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.demo-numbers tr[data-selected='true'] {
+  background: color-mix(in srgb, var(--accent-1) 14%, transparent);
+}
+
+.demo-numbers__remove {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  color: var(--text-2);
+}
+
+.demo-numbers__remove:hover:not(:disabled) {
+  color: var(--viz-invalid);
+}
+
+.demo-numbers__remove:disabled {
+  opacity: 0.3;
+}
+
+.demo-tiles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.demo-tiles :is(input, button) {
+  display: grid;
+  width: 36px;
+  height: 40px;
+  padding: 0;
+  place-items: center;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-1);
+  color: var(--text-1);
+  background: var(--canvas);
+  font-family: var(--font-mono);
+  font-size: 17px;
+  font-weight: 650;
+  text-align: center;
+}
+
+.demo-tiles button {
+  border-color: transparent;
+  color: var(--text-2);
+  background: none;
+}
+
+.demo-tiles button:hover {
+  color: var(--text-1);
+}
+
+.demo-tiles input[data-selected='true'] {
+  border-color: var(--accent-1);
+  box-shadow: 0 0 0 1px var(--accent-1);
+}
+
+.demo-grid {
+  display: grid;
+  gap: 4px;
+}
+
+.demo-grid button {
+  aspect-ratio: 1;
+  min-width: 0;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-1);
+  color: var(--text-2);
+  background: var(--canvas);
+  font-family: var(--font-mono);
+  font-size: 16px;
+  font-weight: 650;
+}
+
+.demo-grid button[aria-pressed='true'] {
+  color: var(--text-1);
+  background: color-mix(in srgb, var(--accent-1) 34%, var(--canvas));
+}
+
+.demo-grid > div {
+  border-radius: var(--r-1);
+}
+
+.demo-grid [data-selected='true'] {
+  box-shadow: 0 0 0 2px var(--accent-1);
+}
+
+.demo-shapes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+  gap: var(--sp-2);
+}
+
+.demo-shapes button {
+  display: grid;
+  min-height: 44px;
+  justify-items: center;
+  gap: 4px;
+  padding: var(--sp-2);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-1);
+  color: var(--text-2);
+  font-size: 13px;
+}
+
+.demo-shapes button[aria-pressed='true'] {
+  border-color: var(--accent-1);
+  color: var(--text-1);
+  background: color-mix(in srgb, var(--accent-1) 14%, transparent);
+}
+
+.demo-shapes svg {
+  width: 72px;
+  height: 48px;
+}
+
+.demo-shapes line {
+  stroke: currentColor;
+  stroke-width: 1.5;
+}
+
+.demo-shapes circle {
+  fill: var(--accent-1);
+}
+
+/* 手指操作時每個目標至少 44px。 */
+@media (pointer: coarse) {
+  .demo-number,
+  .demo-tiles :is(input, button),
+  .demo-numbers__remove {
+    height: 44px;
+    min-width: 44px;
+  }
+}
+
+.parameter-sheet :is(.demo-number, .demo-tiles input, .demo-tiles button, .demo-numbers__remove) {
+  height: 44px;
+  min-width: 44px;
+}
+
+.parameter-sheet .demo-tiles :is(input, button) {
+  min-width: 40px;
+  flex: 0 1 44px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .parameter-sheet {
+    animation: none;
+  }
+}

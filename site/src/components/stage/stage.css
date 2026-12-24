@@ -54,6 +54,23 @@
   font-size: 12px;
 }
 
+.stage-bar__title,
+.stage-bar__title [data-tone] {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.stage-bar__title {
+  margin: 0;
+  margin-inline-end: auto;
+  font-size: 14px;
+  font-weight: 650;
+}
+
+.stage-bar__title [data-tone='ok'] { color: var(--viz-chosen); }
+.stage-bar__title [data-tone='bad'] { color: var(--viz-invalid); }
+
 .stage-bar__legend span {
   display: inline-flex;
   align-items: center;

@@ -7,16 +7,12 @@ import {
   CylinderGeometry,
   DirectionalLight,
   DoubleSide,
-  EdgesGeometry,
   Group,
   HemisphereLight,
   IcosahedronGeometry,
   LinearFilter,
-  LineBasicMaterial,
-  LineSegments,
   Mesh,
   MeshBasicMaterial,
-  MeshLambertMaterial,
   SRGBColorSpace,
   Vector3,
 } from 'three'
@@ -25,6 +21,8 @@ import { PART_IDS } from './stageTypes.ts'
 import type { StagePart } from './stageTypes.ts'
 import { seeded } from './heroModels.ts'
 import type { CellState } from '../dp-engine/types.ts'
+import { Craft, grade } from './craft.ts'
+import type { Finish } from './craft.ts'
 
 /** 從 tokens.css 讀到的顏色；場景不寫任何自己的色值。 */
 export interface StageTheme {
@@ -135,7 +133,7 @@ export const approach = (value: number, target: number, delta: number, rate = 14
 /* ---------------- 摺紙感低多邊形 ---------------- */
 
 /** 拆成獨立三角面，頂點微移、每面深淺不同，得到與既有插畫同一種摺紙刻面。 */
-export function facet(source: BufferGeometry, seed = 1, jitter = 0, tone = 0.16): BufferGeometry {
+export function facet(source: BufferGeometry, seed = 1, jitter = 0, tone = 0.2): BufferGeometry {
   const geometry = source.index ? source.toNonIndexed() : source.clone()
   source.dispose()
   const position = geometry.getAttribute('position')
@@ -158,24 +156,16 @@ export function facet(source: BufferGeometry, seed = 1, jitter = 0, tone = 0.16)
   geometry.setAttribute('color', new BufferAttribute(colors, 3))
   geometry.deleteAttribute('uv')
   geometry.computeVertexNormals()
-  return geometry
+  return grade(geometry, seed)
 }
 
-export function paper(color = new Color()): MeshLambertMaterial {
-  return new MeshLambertMaterial({ color, vertexColors: true, flatShading: true })
-}
+export const paper = (finish: Finish = 'paper', unit = 1): Craft => new Craft(finish, unit)
 
-/** 紙雕：刻面實體＋細摺線。摺線材質由呼叫端共用，換主題時一次改色。 */
-export function carve(geometry: BufferGeometry, material: MeshLambertMaterial, crease?: LineBasicMaterial): Mesh {
+export function carve(geometry: BufferGeometry, material: Craft): Mesh<BufferGeometry, Craft> {
   const mesh = new Mesh(geometry, material)
   mesh.castShadow = true
   mesh.receiveShadow = true
-  if (crease) mesh.add(new LineSegments(new EdgesGeometry(geometry, 1), crease))
   return mesh
-}
-
-export function creaseMaterial(): LineBasicMaterial {
-  return new LineBasicMaterial({ color: 0x1a0f06, transparent: true, opacity: 0.32 })
 }
 
 export const pebble = (radius: number, seed: number, detail = 1) =>
@@ -243,10 +233,10 @@ export function tileGeometry(width: number, height: number, depth: number, bevel
 }
 
 /** 兩點之間的細桿；place() 可反覆重擺，不重建幾何。 */
-export class Rod extends Mesh<BufferGeometry, MeshLambertMaterial> {
+export class Rod extends Mesh<BufferGeometry, Craft> {
   private readonly from = new Vector3()
   private readonly axis = new Vector3()
-  constructor(material: MeshLambertMaterial, radius: number, sides = 5) {
+  constructor(material: Craft, radius: number, sides = 5) {
     super(facet(new CylinderGeometry(radius, radius, 1, sides, 1)), material)
     this.castShadow = true
   }
@@ -284,7 +274,7 @@ export class TransitionArc extends Group {
   constructor(radius: number, headSize: number) {
     super()
     this.headSize = headSize
-    this.material = new MeshBasicMaterial({ transparent: true })
+    this.material = new MeshBasicMaterial({ transparent: true, toneMapped: false })
     this.tube = new Mesh(new BufferGeometry(), this.material)
     this.head = new Mesh(new ConeGeometry(headSize * 0.62, headSize * 1.5, 6), this.material)
     this.tube.castShadow = true
@@ -535,6 +525,7 @@ export class LabelField extends Mesh<BufferGeometry, MeshBasicMaterial> {
       vertexColors: true,
       depthWrite: false,
       side: DoubleSide,
+      toneMapped: false,
     })
     super(geometry, material)
     this.atlas = atlas
@@ -614,11 +605,11 @@ export function lightRig(scene: Scene, span: number, shadowSize = 1024): Rig {
     paint(theme) {
       sky.color.set(theme.dark ? 0xfff1dc : 0xffffff)
       sky.groundColor.copy(theme.canvas).lerp(theme.accent, theme.dark ? 0.4 : 0.24)
-      sky.intensity = theme.dark ? 1.5 : 1.9
-      key.color.set(0xffe9c8)
-      key.intensity = theme.dark ? 2.4 : 2.1
-      rim.color.copy(theme.accent).lerp(new Color(0xffffff), 0.4)
-      rim.intensity = theme.dark ? 1.1 : 0.5
+      sky.intensity = theme.dark ? 0.45 : 0.95
+      key.color.set(0xffe4bd)
+      key.intensity = theme.dark ? 2.5 : 2.1
+      rim.color.copy(theme.accent).lerp(new Color(0xcfe0ff), 0.55)
+      rim.intensity = theme.dark ? 2.6 : 0.9
     },
   }
 }

@@ -1,9 +1,11 @@
 import { BoxGeometry, Color, Group, Mesh, MeshBasicMaterial, OctahedronGeometry, Vector3 } from 'three'
-import type { MeshLambertMaterial } from 'three'
-import { approach, easeInOut, facet, LabelField, phase, Rod, stateColor, TransitionArc } from '../kit.ts'
+import type { Craft } from '../craft.ts'
+import { approach, disposeTree, easeInOut, facet, LabelField, phase, Rod, stateColor, tileGeometry, TransitionArc } from '../kit.ts'
 import type { SceneFactory, StageTheme } from '../kit.ts'
-import { Palette } from './pieces.ts'
-import { sculptureScene, Swarm } from './sculpture.ts'
+import { SECOND_STRING } from '../stageTypes.ts'
+import { pedestal, slabs } from './joinery.ts'
+import { Halo, Palette } from './pieces.ts'
+import { nearest, sculptureScene, Swarm } from './sculpture.ts'
 
 export interface LisMapProps {
   first: number[]
@@ -13,6 +15,8 @@ export interface LisMapProps {
   mapped: number
   current: number
   picked: number[]
+  /** 參數台選中的牌：A 從 0 起，B 從 SECOND_STRING 起。 */
+  selected: number | null
   step: number
   stepMs: number
 }
@@ -27,19 +31,45 @@ const createLisMapScene: SceneFactory<LisMapProps> = (context) => {
   let theme: StageTheme
   const thread = palette.paper((c) => c.copy(theme.chosen))
   const group = new Group()
-  const shelf = new Swarm(facet(new BoxGeometry(0.98, 0.62, 0.4), 3, 0, 0.1), MAX, 9)
+  const shelf = new Swarm(facet(tileGeometry(0.98, 0.4, 0.62, 0.06).rotateX(Math.PI / 2), 3, 0, 0.1), MAX, 9, 'stone')
+  const pale = palette.paper((c) => c.copy(theme.cellSettled).lerp(theme.accent, 0.22), 'stone')
+  const slate = palette.paper((c) => c.copy(theme.surface).lerp(theme.accentDeep, 0.4), 'stone')
+  const brass = palette.brass()
+  // 上方掛牌的石楣與下方立柱的石階；長度跟著項數。
+  const frame = new Group()
+  let span = 0
+  const lay = (count: number) => {
+    if (count === span) return
+    span = count
+    disposeTree(frame)
+    frame.clear()
+    const long = count * GAP + 0.3
+    const lintel = slabs(palette, long, 0.5, pale, slate)
+    lintel.position.set(0, 3.0, -1.1)
+    const step = slabs(palette, long, 1.2, pale, slate)
+    step.position.set(0, 0.02, 0.7)
+    frame.add(lintel, step)
+    for (const side of [-1, 1]) {
+      const post = pedestal(palette, pale, 3.0, 0.3, side + 4)
+      post.position.set(side * (long / 2 - 0.1), -0.4, -1.1)
+      frame.add(post)
+    }
+  }
   const bars = Array.from({ length: MAX }, (_, i) => {
-    const material: MeshLambertMaterial = palette.paper(() => {})
-    const bar = palette.carve(facet(new BoxGeometry(0.84, 1, 0.84), i + 4, 0, 0.12), material)
-    group.add(bar)
-    return { bar, material, height: 0, hue: new Color() }
+    const material: Craft = palette.paper(() => {}, 'stone')
+    const bar = palette.carve(facet(new BoxGeometry(0.8, 1, 0.8), i + 4, 0, 0.14), material)
+    const cap = palette.carve(facet(tileGeometry(0.9, 0.12, 0.9, 0.04), i + 2, 0, 0.14), material)
+    const foot = palette.carve(facet(tileGeometry(0.94, 0.07, 0.94, 0.02), i, 0, 0.06), brass)
+    group.add(bar, cap, foot)
+    return { bar, cap, foot, material, height: 0, hue: new Color() }
   })
   const links = Array.from({ length: MAX }, () => new Rod(thread, 0.06, 6))
   const arc = new TransitionArc(0.045, 0.22)
-  const pulse = new Mesh(new OctahedronGeometry(0.14), new MeshBasicMaterial())
+  const pulse = new Mesh(new OctahedronGeometry(0.14), new MeshBasicMaterial({ toneMapped: false }))
   const labels = new LabelField(MAX * 5, undefined, 24)
   void labels.atlas.settleFonts().then(context.invalidate)
-  group.add(shelf, arc, pulse, labels, ...links)
+  const halo = new Halo(0.66, false)
+  group.add(frame, shelf, arc, pulse, labels, halo, ...links)
 
   let props: LisMapProps | null = null
   let clock = 1
@@ -70,10 +100,11 @@ const createLisMapScene: SceneFactory<LisMapProps> = (context) => {
 
   return sculptureScene(context, {
     group,
-    frame: () => ({ width: (props?.second.length ?? 5) * GAP + 0.9, height: 4.9, y: 1.62 }),
+    frame: () => ({ width: (props?.second.length ?? 5) * GAP + 2.1, height: 5.2, y: 1.55 }),
     update(next: LisMapProps) {
       if (next.step !== props?.step) clock = next.step === (props?.step ?? -1) + 1 && next.current >= 0 && !context.reduced() ? 0 : 1
       props = next
+      lay(next.second.length)
       sync()
     },
     pose(delta) {
@@ -96,17 +127,19 @@ const createLisMapScene: SceneFactory<LisMapProps> = (context) => {
         const height = approach(column.height, filled ? props!.positions[i] * UNIT : 0.1, delta, 9)
         if (height !== column.height) moving = true
         column.height = height
-        column.bar.visible = present
+        column.bar.visible = column.cap.visible = column.foot.visible = present
         if (!present) return
         column.bar.scale.y = height
         column.bar.position.set(x(i), height / 2, 0.7)
+        column.cap.position.set(x(i), height, 0.7)
+        column.foot.position.set(x(i), 0.05, 0.7)
         stateColor(theme, props!.picked.includes(i) ? 'chosen' : i === props!.current ? 'current' : filled ? 'settled' : 'idle', tint)
         column.hue.lerp(tint, 1 - Math.exp(-10 * delta))
         if (Math.abs(column.hue.r - tint.r) + Math.abs(column.hue.g - tint.g) > 0.004) moving = true
         column.material.color.copy(column.hue)
-        a.set(x(i), height - 0.24, 1.14)
+        a.set(x(i), height - 0.26, 1.13)
         if (filled) labels.put(labels.atlas.slot(`${props!.positions[i]}`), a, WIDE, TALL, theme.text)
-        labels.put(labels.atlas.slot(`${props!.second[i]}`), a.set(x(i), -0.32, 1.12), WIDE, TALL, theme.accent)
+        labels.put(labels.atlas.slot(`${props!.second[i]}`), a.set(x(i), -0.18, 1.5), WIDE, TALL, theme.accent)
       })
       props.first.forEach((value, i) => {
         const at = shelf.where(i)
@@ -114,8 +147,12 @@ const createLisMapScene: SceneFactory<LisMapProps> = (context) => {
         labels.put(labels.atlas.slot(`${i + 1}`), a.set(at.x, at.y + 0.5, at.z), WIDE, TALL, theme.muted)
       })
       labels.put(labels.atlas.slot('A'), a.set(x(0) - 0.95, 3.35, -1), WIDE, TALL, theme.muted)
-      labels.put(labels.atlas.slot('B'), a.set(x(0) - 0.95, -0.32, 1.12), WIDE, TALL, theme.muted)
+      labels.put(labels.atlas.slot('B'), a.set(x(0) - 1.15, -0.18, 1.5), WIDE, TALL, theme.muted)
       labels.end()
+      const { selected } = props
+      if (selected === null) halo.ring(null)
+      else if (selected < SECOND_STRING) halo.ring(shelf.where(selected))
+      else halo.ring(a.set(x(selected - SECOND_STRING), Math.max(0.5, bars[selected - SECOND_STRING].height / 2), 1.2))
 
       const goal = props.picked.length > 1 ? 1 : 0
       const next = context.reduced() ? goal : approach(strung, goal, delta, 4)
@@ -132,12 +169,21 @@ const createLisMapScene: SceneFactory<LisMapProps> = (context) => {
       })
       return moving
     },
+    pick(px, py, camera) {
+      if (!props) return null
+      const spots = [
+        ...props.first.map((_, id) => ({ id, at: shelf.where(id) })),
+        ...props.second.map((_, id) => ({ id: SECOND_STRING + id, at: new Vector3(x(id), Math.max(0.3, bars[id].height / 2), 1.1) })),
+      ]
+      return nearest(spots, 0.62, group, camera, px, py)
+    },
     paint(next) {
       theme = next
-      palette.repaint()
+      halo.material.color.copy(next.text)
+      palette.repaint(next)
       sync()
     },
-  }, { pitch: 0.16, turnLimit: 0.6, floor: 0 })
+  }, { pitch: 0.16, turnLimit: 0.6, floor: -0.42 })
 }
 
 const WIDE = new Vector3(0.36, 0, 0)

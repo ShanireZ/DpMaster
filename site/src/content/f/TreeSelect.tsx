@@ -217,11 +217,7 @@ export default function TreeSelect() {
 
       <section className="lesson">
         <h2 className="section-title">看 dp 自底向上长出来</h2>
-        <div className="demo">
-          <div className="demo__body">
-            <IndepSetDemo />
-          </div>
-        </div>
+        <IndepSetDemo />
       </section>
 
       <section className="lesson">

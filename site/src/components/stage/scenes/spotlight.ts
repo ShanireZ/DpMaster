@@ -1,5 +1,6 @@
 import { Box3, Color, Group, Matrix4, Mesh, Raycaster, Vector2, Vector3 } from 'three'
-import type { Material, MeshLambertMaterial, Object3D, PerspectiveCamera } from 'three'
+import type { Material, Object3D, PerspectiveCamera } from 'three'
+import type { Craft } from '../craft.ts'
 import { trail } from '../heroNodes.ts'
 import type { StageNode } from '../heroNodes.ts'
 import { approach, TransitionArc } from '../kit.ts'
@@ -87,8 +88,8 @@ export class Spotlight {
   }
 
   private wear(mesh: Mesh, theme: StageTheme): void {
-    const original = mesh.material as MeshLambertMaterial
-    let clone = this.clones.get(mesh) as MeshLambertMaterial | undefined
+    const original = mesh.material as Craft
+    let clone = this.clones.get(mesh) as Craft | undefined
     if (!clone) {
       clone = original.clone()
       this.clones.set(mesh, clone)

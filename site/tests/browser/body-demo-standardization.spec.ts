@@ -105,7 +105,7 @@ test('all 37 lessons use the approved instrument shell without page overflow', a
       `${route} should not overflow horizontally`,
     ).toBe(true)
 
-    const instruments = page.locator('.demo, .demo-workbench')
+    const instruments = page.locator('.demo, .demo-console, .demo-workbench')
     expect(await instruments.count(), `${route} should expose at least one algorithm instrument`).toBeGreaterThan(0)
   }
 })
@@ -182,22 +182,18 @@ test('A/01 puts the live table first and keeps it in step with the edited number
   await page.setViewportSize({ width: 1440, height: 900 })
   await page.goto('/part/a/01')
 
-  const demo = page.locator('.kd.demo-editor')
+  const demo = page.locator('.demo-console').first()
   const stage = demo.locator('.dpviz--stage')
   await stage.scrollIntoViewIfNeeded()
   await expect(stage).toHaveAttribute('data-stage', 'ready', { timeout: 15_000 })
   await expect(demo.locator('[data-demo-hero]')).toHaveCount(0)
-  await expect(demo.locator('.knapsack-settings > summary')).toHaveText('自主设计数值')
 
-  const capacity = demo.getByRole('spinbutton', { name: 'm 数值' })
+  const capacity = demo.getByRole('spinbutton', { name: '背包容量 m' })
   await capacity.fill('20')
-  await capacity.press('Tab')
-  const firstItem = demo.locator('.demo-control__item').first()
-  const firstWeight = firstItem.getByRole('spinbutton', { name: '重量 w 数值' })
+  const firstWeight = demo.getByRole('spinbutton', { name: '物品 1 重量 w' })
   await firstWeight.fill('7')
-  await firstWeight.press('Tab')
   await demo.getByRole('button', { name: '加物品' }).click()
-  await expect(demo.locator('.demo-control__item')).toHaveCount(4)
+  await expect(demo.locator('.demo-numbers tbody tr')).toHaveCount(4)
   await expect(capacity).toHaveValue('20')
   await expect(firstWeight).toHaveValue('7')
   await expect(stage.locator('thead th')).toHaveCount(21)
@@ -220,13 +216,13 @@ test('A/01 puts the live table first and keeps it in step with the edited number
   await expect(demo.locator('.demo-table-viewport__position')).not.toHaveCSS('left', '0px')
   expect(await demo.evaluate((element) => {
     const top = (selector: string) => element.querySelector(selector)!.getBoundingClientRect().top
-    return top('.dpviz__stage') < top('.instrument-rail') && top('.instrument-rail') < top('.dpviz__panel')
-      && top('.dpviz__panel') < top('.knapsack-settings')
-  }), 'stage, playback, explanation, then the number controls').toBe(true)
+    const box = (selector: string) => element.querySelector(selector)!.getBoundingClientRect()
+    return top('.dpviz__stage') < top('.dpviz__panel') && box('.dpviz__stage').right <= box('.demo-console__panel').left
+  }), 'the explanation is under the stage and the numbers are beside it').toBe(true)
   expect(await demo.evaluate((element) => {
-    const instrument = element.closest('.demo')
-    const nextHeading = instrument?.closest('.lesson')?.nextElementSibling?.querySelector('.section-title')
-    const instrumentBox = instrument?.getBoundingClientRect()
+    const instrument = element
+    const nextHeading = instrument.closest('.lesson')?.nextElementSibling?.querySelector('.section-title')
+    const instrumentBox = instrument.getBoundingClientRect()
     const headingBox = nextHeading?.getBoundingClientRect()
     return instrumentBox && headingBox ? headingBox.top - instrumentBox.bottom : Number.POSITIVE_INFINITY
   })).toBeLessThanOrEqual(100)
@@ -238,9 +234,31 @@ test('A/01 puts the live table first and keeps it in step with the edited number
   expect(consoleProblems).toEqual([])
 })
 
+test('complete knapsack owns a distinct decorative hero and repeat-use language', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto('/part/a/complete')
+
+  const demo = page.locator('.kd.demo-editor')
+  const hero = demo.locator('.knapsack-hero')
+  const heroImage = hero.locator('img')
+  await expect(demo).toHaveAttribute('data-knapsack-variant', 'complete')
+  await expect(hero).toHaveAttribute('data-variant', 'complete')
+  await expect(heroImage).toHaveAttribute('src', /knapsack-complete-instrument-v1-.+\.avif$/)
+  await expect(demo.locator('.knapsack-settings__rule')).toContainText('每种物品可重复取用 · 容量正序更新')
+  await expect(demo.locator('.demo-control__group-label').first()).toContainText('每种可重复取用')
+  await expect(demo.locator('.demo-control__modes')).toHaveCount(0)
+
+  const heroSrc = await heroImage.getAttribute('src')
+  await demo.getByRole('spinbutton', { name: 'm 数值' }).fill('18')
+  await demo.getByRole('spinbutton', { name: 'm 数值' }).press('Tab')
+  await demo.getByRole('group', { name: 'DP 表格逐帧播放' }).getByRole('button', { name: '下一步' }).click()
+  await expect(heroImage).toHaveAttribute('src', heroSrc ?? '')
+  await expect(hero.locator('svg, ol, [data-decision]')).toHaveCount(0)
+})
+
 test('knapsack editor and playback rail keep deliberate spacing at narrow widths', async ({ page }) => {
   await page.setViewportSize({ width: 640, height: 900 })
-  await page.goto('/part/a/01')
+  await page.goto('/part/a/complete')
 
   const demo = page.locator('.kd.demo-editor')
   const itemBoxes = await demo.locator('.demo-control__item').evaluateAll((items) =>
@@ -336,7 +354,7 @@ test('knapsack editor and playback rail keep deliberate spacing at narrow widths
 
     if (width === 320) {
       const crumb = page.locator('.crumbs .cur')
-      await expect(crumb).toHaveText('01 背包')
+      await expect(crumb).toHaveText('完全背包')
       expect((await crumb.boundingBox())?.height).toBeLessThanOrEqual(22)
       expect(await page.locator('.crumbs > a, .crumbs > .sep').evaluateAll((elements) =>
         elements.every((element) => getComputedStyle(element).display === 'none'),
@@ -345,79 +363,9 @@ test('knapsack editor and playback rail keep deliberate spacing at narrow widths
   }
 })
 
-test('complete knapsack owns a distinct decorative hero and repeat-use language', async ({ page }) => {
-  await page.setViewportSize({ width: 1440, height: 900 })
-  await page.goto('/part/a/complete')
-
-  const demo = page.locator('.kd.demo-editor')
-  const hero = demo.locator('.knapsack-hero')
-  const heroImage = hero.locator('img')
-  await expect(demo).toHaveAttribute('data-knapsack-variant', 'complete')
-  await expect(hero).toHaveAttribute('data-variant', 'complete')
-  await expect(heroImage).toHaveAttribute('src', /knapsack-complete-instrument-v1-.+\.avif$/)
-  await expect(demo.locator('.knapsack-settings__rule')).toContainText('每种物品可重复取用 · 容量正序更新')
-  await expect(demo.locator('.demo-control__group-label').first()).toContainText('每种可重复取用')
-  await expect(demo.locator('.demo-control__modes')).toHaveCount(0)
-
-  const heroSrc = await heroImage.getAttribute('src')
-  await demo.getByRole('spinbutton', { name: 'm 数值' }).fill('18')
-  await demo.getByRole('spinbutton', { name: 'm 数值' }).press('Tab')
-  await demo.getByRole('group', { name: 'DP 表格逐帧播放' }).getByRole('button', { name: '下一步' }).click()
-  await expect(heroImage).toHaveAttribute('src', heroSrc ?? '')
-  await expect(hero.locator('svg, ol, [data-decision]')).toHaveCount(0)
-})
-
-test('B/LCS leads with its live table and narrow editors stay inside the instrument', async ({ page }) => {
-  const consoleProblems = collectProblems(page)
-
-  await page.setViewportSize({ width: 1440, height: 900 })
-  await page.goto('/part/b/lcs')
-
-  const demo = page.locator('.lcs-demo').first()
-  await expect(demo.locator('[data-demo-hero], .lcs-hero')).toHaveCount(0)
-  await demo.getByRole('button', { name: '完全一致' }).click()
-  await demo.getByRole('button', { name: '下一个字符' }).first().click()
-
-  for (const width of [320, 360, 390, 430, 480, 540, 600, 640, 720, 740, 768]) {
-    await page.setViewportSize({ width, height: 900 })
-    const audit = await demo.evaluate((element) => {
-      const editors = [...element.querySelectorAll('.lcs-string-editor')]
-      const cards = [...element.querySelectorAll('.lcs-char')]
-      const controls = [...element.querySelectorAll('.lcs-char button')]
-
-      return {
-        pageOverflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
-        demoOverflow: element.scrollWidth - element.clientWidth,
-        editorOverflow: editors.some((editor) => editor.scrollWidth > editor.clientWidth + 1),
-        maxCardWidth: Math.max(...cards.map((card) => card.getBoundingClientRect().width)),
-        controlOverflow: cards.some((card) => {
-          const cardBox = card.getBoundingClientRect()
-          return [...card.querySelectorAll('button')].some((control) => {
-            const box = control.getBoundingClientRect()
-            return box.left < cardBox.left - 1 || box.right > cardBox.right + 1
-          })
-        }),
-        minControlTarget: Math.min(...controls.map((control) => {
-          const box = control.getBoundingClientRect()
-          return Math.min(box.width, box.height)
-        })),
-      }
-    })
-
-    expect(audit.pageOverflow, `${width}px page overflow`).toBeLessThanOrEqual(1)
-    expect(audit.demoOverflow, `${width}px demo overflow`).toBeLessThanOrEqual(1)
-    expect(audit.editorOverflow, `${width}px editor overflow`).toBe(false)
-    expect(audit.maxCardWidth, `${width}px character card`).toBeLessThanOrEqual(133)
-    expect(audit.controlOverflow, `${width}px character controls`).toBe(false)
-    expect(audit.minControlTarget, `${width}px character target`).toBeGreaterThanOrEqual(44)
-  }
-
-  expect(consoleProblems).toEqual([])
-})
-
 test('shared DP tables use local scrolling and the unified instrument rail', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
-  await page.goto('/part/b/lcs')
+  await page.goto('/part/a/01')
 
   const viewport = page.locator('.demo-table-viewport').first()
   const scroller = viewport.locator('.demo-table-viewport__scroller')

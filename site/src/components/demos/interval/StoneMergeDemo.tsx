@@ -1,77 +1,29 @@
 import { useMemo, useState } from 'react'
-import { Minus, Plus, X } from 'lucide-react'
-import DPViz from '../../dp-engine/DPViz'
+import { StageTable } from '../../stage/StageTable.tsx'
+import { DemoConsole } from '../console/DemoConsole.tsx'
+import { StonePanel } from './StonePanel.tsx'
+import { randomStones, STONE_EXAMPLES } from './stoneParams.ts'
 import { stoneMerge } from './stoneSolver'
-import '../shared/demo-workbench.css'
-
-function Stepper({
-  label,
-  value,
-  min,
-  max,
-  onChange,
-}: {
-  label: string
-  value: number
-  min: number
-  max: number
-  onChange: (v: number) => void
-}) {
-  return (
-    <div>
-      <div className="stepper__lab">{label}</div>
-      <div className="stepper__row">
-        <button type="button" onClick={() => onChange(value - 1)} disabled={value <= min} aria-label={`${label} 减`}>
-          <Minus size={13} />
-        </button>
-        <span className="stepper__val">{value}</span>
-        <button type="button" onClick={() => onChange(value + 1)} disabled={value >= max} aria-label={`${label} 加`}>
-          <Plus size={13} />
-        </button>
-      </div>
-    </div>
-  )
-}
 
 /** 石子合併區間 DP 三角表演示：dp[l][r] 按區間長度遞推，高亮當前格與被選分割點的兩個子區間來源。 */
 export default function StoneMergeDemo() {
-  const [stones, setStones] = useState<number[]>([7, 6, 5, 4])
-
+  const [stones, setStones] = useState(STONE_EXAMPLES[0].value)
+  const [selected, setSelected] = useState<number | null>(null)
   const model = useMemo(() => stoneMerge(stones, 'min'), [stones])
 
-  const setStone = (i: number, val: number) =>
-    setStones((arr) => arr.map((s, k) => (k === i ? val : s)))
-  const addStone = () => setStones((arr) => (arr.length < 5 ? [...arr, 3] : arr))
-  const removeStone = (i: number) =>
-    setStones((arr) => (arr.length > 3 ? arr.filter((_, k) => k !== i) : arr))
-
   return (
-    <div>
-      <DPViz model={model} stage />
-
-      <div className="demo-control__toolbar">
-        <div>
-          <div className="demo-control__group-label">一排石子（相邻可合并 · 可改每堆数值 · 3～5 堆）</div>
-          <div className="demo-control__items">
-            {stones.map((s, i) => (
-              <div className="demo-control__item" key={i}>
-                <span className="demo-control__item-i">{i}</span>
-                {stones.length > 3 && (
-                  <button type="button" className="demo-control__remove" onClick={() => removeStone(i)} aria-label="删除该堆">
-                    <X size={12} />
-                  </button>
-                )}
-                <Stepper label="石子数 a" value={s} min={1} max={30} onChange={(v) => setStone(i, v)} />
-              </div>
-            ))}
-            {stones.length < 5 && (
-              <button type="button" className="demo-control__add" onClick={addStone}>
-                <Plus size={14} /> 加一堆
-              </button>
-            )}
-          </div>
-        </div>
-      </div>
-    </div>
+    <DemoConsole
+      label="石子合并推演"
+      value={stones}
+      onChange={(next) => {
+        setSelected(null)
+        setStones(next)
+      }}
+      examples={STONE_EXAMPLES}
+      random={randomStones}
+      panel={<StonePanel stones={stones} selected={selected} onSelect={setSelected} onChange={setStones} />}
+    >
+      <StageTable model={model} selected={selected} onSelect={setSelected} />
+    </DemoConsole>
   )
 }

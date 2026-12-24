@@ -226,9 +226,28 @@
   border-block-start: 1px solid var(--border);
 }
 
-.dpviz--stage .dpviz__panel {
+.stage-run .dpviz__panel {
+  grid-area: auto;
   min-height: 118px;
-  padding: var(--sp-4) 0;
+  padding: var(--sp-4) 0 0;
+}
+
+.stage-run > .dpviz + .dpviz {
+  border-block-start: 1px solid var(--border-strong);
+}
+
+.stage-run .instrument-rail {
+  border-block-start: 1px solid var(--border);
+}
+
+.stage-run .instrument-rail__primary {
+  padding-inline: 0;
+}
+
+.stage-run__notes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  gap: 0 var(--sp-5);
 }
 
 @container dpviz-stage (min-width: 620px) {

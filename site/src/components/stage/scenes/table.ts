@@ -5,7 +5,6 @@ import {
   Matrix4,
   Mesh,
   MeshBasicMaterial,
-  MeshLambertMaterial,
   OctahedronGeometry,
   OrthographicCamera,
   Plane,
@@ -15,12 +14,14 @@ import {
   Vector2,
   Vector3,
 } from 'three'
+import type { Group } from 'three'
 import type { VizModel } from '../../dp-engine/types.ts'
 import { describeTable, originsOf } from '../tableModel.ts'
 import type { TableStage, TableStageArc, TableStageCell } from '../stageTypes.ts'
 import {
   approach,
   disposeTree,
+  paper,
   easeInOut,
   easeOut,
   facet,
@@ -33,6 +34,8 @@ import {
   TransitionArc,
 } from '../kit.ts'
 import type { SceneFactory, StageTheme } from '../kit.ts'
+import { brassFrame } from './joinery.ts'
+import { Palette } from './pieces.ts'
 import { ARC_HEADROOM, HEAD_COL, HEAD_ROW, LAYER_DROP, LAYER_GAP, tableDepth } from '../tableLayout.ts'
 
 export interface TableSceneProps {
@@ -45,6 +48,8 @@ export interface TableSceneProps {
 }
 
 const THICK = 11
+/** 銅件的一個單位等於幾個像素。 */
+const UNIT = 26
 const TILT = (52 * Math.PI) / 180
 const TOP = (89.5 * Math.PI) / 180
 const LIFT: Record<TableStageCell['state'], number> = {
@@ -81,10 +86,14 @@ const createTableScene: SceneFactory<TableSceneProps> = (context) => {
   let lifts: number[] = []
   const tints: Color[] = []
 
-  const board = new Mesh(facet(new BoxGeometry(1, 1, 1), 3, 0, 0.05), new MeshLambertMaterial({ vertexColors: true, flatShading: true }))
+  const board = new Mesh(facet(new BoxGeometry(1, 1, 1), 3, 0, 0.05), paper('stone', 40))
   board.receiveShadow = true
   const lowerBoard = board.clone()
   lowerBoard.material = board.material.clone()
+  // 銅框與板同尺寸，用公分般的小單位做好再放大，邊條粗細才不會被拉長。
+  const palette = new Palette()
+  palette.brass()
+  let frames: Group[] = []
   scene.add(board, lowerBoard)
 
   const arcs: TransitionArc[] = []
@@ -112,7 +121,7 @@ const createTableScene: SceneFactory<TableSceneProps> = (context) => {
     }
     const count = model.rows * model.cols
     const geometry = facet(tileGeometry(cell - 4, THICK, cell - 4, 3), 11, 0, 0.035)
-    const material = new MeshLambertMaterial({ vertexColors: true, flatShading: true })
+    const material = paper('tile', 40)
     tiles = new InstancedMesh(geometry, material, count)
     tiles.castShadow = true
     tiles.receiveShadow = true
@@ -138,16 +147,28 @@ const createTableScene: SceneFactory<TableSceneProps> = (context) => {
     const boardDepth = model.rows * cell + 18
     board.scale.set(boardWidth, 12, boardDepth)
     board.position.set(HEAD_ROW + (model.cols * cell) / 2, -THICK / 2 - 7, HEAD_COL + (model.rows * cell) / 2)
+    for (const frame of frames) {
+      scene.remove(frame)
+      disposeTree(frame)
+    }
+    frames = (layered ? [0, 1] : [0]).map(() => {
+      const frame = brassFrame(palette, (boardWidth + 4) / UNIT, (boardDepth + 4) / UNIT, 15 / UNIT)
+      frame.scale.setScalar(UNIT)
+      scene.add(frame)
+      return frame
+    })
     lowerBoard.visible = layered
     lowerBoard.scale.copy(board.scale)
     lowerBoard.position.copy(board.position).add(at.set(0, -LAYER_DROP, model.rows * cell + LAYER_GAP))
+    frames[0].position.copy(board.position)
+    frames[1]?.position.copy(lowerBoard.position)
   }
 
   function drawArcs(list: TableStageArc[]): void {
     shown = list
     while (arcs.length < list.length) {
       const arc = new TransitionArc(2.2, 9)
-      const pulse = new Mesh(new OctahedronGeometry(5.5), new MeshBasicMaterial())
+      const pulse = new Mesh(new OctahedronGeometry(5.5), new MeshBasicMaterial({ toneMapped: false }))
       arcs.push(arc)
       pulses.push(pulse)
       scene.add(arc, pulse)
@@ -248,11 +269,12 @@ const createTableScene: SceneFactory<TableSceneProps> = (context) => {
     model.colHeaderLabels?.forEach((label, c) =>
       labels!.put(labels!.atlas.slot(label), at.set(cellX(c), 2, HEAD_COL - 14), right, up, tint))
     model.rowHeaderLabels?.forEach((label, r) =>
-      labels!.put(labels!.atlas.slot(label), at.set(HEAD_ROW - 25, 2, cellZ(r)), right, up, tint))
+      labels!.put(labels!.atlas.slot(label), at.set(HEAD_ROW - 29, 2, cellZ(r)), right, up, tint))
 
     if (lower) {
       const { below } = stage
       lower.visible = lowerBoard.visible = below !== null
+      if (frames[1]) frames[1].visible = below !== null
       stage.cells.forEach((spec, i) => {
         const text = below?.[spec.r][spec.c] ?? '·'
         const arc = shown.find((candidate) => candidate.below && candidate.from.r === spec.r && candidate.from.c === spec.c)
@@ -356,6 +378,7 @@ const createTableScene: SceneFactory<TableSceneProps> = (context) => {
     paint(next) {
       theme = next
       rig.paint(next)
+      palette.repaint(next)
       board.material.color.copy(next.surface).lerp(next.accent, next.dark ? 0.1 : 0.16)
       lowerBoard.material.color.copy(next.surface)
       stage?.cells.forEach((cell, i) => stateColor(next, cell.state, tints[i]))
