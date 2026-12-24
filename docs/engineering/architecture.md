@@ -14,6 +14,7 @@ sources:
   - resource: ../../site/src/components/dp-engine/SafeCaption.tsx
   - resource: ../../site/src/components/art/familyArtRegistry.ts
   - resource: ../../site/src/components/art/FamilyArtSlots.tsx
+  - resource: ../../site/src/components/stage/
   - resource: ../../site/src/lib/highlighter.ts
   - resource: ../../site/src/components/ui/Math.tsx
   - resource: ../../site/src/components/games/runtime/
@@ -49,6 +50,7 @@ Key dependencies actively used by current source:
 * Shiki for C++ highlighting.
 * Lucide React for icons.
 * Motion for shell and component interaction, plus lazily loaded GSAP for the home-page sequence.
+* Three.js for lazily loaded demo stages and live heroes.
 * Web Vitals for the bounded runtime performance events.
 * `@fontsource` packages for JetBrains Mono and Space Grotesk.
 
@@ -67,6 +69,7 @@ The manifest intentionally keeps only dependencies imported by current source. D
 | `site/src/components/demos/` | Editable teaching Adapters that project domain events into visual traces. |
 | `site/src/components/art/familyArtRegistry.ts` | Per-family lazy A–G art modules for category heroes, journey maps, and lesson semantic plates. |
 | `site/src/components/dp-engine/` | Shared visualization, playback, controls, and safe-caption rendering. |
+| `site/src/components/stage/` | Three.js stages for demos and page tops: one shared renderer, pure scene models, and the DOM fallback. See the [stage contract](visualization-engine.md#stages). |
 | `site/src/components/games/` | One game per family; games consume public result Interfaces instead of teaching frames. |
 | `site/src/components/games/runtime/` | Shared deterministic random source, round statistics, lazy audio, and viewport gate for the seven games. |
 | `site/src/config/site.ts` | Public representation identity only: DpMaster brand, canonical origin, and language. Client endpoints and sidebar-only copy live in separate modules that the semantic route graph cannot reach. |

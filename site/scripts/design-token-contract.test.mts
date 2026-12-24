@@ -30,6 +30,9 @@ const SET_OUTSIDE_CSS = new Map([
   ['--nav-family', 'components/layout/Sidebar.tsx inline style'],
   ['--pg', 'pages/MethodPage.tsx inline style'],
   ['--title-units', 'pages/TypePage.tsx inline style'],
+  ['--stage-cell', 'components/stage/StageTable.tsx inline style'],
+  ['--stage-width', 'components/stage/StageTable.tsx inline style'],
+  ['--stage-height', 'components/stage/StageTable.tsx and StageFigure.tsx inline styles'],
   ['--shiki-dark', 'shiki dual-theme output, driven by src/lib/highlighter.ts'],
   ['--shiki-light', 'shiki dual-theme output, driven by src/lib/highlighter.ts'],
 ])

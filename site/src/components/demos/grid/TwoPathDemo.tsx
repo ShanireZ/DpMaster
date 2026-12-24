@@ -59,7 +59,6 @@ export default function TwoPathDemo() {
 
   const shown = useMemo(() => resizeGrid(grid, rows, cols), [grid, rows, cols])
   const model = useMemo(() => twoPath2D(shown), [shown])
-  const modelKey = `tp-${rows}x${cols}-${shown.map((r) => r.join('.')).join('_')}`
 
   const setCell = (i: number, j: number, val: number) =>
     setGrid(() => {
@@ -71,6 +70,8 @@ export default function TwoPathDemo() {
 
   return (
     <div>
+      <DPViz model={model} stage />
+
       <div className="demo-control__toolbar">
         <div>
           <div className="demo-control__group-label">权值网格（点数字上的 ± 改值 · 两条路都从左上走到右下，只能右 / 下 · 同格只算一次）</div>
@@ -148,8 +149,6 @@ export default function TwoPathDemo() {
           </div>
         </div>
       </div>
-
-      <DPViz key={modelKey} model={model} />
     </div>
   )
 }

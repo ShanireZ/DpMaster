@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
 
 export interface DemoTableFocus {
   key: number | string
@@ -12,6 +12,8 @@ export interface DemoTableViewportProps {
   overviewLabel?: string
   className?: string
   focus?: DemoTableFocus | null
+  /** 立體舞台需要跟著同一個捲動容器平移。 */
+  scrollerRef?: RefObject<HTMLElement | null>
 }
 
 export function DemoTableViewport({
@@ -20,6 +22,7 @@ export function DemoTableViewport({
   overviewLabel = '表格横向位置',
   className = '',
   focus = null,
+  scrollerRef,
 }: DemoTableViewportProps) {
   const viewportRef = useRef<HTMLDivElement>(null)
   const [position, setPosition] = useState(0)
@@ -76,7 +79,10 @@ export function DemoTableViewport({
       data-can-scroll-end={canScrollEnd ? 'true' : 'false'}
     >
       <div
-        ref={viewportRef}
+        ref={(node) => {
+          viewportRef.current = node
+          if (scrollerRef) scrollerRef.current = node
+        }}
         className="demo-table-viewport__scroller"
         role="region"
         aria-label={label}

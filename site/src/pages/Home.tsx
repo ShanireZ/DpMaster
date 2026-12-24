@@ -5,8 +5,12 @@ import { ArrowRight, ArrowUpRight, MoveHorizontal } from 'lucide-react'
 import PartGlyph from '../components/PartGlyph'
 import Magnet from '../components/motion/Magnet'
 import { PARTS } from '../data/catalog'
+import { StageCanvas } from '../components/stage/StageCanvas.tsx'
+import type { StageStatus } from '../components/stage/stageTypes.ts'
 import HomeMotionController from './HomeMotionController'
 import './home.css'
+
+const loadTerrain = () => import('../components/stage/scenes/home.ts')
 
 type HeroTheme = 'dark' | 'light'
 
@@ -68,15 +72,20 @@ function HeroImage({ theme }: { theme: HeroTheme }) {
 
 export default function Home() {
   const rootRef = useRef<HTMLDivElement>(null)
+  const heroRef = useRef<HTMLElement>(null)
   const heroTheme = useHeroTheme()
+  const [stage, setStage] = useState<StageStatus>('pending')
   const lessonTotal = PARTS.reduce((total, part) => total + part.types.length, 0)
 
   return (
     <div ref={rootRef} className="home">
       <HomeMotionController rootRef={rootRef} />
 
-      <section className="home-hero" aria-labelledby="home-hero-title">
+      <section ref={heroRef} className="home-hero" data-stage={stage} aria-labelledby="home-hero-title">
         <HeroImage theme={heroTheme} />
+        <div className="home-hero__stage">
+          <StageCanvas load={loadTerrain} props={null} status={stage} onStatus={setStage} target={heroRef} />
+        </div>
         <div className="home-hero__shade" aria-hidden="true" />
         <div className="home-hero__frame">
           <div className="home-hero__content">

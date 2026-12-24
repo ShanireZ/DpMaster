@@ -1,0 +1,119 @@
+import { Color, Mesh, MeshBasicMaterial, OctahedronGeometry, TubeGeometry, Vector3 } from 'three'
+import type { BufferGeometry, Curve, Group, MeshLambertMaterial } from 'three'
+import { facet, loft } from '../kit.ts'
+import type { SceneFactory, StageTheme } from '../kit.ts'
+import { Palette } from './pieces.ts'
+import { sculptureScene } from './sculpture.ts'
+import type { SculptureOptions } from './sculpture.ts'
+
+/** 一件主視覺：姿勢完全由進度 u（0..1）決定，所以重播、減少動態與截圖都落在同一個終點。 */
+export interface Hero {
+  group: Group
+  seconds: number
+  size: { width: number; height: number; y: number }
+  pose(u: number, theme: StageTheme): void
+}
+
+/** 主視覺用的三階紙色，全部由家族色推得。 */
+export class HeroPalette extends Palette {
+  theme!: StageTheme
+  private readonly cream = new Color()
+  private readonly mix = (weight: number) => (out: Color) => {
+    out.copy(this.theme.accent).lerp(this.cream, weight)
+  }
+  pale = (): MeshLambertMaterial => this.paper(this.mix(0.62))
+  soft = (): MeshLambertMaterial => this.paper(this.mix(0.3))
+  bold = (): MeshLambertMaterial => this.paper(this.mix(0))
+  deep = (): MeshLambertMaterial => this.paper((out) => out.copy(this.theme.accentDeep).lerp(this.theme.canvas, this.theme.dark ? 0.18 : 0))
+  shade = (): MeshLambertMaterial => this.paper((out) => out.copy(this.theme.accentDeep).lerp(this.theme.dark ? this.theme.canvas : this.theme.text, this.theme.dark ? 0.62 : 0.4))
+  apply(theme: StageTheme): void {
+    this.theme = theme
+    this.cream.copy(theme.dark ? theme.text : theme.canvas)
+    this.repaint()
+  }
+}
+
+/** 自發光：只表示「這一刻有值經過」，不改零件本身的紙色。 */
+export function glow(mesh: Mesh, color: Color, amount: number): void {
+  const material = mesh.material as MeshLambertMaterial
+  material.emissive.copy(color)
+  material.emissiveIntensity = amount
+}
+
+/** 沿曲線的刻面桿，可從起點長到終點。 */
+export class Stem extends Mesh<BufferGeometry, MeshLambertMaterial> {
+  private readonly vertices: number
+  constructor(curve: Curve<Vector3>, radius: number, material: MeshLambertMaterial, segments = 12, sides = 6, seed = 3) {
+    super(facet(new TubeGeometry(curve, segments, radius, sides), seed, radius * 0.22, 0.24), material)
+    this.vertices = this.geometry.getAttribute('position').count
+    this.castShadow = true
+    this.receiveShadow = true
+    this.userData.ring = sides * 6
+  }
+  grow(t: number): void {
+    const ring = this.userData.ring as number
+    this.visible = t > 0
+    this.geometry.setDrawRange(0, Math.round((this.vertices / ring) * t) * ring)
+  }
+}
+
+export function hero(build: (palette: HeroPalette) => Hero, options: SculptureOptions = {}): SceneFactory<null> {
+  return (context) => {
+    const palette = new HeroPalette()
+    const piece = build(palette)
+    let u = context.reduced() ? 1 : 0
+    let hold = 0.35
+    return sculptureScene<null>(context, {
+      group: piece.group,
+      frame: () => piece.size,
+      pose(delta) {
+        const running = u < 1
+        // 先靜一拍再開始，淡入時才看得到起點。
+        if (running && hold > 0 && delta < 1) hold -= delta
+        else u = Math.min(1, u + delta / piece.seconds)
+        piece.pose(u, palette.theme)
+        return running
+      },
+      paint(theme) {
+        palette.apply(theme)
+        piece.pose(u, theme)
+      },
+      play() {
+        if (context.reduced()) return
+        u = 0
+        hold = 0.15
+      },
+    }, { sway: 0.16, ...options })
+  }
+}
+
+/** 上下收尖的寶石，既有插畫裡「狀態」的共同造型。 */
+export const gemGeometry = (radius: number, seed: number, stretch = 1.35): BufferGeometry =>
+  facet(loft([[-radius * stretch, 0.001, 0.001], [0, radius, radius], [radius * stretch, 0.001, 0.001]], 6, Math.PI / 6), seed, 0, 0.26)
+
+/** 一顆沿路徑移動的光。 */
+export class Spark extends Mesh<BufferGeometry, MeshBasicMaterial> {
+  constructor(radius = 0.09) {
+    super(new OctahedronGeometry(radius), new MeshBasicMaterial())
+    this.visible = false
+  }
+  /** t 在 0..1 之間才看得見。 */
+  ride(from: Vector3, to: Vector3, t: number, color: Color, rise = 0): void {
+    this.visible = t > 0 && t < 1
+    this.material.color.copy(color)
+    this.position.lerpVectors(from, to, t)
+    this.position.y += Math.sin(Math.PI * t) * rise
+    this.rotation.y = t * 9
+  }
+}
+
+/** 樹的共同骨架：節點位置可以在兩種懸掛方式之間移動，枝條每影格重新接上。 */
+export function treeSpots(tree: { nodes: { id: number; x: number; depth: number }[]; maxDepth: number }, width: number, row: number, bulge = 0): Vector3[] {
+  const spots: Vector3[] = []
+  for (const node of tree.nodes) {
+    const x = (node.x - 0.5) * width
+    // 往兩側的節點略為靠前，轉動時才有前後層次。
+    spots[node.id] = new Vector3(x, (tree.maxDepth - node.depth) * row, Math.cos(node.x * Math.PI * 2 * 1.5) * bulge * node.depth)
+  }
+  return spots
+}

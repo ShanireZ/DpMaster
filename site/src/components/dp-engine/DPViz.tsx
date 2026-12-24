@@ -9,6 +9,8 @@ import {
   InstrumentRail,
   VizStateKey,
 } from '../demos/shared'
+import { StageTable } from '../stage/StageTable.tsx'
+import { formatCell } from '../stage/tableModel.ts'
 import './dp-viz.css'
 
 const stateClass: Record<CellState, string> = {
@@ -20,13 +22,12 @@ const stateClass: Record<CellState, string> = {
   invalid: 'is-invalid',
 }
 
-function fmt(v: number | null): string {
-  if (v === null) return '·'
-  if (v <= -1e8) return '−∞'
-  return String(v)
+/** stage：改用立體舞台呈現同一份影格；未轉換的課程維持平面表。 */
+export default function DPViz({ model, stage = false }: { model: VizModel; stage?: boolean }) {
+  return stage ? <StageTable model={model} /> : <FlatTable model={model} />
 }
 
-export default function DPViz({ model }: { model: VizModel }) {
+function FlatTable({ model }: { model: VizModel }) {
   const p = useStepPlayer(model.frames.length)
   const frame = model.frames[Math.min(p.index, model.frames.length - 1)]
   const cell = model.cell ?? 48
@@ -90,7 +91,7 @@ export default function DPViz({ model }: { model: VizModel }) {
                   className={`dp-cell ${v === null ? 'blank' : ''} ${stateClass[st]}`}
                   style={{ gridRow: rowOffset + r, gridColumn: colOffset + c }}
                 >
-                  {fmt(v)}
+                  {formatCell(v)}
                 </div>
               )
             }),

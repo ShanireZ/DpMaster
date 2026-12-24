@@ -101,7 +101,7 @@ export default function KnapsackDemo({ variant = '01' }: { variant?: '01' | 'com
 
   return (
     <div className="kd demo-editor" data-knapsack-variant={variant}>
-      <KnapsackHero variant={variant} />
+      {variant === '01' ? <DPViz model={model} stage /> : <KnapsackHero />}
 
       <details className="knapsack-settings" open>
         <summary>自主设计数值</summary>
@@ -163,7 +163,7 @@ export default function KnapsackDemo({ variant = '01' }: { variant?: '01' | 'com
         </div>
       </details>
 
-      <DPViz key={modelKey} model={model} />
+      {variant === 'complete' && <DPViz key={modelKey} model={model} />}
     </div>
   )
 }

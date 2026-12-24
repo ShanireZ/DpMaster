@@ -9,6 +9,7 @@ sources:
   - resource: ../../site/src/components/dp-engine/types.ts
   - resource: ../../site/src/components/dp-engine/DPViz.tsx
   - resource: ../../site/src/components/dp-engine/playback/
+  - resource: ../../site/src/components/stage/
   - resource: ../../site/src/algorithms/
   - resource: ../../site/src/components/demos/
 ---
@@ -34,6 +35,18 @@ The engine and surrounding demos support:
 * Tree-like views for tree DP and rerooting.
 * Bitmask grids and set states.
 
+# Stages
+
+A stage draws the current frame as a Three.js scene. `StageTable` covers tables and arrays, `StageFigure` wraps the SVG carriers (trees, boards), and `HeroStage` covers page tops. All live in `site/src/components/stage/`.
+
+* **Same data.** A stage reads the same model and frame as its table or SVG and never computes answers. Pure projections (`tableModel.ts`, `treeModel.ts`) are unit-tested without WebGL.
+* **Real content stays in the DOM.** The `<table>` or SVG remains for assistive technology while the stage is ready, becomes visible through 「查看数据表」, and is what everyone sees when the stage is pending or failed. Formulas, captions, and controls are always web text.
+* **One renderer per page.** `runtime.ts` owns a single hidden WebGL context and copies each view into its own 2D canvas, so many stages do not exhaust the browser's context limit. It requests frames only for views that are on screen and moving.
+* **Late start.** `three` is reached only through literal dynamic imports and must not enter a route's initial chunk or the SSR bundle. `StageCanvas` waits for the load event and an idle moment first, because creating the first WebGL context can block the main thread for hundreds of milliseconds, and for seconds in some WebKit environments.
+* **Status.** `data-stage` is `pending`, `ready`, or `failed`. A lost context moves to `failed` and a restored one back to `ready`.
+* **Pointer.** Hover shows a cell's sources, click returns to the step that wrote it, and horizontal drag scrolls or turns. Everything a pointer can do is also reachable through the playback controls or the data table.
+* **Colour.** State colours come from the `--viz-*` roles through `stateColor` in `kit.ts` and repaint on theme change; family colours never stand in for a state.
+
 # Interaction Contract
 
 Frame-based visualizations use the single `StepPlayer` Interface and `PlaybackControls` Adapter under `site/src/components/dp-engine/playback/`. Pure state helpers clamp empty, single-frame, and out-of-range tracks; the hook owns timing, replay-at-end, speed, pause-on-track-change, and timer cleanup.
@@ -56,4 +69,4 @@ Specialized interactions that are not a finite frame track (for example editable
 
 # Demo Workbench
 
-Editable demos share their control, stepper, readout, safe-spacing, and responsive layout rules through `site/src/components/demos/shared/demo-workbench.css`. Topic CSS may extend that contract but must not import another topic's stylesheet. Wide state tables scroll inside `.dpviz__scroll`; the lesson page itself must not overflow horizontally. Container-narrow demos stack table, legend, explanation, and playback controls in that order.
+Editable demos share their control, stepper, readout, safe-spacing, and responsive layout rules through `site/src/components/demos/shared/demo-workbench.css`. Topic CSS may extend that contract but must not import another topic's stylesheet. Wide state tables scroll inside `.dpviz__scroll`; the lesson page itself must not overflow horizontally. Container-narrow demos stack table, legend, explanation, and playback controls in that order. Stage tables use one order at every width: picture, playback controls, explanation.

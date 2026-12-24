@@ -1,8 +1,6 @@
 import { useMemo, useState } from 'react'
 import { Minus, Plus, X } from 'lucide-react'
 import DPViz from '../../dp-engine/DPViz'
-import stoneHeroArt from '../../../assets/demo-art/interval-stone-instrument-v1.avif'
-import { DemoSculptureHero } from '../shared'
 import { stoneMerge } from './stoneSolver'
 import '../shared/demo-workbench.css'
 
@@ -40,7 +38,6 @@ export default function StoneMergeDemo() {
   const [stones, setStones] = useState<number[]>([7, 6, 5, 4])
 
   const model = useMemo(() => stoneMerge(stones, 'min'), [stones])
-  const modelKey = `sm-${stones.join('_')}`
 
   const setStone = (i: number, val: number) =>
     setStones((arr) => arr.map((s, k) => (k === i ? val : s)))
@@ -50,7 +47,8 @@ export default function StoneMergeDemo() {
 
   return (
     <div>
-      <DemoSculptureHero family="c" lesson="stone" src={stoneHeroArt} />
+      <DPViz model={model} stage />
+
       <div className="demo-control__toolbar">
         <div>
           <div className="demo-control__group-label">一排石子（相邻可合并 · 可改每堆数值 · 3～5 堆）</div>
@@ -74,8 +72,6 @@ export default function StoneMergeDemo() {
           </div>
         </div>
       </div>
-
-      <DPViz key={modelKey} model={model} />
     </div>
   )
 }

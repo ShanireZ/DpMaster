@@ -1,5 +1,7 @@
 import { useMemo, useState } from 'react'
 import { useStepPlayer } from '../../dp-engine/playback/useStepPlayer'
+import { StageFigure } from '../../stage/StageFigure.tsx'
+import { STEP_SHARE } from '../../stage/stageTypes.ts'
 import { InstrumentRail, VizStateKey } from '../shared'
 import './lcs-lis.css'
 
@@ -44,6 +46,8 @@ function lisIndices(seq: number[]): Set<number> {
   return pick
 }
 
+const loadMap = () => import('../../stage/scenes/lisMap.ts')
+
 /**
  * 排列 LCS → LIS 轉化（自建視覺化，非 DPViz）。
  * 當 A、B 是同一集合的兩個排列時：把 B 的每個值換成「它在 A 裡的位置」，得一串位置序列；
@@ -67,6 +71,18 @@ export default function LCSToLISDemo() {
   const done = idx >= b.length // 是否進入「點亮 LIS」階段
   const curCol = idx >= 0 && idx < b.length ? idx : -1 // 正在映射的列
 
+  const stepMs = (640 / player.speed) * STEP_SHARE
+  const sceneProps = useMemo(() => ({
+    first: a,
+    second: b,
+    positions: mapped,
+    mapped: mappedCount,
+    current: curCol,
+    picked: done ? [...lisPick].sort((m, n) => m - n) : [],
+    step: player.index,
+    stepMs,
+  }), [a, b, mapped, mappedCount, curCol, done, lisPick, player.index, stepMs])
+
   const setPreset = (p: { a: number[]; b: number[] }) => {
     player.reset()
     setA(p.a)
@@ -75,79 +91,92 @@ export default function LCSToLISDemo() {
 
   return (
     <div>
-      <div className="ll__toolbar">
-        <div className="ll__modes">
-          {PRESETS.map((p) => (
-            <button type="button"
-              key={p.label}
-              className={`ll__mode${a.join(',') === p.a.join(',') && b.join(',') === p.b.join(',') ? ' on' : ''}`}
-              onClick={() => setPreset(p)}
-            >
-              {p.label}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      {/* 映射表：值 → 在 A 中的位置 */}
-      <div className="ll__block">
-        <div className="ll__block-head">
-          <span>
-            映射规则：把 <b style={{ fontFamily: 'var(--font-mono)', color: 'var(--text-1)' }}>A</b> 里每个值记下它的<b>位置</b>（第几个）
-          </span>
-          <span className="mono">A = [{a.join(', ')}]</span>
-        </div>
-        <div className="ll__maptable">
-          {a.map((v, i) => {
-            const highlight = curCol >= 0 && b[curCol] === v
-            return (
-              <div key={i} className={`ll__mapcol${highlight ? ' cur' : ''}`}>
-                <div className="ll__map-k">{v}</div>
-                <div className="ll__map-v">{i + 1}</div>
+      <StageFigure
+        load={loadMap}
+        props={sceneProps}
+        height={400}
+        legend={<span>柱高＝B 的值在 A 里排第几位</span>}
+        flat={(
+          <div className="ll__flat">
+            {/* 映射表：值 → 在 A 中的位置 */}
+            <div className="ll__block">
+              <div className="ll__block-head">
+                <span>
+                  映射规则：把 <b style={{ fontFamily: 'var(--font-mono)', color: 'var(--text-1)' }}>A</b> 里每个值记下它的<b>位置</b>（第几个）
+                </span>
+                <span className="mono">A = [{a.join(', ')}]</span>
               </div>
-            )
-          })}
-        </div>
-        <div className="ll__map-cap">上排＝值，下排＝它在 A 中的位置（1-based）。第一组 A 已排序，值恰好等于位置。</div>
-      </div>
-
-      {/* B 原值 */}
-      <div className="ll__block">
-        <div className="ll__block-head">
-          <span>
-            串 <b style={{ fontFamily: 'var(--font-mono)', color: 'var(--text-1)' }}>B</b> 的原始值
-          </span>
-          <span className="mono">已映射 {mappedCount}/{b.length}</span>
-        </div>
-        <div className="ll__row">
-          {b.map((v, i) => (
-            <div key={i} className={`ll__cell${curCol === i ? ' cur' : ''}`}>
-              <span className="ll__cell-idx">{i + 1}</span>
-              <div className="ll__box">{v}</div>
+              <div className="ll__maptable">
+                {a.map((v, i) => {
+                  const highlight = curCol >= 0 && b[curCol] === v
+                  return (
+                    <div key={i} className={`ll__mapcol${highlight ? ' cur' : ''}`}>
+                      <div className="ll__map-k">{v}</div>
+                      <div className="ll__map-v">{i + 1}</div>
+                    </div>
+                  )
+                })}
+              </div>
+              <div className="ll__map-cap">上排＝值，下排＝它在 A 中的位置（1-based）。第一组 A 已排序，值恰好等于位置。</div>
             </div>
-          ))}
-        </div>
-      </div>
 
-      {/* 映射後的位置序列，逐列出現；完成後點亮 LIS */}
-      <div className="ll__block">
-        <div className="ll__block-head">
-          <span>换成位置后的<b>位置序列</b>——对它求最长上升子序列</span>
-          <span className="mono">{done ? `LIS = LCS = ${lisLen}` : `…`}</span>
-        </div>
-        <div className="ll__row">
-          {mapped.map((p, i) => {
-            const shown = i < mappedCount
-            const picked = done && lisPick.has(i)
-            return (
-              <div key={i} className={`ll__cell${curCol === i ? ' cur' : ''}${picked ? ' pick' : ''}`}>
-                <span className="ll__cell-idx">{i + 1}</span>
-                <div className="ll__box">{shown ? p : '·'}</div>
+            {/* B 原值 */}
+            <div className="ll__block">
+              <div className="ll__block-head">
+                <span>
+                  串 <b style={{ fontFamily: 'var(--font-mono)', color: 'var(--text-1)' }}>B</b> 的原始值
+                </span>
+                <span className="mono">已映射 {mappedCount}/{b.length}</span>
               </div>
-            )
-          })}
-        </div>
-      </div>
+              <div className="ll__row">
+                {b.map((v, i) => (
+                  <div key={i} className={`ll__cell${curCol === i ? ' cur' : ''}`}>
+                    <span className="ll__cell-idx">{i + 1}</span>
+                    <div className="ll__box">{v}</div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* 映射後的位置序列，逐列出現；完成後點亮 LIS */}
+            <div className="ll__block">
+              <div className="ll__block-head">
+                <span>换成位置后的<b>位置序列</b>——对它求最长上升子序列</span>
+                <span className="mono">{done ? `LIS = LCS = ${lisLen}` : `…`}</span>
+              </div>
+              <div className="ll__row">
+                {mapped.map((p, i) => {
+                  const shown = i < mappedCount
+                  const picked = done && lisPick.has(i)
+                  return (
+                    <div key={i} className={`ll__cell${curCol === i ? ' cur' : ''}${picked ? ' pick' : ''}`}>
+                      <span className="ll__cell-idx">{i + 1}</span>
+                      <div className="ll__box">{shown ? p : '·'}</div>
+                    </div>
+                  )
+                })}
+              </div>
+            </div>
+          </div>
+        )}
+        table={{
+          caption: done ? `位置序列与选中的 LIS（长度 ${lisLen}）` : `位置序列（已映射 ${mappedCount}/${b.length}）`,
+          head: ['第几项', 'B 的值', '在 A 中的位置', '选入 LIS'],
+          rows: b.map((value, i) => [
+            i + 1,
+            value,
+            i < mappedCount ? mapped[i] : '·',
+            done ? (lisPick.has(i) ? '是' : '否') : '·',
+          ]),
+        }}
+      />
+
+      <InstrumentRail
+        player={player}
+        label="排列 LCS 转 LIS 逐帧播放"
+        className="ll__ctl"
+        secondary={<VizStateKey />}
+      />
 
       {/* 讀數 */}
       <div className="ll__readout">
@@ -169,12 +198,19 @@ export default function LCSToLISDemo() {
         )}
       </div>
 
-      <InstrumentRail
-        player={player}
-        label="排列 LCS 转 LIS 逐帧播放"
-        className="ll__ctl"
-        secondary={<VizStateKey />}
-      />
+      <div className="ll__toolbar">
+        <div className="ll__modes">
+          {PRESETS.map((p) => (
+            <button type="button"
+              key={p.label}
+              className={`ll__mode${a.join(',') === p.a.join(',') && b.join(',') === p.b.join(',') ? ' on' : ''}`}
+              onClick={() => setPreset(p)}
+            >
+              {p.label}
+            </button>
+          ))}
+        </div>
+      </div>
     </div>
   )
 }

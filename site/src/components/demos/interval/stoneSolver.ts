@@ -29,6 +29,7 @@ export function stoneMerge(a: number[], opt: Opt = 'min'): VizModel {
         '<b>对角线（区间长度 1）</b>：单独一堆石子无需合并，代价为 <b>0</b>——dp[l][l]=0。' +
         '下三角（l&gt;r）不是合法区间，留作空白。这是整张三角表的地基。',
       formula: 'dp[l][l] = 0',
+      prop: { kind: 'piles', piles: a, merge: null },
     },
   ]
   const optWord = opt === 'min' ? '最小' : '最大'
@@ -53,10 +54,19 @@ export function stoneMerge(a: number[], opt: Opt = 'min'): VizModel {
     const formula =
       `dp[${l}][${r}]=${optFn}_{k}(dp[${l}][k]+dp[k{+}1][${r}])+${sum}` +
       `=${bestBase}+${sum}=${cost}`
-    frames.push({ values: snap(), states, arrows, active: { r: l, c: r }, caption, formula })
+    frames.push({
+      values: snap(),
+      states,
+      arrows,
+      active: { r: l, c: r },
+      caption,
+      formula,
+      prop: { kind: 'piles', piles: a, merge: { left: l, split: bestSplit, right: r } },
+    })
   }
 
   const finalStates = settled(dp)
+  const whole = run.events.at(-1)
   if (n > 0) finalStates[key(0, n - 1)] = 'chosen'
   frames.push({
     values: snap(),
@@ -66,6 +76,11 @@ export function stoneMerge(a: number[], opt: Opt = 'min'): VizModel {
       : `答案在<b>右上角 dp[0][${n - 1}] = ${run.result.cost}</b>——把全部 ${n} 堆石子合并成一堆的${optWord}总代价。` +
         `三角表沿对角线一层层向右上填满。`,
     formula: n === 0 ? '0' : `dp[0][${n - 1}]=${run.result.cost}`,
+    prop: {
+      kind: 'piles',
+      piles: a,
+      merge: whole ? { left: whole.left, split: whole.bestSplit, right: whole.right } : null,
+    },
   })
 
   return {

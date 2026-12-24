@@ -16,6 +16,7 @@
 }
 
 .home-hero__image,
+.home-hero__stage,
 .home-hero__shade {
   position: absolute;
   inset: 0;
@@ -30,6 +31,17 @@
   filter: saturate(0.86) contrast(1.08) brightness(0.77);
   transform-origin: 48% 52%;
   animation: home-hero-image-intro 1.5s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+
+/* 立體地形疊在原圖上、暗幕之下；就緒後原圖退場，但仍是首屏最先畫出的內容。 */
+.home-hero__stage {
+  z-index: -2;
+  transform-origin: 48% 52%;
+}
+
+.home-hero[data-stage='ready'] .home-hero__image {
+  opacity: 0;
+  transition: opacity 0.9s var(--ease-out);
 }
 
 .home-hero__shade {

@@ -1,0 +1,342 @@
+import { PCFShadowMap, WebGLRenderer } from 'three'
+import { readTheme } from './kit.ts'
+import type { SceneFactory, StageContext, StageScene } from './kit.ts'
+
+/**
+ * 整頁唯一的 WebGL 渲染器。每個場景輪流畫進同一張隱藏畫布，再複製到自己的 2D canvas：
+ * 一頁十個舞台也只佔一個 WebGL context（手機瀏覽器會丟棄過多的 context）。
+ * 只有「看得見而且還在動」的場景才會要求下一影格。
+ */
+
+export interface StageOptions<P> {
+  canvas: HTMLCanvasElement
+  create: SceneFactory<P>
+  props: P
+  /** 接收指標事件的元素；預設是 canvas 自己。 */
+  target?: HTMLElement | null
+  /** 橫向捲動容器：場景跟著捲動平移，滑鼠橫拖也交給它。 */
+  scroller?: HTMLElement | null
+  onReady(): void
+  onLost(): void
+  onPick?(id: number): void
+}
+
+export interface StageHandle<P> {
+  update(props: P): void
+  recenter(): void
+  dispose(): void
+}
+
+interface View {
+  options: StageOptions<never>
+  scene: StageScene<never>
+  context: CanvasRenderingContext2D
+  width: number
+  height: number
+  ratio: number
+  visible: boolean
+  dirty: boolean
+  ready: boolean
+  calm: boolean
+  slow: number
+}
+
+const DRAG_THRESHOLD = 6
+const reducedQuery = () => window.matchMedia('(prefers-reduced-motion: reduce)')
+
+class Runtime {
+  readonly views = new Set<View>()
+  private frame = 0
+  private last = 0
+  private lost = false
+  private readonly renderer: WebGLRenderer
+
+  constructor(renderer: WebGLRenderer) {
+    this.renderer = renderer
+    renderer.setPixelRatio(1)
+    renderer.setClearAlpha(0)
+    renderer.autoClear = true
+    renderer.shadowMap.enabled = true
+    renderer.shadowMap.type = PCFShadowMap
+    renderer.setScissorTest(true)
+
+    renderer.domElement.addEventListener('webglcontextlost', () => {
+      this.lost = true
+      for (const view of this.views) {
+        view.ready = false
+        view.options.onLost()
+      }
+    })
+    renderer.domElement.addEventListener('webglcontextrestored', () => {
+      this.lost = false
+      this.repaint()
+    })
+    new MutationObserver(() => this.repaint()).observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['data-theme', 'data-part'],
+    })
+    reducedQuery().addEventListener('change', () => this.repaint())
+    document.addEventListener('visibilitychange', () => this.request())
+  }
+
+  private repaint(): void {
+    for (const view of this.views) {
+      view.scene.paint(readTheme(view.options.canvas))
+      view.dirty = true
+    }
+    this.request()
+  }
+
+  request(): void {
+    if (this.frame || this.lost || document.hidden) return
+    this.frame = requestAnimationFrame((now) => this.run(now))
+  }
+
+  private run(now: number): void {
+    this.frame = 0
+    if (this.lost) return
+    const gap = this.last ? (now - this.last) / 1000 : 0
+    // 停過一陣子再啟動時，不把停頓算進動畫時間。
+    const delta = gap > 0 && gap < 0.25 ? Math.min(gap, 0.05) : 1 / 60
+    let again = false
+    for (const view of this.views) {
+      if (!view.visible || view.width === 0) continue
+      const moving = view.scene.tick(delta)
+      if (moving || view.dirty) this.draw(view)
+      if (moving) {
+        again = true
+        if (gap < 0.25) this.watchPace(view, gap)
+      }
+    }
+    this.last = again ? now : 0
+    if (again) this.request()
+  }
+
+  /** 持續低於約 24 fps：先降解析度，再不行就停掉閒置緩動。教學步驟不受影響。 */
+  private watchPace(view: View, gap: number): void {
+    view.slow = gap > 0.042 ? view.slow + 1 : Math.max(0, view.slow - 1)
+    if (view.slow < 24) return
+    view.slow = 0
+    if (view.ratio > 1) this.measure(view, Math.max(1, view.ratio * 0.7))
+    else view.calm = true
+  }
+
+  measure(view: View, ratio = view.ratio): void {
+    const { canvas } = view.options
+    view.ratio = ratio
+    const width = Math.round(canvas.clientWidth * ratio)
+    const height = Math.round(canvas.clientHeight * ratio)
+    if (width === 0 || height === 0) {
+      view.width = 0
+      return
+    }
+    if (canvas.width !== width) canvas.width = width
+    if (canvas.height !== height) canvas.height = height
+    view.width = width
+    view.height = height
+    view.scene.resize(canvas.clientWidth, canvas.clientHeight)
+    view.dirty = true
+    this.request()
+  }
+
+  draw(view: View): void {
+    const { renderer } = this
+    const surface = renderer.domElement
+    const { width, height, context } = view
+    if (surface.width < width || surface.height < height) {
+      renderer.setSize(Math.max(surface.width, width), Math.max(surface.height, height), false)
+    }
+    renderer.setViewport(0, 0, width, height)
+    renderer.setScissor(0, 0, width, height)
+    renderer.render(view.scene.scene, view.scene.camera)
+    context.clearRect(0, 0, width, height)
+    context.drawImage(surface, 0, surface.height - height, width, height, 0, 0, width, height)
+    view.dirty = false
+    if (!view.ready) {
+      view.ready = true
+      view.options.onReady()
+    }
+  }
+}
+
+let runtime: Runtime | null = null
+
+function sharedRuntime(): Runtime | null {
+  if (runtime) return runtime
+  const canvas = document.createElement('canvas')
+  const attributes: WebGLContextAttributes = { alpha: true, antialias: true, powerPreference: 'low-power' }
+  // 先自己要 context：拿不到就安靜退回平面內容，不讓 three 往主控台丟錯誤。
+  const context = canvas.getContext('webgl2', attributes)
+  if (!context) return null
+  runtime = new Runtime(new WebGLRenderer({ canvas, context, ...attributes }))
+  return runtime
+}
+
+const pixelRatio = () => Math.min(window.innerWidth < 768 ? 1.5 : 2, window.devicePixelRatio || 1)
+
+export function mountStage<P>(options: StageOptions<P>): StageHandle<P> | null {
+  const shared = sharedRuntime()
+  const context = options.canvas.getContext('2d')
+  if (!shared || !context) return null
+
+  const reduced = reducedQuery()
+  let mounted: View | null = null
+  const stage: StageContext = {
+    reduced: () => reduced.matches,
+    idle: () => !reduced.matches && !mounted?.calm,
+    invalidate: () => {
+      if (mounted) mounted.dirty = true
+      shared.request()
+    },
+  }
+  const scene = options.create(stage)
+  const view: View = {
+    options: options as StageOptions<never>,
+    scene: scene as StageScene<never>,
+    context,
+    width: 0,
+    height: 0,
+    ratio: pixelRatio(),
+    visible: false,
+    dirty: true,
+    ready: false,
+    calm: false,
+    slow: 0,
+  }
+  mounted = view
+  scene.paint(readTheme(options.canvas))
+  scene.update(options.props)
+  shared.views.add(view)
+
+  const resize = new ResizeObserver(() => shared.measure(view))
+  resize.observe(options.canvas)
+  const watch = new IntersectionObserver(([entry]) => {
+    view.visible = entry.isIntersecting
+    if (view.visible) stage.invalidate()
+  }, { rootMargin: '80px' })
+  watch.observe(options.canvas)
+
+  const release = wirePointer(options, scene, stage)
+  const { scroller } = options
+  const onScroll = () => {
+    scene.scroll?.(scroller!.scrollLeft)
+    view.dirty = true
+    // 捲動當下立刻重畫，表格才會貼著捲軸走。
+    if (view.visible && view.width > 0 && view.ready) shared.draw(view)
+  }
+  if (scroller) {
+    scene.scroll?.(scroller.scrollLeft)
+    scroller.addEventListener('scroll', onScroll, { passive: true })
+  }
+
+  return {
+    update(props) {
+      scene.update(props)
+      stage.invalidate()
+    },
+    recenter() {
+      scene.recenter?.()
+      stage.invalidate()
+    },
+    dispose() {
+      shared.views.delete(view)
+      resize.disconnect()
+      watch.disconnect()
+      release()
+      scroller?.removeEventListener('scroll', onScroll)
+      scene.dispose()
+    },
+  }
+}
+
+/** 指標：懸停查看來龍、點一下選取或重播、橫拖轉動或平移。直向手勢與滾輪一律留給頁面。 */
+function wirePointer<P>(options: StageOptions<P>, scene: StageScene<P>, stage: StageContext): () => void {
+  const target = options.target ?? options.canvas
+  const { canvas, scroller } = options
+  let hovered: number | null = null
+  let drag: { id: number; x: number; y: number; moved: boolean } | null = null
+  let swallowClick = false
+
+  const isControl = (event: Event) => event.target instanceof Element && event.target.closest('a, button, input') !== null
+  const locate = (event: PointerEvent | MouseEvent) => {
+    const box = canvas.getBoundingClientRect()
+    return {
+      x: ((event.clientX - box.left) / box.width) * 2 - 1,
+      y: 1 - ((event.clientY - box.top) / box.height) * 2,
+    }
+  }
+  const setHover = (id: number | null) => {
+    if (id === hovered) return
+    hovered = id
+    scene.hover?.(id)
+    target.style.cursor = id === null ? '' : 'pointer'
+    stage.invalidate()
+  }
+  const onMove = (event: PointerEvent) => {
+    if (drag && event.pointerId === drag.id) {
+      const dx = event.clientX - drag.x
+      const dy = event.clientY - drag.y
+      if (!drag.moved) {
+        if (Math.abs(dx) < DRAG_THRESHOLD || Math.abs(dx) < Math.abs(dy)) return
+        drag.moved = true
+        target.setPointerCapture(event.pointerId)
+        setHover(null)
+      }
+      if (scene.turn) scene.turn(dx)
+      else if (scroller && event.pointerType === 'mouse') scroller.scrollLeft -= dx
+      drag.x = event.clientX
+      stage.invalidate()
+      return
+    }
+    if (event.pointerType === 'touch') return
+    const point = locate(event)
+    if (scene.lean) {
+      scene.lean(point)
+      stage.invalidate()
+    }
+    setHover(isControl(event) ? null : scene.pick?.(point.x, point.y) ?? null)
+  }
+  const onDown = (event: PointerEvent) => {
+    swallowClick = false
+    if (event.button !== 0 || isControl(event)) return
+    drag = { id: event.pointerId, x: event.clientX, y: event.clientY, moved: false }
+  }
+  const onEnd = (event: PointerEvent) => {
+    if (drag?.id !== event.pointerId) return
+    swallowClick = drag.moved
+    drag = null
+  }
+  const onLeave = () => {
+    setHover(null)
+    if (scene.lean) {
+      scene.lean(null)
+      stage.invalidate()
+    }
+  }
+  const onClick = (event: MouseEvent) => {
+    if (swallowClick || isControl(event)) return
+    const point = locate(event)
+    const id = scene.pick?.(point.x, point.y) ?? null
+    if (id !== null) {
+      scene.choose?.(id)
+      options.onPick?.(id)
+    } else if (!scene.pick) scene.play?.()
+    stage.invalidate()
+  }
+
+  target.addEventListener('pointermove', onMove)
+  target.addEventListener('pointerdown', onDown)
+  target.addEventListener('pointerup', onEnd)
+  target.addEventListener('pointercancel', onEnd)
+  target.addEventListener('pointerleave', onLeave)
+  target.addEventListener('click', onClick)
+  return () => {
+    target.style.cursor = ''
+    target.removeEventListener('pointermove', onMove)
+    target.removeEventListener('pointerdown', onDown)
+    target.removeEventListener('pointerup', onEnd)
+    target.removeEventListener('pointercancel', onEnd)
+    target.removeEventListener('pointerleave', onLeave)
+    target.removeEventListener('click', onClick)
+  }
+}

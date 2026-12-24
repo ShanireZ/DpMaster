@@ -1,4 +1,6 @@
 // DP 視覺化引擎的通用資料模型：求解器產出 frames[]，視圖逐影格繪製。
+import type { StageProp } from '../stage/stageTypes.ts'
+
 export type CellState = 'idle' | 'settled' | 'current' | 'source' | 'chosen' | 'invalid'
 
 export interface CellRef {
@@ -20,6 +22,9 @@ export interface Frame {
   active?: CellRef | null // 正在寫入的格
   formula?: string // KaTeX（該步應用的轉移）
   caption?: string // 純文字解說
+  below?: (number | null)[][] // 壓在下方的上一層表（僅立體舞台使用）
+  belowArrows?: Arrow[] // 從 below 出發、落在本表的來源
+  prop?: StageProp // 立體舞台旁的情境道具
 }
 
 /** 視覺化模型：一個完整演示 */

@@ -7,6 +7,7 @@ status: stable
 generated: { by: openai/codex, at: 2026-10-28T05:02:08.368Z }
 sources:
   - resource: ../../site/src/components/art/
+  - resource: ../../site/src/components/stage/
 ---
 
 # Family visual standard
@@ -17,11 +18,20 @@ Warm Ink and [tokens.css](../../site/src/styles/tokens.css) govern the visual sy
 
 Every family implements `HeroArt`, `JourneyArt`, and `LessonPlate` through the lazy family-art registry:
 
-- Hero: transparent polygon sculpture; decorative, with empty alt text and `aria-hidden`.
+- Hero: transparent polygon sculpture; decorative, with empty alt text and `aria-hidden`. A Three.js scene takes its place once ready (see [Live heroes](#live-heroes)).
 - Journey: deterministic SVG/CSS structure connecting real lesson links. Link labels, numbers, summaries, and actions remain DOM.
 - Lesson plate: a unique semantic composition per slug, with an accessible name explaining its state or transition.
 
 Keep shared geometry, lighting direction, detail density, fine engineering lines, soft ground shadows, and transparent edges. Light and dark themes use identical geometry and information. Family identity tokens never replace the cross-family `--viz-current/source/chosen/settled/invalid` roles.
+
+## Live heroes
+
+The home hero, all seven family heroes, and the page tops registered in [heroScenes.ts](../../site/src/components/stage/heroScenes.ts) play a Three.js scene over the original picture. Lessons outside that registry keep their plate.
+
+- The original picture stays in the prerendered HTML as first paint and fallback. The scene fades in over it only after its first frame is drawn; without WebGL, or after a lost context, the picture returns.
+- A scene shows the family's own state, transition, or boundary, and its pose depends only on progress from 0 to 1. Replay, reduced motion, and screenshots therefore share one end state.
+- Click replays, horizontal drag turns, and vertical gestures and the wheel stay with the page. Reduced motion shows the finished pose and holds it still.
+- Scenes contain no lesson titles, formulas, or explanations. The accessible name stays on the original plate.
 
 ## Assets and responsive composition
 
@@ -45,12 +55,15 @@ All 37 ready lessons use `data-demo-standard="instrument"` and `data-demo-intens
 
 Existing `.demo` layouts share the vertical instrument rail, sequential numbering, engineering grid, focus treatment, and 44×44px touch targets. New work uses `DemoWorkbench`, `InstrumentRail`, `DemoTableViewport`, `DemoDetailSwitch`, and `VizStateRole`. Reuse shared playback through these primitives.
 
-Each lesson's first real demo has its own decorative `DemoSculptureHero` asset. Keep empty alt text and `aria-hidden`; exclude controls, embedded SVG, and coupling to parameters, solver results, or playback frames. Reusing another lesson's art or baking dynamic state into a hero breaks this contract.
+A lesson's first real demo opens with one of two things, never both:
+
+- A live stage driven by the current playback frame, following the [visualization engine contract](../engineering/visualization-engine.md#stages). Stage demos have no separate decorative picture.
+- For lessons without a stage, a decorative `DemoSculptureHero` asset of its own. Keep empty alt text and `aria-hidden`; exclude controls, embedded SVG, and coupling to parameters, solver results, or playback frames. Do not reuse another lesson's art or bake dynamic state into the picture.
 
 Large tables scroll inside their own viewport. Mobile layouts preserve the main algorithm structure and rearrange controls, tables, and explanation. State roles need a second channel beyond color: outline, symbol, pattern, or line style. Reduced motion changes presentation, never steps or results.
 
 ## Acceptance
 
-Check light/dark and reduced motion, plus 1600×1000, 1440×900, 1024px, 820px, and 390×844 layouts. Require no page overflow, one family hero, a same-motif journey, a unique accessible lesson plate per ready slug, no production `PartGlyph` fallback, and one independent static demo hero per lesson. The current route loads only its own family art module/assets.
+Check light/dark and reduced motion, plus 1600×1000, 1440×900, 1024px, 820px, and 390×844 layouts. Require no page overflow, one family hero, a same-motif journey, a unique accessible lesson plate per ready slug, no production `PartGlyph` fallback, and, per lesson, either a live stage or one independent static demo hero. Check stages and live heroes with WebGL, without WebGL, and after a lost context. The current route loads only its own family art module/assets.
 
 Asset limits remain 760 KB per file and 80 KB per CSS file; the total build budget is enforced by [check-assets.mts](../../site/scripts/check-assets.mts). Optimize assets rather than increasing limits.

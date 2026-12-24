@@ -1,7 +1,6 @@
 import { useMemo, useState } from 'react'
 import { Plus, X, ChevronLeft, ChevronRight } from 'lucide-react'
 import DPViz from '../../dp-engine/DPViz'
-import { LCSHero } from './LCSHero.tsx'
 import { lcs2D } from './lcsSolver'
 import '../shared/demo-workbench.css'
 import './lcs-demo.css'
@@ -114,11 +113,16 @@ export default function LCSDemo() {
   const [b, setB] = useState('BDCAB')
 
   const { model, len, lcs } = useMemo(() => lcs2D(a, b), [a, b])
-  const modelKey = `lcs-${a}-${b}`
 
   return (
     <div className="lcs-demo">
-      <LCSHero />
+      <DPViz model={model} stage />
+
+      <div className="demo-contrast__readout">
+        当前两串的最长公共子序列：<b className="ok">长度 {len}</b>
+        <span className="you">{lcs ? `（一条 LCS = ${lcs}）` : '（没有公共字符）'}</span>
+        <span style={{ color: 'var(--text-3)' }}>——绿色斜格是回溯时摘下字符的地方。</span>
+      </div>
 
       <div className="demo-control__modes">
         {PRESETS.map((p) => (
@@ -140,13 +144,6 @@ export default function LCSDemo() {
         <StringRow title="串 B（作列）" s={b} setS={setB} />
       </div>
 
-      <div className="demo-contrast__readout">
-        当前两串的最长公共子序列：<b className="ok">长度 {len}</b>
-        <span className="you">{lcs ? `（一条 LCS = ${lcs}）` : '（没有公共字符）'}</span>
-        <span style={{ color: 'var(--text-3)' }}>——绿色斜格是回溯时摘下字符的地方。</span>
-      </div>
-
-      <DPViz key={modelKey} model={model} />
     </div>
   )
 }

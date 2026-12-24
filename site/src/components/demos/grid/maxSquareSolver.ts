@@ -18,9 +18,12 @@ export function maxSquare2D(grid: number[][]): VizModel {
   const columns = grid[0].length
   const table: (number | null)[][] = Array.from({ length: rows }, () => Array<number | null>(columns).fill(null))
   const snap = (): (number | null)[][] => table.map((row) => row.slice())
+  const prop = (bottom: number, right: number, side: number): Frame['prop'] =>
+    ({ kind: 'field', cells: grid, holes: true, square: side > 0 ? { bottom, right, side } : null, walkers: null })
   const frames: Frame[] = [{
     values: snap(),
     states: {},
+    prop: prop(0, 0, 0),
     caption: '为每一格计算以它为右下角的全 1 最大正方形边长；上、左、左上三处的短板决定能扩多大。',
     formula: 'dp[i][j]=\\min(dp[i-1][j],\\ dp[i][j-1],\\ dp[i-1][j-1])+1',
   }]
@@ -66,6 +69,7 @@ export function maxSquare2D(grid: number[][]): VizModel {
       arrows,
       caption,
       formula,
+      prop: prop(event.row, event.column, event.side),
     })
   }
   const finalStates = settled(table)
@@ -81,6 +85,7 @@ export function maxSquare2D(grid: number[][]): VizModel {
   frames.push({
     values: snap(),
     states: finalStates,
+    prop: prop(run.result.bottomRight?.row ?? 0, run.result.bottomRight?.column ?? 0, run.result.side),
     caption: `全表最大边长是 <b>${run.result.side}</b>，面积为 <b>${run.result.area}</b>。`,
     formula: `\\text{area}=${run.result.side}^2=${run.result.area}`,
   })

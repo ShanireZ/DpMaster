@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { collectProblems } from './console.ts'
 
 const ALL_LESSON_ROUTES = [
   '/part/a/01',
@@ -40,8 +41,8 @@ const ALL_LESSON_ROUTES = [
   '/part/g/plug',
 ] as const
 
+/** 推演已換成立體舞台的樣板課不再放裝飾雕塑，見 stage.spec.ts。 */
 const ALL_LESSON_HEROES = [
-  { route: '/part/a/01', lesson: '01', asset: 'knapsack-01-instrument-v2' },
   { route: '/part/a/complete', lesson: 'complete', asset: 'knapsack-complete-instrument-v1' },
   { route: '/part/a/multiple', lesson: 'multiple', asset: 'knapsack-multiple-instrument-v1' },
   { route: '/part/a/group', lesson: 'group', asset: 'knapsack-group-instrument-v1' },
@@ -53,27 +54,21 @@ const ALL_LESSON_HEROES = [
   { route: '/part/b/path', lesson: 'path', asset: 'linear-path-instrument-v1' },
   { route: '/part/b/maxseg', lesson: 'maxseg', asset: 'linear-maxseg-instrument-v1' },
   { route: '/part/b/lis', lesson: 'lis', asset: 'linear-lis-instrument-v1' },
-  { route: '/part/b/lcs', lesson: 'lcs', asset: 'lcs-instrument-v1' },
   { route: '/part/b/edit', lesson: 'edit', asset: 'linear-edit-instrument-v1' },
   { route: '/part/b/fsm', lesson: 'fsm', asset: 'fsm-instrument-v1' },
   { route: '/part/b/count', lesson: 'count', asset: 'linear-count-instrument-v1' },
-  { route: '/part/c/stone', lesson: 'stone', asset: 'interval-stone-instrument-v1' },
   { route: '/part/c/ring', lesson: 'ring', asset: 'interval-ring-instrument-v1' },
   { route: '/part/c/palindrome', lesson: 'palindrome', asset: 'interval-palindrome-instrument-v1' },
   { route: '/part/c/tree', lesson: 'tree', asset: 'interval-tree-instrument-v1' },
   { route: '/part/c/merge', lesson: 'merge', asset: 'interval-merge-instrument-v1' },
-  { route: '/part/d/grid', lesson: 'grid', asset: 'matrix-grid-instrument-v1' },
   { route: '/part/d/matpow', lesson: 'matpow', asset: 'matrix-power-instrument-v1' },
-  { route: '/part/e/basic', lesson: 'basic', asset: 'reroot-basic-instrument-v1' },
   { route: '/part/e/distsum', lesson: 'distsum', asset: 'reroot-distsum-instrument-v1' },
   { route: '/part/e/inout', lesson: 'inout', asset: 'reroot-inout-instrument-v1' },
   { route: '/part/e/center', lesson: 'center', asset: 'reroot-center-instrument-v1' },
-  { route: '/part/f/select', lesson: 'select', asset: 'tree-select-instrument-v1' },
   { route: '/part/f/knapsack', lesson: 'knapsack', asset: 'tree-knapsack-instrument-v1' },
   { route: '/part/f/diameter', lesson: 'diameter', asset: 'tree-diameter-instrument-v1' },
   { route: '/part/f/cover', lesson: 'cover', asset: 'tree-cover-instrument-v1' },
   { route: '/part/f/count', lesson: 'count', asset: 'tree-count-instrument-v1' },
-  { route: '/part/g/board', lesson: 'board', asset: 'bitmask-board-instrument-v1' },
   { route: '/part/g/tsp', lesson: 'tsp', asset: 'bitmask-tsp-instrument-v1' },
   { route: '/part/g/cover', lesson: 'cover', asset: 'bitmask-cover-instrument-v1' },
   { route: '/part/g/subset', lesson: 'subset', asset: 'bitmask-subset-instrument-v1' },
@@ -115,7 +110,7 @@ test('all 37 lessons use the approved instrument shell without page overflow', a
   }
 })
 
-test('all 37 high-fidelity heroes stay decorative and course-specific', async ({ page }) => {
+test('high-fidelity demo heroes stay decorative and course-specific', async ({ page }) => {
   test.setTimeout(60_000)
   await page.setViewportSize({ width: 1440, height: 900 })
 
@@ -181,30 +176,18 @@ test('approved review archive links every high-fidelity representative lesson', 
   )).toEqual(REPRESENTATIVE_HEROES.map(({ route }) => route))
 })
 
-test('A/01 keeps a decorative hero separate from the editable DP data flow', async ({ page }) => {
-  const consoleProblems: string[] = []
-  page.on('console', (message) => {
-    if (message.type() === 'error' || message.type() === 'warning') consoleProblems.push(message.text())
-  })
-  page.on('pageerror', (error) => consoleProblems.push(error.message))
+test('A/01 puts the live table first and keeps it in step with the edited numbers', async ({ page }) => {
+  const consoleProblems = collectProblems(page)
 
   await page.setViewportSize({ width: 1440, height: 900 })
   await page.goto('/part/a/01')
 
   const demo = page.locator('.kd.demo-editor')
-  const hero = demo.locator('.knapsack-hero')
-  const heroImage = hero.locator('img')
-  await expect(hero).toBeVisible()
-  await expect(hero).toHaveAttribute('aria-hidden', 'true')
-  await expect(heroImage).toHaveAttribute('alt', '')
-  await expect(heroImage).toHaveAttribute('src', /knapsack-01-instrument-v2-.+\.avif$/)
-  await expect(heroImage).toHaveCSS('object-fit', 'contain')
-  await expect(hero.locator('svg, ol, [data-decision]')).toHaveCount(0)
+  const stage = demo.locator('.dpviz--stage')
+  await stage.scrollIntoViewIfNeeded()
+  await expect(stage).toHaveAttribute('data-stage', 'ready', { timeout: 15_000 })
+  await expect(demo.locator('[data-demo-hero]')).toHaveCount(0)
   await expect(demo.locator('.knapsack-settings > summary')).toHaveText('自主设计数值')
-  const heroSrc = await heroImage.getAttribute('src')
-  const initialHeroBox = await hero.boundingBox()
-  expect(initialHeroBox?.height).toBeGreaterThanOrEqual(350)
-  expect(initialHeroBox?.height).toBeLessThanOrEqual(365)
 
   const capacity = demo.getByRole('spinbutton', { name: 'm 数值' })
   await capacity.fill('20')
@@ -217,29 +200,29 @@ test('A/01 keeps a decorative hero separate from the editable DP data flow', asy
   await expect(demo.locator('.demo-control__item')).toHaveCount(4)
   await expect(capacity).toHaveValue('20')
   await expect(firstWeight).toHaveValue('7')
-  await expect(heroImage).toHaveAttribute('src', heroSrc ?? '')
-  await expect(hero.locator('svg, ol, [data-decision]')).toHaveCount(0)
+  await expect(stage.locator('thead th')).toHaveCount(21)
+  await expect(stage.locator('tbody tr')).toHaveCount(5)
 
   const next = demo.getByRole('group', { name: 'DP 表格逐帧播放' }).getByRole('button', { name: '下一步' })
   for (let index = 0; index < 21; index += 1) await next.click()
-  await expect(heroImage).toHaveAttribute('src', heroSrc ?? '')
-  await expect(hero.locator('[data-decision]')).toHaveCount(0)
 
   const scroller = demo.locator('.demo-table-viewport__scroller')
-  const currentCell = demo.locator('.dp-cell.is-current')
   expect(await scroller.evaluate((element) => Number.parseFloat(getComputedStyle(element).paddingBottom))).toBeGreaterThanOrEqual(8)
   expect(await scroller.evaluate((element) => element.scrollLeft)).toBeGreaterThan(0)
-  expect(await currentCell.evaluate((element) => {
-    const cell = element.getBoundingClientRect()
-    const viewport = element.closest('.demo-table-viewport__scroller')?.getBoundingClientRect()
-    return viewport ? cell.left >= viewport.left - 1 && cell.right <= viewport.right + 1 : false
+  // 畫布跟著捲動位置畫：目前格所在的欄必須落在可視寬度內。
+  expect(await stage.evaluate((element) => {
+    const cell = element.querySelector<HTMLTableCellElement>('td[aria-current="step"]')!
+    const width = Number.parseFloat(element.querySelectorAll<HTMLElement>('.stage-grid col')[1].style.width)
+    const viewport = element.querySelector<HTMLElement>('.demo-table-viewport__scroller')!
+    const left = 46 + (cell.cellIndex - 1) * width - viewport.scrollLeft
+    return left >= -1 && left + width <= viewport.clientWidth + 1
   })).toBe(true)
   await expect(demo.locator('.demo-table-viewport__position')).not.toHaveCSS('left', '0px')
   expect(await demo.evaluate((element) => {
-    const rail = element.querySelector('.instrument-rail')?.getBoundingClientRect()
-    const body = element.closest('.demo__body')?.getBoundingClientRect()
-    return rail && body ? body.bottom - rail.bottom : Number.POSITIVE_INFINITY
-  })).toBeLessThanOrEqual(20)
+    const top = (selector: string) => element.querySelector(selector)!.getBoundingClientRect().top
+    return top('.dpviz__stage') < top('.instrument-rail') && top('.instrument-rail') < top('.dpviz__panel')
+      && top('.dpviz__panel') < top('.knapsack-settings')
+  }), 'stage, playback, explanation, then the number controls').toBe(true)
   expect(await demo.evaluate((element) => {
     const instrument = element.closest('.demo')
     const nextHeading = instrument?.closest('.lesson')?.nextElementSibling?.querySelector('.section-title')
@@ -249,8 +232,6 @@ test('A/01 keeps a decorative hero separate from the editable DP data flow', asy
   })).toBeLessThanOrEqual(100)
 
   await page.setViewportSize({ width: 390, height: 844 })
-  expect((await hero.boundingBox())?.height).toBeGreaterThanOrEqual(215)
-  expect((await hero.boundingBox())?.height).toBeLessThanOrEqual(225)
   expect(
     await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1),
   ).toBe(true)
@@ -269,12 +250,12 @@ test('knapsack editor and playback rail keep deliberate spacing at narrow widths
   expect(itemBoxes[0].width).toBeLessThanOrEqual(230)
   expect(Math.abs(itemBoxes[0].top - itemBoxes[1].top)).toBeLessThanOrEqual(1)
 
-  const rightInset = await demo.evaluate((element) => {
-    const viewport = element.querySelector('.dpviz__viewport')?.getBoundingClientRect()
-    const scroller = element.querySelector('.demo-table-viewport__scroller')?.getBoundingClientRect()
-    return viewport && scroller ? viewport.right - scroller.right : 0
-  })
-  expect(rightInset).toBeGreaterThanOrEqual(16)
+  // 立體表格獨占一行：捲動框不得伸出題目區。
+  expect(await demo.evaluate((element) => {
+    const outer = element.getBoundingClientRect()
+    const scroller = element.querySelector('.demo-table-viewport__scroller')!.getBoundingClientRect()
+    return scroller.left >= outer.left - 1 && scroller.right <= outer.right + 1
+  })).toBe(true)
 
   const railAtTablet = await demo.evaluate((element) => {
     const box = (selector: string) => element.querySelector(selector)?.getBoundingClientRect()
@@ -322,7 +303,7 @@ test('knapsack editor and playback rail keep deliberate spacing at narrow widths
         Math.min(box.right, other.right) - Math.max(box.left, other.left) > 1
         && Math.min(box.bottom, other.bottom) - Math.max(box.top, other.top) > 1,
       ))
-      const viewport = rect('.dpviz__viewport')
+      const outer = element.getBoundingClientRect()
       const scroller = rect('.demo-table-viewport__scroller')
 
       return {
@@ -339,7 +320,7 @@ test('knapsack editor and playback rail keep deliberate spacing at narrow widths
           : true,
         railPartsOverlap: overlaps,
         minPlaybackButton: Math.min(...playbackButtons.map((box) => Math.min(box.width, box.height))),
-        rightInset: viewport && scroller ? viewport.right - scroller.right : 0,
+        tableInside: scroller ? scroller.left >= outer.left - 1 && scroller.right <= outer.right + 1 : false,
       }
     })
 
@@ -351,7 +332,7 @@ test('knapsack editor and playback rail keep deliberate spacing at narrow widths
     expect(audit.railOverflow, `${width}px rail overflow`).toBe(false)
     expect(audit.railPartsOverlap, `${width}px rail overlap`).toBe(false)
     expect(audit.minPlaybackButton, `${width}px playback target`).toBeGreaterThanOrEqual(44)
-    expect(audit.rightInset, `${width}px table inset`).toBeGreaterThanOrEqual(16)
+    expect(audit.tableInside, `${width}px table stays inside the demo`).toBe(true)
 
     if (width === 320) {
       const crumb = page.locator('.crumbs .cur')
@@ -386,37 +367,20 @@ test('complete knapsack owns a distinct decorative hero and repeat-use language'
   await expect(hero.locator('svg, ol, [data-decision]')).toHaveCount(0)
 })
 
-test('B/LCS owns a static sequence hero and narrow editors stay inside the instrument', async ({ page }) => {
-  const consoleProblems: string[] = []
-  page.on('console', (message) => {
-    if (message.type() === 'error' || message.type() === 'warning') consoleProblems.push(message.text())
-  })
-  page.on('pageerror', (error) => consoleProblems.push(error.message))
+test('B/LCS leads with its live table and narrow editors stay inside the instrument', async ({ page }) => {
+  const consoleProblems = collectProblems(page)
 
   await page.setViewportSize({ width: 1440, height: 900 })
   await page.goto('/part/b/lcs')
 
   const demo = page.locator('.lcs-demo').first()
-  const hero = demo.locator('.lcs-hero')
-  const heroImage = hero.locator('img')
-  await expect(hero).toBeVisible()
-  await expect(hero).toHaveAttribute('aria-hidden', 'true')
-  await expect(heroImage).toHaveAttribute('alt', '')
-  await expect(heroImage).toHaveAttribute('src', /lcs-instrument-v1-.+\.avif$/)
-  await expect(heroImage).toHaveCSS('object-fit', 'contain')
-  await expect(hero.locator('svg, ol, [data-step], [data-match]')).toHaveCount(0)
-
-  const heroSrc = await heroImage.getAttribute('src')
+  await expect(demo.locator('[data-demo-hero], .lcs-hero')).toHaveCount(0)
   await demo.getByRole('button', { name: '完全一致' }).click()
   await demo.getByRole('button', { name: '下一个字符' }).first().click()
-  await expect(heroImage).toHaveAttribute('src', heroSrc ?? '')
-  await expect(hero.locator('svg, ol, [data-step], [data-match]')).toHaveCount(0)
 
   for (const width of [320, 360, 390, 430, 480, 540, 600, 640, 720, 740, 768]) {
     await page.setViewportSize({ width, height: 900 })
     const audit = await demo.evaluate((element) => {
-      const heroBox = element.querySelector('.lcs-hero')?.getBoundingClientRect()
-      const heroImageBox = element.querySelector('.lcs-hero img')?.getBoundingClientRect()
       const editors = [...element.querySelectorAll('.lcs-string-editor')]
       const cards = [...element.querySelectorAll('.lcs-char')]
       const controls = [...element.querySelectorAll('.lcs-char button')]
@@ -437,10 +401,6 @@ test('B/LCS owns a static sequence hero and narrow editors stay inside the instr
           const box = control.getBoundingClientRect()
           return Math.min(box.width, box.height)
         })),
-        heroOverflow: heroBox && heroImageBox
-          ? heroImageBox.left < heroBox.left - 1 || heroImageBox.right > heroBox.right + 1
-          : true,
-        heroHeight: heroBox?.height ?? 0,
       }
     })
 
@@ -450,8 +410,6 @@ test('B/LCS owns a static sequence hero and narrow editors stay inside the instr
     expect(audit.maxCardWidth, `${width}px character card`).toBeLessThanOrEqual(133)
     expect(audit.controlOverflow, `${width}px character controls`).toBe(false)
     expect(audit.minControlTarget, `${width}px character target`).toBeGreaterThanOrEqual(44)
-    expect(audit.heroOverflow, `${width}px hero overflow`).toBe(false)
-    expect(audit.heroHeight, `${width}px hero height`).toBeGreaterThanOrEqual(179)
   }
 
   expect(consoleProblems).toEqual([])

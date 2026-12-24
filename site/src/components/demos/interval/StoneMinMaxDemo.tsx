@@ -42,7 +42,6 @@ export default function StoneMinMaxDemo() {
   const maxModel = useMemo(() => stoneMerge(stones, 'max'), [stones])
   const aMin = useMemo(() => solveStoneMerge(stones, 'min').cost, [stones])
   const aMax = useMemo(() => solveStoneMerge(stones, 'max').cost, [stones])
-  const k = stones.join('_')
 
   const setStone = (i: number, val: number) =>
     setStones((arr) => arr.map((s, j) => (j === i ? val : s)))
@@ -52,6 +51,27 @@ export default function StoneMinMaxDemo() {
 
   return (
     <div>
+      <div className="demo-contrast__pair">
+        <div>
+          <div className="demo-contrast__side-label ok">
+            <ArrowDownWideNarrow size={15} /> 最小合并代价（opt = min）
+          </div>
+          <DPViz model={minModel} stage />
+        </div>
+        <div>
+          <div className="demo-contrast__side-label you">
+            <ArrowUpWideNarrow size={15} /> 最大合并代价（opt = max）
+          </div>
+          <DPViz model={maxModel} stage />
+        </div>
+      </div>
+
+      <div className="demo-contrast__readout">
+        最小合并代价 <b className="ok">dp[0][{stones.length - 1}] = {aMin}</b> · 最大合并代价{' '}
+        <b className="you">dp[0][{stones.length - 1}] = {aMax}</b> · 同一组石子、同一套转移，只把{' '}
+        <b>opt</b> 从 <b>min</b> 换成 <b>max</b>，两问差 <b>{aMax - aMin}</b>。
+      </div>
+
       <div className="demo-contrast__toolbar">
         <div>
           <div className="demo-control__group-label">同一排石子（两侧共用 · 可改数值 / 增删堆）</div>
@@ -73,27 +93,6 @@ export default function StoneMinMaxDemo() {
               </button>
             )}
           </div>
-        </div>
-      </div>
-
-      <div className="demo-contrast__readout">
-        最小合并代价 <b className="ok">dp[0][{stones.length - 1}] = {aMin}</b> · 最大合并代价{' '}
-        <b className="you">dp[0][{stones.length - 1}] = {aMax}</b> · 同一组石子、同一套转移，只把{' '}
-        <b>opt</b> 从 <b>min</b> 换成 <b>max</b>，两问差 <b>{aMax - aMin}</b>。
-      </div>
-
-      <div className="demo-contrast__pair">
-        <div>
-          <div className="demo-contrast__side-label ok">
-            <ArrowDownWideNarrow size={15} /> 最小合并代价（opt = min）
-          </div>
-          <DPViz key={`min${k}`} model={minModel} />
-        </div>
-        <div>
-          <div className="demo-contrast__side-label you">
-            <ArrowUpWideNarrow size={15} /> 最大合并代价（opt = max）
-          </div>
-          <DPViz key={`max${k}`} model={maxModel} />
         </div>
       </div>
     </div>

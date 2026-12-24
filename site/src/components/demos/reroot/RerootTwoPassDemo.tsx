@@ -2,8 +2,10 @@ import { useMemo, useState } from 'react'
 import { M } from '../../ui/Math'
 import { SafeCaption } from '../../dp-engine/SafeCaption'
 import { useStepPlayer } from '../../dp-engine/playback/useStepPlayer'
-import rerootBasicHeroArt from '../../../assets/demo-art/reroot-basic-instrument-v1.avif'
-import { DemoSculptureHero, InstrumentRail, VizStateKey } from '../shared'
+import { StageFigure } from '../../stage/StageFigure.tsx'
+import { STEP_SHARE } from '../../stage/stageTypes.ts'
+import { rerootStage } from '../../stage/treeModel.ts'
+import { InstrumentRail, VizStateKey } from '../shared'
 import { buildTree, layoutTree, rerootDistSum, rerootFrames, bruteDistSum } from './rerootSolver'
 import type { Edge } from './rerootSolver'
 import { TreeCanvas } from './TreeCanvas'
@@ -51,23 +53,39 @@ const TREES: { key: string; label: string; n: number; edges: Edge[] }[] = [
   },
 ]
 
+const loadTree = () => import('../../stage/scenes/tree.ts')
+
 export default function RerootTwoPassDemo() {
   const [treeKey, setTreeKey] = useState('bushy')
   const spec = TREES.find((t) => t.key === treeKey) ?? TREES[2]
 
-  const { nodes, maxDepth, res, frames, brute } = useMemo(() => {
+  const { nodes, maxDepth, res, frames, brute, stages, levels } = useMemo(() => {
     const tree = buildTree(spec.n, spec.edges, 0)
     const { nodes, maxDepth } = layoutTree(tree)
     const res = rerootDistSum(tree, 'unweighted')
     const frames = rerootFrames(tree, res)
     const brute = bruteDistSum(tree, 'unweighted')
-    return { nodes, maxDepth, res, frames, brute }
+    const stages = frames.map((frame) => rerootStage(spec.n, spec.edges, tree, res, frame))
+    const levels = Math.max(...stages.map((stage) => stage.maxDepth))
+    return { nodes, maxDepth, res, frames, brute, stages, levels }
   }, [spec])
 
   const player = useStepPlayer(frames.length)
-  const f = frames[Math.min(player.index, frames.length - 1)]
+  const step = Math.min(player.index, frames.length - 1)
+  const f = frames[step]
+  const stage = stages[step]
+  const stepMs = (640 / player.speed) * STEP_SHARE
+  const sceneProps = useMemo(() => ({ tree: stage, levels, step, stepMs }), [stage, levels, step, stepMs])
 
-  // 換樹時重置播放（key 變→元件 remount，見下方 wrapper）
+  // 點節點：跳到它在目前這一遍被結算的那一步。
+  const jumpTo = (id: number) => {
+    const pass = f.phase === 'pass2' || f.phase === 'done' ? 'pass2' : 'pass1'
+    const target = frames.findIndex((frame) => frame.phase === pass && frame.active === id)
+    if (target < 0) return
+    player.pause()
+    player.setIndex(target)
+  }
+
   const nodeStyle = (id: number): NodeStyle => {
     const isActive = f.active === id
     const isRoot = f.rootHighlight === id
@@ -144,8 +162,45 @@ export default function RerootTwoPassDemo() {
   const n = spec.n
 
   return (
-    <div key={treeKey}>
-      <DemoSculptureHero family="e" lesson="basic" src={rerootBasicHeroArt} />
+    <div>
+      <div className="rr__phase-row">{phasePill}</div>
+      <StageFigure
+        load={loadTree}
+        props={sceneProps}
+        onPick={jumpTo}
+        height={Math.min(560, 170 + levels * 100)}
+        flat={(
+          <div className="rr__stage">
+            <TreeCanvas
+              nodes={nodes}
+              maxDepth={maxDepth}
+              nodeStyle={nodeStyle}
+              edgeStyle={edgeStyle}
+              subLabel={subLabel}
+              ariaLabel="换根 DP 两遍扫描：第一遍自底向上求子树大小，第二遍顺边换根"
+            />
+          </div>
+        )}
+        table={{
+          caption: '每个节点在这一步的状态',
+          head: ['节点', '目前的父亲', 'sz', '距离和 f'],
+          rows: stage.nodes.map((node) => [
+            node.label,
+            node.parent < 0 ? '根' : node.parent + 1,
+            f.szKnown[node.id] ? res.sz[node.id] : '·',
+            f.distKnown[node.id] ? res.dist[node.id] : '·',
+          ]),
+        }}
+      />
+
+      <InstrumentRail
+        player={player}
+        label="换根 DP 两遍扫描逐帧播放"
+        secondary={<VizStateKey />}
+      />
+
+      <SafeCaption html={f.caption} className="rr__caption" />
+
       <div className="rr__toolbar">
         <span className="rr__toolbar-label">选一棵树</span>
         <div className="rr__tree-picker" role="group" aria-label="选择树形">
@@ -153,7 +208,10 @@ export default function RerootTwoPassDemo() {
             <button type="button"
               key={t.key}
               className={`rr__tree-pill${t.key === treeKey ? ' on' : ''}`}
-              onClick={() => setTreeKey(t.key)}
+              onClick={() => {
+                player.reset()
+                setTreeKey(t.key)
+              }}
               aria-pressed={t.key === treeKey}
             >
               {t.label}
@@ -161,26 +219,6 @@ export default function RerootTwoPassDemo() {
           ))}
         </div>
       </div>
-
-      <div className="rr__phase-row">{phasePill}</div>
-      <InstrumentRail
-        player={player}
-        label="换根 DP 两遍扫描逐帧播放"
-        secondary={<VizStateKey />}
-      />
-
-      <div className="rr__stage">
-        <TreeCanvas
-          nodes={nodes}
-          maxDepth={maxDepth}
-          nodeStyle={nodeStyle}
-          edgeStyle={edgeStyle}
-          subLabel={subLabel}
-          ariaLabel="换根 DP 两遍扫描：第一遍自底向上求子树大小，第二遍顺边换根"
-        />
-      </div>
-
-      <SafeCaption html={f.caption} className="rr__caption" />
 
       <div className="rr__cmp">
         <div className="rr__cmp-card brute">

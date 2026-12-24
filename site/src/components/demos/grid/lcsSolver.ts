@@ -26,9 +26,13 @@ export function lcs2D(first: string, second: string): LcsResult {
   for (let row = 0; row < rows; row++) table[row][0] = 0
   for (let column = 0; column < columns; column++) table[0][column] = 0
   const snap = (): (number | null)[][] => table.map((row) => row.slice())
+  const matches: [number, number][] = []
+  const prop = (pair: [number, number] | null, chosen: [number, number][] = []): Frame['prop'] =>
+    ({ kind: 'beads', first, second, pair, matches: matches.slice(), chosen })
   const frames: Frame[] = [{
     values: snap(),
     states: settled(table),
+    prop: prop(null),
     caption: '<b>第 0 行、第 0 列</b>是空串地基：任何字符串与空串的公共子序列长度都是 <b>0</b>。',
     formula: 'dp[i][0]=dp[0][j]=0',
   }]
@@ -39,6 +43,7 @@ export function lcs2D(first: string, second: string): LcsResult {
     const states = settled(table)
     const arrows: Arrow[] = []
     if (event.equal) {
+      matches.push([row - 1, column - 1])
       states[key(row - 1, column - 1)] = 'chosen'
       arrows.push({ from: { r: row - 1, c: column - 1 }, to: { r: row, c: column }, kind: 'chosen' })
     } else {
@@ -55,7 +60,7 @@ export function lcs2D(first: string, second: string): LcsResult {
     const formula = event.equal
       ? `dp[${row}][${column}]=${event.diagonal}+1=${event.length}`
       : `dp[${row}][${column}]=\\max(${event.up},\\ ${event.left})=${event.length}`
-    frames.push({ values: snap(), states, active: { r: row, c: column }, arrows, caption, formula })
+    frames.push({ values: snap(), states, active: { r: row, c: column }, arrows, caption, formula, prop: prop([row - 1, column - 1]) })
   }
 
   const finalStates = settled(table)
@@ -75,6 +80,10 @@ export function lcs2D(first: string, second: string): LcsResult {
     values: snap(),
     states: finalStates,
     arrows: backArrows,
+    prop: prop(
+      null,
+      run.result.path.filter((cell) => cell.matched).map((cell) => [cell.row - 1, cell.column - 1]),
+    ),
     caption: `右下角给出 LCS 长度 <b>${run.result.length}</b>；沿来路回溯得到一条 LCS：<b>${run.result.subsequence || '（空）'}</b>。`,
     formula: `\\text{LCS}=dp[${first.length}][${second.length}]=${run.result.length}`,
   })

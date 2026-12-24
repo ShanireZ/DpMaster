@@ -1,8 +1,9 @@
 import { useMemo, useState } from 'react'
 import { Minus, Plus } from 'lucide-react'
 import { useStepPlayer } from '../../dp-engine/playback/useStepPlayer'
-import selectHeroArt from '../../../assets/demo-art/tree-select-instrument-v1.avif'
-import { DemoSculptureHero } from '../shared'
+import { StageFigure } from '../../stage/StageFigure.tsx'
+import { STEP_SHARE } from '../../stage/stageTypes.ts'
+import { indepStage } from '../../stage/treeModel.ts'
 import { buildTree, layoutTree, solveIndepSet } from './treedpSolver'
 import { TreeCanvas, StepBar, Legend, Panel, type NodePaint } from './TreeCanvas'
 import '../shared/demo-workbench.css'
@@ -16,6 +17,8 @@ import './treedp-demo.css'
 //   5   6
 const PARENT = [-1, 0, 0, 0, 1, 1]
 const LABELS = ['董事长', '经理A', '经理B', '主管', '员工X', '员工Y']
+
+const loadTree = () => import('../../stage/scenes/tree.ts')
 
 function WStepper({ i, value, onChange }: { i: number; value: number; onChange: (v: number) => void }) {
   return (
@@ -44,9 +47,21 @@ export default function IndepSetDemo() {
   const layout = useMemo(() => layoutTree(tree), [tree])
   const res = useMemo(() => solveIndepSet(tree), [tree])
 
-  const inputsHash = w.join('_')
   const p = useStepPlayer(res.steps.length)
-  const step = res.steps[Math.min(p.index, res.steps.length - 1)]
+  const at = Math.min(p.index, res.steps.length - 1)
+  const step = res.steps[at]
+  const stage = useMemo(() => indepStage(tree, w, layout, res, at), [tree, w, layout, res, at])
+  const stepMs = (640 / p.speed) * STEP_SHARE
+  const sceneProps = useMemo(
+    () => ({ tree: stage, levels: layout.maxDepth, step: at, stepMs }),
+    [stage, layout, at, stepMs],
+  )
+  const jumpTo = (id: number) => {
+    const target = res.steps.findIndex((candidate) => candidate.u === id)
+    if (target < 0) return
+    p.pause()
+    p.setIndex(target)
+  }
   const isLastFrame = p.index >= res.steps.length - 1
 
   // 已確定 dp 的節點（截至當前影格）
@@ -81,31 +96,32 @@ export default function IndepSetDemo() {
 
   return (
     <div>
-      <DemoSculptureHero family="f" lesson="select" src={selectHeroArt} />
-      <div className="td__toolbar">
-        <div>
-          <div className="td__group-label">改每个员工的欢乐值，看 dp 自底向上重算</div>
-          <div className="td__nodes">
-            {w.map((v, i) => (
-              <WStepper key={i} i={i} value={v} onChange={(nv) => setWeight(i, nv)} />
-            ))}
+      <StageFigure
+        load={loadTree}
+        props={sceneProps}
+        onPick={jumpTo}
+        height={Math.min(560, 170 + layout.maxDepth * 100)}
+        flat={(
+          <div className="td__stage">
+            <TreeCanvas
+              layout={layout}
+              paintNode={paintNode}
+              ariaLabel="公司树上的最大权独立集后序动画"
+            />
           </div>
-        </div>
-      </div>
-
-      <div className="td__hint">
-        后序遍历（孩子先于父亲）逐个点亮节点，节点下方两行是 <b>dp[u][0]</b>（不选 u）/ <b>dp[u][1]</b>（选 u）。
-        走到根，答案 = max(dp[1][0], dp[1][1]) = <b className="ans">{res.ans}</b>。
-      </div>
-
-      <div className="td__stage">
-        <TreeCanvas
-          key={inputsHash}
-          layout={layout}
-          paintNode={paintNode}
-          ariaLabel="公司树上的最大权独立集后序动画"
-        />
-      </div>
+        )}
+        table={{
+          caption: '每个节点在这一步的状态',
+          head: ['节点', '欢乐值 w', 'dp[u][0]', 'dp[u][1]', '入选'],
+          rows: w.map((weight, id) => [
+            `${id + 1} ${LABELS[id]}`,
+            weight,
+            settledSet.has(id) ? res.dp0[id] : '·',
+            settledSet.has(id) ? res.dp1[id] : '·',
+            isLastFrame ? (res.chosen.has(id) ? '是' : '否') : '·',
+          ]),
+        }}
+      />
 
       <StepBar player={p} />
 
@@ -131,6 +147,22 @@ export default function IndepSetDemo() {
           ，欢乐值合计 <b className="ans">{res.ans}</b>。注意<strong>没有任何一对直接上下级同时入选</strong>——这正是独立集约束。
         </div>
       )}
+
+      <div className="td__hint">
+        后序遍历（孩子先于父亲）逐个点亮节点，节点下方两行是 <b>dp[u][0]</b>（不选 u）/ <b>dp[u][1]</b>（选 u）。
+        走到根，答案 = max(dp[1][0], dp[1][1]) = <b className="ans">{res.ans}</b>。
+      </div>
+
+      <div className="td__toolbar">
+        <div>
+          <div className="td__group-label">改每个员工的欢乐值，看 dp 自底向上重算</div>
+          <div className="td__nodes">
+            {w.map((v, i) => (
+              <WStepper key={i} i={i} value={v} onChange={(nv) => setWeight(i, nv)} />
+            ))}
+          </div>
+        </div>
+      </div>
     </div>
   )
 }

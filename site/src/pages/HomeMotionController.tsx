@@ -48,7 +48,7 @@ export default function HomeMotionController({ rootRef }: HomeMotionControllerPr
             root.classList.add('home--gsap')
 
             gsap.fromTo(
-              '.home-hero__image',
+              '.home-hero__image, .home-hero__stage',
               { scale: 1, yPercent: 0 },
               {
                 scale: 1.14,

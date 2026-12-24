@@ -136,3 +136,113 @@
 @media (prefers-reduced-motion: reduce) {
   .dp-cell { transition: none; }
 }
+
+/* ---------- 立體舞台版：舞台、播放、公式與講解由上而下 ---------- */
+.dpviz--stage {
+  display: block;
+  container-name: dpviz-stage;
+  container-type: inline-size;
+}
+
+.dpviz__stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.stage-viewport {
+  padding: 0;
+  border-right: 0;
+}
+
+.dpviz--stage .demo-table-viewport__scroller {
+  overflow-y: hidden;
+  scrollbar-gutter: auto;
+  container-type: inline-size;
+}
+
+.stage-table {
+  position: relative;
+  width: max(100%, var(--stage-width));
+  height: var(--stage-height);
+}
+
+.stage-table > .stage-canvas {
+  position: sticky;
+  z-index: 1;
+  inset: 0 auto auto 0;
+  width: 100cqi;
+}
+
+.stage-table__flat {
+  position: absolute;
+  top: 24px;
+  left: max(0px, calc((100% - var(--stage-width)) / 2));
+}
+
+.stage-grid {
+  width: max-content;
+  table-layout: fixed;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-family: var(--font-mono);
+}
+
+.dpviz--stage .stage-grid th {
+  position: static;
+  padding: 0;
+  color: var(--accent-2);
+  background: none;
+  font-size: 12px;
+  font-weight: 600;
+  text-align: center;
+}
+
+.stage-grid .dp-cell {
+  display: table-cell;
+  width: var(--stage-cell);
+  height: var(--stage-cell);
+  padding: 0;
+  text-align: center;
+  vertical-align: middle;
+}
+
+.stage-grid--below {
+  margin-top: 8px;
+}
+
+.stage-grid--below caption {
+  color: var(--text-3);
+  font-size: 12px;
+  text-align: start;
+}
+
+.dpviz--stage[data-stage='failed'] .stage-prop {
+  display: none;
+}
+
+.stage-prop {
+  position: relative;
+  height: 190px;
+  border-block-start: 1px solid var(--border);
+}
+
+.dpviz--stage .dpviz__panel {
+  min-height: 118px;
+  padding: var(--sp-4) 0;
+}
+
+@container dpviz-stage (min-width: 620px) {
+  .dpviz__stage:has(> .stage-prop) {
+    grid-template-columns: minmax(0, 1fr) minmax(200px, 0.4fr);
+  }
+
+  .dpviz__stage:has(> .stage-prop[data-stage-prop='piles']) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .stage-prop {
+    height: auto;
+    border-block-start: 0;
+    border-inline-start: 1px solid var(--border);
+  }
+}

@@ -9,6 +9,8 @@ import {
 import { DeferredGame } from '../components/games/runtime/DeferredGame'
 import AnimatedContent from '../components/motion/AnimatedContent'
 import { getPart } from '../data/catalog'
+import { HeroStage } from '../components/stage/HeroStage.tsx'
+import { loadFamilyScene } from '../components/stage/heroScenes.ts'
 import './part.css'
 
 const NotFound = lazy(() => import('./NotFound'))
@@ -50,7 +52,7 @@ export default function PartPage() {
                 <span className="partcover__count">{part.types.length} 门课程</span>
               </div>
             </div>
-            <div className="partcover__art" aria-hidden="true">
+            <HeroStage key={part.id} className="partcover__art" decorative load={loadFamilyScene[part.id]}>
               <FamilyHeroArt
                 partId={part.id}
                 className="partcover__family-art"
@@ -63,7 +65,7 @@ export default function PartPage() {
                 </>
                 )}
               />
-            </div>
+            </HeroStage>
           </div>
         </header>
       </AnimatedContent>

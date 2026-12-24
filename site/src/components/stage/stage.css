@@ -1,0 +1,176 @@
+/* 立體舞台：畫布疊在平面內容上，就緒後淡入；平面內容始終佔著版面，切換時不位移。 */
+.stage-canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity var(--t-slow) var(--ease-out);
+}
+
+.stage-canvas[data-stage-status='ready'] {
+  opacity: 1;
+}
+
+.stage-canvas[data-turns='true'] {
+  cursor: grab;
+  touch-action: pan-y;
+}
+
+.stage-canvas[data-turns='true']:active {
+  cursor: grabbing;
+}
+
+.stage-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---------- 舞台工具列 ---------- */
+.stage-bar {
+  display: flex;
+  min-height: 44px;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0 var(--sp-2);
+  border-block-end: 1px solid var(--border);
+}
+
+.stage-bar__legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-1) var(--sp-4);
+  margin-inline-end: auto;
+  padding-block: var(--sp-2);
+  color: var(--text-3);
+  font-size: 12px;
+}
+
+.stage-bar__legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.stage-bar__legend i {
+  width: 11px;
+  height: 11px;
+  border: 2px solid var(--border-strong);
+}
+
+.stage-bar__legend i[data-role='current'] { border: 3px double var(--viz-current); }
+.stage-bar__legend i[data-role='source'] { border: 2px dashed var(--viz-source); }
+.stage-bar__legend i[data-role='chosen'] { border-color: var(--viz-chosen); }
+.stage-bar__legend i[data-role='invalid'] { border: 2px dotted var(--viz-invalid); }
+
+.stage-bar button {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 6px;
+  padding: 0 var(--sp-3);
+  color: var(--text-2);
+  font-size: 13px;
+  transition: color var(--t-fast);
+}
+
+.stage-bar button:hover,
+.stage-bar button[aria-pressed='true'] {
+  color: var(--text-1);
+}
+
+/* ---------- 可轉動的圖（樹、棋盤、位置映射） ---------- */
+.stage-figure__view {
+  position: relative;
+  min-height: var(--stage-height, 380px);
+}
+
+.stage-figure__flat {
+  display: grid;
+  min-height: inherit;
+  place-items: center;
+  transition: opacity var(--t-med);
+}
+
+.stage-figure[data-stage='ready'] .stage-figure__flat {
+  visibility: hidden;
+  opacity: 0;
+}
+
+.stage-figure[data-table='open'] .stage-figure__view > .stage-canvas,
+.stage-figure[data-table='open'] .stage-figure__flat {
+  display: none;
+}
+
+.stage-figure[data-table='open'] .stage-figure__view {
+  display: grid;
+  place-items: center;
+}
+
+/* ---------- 資料表 ---------- */
+.stage-data {
+  border-collapse: collapse;
+  color: var(--text-1);
+  font-size: 13px;
+}
+
+.stage-data caption {
+  padding-block-end: var(--sp-2);
+  color: var(--text-3);
+  text-align: start;
+}
+
+.stage-data th,
+.stage-data td {
+  padding: 7px 14px;
+  border-block-end: 1px solid var(--border);
+  font-family: var(--font-mono);
+  text-align: start;
+}
+
+.stage-data th {
+  color: var(--accent-2);
+  font-weight: 600;
+}
+
+/* ---------- 主視覺：原圖墊底，立體畫面淡入 ---------- */
+.stage-hero {
+  position: relative;
+}
+
+/* 原圖的框貼著內容；立體的近端會比平面大，上下多留一截畫布才不會切到。 */
+.stage-hero.typehead__glyph > .stage-canvas {
+  inset-block: -16%;
+  height: 132%;
+}
+
+.stage-hero > :not(.stage-canvas) {
+  transition: opacity var(--t-slow) var(--ease-out);
+}
+
+.stage-hero[data-stage='ready'] > :not(.stage-canvas) {
+  opacity: 0;
+}
+
+/* 平面圖在舞台裡不再另外加框：外層舞台已經界定範圍。 */
+.stage-figure__flat > * {
+  width: 100%;
+  border: 0;
+  background: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stage-canvas,
+  .stage-figure__flat,
+  .stage-hero > * {
+    transition: none;
+  }
+}

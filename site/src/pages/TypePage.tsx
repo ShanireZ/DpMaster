@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useRef, useState, type CSSProperties } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState, type ComponentProps, type CSSProperties, type ReactNode } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { ListTree } from 'lucide-react'
 import { getLesson, getLessonNeighbors } from '../data/catalog'
@@ -9,9 +9,16 @@ import { FamilyLessonPlate } from '../components/art/FamilyArtSlots.tsx'
 import { hasFamilyArt } from '../components/art/familyArtRegistry.ts'
 import { useStaticLessonContents } from '../app/StaticLessonContent.ts'
 import { scheduleHashScroll } from '../lib/hashNavigation.ts'
+import { HeroStage } from '../components/stage/HeroStage.tsx'
+import { loadLessonScene } from '../components/stage/heroScenes.ts'
 import './typepage.css'
 
 const NotFound = lazy(() => import('./NotFound'))
+
+function LessonHero({ load, children }: { load: ComponentProps<typeof HeroStage>['load'] | undefined; children: ReactNode }) {
+  if (!load) return <div className="typehead__glyph">{children}</div>
+  return <HeroStage className="typehead__glyph" load={load}>{children}</HeroStage>
+}
 
 interface OutlineItem {
   id: string
@@ -185,14 +192,14 @@ export default function TypePage() {
                 <p className="typehead__blurb">{type.blurb}</p>
               </div>
               <div className="typehead__art">
-                <div className="typehead__glyph">
+                <LessonHero key={`${part.id}/${type.slug}`} load={loadLessonScene[`${part.id}/${type.slug}`]}>
                   <FamilyLessonPlate
                     partId={part.id}
                     slug={type.slug}
                     title={type.title}
                     fallback={<PartGlyph id={part.id} size={320} />}
                   />
-                </div>
+                </LessonHero>
                 {!hasFamilyArt(part.id) && <span className="typehead__art-code">{part.code}</span>}
               </div>
             </div>

@@ -1,0 +1,193 @@
+import {
+  Color,
+  Group,
+  InstancedMesh,
+  Matrix4,
+  Mesh,
+  MeshLambertMaterial,
+  PerspectiveCamera,
+  PlaneGeometry,
+  Scene,
+  ShadowMaterial,
+  Vector3,
+} from 'three'
+import type { BufferGeometry } from 'three'
+import { approach, clamp, disposeTree, lightRig } from '../kit.ts'
+import type { StageContext, StageScene, StageTheme } from '../kit.ts'
+
+/** 一件可以轉動的雕塑：場景只描述自己的零件與姿勢，相機、光、陰影與拖曳都在這裡。 */
+export interface Sculpture<P> {
+  group: Group
+  /** 依畫面長寬比擺放，回傳要完整入鏡的範圍（世界單位）。 */
+  frame(aspect: number): { width: number; height: number; y: number }
+  update?(props: P): void
+  pose(delta: number, seconds: number): boolean
+  paint(theme: StageTheme): void
+  play?(): void
+  pick?(x: number, y: number, camera: PerspectiveCamera): number | null
+  hover?(id: number | null): void
+}
+
+export interface SculptureOptions {
+  /** 相機俯角（弧度）。 */
+  pitch?: number
+  yaw?: number
+  turnLimit?: number
+  /** 閒置時的緩慢擺動幅度；0 表示不動。 */
+  sway?: number
+  floor?: number | null
+  /** 陰影範圍（世界單位）。 */
+  span?: number
+}
+
+const FOV = 24
+
+export function sculptureScene<P>(
+  context: StageContext,
+  sculpture: Sculpture<P>,
+  { pitch = 0.3, yaw = 0, turnLimit = 0.9, sway = 0, floor = 0, span = 6 }: SculptureOptions = {},
+): StageScene<P> {
+  const scene = new Scene()
+  const camera = new PerspectiveCamera(FOV, 1, 0.1, 200)
+  const pivot = new Group()
+  pivot.add(sculpture.group)
+  scene.add(pivot)
+  const rig = lightRig(scene, span)
+  if (floor !== null) {
+    const shadow = new Mesh(new PlaneGeometry(40, 40), new ShadowMaterial({ opacity: 0.26, depthWrite: false }))
+    shadow.rotation.x = -Math.PI / 2
+    shadow.position.y = floor
+    shadow.receiveShadow = true
+    scene.add(shadow)
+  }
+
+  let aspect = 1
+  let clock = 0
+  let turned = 0
+  let goal = 0
+  const target = new Vector3()
+
+  function aim(): void {
+    const { width, height, y } = sculpture.frame(aspect)
+    const half = Math.tan((FOV * Math.PI) / 360)
+    const distance = Math.max(height / 2 / half, width / 2 / (half * aspect))
+    target.set(0, y, 0)
+    camera.position.set(0, y + Math.sin(pitch) * distance, Math.cos(pitch) * distance)
+    camera.near = distance / 20
+    camera.far = distance * 4
+    camera.lookAt(target)
+    camera.updateProjectionMatrix()
+    camera.updateMatrixWorld()
+  }
+
+  return {
+    scene,
+    camera,
+    update(props) {
+      sculpture.update?.(props)
+      aim()
+    },
+    resize(width, height) {
+      aspect = width / height
+      camera.aspect = aspect
+      aim()
+    },
+    tick(delta) {
+      clock += delta
+      const idle = sway > 0 && context.idle()
+      turned = context.reduced() ? goal : approach(turned, goal, delta, 10)
+      const angle = yaw + turned + (idle ? Math.sin(clock * 0.42) * sway : 0)
+      pivot.rotation.y = angle
+      const moving = sculpture.pose(context.reduced() ? 1e3 : delta, clock)
+      return moving || idle || turned !== goal
+    },
+    paint(theme) {
+      rig.paint(theme)
+      sculpture.paint(theme)
+    },
+    turn(pixels) {
+      goal = clamp(goal + pixels * 0.008, -turnLimit, turnLimit)
+    },
+    recenter() {
+      goal = 0
+    },
+    play: sculpture.play?.bind(sculpture),
+    ...(sculpture.pick ? { pick: (x: number, y: number) => sculpture.pick!(x, y, camera) } : {}),
+    hover: sculpture.hover?.bind(sculpture),
+    dispose: () => disposeTree(scene),
+  }
+}
+
+/** 一群同形零件：各自朝自己的位置、大小與顏色靠近，合成一次繪製。 */
+export class Swarm extends InstancedMesh<BufferGeometry, MeshLambertMaterial> {
+  private readonly parts: { at: Vector3; goal: Vector3; size: number; sizeGoal: number; hue: Color; hueGoal: Color; wait: number; fresh: boolean }[]
+  private readonly rate: number
+
+  constructor(geometry: BufferGeometry, capacity: number, rate = 8) {
+    super(geometry, new MeshLambertMaterial({ vertexColors: true, flatShading: true }), capacity)
+    this.rate = rate
+    this.parts = Array.from({ length: capacity }, () => ({
+      at: new Vector3(), goal: new Vector3(), size: 0, sizeGoal: 0, hue: new Color(), hueGoal: new Color(), wait: 0, fresh: true,
+    }))
+    this.castShadow = true
+    this.receiveShadow = true
+    this.frustumCulled = false
+    for (let i = 0; i < capacity; i++) this.setColorAt(i, new Color())
+  }
+
+  set(i: number, x: number, y: number, z: number, size = 1, wait = 0): void {
+    const part = this.parts[i]
+    part.goal.set(x, y, z)
+    part.sizeGoal = size
+    part.wait = wait
+    if (part.fresh) part.at.copy(part.goal)
+    part.fresh = false
+  }
+
+  /** 直接就位，不演過程。 */
+  jump(i: number): void {
+    const part = this.parts[i]
+    part.at.copy(part.goal)
+    part.size = part.sizeGoal
+    part.hue.copy(part.hueGoal)
+  }
+
+  tint(i: number, color: Color): void {
+    this.parts[i].hueGoal.copy(color)
+  }
+
+  where(i: number): Vector3 {
+    return this.parts[i].at
+  }
+
+  step(delta: number): boolean {
+    let moving = false
+    const pull = 1 - Math.exp(-this.rate * delta)
+    this.parts.forEach((part, i) => {
+      if (part.wait > 0) {
+        part.wait -= delta
+        moving = true
+      } else if (part.at.distanceToSquared(part.goal) > 1e-6) {
+        part.at.lerp(part.goal, pull)
+        moving = true
+      } else part.at.copy(part.goal)
+      if (Math.abs(part.size - part.sizeGoal) > 1e-3) {
+        part.size += (part.sizeGoal - part.size) * pull
+        moving = true
+      } else part.size = part.sizeGoal
+      const { hue, hueGoal } = part
+      if (Math.abs(hue.r - hueGoal.r) + Math.abs(hue.g - hueGoal.g) + Math.abs(hue.b - hueGoal.b) > 0.004) {
+        hue.lerp(hueGoal, pull)
+        moving = true
+      } else hue.copy(hueGoal)
+      MATRIX.makeScale(part.size, part.size, part.size).setPosition(part.at)
+      this.setMatrixAt(i, MATRIX)
+      this.setColorAt(i, hue)
+    })
+    this.instanceMatrix.needsUpdate = true
+    if (this.instanceColor) this.instanceColor.needsUpdate = true
+    return moving
+  }
+}
+
+const MATRIX = new Matrix4()
