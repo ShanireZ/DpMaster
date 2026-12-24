@@ -40,6 +40,12 @@ export type StageProp =
       walkers: [[number, number], [number, number]] | null
     }
 
+/** 可點選的主視覺：選了哪個節點、第幾次重播，都由網頁這一側決定。 */
+export interface HeroProps {
+  selected: number | null
+  replay: number
+}
+
 export type StageStatus = 'pending' | 'ready' | 'failed'
 
 /** 一格：畫面與資料表共用同一份文字與狀態。 */

@@ -69,6 +69,7 @@ const TRUSTED_RUNTIME_PACKAGES = new Set([
   'lucide-react',
   'motion/react',
   'react',
+  'react-dom',
   'react-dom/static',
   'react-router-dom',
   'shiki/core',

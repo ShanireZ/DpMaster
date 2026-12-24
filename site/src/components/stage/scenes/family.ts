@@ -1,14 +1,13 @@
 import { BoxGeometry, CatmullRomCurve3, CylinderGeometry, Group, Mesh, MeshBasicMaterial, QuadraticBezierCurve3, TorusGeometry, Vector3 } from 'three'
 import type { MeshLambertMaterial } from 'three'
-import { areCompatibleKingRows, legalKingRows } from '../../../algorithms/bitmask-board/internal.ts'
-import { solveZeroOneKnapsack } from '../../../algorithms/knapsack/index.ts'
 import { solveStoneMerge } from '../../../algorithms/stone-merge/index.ts'
 import { buildRerootTree } from '../../../algorithms/reroot/index.ts'
 import { buildRootedTree, layoutRootedTree } from '../../../algorithms/tree-dp/index.ts'
 import { jumpChain, matrixProduct, mergeOrder } from '../heroModels.ts'
+import { bestBranch, bitmaskTries, FAMILY_NODES, SPEC, takenItems } from '../heroNodes.ts'
 import { clamp, easeInOut, easeOut, facet, lerp, loft, pebble, phase, Rod, tileGeometry } from '../kit.ts'
 import type { SceneFactory } from '../kit.ts'
-import type { StagePart } from '../stageTypes.ts'
+import type { HeroProps, StagePart } from '../stageTypes.ts'
 import { gemGeometry, glow, hero, Spark, Stem, treeSpots } from './hero.ts'
 import type { Hero, HeroPalette } from './hero.ts'
 import { itemGeometry } from './pieces.ts'
@@ -20,10 +19,8 @@ const turn = (u: number, i: number, n: number, rest = 0.06) => phase(u, (i / n) 
 /* ---------- A 背包：秤重、取或不取、容量環填滿 ---------- */
 
 function knapsack(p: HeroPalette): Hero {
-  const items = [{ w: 2, v: 3 }, { w: 3, v: 4 }, { w: 4, v: 5 }]
-  const capacity = 5
-  const best = solveZeroOneKnapsack(items, capacity).value
-  const taken = subsetWorth(items, capacity, best)
+  const { items, capacity } = SPEC.knapsack
+  const taken = takenItems(items, capacity)
   const group = new Group()
   const bag = new Group()
   const cloth = p.pale()
@@ -78,18 +75,21 @@ function knapsack(p: HeroPalette): Hero {
   const shelf = items.map((_, i) => v(-3.05 + i * 0.2, 0.34, -0.6 + i * 1.15))
   group.add(bag, plate, foot, track, ring, ...goods)
   const scale = v(-1.75, 0.68, 1.7)
-  const mouth = v(0.5, 2.5, 0.1)
+  // 取走的物品最後從袋口露出上半截：看得見它在包裡，也點得到。
+  const packed = [...taken]
+  const mouth = items.map((_, i) => v(0.5 + (packed.indexOf(i) - (packed.length - 1) / 2) * 0.95, 2.68, 0.12))
   const at = v(0, 0)
 
   return {
     group,
     seconds: 7.5,
     size: { width: 7.2, height: 6.1, y: 1.85 },
+    parts: [...goods.map((mesh) => [mesh]), [bag], [ring, track]],
     pose(u, theme) {
       track.material.color.copy(theme.accent)
       ring.material.color.copy(theme.accent)
       let used = 0
-      let open = 0
+      const open = easeOut(phase(turn(u, 0, items.length, 0.12), 0.38, 0.58))
       let press = 0
       goods.forEach((mesh, i) => {
         const t = turn(u, i, items.length, 0.12)
@@ -99,10 +99,8 @@ function knapsack(p: HeroPalette): Hero {
         at.y += Math.sin(Math.PI * hop) * 0.5
         press = Math.max(press, hop * (1 - go))
         if (taken.has(i)) {
-          at.lerp(mouth, go)
-          at.y += Math.sin(Math.PI * go) * 1.9
-          at.y -= phase(go, 0.9, 1) * 0.8
-          open = Math.max(open, phase(t, 0.38, 0.55) * (1 - phase(t, 0.94, 1)))
+          at.lerp(mouth[i], go)
+          at.y += Math.sin(Math.PI * go) * 1.5
           used += items[i].w * phase(t, 0.8, 1)
         } else {
           at.lerp(shelf[i], go)
@@ -110,7 +108,6 @@ function knapsack(p: HeroPalette): Hero {
         }
         mesh.position.copy(at)
         mesh.rotation.y = (hop + go) * Math.PI
-        mesh.visible = !(taken.has(i) && go >= 1)
       })
       plate.position.y = 0.3 - press * 0.07
       lid.rotation.x = -open * 1.2
@@ -119,32 +116,23 @@ function knapsack(p: HeroPalette): Hero {
   }
 }
 
-/** 物品只有三件：直接枚舉出價值等於最優值的那個子集。 */
-function subsetWorth(items: { w: number; v: number }[], capacity: number, best: number): Set<number> {
-  for (let mask = 0; mask < 1 << items.length; mask++) {
-    const picked = items.map((_, i) => i).filter((i) => (mask >> i) & 1)
-    const total = (key: 'w' | 'v') => picked.reduce((sum, i) => sum + items[i][key], 0)
-    if (total('w') <= capacity && total('v') === best) return new Set(picked)
-  }
-  return new Set()
-}
-
 /* ---------- B 線性：值沿鏈往後走，在更早的幾節裡選一個 ---------- */
 
 function linear(p: HeroPalette): Hero {
-  // 有負值，才看得到「跳過中間、從更早的一節接過來」。
-  const values = [3, -2, 4, -3, -1, 5, 2]
-  const chain = jumpChain(values)
+  const { values, reach } = SPEC.linear
+  const chain = jumpChain(values, reach)
   const group = new Group()
   const beam = p.soft()
   const gap = 1.08
   const spots = values.map((_, i) => v((i - 3) * gap, 0.95 - i * 0.05))
+  const stands: Mesh[] = []
   const gems = values.map((value, i) => {
     const mesh = p.carve(gemGeometry(0.33 + value * 0.018, i + 2), p.pale())
     mesh.position.copy(spots[i])
     const stand = p.carve(facet(loft([[0, 0.24, 0.24], [0.42, 0.06, 0.06]], 5), i + 20), beam)
     stand.position.set(spots[i].x, 0.12 - i * 0.05, 0)
     group.add(mesh, stand)
+    stands.push(stand)
     return mesh
   })
   const bar = p.carve(facet(new BoxGeometry(7.9, 0.26, 0.5, 9, 1, 1), 4, 0.12, 0.24), p.pale())
@@ -163,7 +151,7 @@ function linear(p: HeroPalette): Hero {
   const quiet = p.pale()
   const lively = p.bold()
   values.forEach((_, to) => {
-    for (let from = Math.max(0, to - 3); from < to; from++) {
+    for (let from = Math.max(0, to - reach); from < to; from++) {
       const a = spots[from].clone().setY(spots[from].y + 0.46)
       const b = spots[to].clone().setY(spots[to].y + 0.46)
       const mid = a.clone().add(b).multiplyScalar(0.5)
@@ -180,6 +168,7 @@ function linear(p: HeroPalette): Hero {
     group,
     seconds: 6.5,
     size: { width: 9.4, height: 4.9, y: 0.95 },
+    parts: gems.map((gem, i) => [gem, stands[i]]),
     pose(u, theme) {
       const steps = values.length - 1
       spark.visible = false
@@ -209,7 +198,7 @@ function linear(p: HeroPalette): Hero {
 /* ---------- C 區間：相鄰小拱在分割點接成更寬的拱 ---------- */
 
 function interval(p: HeroPalette): Hero {
-  const stones = [7, 6, 5, 4, 8]
+  const { stones } = SPEC.interval
   const { splits } = solveStoneMerge(stones)
   const merges = mergeOrder((left, right) => splits[left][right], stones.length)
   const group = new Group()
@@ -218,11 +207,13 @@ function interval(p: HeroPalette): Hero {
   const base = p.carve(facet(new BoxGeometry(8, 0.42, 1.15, 12, 1, 2), 3, 0.17, 0.26), p.bold())
   base.position.y = -0.2
   group.add(base)
+  const posts: Mesh[] = []
   const pillars = stones.map((size, i) => {
     const high = 0.5 + size * 0.075
     const pillar = p.carve(facet(loft([[0, 0.32, 0.32], [high * 0.62, 0.22, 0.22], [high, 0.001, 0.001]], 6), i + 6, 0.02, 0.26), p.soft())
     pillar.position.set(x(i), 0, 0)
     group.add(pillar)
+    posts.push(pillar)
     return high
   })
   const wide = p.bold()
@@ -252,6 +243,7 @@ function interval(p: HeroPalette): Hero {
     group,
     seconds: 6,
     size: { width: 8.6, height: 5.4, y: 1.75 },
+    parts: [...posts.map((post) => [post]), ...arches.map(({ halves, key }) => [key, ...halves])],
     pose(u, theme) {
       arches.forEach(({ halves, key }, i) => {
         const t = turn(u, i, arches.length, 0.08)
@@ -268,14 +260,13 @@ function interval(p: HeroPalette): Hero {
 /* ---------- D 矩陣：兩塊板合攏，乘積逐格升起 ---------- */
 
 function matrix(p: HeroPalette): Hero {
-  const a = [[1, 2, 0], [0, 1, 3], [2, 1, 1]]
-  const b = [[2, 1, 0], [1, 0, 2], [0, 3, 1]]
+  const { a, b } = SPEC.matrix
   const product = matrixProduct(a, b)
   const top = Math.max(...product.flat())
   const group = new Group()
   const frame = p.deep()
   const unit = 0.82
-  const plateOf = (cells: number[][], face: MeshLambertMaterial) => {
+  const plateOf = (cells: readonly (readonly number[])[], face: MeshLambertMaterial) => {
     const plate = new Group()
     const back = p.carve(facet(new BoxGeometry(unit * 3 + 0.24, 0.14, unit * 3 + 0.24), 4), frame)
     plate.add(back)
@@ -320,6 +311,7 @@ function matrix(p: HeroPalette): Hero {
     group,
     seconds: 5.6,
     size: { width: 7, height: 7.3, y: 1.35 },
+    parts: [left, right, out].flatMap(({ blocks: grid }) => grid.flat().map((block) => [block])),
     pose(u, theme) {
       const shut = easeInOut(phase(u, 0.02, 0.3)) * (1 - easeInOut(phase(u, 0.7, 0.98)))
       const angle = lerp(0.62, 1.38, shut)
@@ -349,9 +341,7 @@ function matrix(p: HeroPalette): Hero {
 /* ---------- E 換根：根移到相鄰節點，整棵樹重新懸掛 ---------- */
 
 function reroot(p: HeroPalette): Hero {
-  const edges = [[0, 1], [0, 2], [1, 3], [1, 4], [2, 5], [2, 6], [4, 7]].map(([a, b]) => ({ u: a, v: b }))
-  const count = 8
-  const roots = [0, 1, 4]
+  const { count, edges, roots } = SPEC.reroot
   const poses = roots.map((root) => {
     const { parent } = buildRerootTree(count, edges, root)
     const tree = layoutRootedTree(buildRootedTree(parent, parent.map(() => 1)))
@@ -386,6 +376,7 @@ function reroot(p: HeroPalette): Hero {
     group,
     seconds: 6,
     size: { width: 7.2, height: 6.9, y: 2.95 },
+    parts: gems.map((gem) => [gem]),
     pose(u, theme) {
       const moves = roots.length - 1
       const index = Math.min(moves - 1, Math.floor(u * moves))
@@ -411,19 +402,12 @@ function reroot(p: HeroPalette): Hero {
 /* ---------- F 樹形：葉子把光往上送，每個父親只留最好的 ---------- */
 
 function treeDp(p: HeroPalette): Hero {
-  const parent = [-1, 0, 0, 0, 1, 1, 2, 2, 3, 3]
-  const worth = [2, 1, 2, 1, 5, 3, 2, 4, 3, 6]
+  const { parent, worth } = SPEC.tree
+  const { total, keep } = bestBranch(parent, worth)
   const spots = [
     v(0, 4.35), v(-2, 2.75, 0.3), v(0, 2.4, 0.95), v(2, 2.75, 0.3),
     v(-2.95, 1.35, 0.2), v(-1.6, 1.15, 0.9), v(-0.62, 0.95, 1.55), v(0.66, 0.95, 1.55), v(1.6, 1.15, 0.9), v(2.95, 1.35, 0.2),
   ]
-  const kids = (id: number) => parent.flatMap((up, child) => (up === id ? [child] : []))
-  const total: number[] = [...worth]
-  const keep: number[] = parent.map(() => -1)
-  for (let id = parent.length - 1; id >= 0; id--) {
-    for (const child of kids(id)) if (keep[id] < 0 || total[child] > total[keep[id]]) keep[id] = child
-    if (keep[id] >= 0) total[id] += total[keep[id]]
-  }
   const group = new Group()
   const bark = p.bold()
   const trunk = p.carve(facet(loft([[0, 1.05, 0.95], [0.3, 0.72, 0.66], [1.5, 0.42, 0.4], [2.6, 0.36, 0.34], [4, 0.2, 0.2]], 8), 5, 0.1, 0.26), bark)
@@ -456,6 +440,7 @@ function treeDp(p: HeroPalette): Hero {
     group,
     seconds: 5,
     size: { width: 7.8, height: 6, y: 2.4 },
+    parts: bowls.map(({ bowl, light }) => [bowl, light]),
     pose(u, theme) {
       for (const { limb, spark, id, up, kept } of limbs) {
         const t = turn(u, stageOf(id), 2, 0.16)
@@ -477,26 +462,8 @@ function treeDp(p: HeroPalette): Hero {
 /* ---------- G 狀壓：位元翻動，只有合法的相鄰狀態才會連上 ---------- */
 
 function bitmask(p: HeroPalette): Hero {
-  const size = 4
-  const rows = 3
-  const legal = legalKingRows(size).filter((mask) => mask > 0)
-  // 每行依序試合法擺法，直到與上一行相容。
-  const tries: { mask: number; ok: boolean }[][] = []
-  let above = 0
-  for (let row = 0; row < rows; row++) {
-    const attempts: { mask: number; ok: boolean }[] = []
-    for (const mask of row % 2 === 0 ? legal : legal.toReversed()) {
-      const ok = areCompatibleKingRows(mask, above)
-      attempts.push({ mask, ok })
-      if (ok) break
-      if (attempts.length === 2) {
-        attempts.push({ mask: legal.find((candidate) => areCompatibleKingRows(candidate, above)) ?? 0, ok: true })
-        break
-      }
-    }
-    above = attempts.at(-1)!.mask
-    tries.push(attempts)
-  }
+  const { size, rows } = SPEC.bitmask
+  const tries = bitmaskTries()
   const group = new Group()
   const ground = p.carve(facet(loft([[0, 3.1, 2.5], [0.3, 2.8, 2.2], [0.42, 2.5, 1.95]], 9), 4, 0.16, 0.28), p.deep())
   group.add(ground)
@@ -528,6 +495,7 @@ function bitmask(p: HeroPalette): Hero {
     group,
     seconds: 6.5,
     size: { width: 7.2, height: 6.5, y: 2 },
+    parts: gems.map((row) => [...row]),
     pose(u, theme) {
       let step = 0
       tries.forEach((attempts, row) => {
@@ -553,12 +521,12 @@ function bitmask(p: HeroPalette): Hero {
   }
 }
 
-export const FAMILY_SCENES: Record<StagePart, SceneFactory<null>> = {
-  a: hero(knapsack, { pitch: 0.24, yaw: 0.1 }),
-  b: hero(linear, { pitch: 0.2, yaw: 0.16, floor: -0.6 }),
-  c: hero(interval, { pitch: 0.22, yaw: 0.16, floor: -0.42 }),
-  d: hero(matrix, { pitch: 0.42, yaw: 0.26 }),
-  e: hero(reroot, { pitch: 0.2 }),
-  f: hero(treeDp, { pitch: 0.24 }),
-  g: hero(bitmask, { pitch: 0.24, yaw: 0.2 }),
+export const FAMILY_SCENES: Record<StagePart, SceneFactory<HeroProps>> = {
+  a: hero(FAMILY_NODES.a, knapsack, { pitch: 0.24, yaw: 0.1 }),
+  b: hero(FAMILY_NODES.b, linear, { pitch: 0.2, yaw: 0.16, floor: -0.6 }),
+  c: hero(FAMILY_NODES.c, interval, { pitch: 0.22, yaw: 0.16, floor: -0.42 }),
+  d: hero(FAMILY_NODES.d, matrix, { pitch: 0.42, yaw: 0.26 }),
+  e: hero(FAMILY_NODES.e, reroot, { pitch: 0.2 }),
+  f: hero(FAMILY_NODES.f, treeDp, { pitch: 0.24 }),
+  g: hero(FAMILY_NODES.g, bitmask, { pitch: 0.24, yaw: 0.2 }),
 }

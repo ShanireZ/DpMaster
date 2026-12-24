@@ -118,34 +118,22 @@ test('scrolling through a lesson does not shift the article body', async ({ page
   expect(report.cls, `CLS=${report.cls.toFixed(4)} 最大偏移：${formatWorst(report)}`).toBeLessThan(0.1)
 })
 
-test('the hero image is served in a modern format and stays small', async ({ page }) => {
-  const heroResponses: Array<{ url: string; type: string; bytes: number }> = []
-  page.on('response', async (response) => {
-    // ★ 按 URL 過濾，不按 content-type —— 本機預覽伺服器曾經把 avif/webp
-    // 當二進位流發，用 content-type 過濾會把要測的東西全漏掉。
-    if (!/\.(avif|webp|jpe?g|png)(\?|$)/i.test(response.url())) return
-    // ★ 位元組數必須讀真實回應體。預覽伺服器不發 content-length，用回應頭會拿到
-    // 0，於是「小於 40KB」變成恆真的空斷言 —— 這條斷言就白寫了。
-    let bytes = 0
-    try {
-      bytes = (await response.body()).length
-    } catch {
-      bytes = -1
-    }
-    heroResponses.push({ url: response.url(), type: response.headers()['content-type'] ?? '', bytes })
+test('the home page paints its title first and downloads no picture', async ({ page }) => {
+  const pictures: string[] = []
+  // 按 URL 過濾，不按 content-type：本機預覽伺服器曾把 avif 當二進位流發。
+  page.on('request', (request) => {
+    if (/\.(avif|webp|jpe?g|png)(\?|$)/i.test(request.url())) pictures.push(request.url())
   })
-
   await page.goto('/')
-  await expect(page.locator('.home-hero')).toBeVisible()
-  await page.waitForTimeout(1200)
-
-  const hero = heroResponses.filter((r) => /dpmaster-social|hero/.test(r.url))
-  expect(hero.length, `抓到的图片：${JSON.stringify(heroResponses, null, 2)}`).toBeGreaterThan(0)
-
-  // ★ 只應下載一張 hero：歷史上主題不匹配會讓 dark/light 兩張都被拉下來。
-  expect(hero.length, `hero 请求：${hero.map((h) => h.url).join(', ')}`).toBe(1)
-  expect(hero[0].type, `hero 格式：${hero[0].type}`).toMatch(/avif|webp/)
-  expect(hero[0].bytes, `hero 字节：${hero[0].bytes}`).toBeGreaterThan(0)
-  // 原來是兩張 JPEG 共約 150KB；現在一張 AVIF 約 24KB。留一倍餘量防迴歸。
-  expect(hero[0].bytes, `hero 字节：${hero[0].bytes}`).toBeLessThan(40_000)
+  await expect(page.locator('.home-hero')).toHaveAttribute('data-stage', 'ready', { timeout: 15_000 })
+  await page.waitForTimeout(600)
+  expect(pictures).toEqual([])
+  const largest = await page.evaluate(() => new Promise<boolean | null>((resolve) => {
+    new PerformanceObserver((list) => {
+      const last = list.getEntries().at(-1) as PerformanceEntry & { element: Element | null }
+      resolve(last.element?.closest('.home-hero__content') !== null)
+    }).observe({ type: 'largest-contentful-paint', buffered: true })
+    setTimeout(() => resolve(null), 2000)
+  }))
+  expect(largest).toBe(true)
 })

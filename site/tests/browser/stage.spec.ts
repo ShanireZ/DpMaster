@@ -1,6 +1,9 @@
 import { expect, test } from '@playwright/test'
 import type { Locator, Page } from '@playwright/test'
+import { FAMILY_NODES, homeNodes, LESSON_NODES } from '../../src/components/stage/heroNodes.ts'
+import type { StageNode } from '../../src/components/stage/heroNodes.ts'
 import { collectProblems } from './console.ts'
+import { refuseWebGL } from './webgl.ts'
 
 /** 樣板課與各自的立體推演數量。 */
 const LESSONS = [
@@ -13,11 +16,13 @@ const LESSONS = [
   { route: '/part/g/board', stages: 1 },
 ] as const
 
-const HEROES = [
-  { route: '/', hero: '.home-hero', still: '.home-hero__image' },
-  ...'abcdefg'.split('').map((id) => ({ route: `/part/${id}`, hero: '.partcover__art', still: '.partcover__family-art' })),
-  ...LESSONS.map(({ route }) => ({ route, hero: '.typehead__glyph', still: '.poly-lesson-plate' })),
+const HEROES: { route: string; hero: string; still: string; nodes: StageNode[] }[] = [
+  { route: '/', hero: '.home-hero', still: '.home-hero__image', nodes: homeNodes() },
+  ...Object.entries(FAMILY_NODES).map(([id, nodes]) => ({ route: `/part/${id}`, hero: '.partcover__art', still: '.partcover__family-art', nodes: nodes() })),
+  ...Object.entries(LESSON_NODES).map(([id, nodes]) => ({ route: `/part/${id}`, hero: '.typehead__glyph', still: '.poly-lesson-plate', nodes: nodes() })),
 ]
+/** 舊圖：首頁底圖、家族主圖與課程圖版。 */
+const OLD_PICTURE = /dpmaster-social|-hero|-lessons/
 
 const DEMO = '.dpviz--stage, .stage-figure'
 
@@ -40,13 +45,6 @@ const picture = (canvas: Locator) => canvas.evaluate((element: HTMLCanvasElement
   return { ink, hash }
 })
 
-const refuseWebGL = (page: Page) => page.addInitScript(() => {
-  const original = HTMLCanvasElement.prototype.getContext
-  HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, kind: string, ...rest: unknown[]) {
-    return kind.startsWith('webgl') ? null : Reflect.apply(original, this, [kind, ...rest])
-  } as typeof original
-})
-
 /** 記下網站建立的 WebGL 畫布，供測試讓它遺失。 */
 const captureWebGL = (page: Page) => page.addInitScript(() => {
   const original = HTMLCanvasElement.prototype.getContext
@@ -58,9 +56,13 @@ const captureWebGL = (page: Page) => page.addInitScript(() => {
 })
 
 for (const [name, part] of [['home and families', HEROES.slice(0, 8)], ['lessons', HEROES.slice(8)]] as const) {
-  test(`${name}: the page top turns into a live scene without losing its picture`, async ({ page }) => {
+  test(`${name}: the page top draws itself and downloads no old picture`, async ({ page }) => {
     test.setTimeout(90_000)
     const problems = collectProblems(page)
+    const pictures: string[] = []
+    page.on('request', (request) => {
+      if (OLD_PICTURE.test(request.url()) && request.resourceType() === 'image') pictures.push(request.url())
+    })
     await page.emulateMedia({ reducedMotion: 'reduce' })
     await page.setViewportSize({ width: 1440, height: 900 })
     for (const { route, hero, still } of part) {
@@ -70,13 +72,124 @@ for (const [name, part] of [['home and families', HEROES.slice(0, 8)], ['lessons
       const canvas = root.locator('.stage-canvas')
       await expect(canvas).toHaveAttribute('aria-hidden', 'true')
       await expect.poll(async () => (await picture(canvas)).ink, { message: `${route} draws something` }).toBeGreaterThan(2000)
-      // 原圖仍在：首屏最先畫出、也是沒有 WebGL 時的樣子。
-      await expect(root.locator(still)).toHaveCSS('opacity', '0')
-      await expect(root.locator(still).locator('visible=true').first()).toBeAttached()
+      await expect(root.locator(still)).toHaveCount(0)
+    }
+    expect(pictures).toEqual([])
+    expect(problems).toEqual([])
+  })
+
+  test(`${name}: clicking a piece explains it, and its sources can be followed`, async ({ page }) => {
+    test.setTimeout(150_000)
+    const problems = collectProblems(page)
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.setViewportSize({ width: 1440, height: 900 })
+    const card = page.locator('.node-card')
+    const title = card.locator('.node-card__name')
+
+    const matches = async (nodes: StageNode[]) => {
+      const node = nodes.find((candidate) => candidate.name === shown)!
+      expect(node, `${shown} is a node of this page`).toBeDefined()
+      if (node.value !== undefined) await expect(card.locator('.node-card__value')).toHaveText(node.value)
+      await expect(card.locator('.node-card__formulas code')).toHaveText(node.formulas)
+      await expect(card.locator('.node-card__sources button')).toHaveText(node.sources.map((source) => source.note))
+      return node
+    }
+    let shown = ''
+
+    for (const { route, hero, nodes } of part) {
+      await page.goto(route)
+      const root = page.locator(hero).first()
+      await expect(root, route).toHaveAttribute('data-stage', 'ready', { timeout: 15_000 })
+      const canvas = root.locator('.stage-canvas')
+      await expect.poll(async () => (await picture(canvas)).ink).toBeGreaterThan(2000)
+
+      // 逐格點過去，直到點中一個有來源的零件。
+      const box = (await canvas.boundingBox())!
+      let node: StageNode | undefined
+      search: for (let row = 0.72; row > 0.2; row -= 0.08) {
+        for (let column = 0.2; column < 0.85; column += 0.06) {
+          await page.mouse.click(box.x + box.width * column, box.y + box.height * row)
+          await page.waitForTimeout(40)
+          if (await card.count() === 0) continue
+          shown = await title.innerText()
+          node = await matches(nodes)
+          if (node.sources.length > 0) break search
+          await page.keyboard.press('Escape')
+          await expect(card).toHaveCount(0)
+        }
+      }
+      expect(node?.sources.length, `${route}: a piece with sources answers the click`).toBeGreaterThan(0)
+      await expect(card).toBeVisible()
+
+      const source = nodes[node!.sources[0].id]
+      await card.locator('.node-card__sources button').first().click()
+      await expect(title).toHaveText(source.name)
+      shown = source.name
+      await matches(nodes)
+
+      await page.keyboard.press('Escape')
+      await expect(card).toHaveCount(0)
+      await expect(page, route).toHaveURL(new RegExp(`${route}$`))
     }
     expect(problems).toEqual([])
   })
 }
+
+test('only the corner button replays a page top', async ({ page }) => {
+  test.setTimeout(60_000)
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto('/part/c')
+  const canvas = page.locator('.partcover__art .stage-canvas')
+  await expect(canvas).toHaveAttribute('data-stage-status', 'ready', { timeout: 15_000 })
+  // 拱一座座搭起來，墨量在播完後不再增加。
+  await page.waitForTimeout(9000)
+  const whole = (await picture(canvas)).ink
+  const box = (await canvas.boundingBox())!
+  await page.mouse.click(box.x + 6, box.y + box.height - 6)
+  await page.waitForTimeout(700)
+  expect((await picture(canvas)).ink).toBeGreaterThan(whole * 0.9)
+  await page.getByRole('button', { name: '重播动画' }).click()
+  await page.waitForTimeout(700)
+  expect((await picture(canvas)).ink).toBeLessThan(whole * 0.9)
+})
+
+test('the pieces of a page top are reachable from the keyboard', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/part/c/stone')
+  const list = page.getByRole('list', { name: '图中的节点' })
+  await expect(list).toBeAttached({ timeout: 15_000 })
+  await page.getByRole('button', { name: '重播动画' }).focus()
+  await page.keyboard.press('Tab')
+  await expect(list.getByRole('button').first()).toBeFocused()
+  await page.keyboard.press('End')
+  const last = list.getByRole('button').last()
+  await expect(last).toBeFocused()
+  await page.keyboard.press('Enter')
+  const card = page.getByRole('dialog', { name: 'dp[1][6]' })
+  await expect(card).toBeFocused()
+  // 用鍵盤追到來源，焦點仍在卡片上。
+  await card.getByRole('button', { name: /^左段/ }).press('Enter')
+  const traced = page.getByRole('dialog', { name: 'dp[1][3]' })
+  await expect(traced).toBeFocused()
+  await page.keyboard.press('Escape')
+  await expect(traced).toHaveCount(0)
+  await expect(last).toBeFocused()
+})
+
+test('on a phone the card docks below and leaves the piece in view', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/part/c')
+  const list = page.getByRole('list', { name: '图中的节点' })
+  await expect(list).toBeAttached({ timeout: 15_000 })
+  await list.getByRole('button').last().press('Enter')
+  const card = page.locator('.node-card')
+  await expect(card).toHaveCSS('position', 'fixed')
+  const [sheet, stage] = [(await card.boundingBox())!, (await page.locator('.partcover__art').boundingBox())!]
+  expect(sheet.y).toBeGreaterThan(stage.y + stage.height * 0.6)
+  expect(sheet.y + sheet.height).toBeLessThanOrEqual(844)
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1)
+})
 
 for (const { route, stages } of LESSONS) {
   test(`${route}: every reasoning stage draws, steps and offers its data table`, async ({ page }) => {
@@ -202,7 +315,7 @@ test('reduced motion shows the finished picture and holds it still', async ({ pa
   expect(await picture(canvas)).toEqual(first)
 })
 
-test('without WebGL the pictures, trees and tables stay as they were', async ({ page }) => {
+test('without WebGL the old pictures, trees and tables take over', async ({ page }) => {
   await refuseWebGL(page)
   const problems = collectProblems(page)
   await page.goto('/')

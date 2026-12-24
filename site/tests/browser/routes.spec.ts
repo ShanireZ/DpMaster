@@ -414,18 +414,17 @@ test('home starts its entrance on the first styled frame and cancels trailing co
   await expect(page.locator('.home-hero')).toBeVisible()
   await expect(page.locator('.home')).toHaveClass(/home--gsap/)
   const firstFrameContract = await page.evaluate(() => {
-    const image = document.querySelector<HTMLElement>('.home-hero__image')
+    const stage = document.querySelector<HTMLElement>('.home-hero__stage')
     const line = document.querySelector<HTMLElement>('[data-home-line]')
     const home = document.querySelector<HTMLElement>('.home')
     const content = document.querySelector<HTMLElement>('.content')
     const hero = document.querySelector<HTMLElement>('.home-hero')
     const atlas = document.querySelector<HTMLElement>('.state-atlas')
     const track = document.querySelector<HTMLElement>('.state-atlas__track')
-    if (!image || !line || !home || !content || !hero || !atlas || !track) return null
+    if (!stage || !line || !home || !content || !hero || !atlas || !track) return null
     return {
-      imageAnimation: getComputedStyle(image).animationName,
       lineAnimation: getComputedStyle(line).animationName,
-      imageWidth: image.getBoundingClientRect().width,
+      stageWidth: stage.getBoundingClientRect().width,
       heroWidth: hero.getBoundingClientRect().width,
       homeMarginBottom: Number.parseFloat(getComputedStyle(home).marginBottom),
       contentPaddingBottom: Number.parseFloat(getComputedStyle(content).paddingBottom),
@@ -435,11 +434,10 @@ test('home starts its entrance on the first styled frame and cancels trailing co
   })
 
   expect(firstFrameContract).not.toBeNull()
-  expect(firstFrameContract?.imageAnimation).toBe('home-hero-image-intro')
   expect(firstFrameContract?.lineAnimation).toBe('home-hero-copy-intro')
   expect(
     Math.abs(
-      (firstFrameContract?.imageWidth ?? 0)
+      (firstFrameContract?.stageWidth ?? 0)
       - (firstFrameContract?.heroWidth ?? 0),
     ),
   ).toBeLessThanOrEqual(1)

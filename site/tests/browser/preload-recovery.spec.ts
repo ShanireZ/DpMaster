@@ -205,7 +205,7 @@ for (const [family, chunk] of [['c', 'interval'], ['d', 'matrix']] as const) {
     await expect(page).toHaveURL(`/part/${family}`)
     await expect.poll(() => failures, { timeout: startupTimeout }).toBeGreaterThan(0)
     await expect.poll(() => reloads).toBe(1)
-    await expect(page.locator(`img[data-family-art="${family}"][data-family-mode="hero"]`)).toBeVisible()
+    await expect(page.locator('.partcover__art')).toBeVisible()
     await expect(page.locator('.route-announcer')).toContainText(family === 'c' ? '区间 DP' : '矩阵 DP')
 
     const recovery = await page.evaluate(() => ({
@@ -288,7 +288,7 @@ for (const [family, chunk] of [['c', 'interval'], ['d', 'matrix']] as const) {
     blockChunk = false
     await retry.click()
     await expect.poll(() => pageViews, { timeout: startupTimeout }).toBeGreaterThan(0)
-    await expect(page.locator(`img[data-family-art="${family}"][data-family-mode="hero"]`)).toBeVisible()
+    await expect(page.locator('.partcover__art')).toBeVisible()
     await expect(retry).toHaveCount(0)
     expect(navigationCount).toBe(4)
     expect(clientErrors).toHaveLength(2)

@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useRef, useState, type ComponentProps, type CSSProperties, type ReactNode } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { ListTree } from 'lucide-react'
 import { getLesson, getLessonNeighbors } from '../data/catalog'
@@ -10,12 +10,12 @@ import { hasFamilyArt } from '../components/art/familyArtRegistry.ts'
 import { useStaticLessonContents } from '../app/StaticLessonContent.ts'
 import { scheduleHashScroll } from '../lib/hashNavigation.ts'
 import { HeroStage } from '../components/stage/HeroStage.tsx'
-import { loadLessonScene } from '../components/stage/heroScenes.ts'
+import { loadLessonScene, type LoadHero } from '../components/stage/heroScenes.ts'
 import './typepage.css'
 
 const NotFound = lazy(() => import('./NotFound'))
 
-function LessonHero({ load, children }: { load: ComponentProps<typeof HeroStage>['load'] | undefined; children: ReactNode }) {
+function LessonHero({ load, children }: { load: LoadHero | undefined; children: ReactNode }) {
   if (!load) return <div className="typehead__glyph">{children}</div>
   return <HeroStage className="typehead__glyph" load={load}>{children}</HeroStage>
 }

@@ -33,15 +33,16 @@
   animation: home-hero-image-intro 1.5s cubic-bezier(0.16, 1, 0.3, 1) backwards;
 }
 
-/* 立體地形疊在原圖上、暗幕之下；就緒後原圖退場，但仍是首屏最先畫出的內容。 */
+/* 立體地形在暗幕之下；原圖只在它起不來時才出現。 */
 .home-hero__stage {
   z-index: -2;
   transform-origin: 48% 52%;
 }
 
-.home-hero[data-stage='ready'] .home-hero__image {
-  opacity: 0;
-  transition: opacity 0.9s var(--ease-out);
+/* 文字在右、地形在左，工具也留在左邊。 */
+.home-hero > .stage-tools {
+  inset: auto auto var(--sp-5) var(--sp-5);
+  flex-direction: row-reverse;
 }
 
 .home-hero__shade {

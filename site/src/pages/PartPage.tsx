@@ -52,7 +52,7 @@ export default function PartPage() {
                 <span className="partcover__count">{part.types.length} 门课程</span>
               </div>
             </div>
-            <HeroStage key={part.id} className="partcover__art" decorative load={loadFamilyScene[part.id]}>
+            <HeroStage key={part.id} className="partcover__art" load={loadFamilyScene[part.id]}>
               <FamilyHeroArt
                 partId={part.id}
                 className="partcover__family-art"

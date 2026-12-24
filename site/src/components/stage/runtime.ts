@@ -1,6 +1,6 @@
 import { PCFShadowMap, WebGLRenderer } from 'three'
 import { readTheme } from './kit.ts'
-import type { SceneFactory, StageContext, StageScene } from './kit.ts'
+import type { SceneFactory, Spot, StageContext, StageScene } from './kit.ts'
 
 /**
  * 整頁唯一的 WebGL 渲染器。每個場景輪流畫進同一張隱藏畫布，再複製到自己的 2D canvas：
@@ -19,11 +19,17 @@ export interface StageOptions<P> {
   onReady(): void
   onLost(): void
   onPick?(id: number): void
+  /** 點在空白處。 */
+  onMiss?(): void
+  /** 每次重畫之後：貼著零件的網頁文字在這裡跟上。 */
+  onDraw?(): void
 }
 
 export interface StageHandle<P> {
   update(props: P): void
   recenter(): void
+  /** 目標在畫布上的範圍（CSS 像素）。 */
+  spot(id: number): Spot | null
   dispose(): void
 }
 
@@ -156,6 +162,7 @@ class Runtime {
       view.ready = true
       view.options.onReady()
     }
+    view.options.onDraw?.()
   }
 }
 
@@ -238,6 +245,17 @@ export function mountStage<P>(options: StageOptions<P>): StageHandle<P> | null {
       scene.recenter?.()
       stage.invalidate()
     },
+    spot(id) {
+      const at = scene.spot?.(id)
+      const { clientWidth, clientHeight } = options.canvas
+      if (!at) return null
+      return {
+        x: ((at.x + 1) / 2) * clientWidth,
+        y: ((1 - at.y) / 2) * clientHeight,
+        w: (at.w / 2) * clientWidth,
+        h: (at.h / 2) * clientHeight,
+      }
+    },
     dispose() {
       shared.views.delete(view)
       resize.disconnect()
@@ -249,7 +267,7 @@ export function mountStage<P>(options: StageOptions<P>): StageHandle<P> | null {
   }
 }
 
-/** 指標：懸停查看來龍、點一下選取或重播、橫拖轉動或平移。直向手勢與滾輪一律留給頁面。 */
+/** 指標：懸停查看來龍、點一下選取、點空白處取消、橫拖轉動或平移。直向手勢與滾輪一律留給頁面。 */
 function wirePointer<P>(options: StageOptions<P>, scene: StageScene<P>, stage: StageContext): () => void {
   const target = options.target ?? options.canvas
   const { canvas, scroller } = options
@@ -320,7 +338,7 @@ function wirePointer<P>(options: StageOptions<P>, scene: StageScene<P>, stage: S
     if (id !== null) {
       scene.choose?.(id)
       options.onPick?.(id)
-    } else if (!scene.pick) scene.play?.()
+    } else options.onMiss?.()
     stage.invalidate()
   }
 

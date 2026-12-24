@@ -12,7 +12,6 @@ import { indepStage, rerootStage } from './treeModel.ts'
 import {
   bestPathFrom,
   homeGraph,
-  incomingOf,
   jumpChain,
   matrixProduct,
   mergeOrder,
@@ -193,25 +192,6 @@ describe('hero models', () => {
     for (const node of graph.nodes) {
       const best = Math.max(...enumerate(node.id).map((path) => pathWeight(graph, path)))
       expect(pathWeight(graph, bestPathFrom(graph, node.id))).toBe(best)
-    }
-  })
-
-  it('marks the predecessor on a truly best way in', () => {
-    const waysInto = (id: number): number[][] => {
-      const from = graph.edges.filter((edge) => edge.to === id).map((edge) => edge.from)
-      return from.length === 0 ? [[id]] : from.flatMap((source) => waysInto(source).map((path) => [...path, id]))
-    }
-    for (const node of graph.nodes) {
-      const incoming = incomingOf(graph, node.id)
-      if (node.layer === 0) {
-        expect(incoming).toEqual([])
-        continue
-      }
-      expect(incoming.filter((source) => source.chosen)).toHaveLength(1)
-      const ways = waysInto(node.id)
-      const best = Math.max(...ways.map((path) => pathWeight(graph, path)))
-      const via = incoming.find((source) => source.chosen)!.from
-      expect(Math.max(...ways.filter((path) => path.at(-2) === via).map((path) => pathWeight(graph, path)))).toBe(best)
     }
   })
 

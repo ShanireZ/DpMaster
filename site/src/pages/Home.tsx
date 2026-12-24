@@ -5,12 +5,10 @@ import { ArrowRight, ArrowUpRight, MoveHorizontal } from 'lucide-react'
 import PartGlyph from '../components/PartGlyph'
 import Magnet from '../components/motion/Magnet'
 import { PARTS } from '../data/catalog'
-import { StageCanvas } from '../components/stage/StageCanvas.tsx'
-import type { StageStatus } from '../components/stage/stageTypes.ts'
+import { useHeroStage } from '../components/stage/useHeroStage.tsx'
+import { loadHomeScene } from '../components/stage/heroScenes.ts'
 import HomeMotionController from './HomeMotionController'
 import './home.css'
-
-const loadTerrain = () => import('../components/stage/scenes/home.ts')
 
 type HeroTheme = 'dark' | 'light'
 
@@ -34,15 +32,7 @@ function useHeroTheme() {
   return theme
 }
 
-/**
- * 首屏 hero 底圖。它是 LCP 元素，所以刻意用 `<picture>` 而不是 CSS 背景 ——
- * `image-set()` 引用的圖片不會被預載入掃描器發現，用在 LCP 候選上反而會拖慢
- * 載入。格式按「最優先在前」排：AVIF → WebP → JPEG，瀏覽器命中第一個支援的。
- *
- * ★ 兩套主題是兩份不同的美術處理（RMSE 0.87），不能靠濾鏡合併成一張。
- * 預繪製產物固定輸出 dark 版；light 主題的訪客水合後會換成 light 版，
- * 但 index.html 的內聯主題指令碼已經按真實主題注入了 preload，屆時直接命中快取。
- */
+/** 立體地形起不來時才用的底圖：兩套主題是兩份不同的美術處理，不能靠濾鏡合成一張。 */
 function HeroImage({ theme }: { theme: HeroTheme }) {
   const base = theme === 'light' ? '/og/dpmaster-social-light' : '/og/dpmaster-social'
   return (
@@ -63,7 +53,6 @@ function HeroImage({ theme }: { theme: HeroTheme }) {
         alt=""
         width="1200"
         height="630"
-        fetchPriority="high"
         decoding="async"
       />
     </picture>
@@ -74,18 +63,16 @@ export default function Home() {
   const rootRef = useRef<HTMLDivElement>(null)
   const heroRef = useRef<HTMLElement>(null)
   const heroTheme = useHeroTheme()
-  const [stage, setStage] = useState<StageStatus>('pending')
+  const hero = useHeroStage(loadHomeScene, { target: heroRef })
   const lessonTotal = PARTS.reduce((total, part) => total + part.types.length, 0)
 
   return (
     <div ref={rootRef} className="home">
       <HomeMotionController rootRef={rootRef} />
 
-      <section ref={heroRef} className="home-hero" data-stage={stage} aria-labelledby="home-hero-title">
-        <HeroImage theme={heroTheme} />
-        <div className="home-hero__stage">
-          <StageCanvas load={loadTerrain} props={null} status={stage} onStatus={setStage} target={heroRef} />
-        </div>
+      <section ref={heroRef} className="home-hero" data-stage={hero.status} aria-labelledby="home-hero-title">
+        {hero.status === 'failed' && <HeroImage theme={heroTheme} />}
+        <div className="home-hero__stage">{hero.canvas}</div>
         <div className="home-hero__shade" aria-hidden="true" />
         <div className="home-hero__frame">
           <div className="home-hero__content">
@@ -112,6 +99,7 @@ export default function Home() {
             </div>
           </div>
         </div>
+        {hero.tools}
       </section>
 
       <section

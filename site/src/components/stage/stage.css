@@ -141,23 +141,241 @@
   font-weight: 600;
 }
 
-/* ---------- 主視覺：原圖墊底，立體畫面淡入 ---------- */
+/* ---------- 主視覺：畫面自己從空白組起來，框先佔好位置 ---------- */
 .stage-hero {
   position: relative;
 }
 
-/* 原圖的框貼著內容；立體的近端會比平面大，上下多留一截畫布才不會切到。 */
+/* 立體的近端會比畫框大，上下多留一截畫布才不會切到。 */
+.stage-hero.typehead__glyph {
+  aspect-ratio: 3 / 2;
+}
+
 .stage-hero.typehead__glyph > .stage-canvas {
   inset-block: -16%;
   height: 132%;
 }
 
-.stage-hero > :not(.stage-canvas) {
-  transition: opacity var(--t-slow) var(--ease-out);
+.stage-tools {
+  position: absolute;
+  z-index: 2;
+  inset: auto 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  color: var(--text-2);
+  font-size: 13px;
 }
 
-.stage-hero[data-stage='ready'] > :not(.stage-canvas) {
+.stage-tools span {
+  pointer-events: none;
+}
+
+.stage-tools button {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  border-radius: var(--r-full);
+  color: var(--text-2);
+  transition: color var(--t-fast), background-color var(--t-fast);
+}
+
+.stage-tools button svg {
+  width: 17px;
+  height: 17px;
+}
+
+.stage-tools button:hover {
+  background: var(--surface-glass);
+  color: var(--text-1);
+}
+
+/* 鍵盤走到清單時才浮出來；滑鼠直接點畫面。 */
+.stage-nodes {
+  position: absolute;
+  z-index: 3;
+  inset: auto var(--sp-2) var(--sp-2);
+  display: flex;
+  overflow-x: auto;
+  gap: var(--sp-1);
+  padding: var(--sp-2);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-2);
+  background: var(--surface-1);
+  list-style: none;
+}
+
+.stage-nodes:not(:focus-within) {
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.stage-nodes button {
+  min-height: 36px;
+  padding: 0 var(--sp-3);
+  border-radius: var(--r-1);
+  color: var(--text-1);
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.stage-nodes button[aria-pressed='true'] {
+  background: var(--surface-3);
+}
+
+/* ---------- 節點旁的小卡 ---------- */
+.node-card {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 30;
+  display: grid;
+  width: min(330px, calc(100vw - 24px));
+  gap: var(--sp-3);
+  padding: var(--sp-4);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-2);
+  background: var(--surface-1);
+  box-shadow: var(--shadow-2);
+  color: var(--text-1);
+  font-size: 14px;
+  line-height: 1.6;
+  animation: node-card-in var(--t-fast) var(--ease-out);
+}
+
+/* 定位之前先透明，不能用 visibility：那樣鍵盤焦點進不來。 */
+.node-card[data-placed='false'] {
   opacity: 0;
+  pointer-events: none;
+}
+
+.node-card:focus {
+  outline: none;
+}
+
+.node-card:focus-visible {
+  outline: 2px solid var(--accent-1);
+  outline-offset: 2px;
+}
+
+@keyframes node-card-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+.node-card__head {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+}
+
+.node-card__name {
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.node-card__value {
+  color: var(--viz-current);
+  font-family: var(--font-mono);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.node-card__close {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  margin: -12px -12px -12px auto;
+  place-items: center;
+  color: var(--text-2);
+}
+
+.node-card__close:hover {
+  color: var(--text-1);
+}
+
+.node-card__meaning {
+  color: var(--text-2);
+}
+
+.node-card__formulas {
+  display: grid;
+  gap: 2px;
+  overflow-x: auto;
+}
+
+.node-card__formulas code {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.node-card__sources {
+  display: grid;
+  margin: 0 calc(var(--sp-2) * -1);
+  padding: 0;
+  list-style: none;
+}
+
+.node-card__sources button {
+  display: flex;
+  width: 100%;
+  min-height: 34px;
+  align-items: center;
+  gap: 10px;
+  padding: 4px var(--sp-2);
+  border-radius: var(--r-1);
+  color: var(--text-1);
+  font-size: 13px;
+  text-align: start;
+}
+
+.node-card__sources button:hover {
+  background: var(--surface-3);
+}
+
+.node-card__sources i {
+  flex: none;
+  width: 11px;
+  height: 11px;
+  border: 2px dashed var(--viz-source);
+}
+
+.node-card__sources [data-role='chosen'] i {
+  border: 2px solid var(--viz-chosen);
+}
+
+.node-card__link {
+  display: inline-flex;
+  min-height: 34px;
+  align-items: center;
+  gap: 6px;
+  color: var(--accent-1);
+  font-weight: 600;
+}
+
+/* 手機：貼齊視窗下緣，畫面留在上方。 */
+@media (max-width: 760px) {
+  .node-card {
+    position: fixed;
+    inset: auto 12px 12px;
+    width: auto;
+    max-height: 46dvh;
+    overflow-y: auto;
+  }
+
+  .node-card__sources button,
+  .stage-nodes button {
+    min-height: 44px;
+  }
 }
 
 /* 平面圖在舞台裡不再另外加框：外層舞台已經界定範圍。 */
@@ -169,8 +387,11 @@
 
 @media (prefers-reduced-motion: reduce) {
   .stage-canvas,
-  .stage-figure__flat,
-  .stage-hero > * {
+  .stage-figure__flat {
     transition: none;
+  }
+
+  .node-card {
+    animation: none;
   }
 }

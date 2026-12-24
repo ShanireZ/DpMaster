@@ -13,7 +13,7 @@ import {
 } from 'three'
 import type { BufferGeometry } from 'three'
 import { approach, clamp, disposeTree, lightRig } from '../kit.ts'
-import type { StageContext, StageScene, StageTheme } from '../kit.ts'
+import type { Spot, StageContext, StageScene, StageTheme } from '../kit.ts'
 
 /** 一件可以轉動的雕塑：場景只描述自己的零件與姿勢，相機、光、陰影與拖曳都在這裡。 */
 export interface Sculpture<P> {
@@ -23,9 +23,12 @@ export interface Sculpture<P> {
   update?(props: P): void
   pose(delta: number, seconds: number): boolean
   paint(theme: StageTheme): void
-  play?(): void
-  pick?(x: number, y: number, camera: PerspectiveCamera): number | null
+  pick?(x: number, y: number, camera: PerspectiveCamera, size: { width: number; height: number }): number | null
   hover?(id: number | null): void
+  spot?(id: number, camera: PerspectiveCamera): Spot
+  /** 有東西被選中時停住擺動，讀的時候畫面不漂。 */
+  held?(): boolean
+  dispose?(): void
 }
 
 export interface SculptureOptions {
@@ -62,6 +65,7 @@ export function sculptureScene<P>(
   }
 
   let aspect = 1
+  const size = { width: 1, height: 1 }
   let clock = 0
   let turned = 0
   let goal = 0
@@ -89,17 +93,19 @@ export function sculptureScene<P>(
     },
     resize(width, height) {
       aspect = width / height
+      Object.assign(size, { width, height })
       camera.aspect = aspect
       aim()
     },
     tick(delta) {
-      clock += delta
+      const held = sculpture.held?.() ?? false
+      if (!held) clock += delta
       const idle = sway > 0 && context.idle()
       turned = context.reduced() ? goal : approach(turned, goal, delta, 10)
       const angle = yaw + turned + (idle ? Math.sin(clock * 0.42) * sway : 0)
       pivot.rotation.y = angle
       const moving = sculpture.pose(context.reduced() ? 1e3 : delta, clock)
-      return moving || idle || turned !== goal
+      return moving || (idle && !held) || turned !== goal
     },
     paint(theme) {
       rig.paint(theme)
@@ -111,10 +117,13 @@ export function sculptureScene<P>(
     recenter() {
       goal = 0
     },
-    play: sculpture.play?.bind(sculpture),
-    ...(sculpture.pick ? { pick: (x: number, y: number) => sculpture.pick!(x, y, camera) } : {}),
+    ...(sculpture.pick ? { pick: (x: number, y: number) => sculpture.pick!(x, y, camera, size) } : {}),
     hover: sculpture.hover?.bind(sculpture),
-    dispose: () => disposeTree(scene),
+    ...(sculpture.spot ? { spot: (id: number) => sculpture.spot!(id, camera) } : {}),
+    dispose() {
+      sculpture.dispose?.()
+      disposeTree(scene)
+    },
   }
 }
 

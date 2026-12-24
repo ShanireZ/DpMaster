@@ -1,10 +1,10 @@
 import { BoxGeometry, CatmullRomCurve3, CylinderGeometry, Group, Mesh, QuadraticBezierCurve3, Vector3 } from 'three'
-import { areCompatibleKingRows, legalKingRows } from '../../../algorithms/bitmask-board/internal.ts'
 import { solveZeroOneKnapsack } from '../../../algorithms/knapsack/index.ts'
-import { solveLcs } from '../../../algorithms/lcs/index.ts'
 import { solveMaxSquare } from '../../../algorithms/max-square/index.ts'
 import { solveStoneMerge } from '../../../algorithms/stone-merge/index.ts'
 import { buildRootedTree, layoutRootedTree, solveTreeIndependentSet } from '../../../algorithms/tree-dp/index.ts'
+import { boardTries, lcsPairs, LESSON_NODES, SPEC, squareValue } from '../heroNodes.ts'
+import type { HeroProps } from '../stageTypes.ts'
 import { clamp, easeInOut, easeOut, facet, lerp, loft, phase, Rod, tileGeometry } from '../kit.ts'
 import type { SceneFactory } from '../kit.ts'
 import { gemGeometry, glow, hero, Spark, Stem, treeSpots } from './hero.ts'
@@ -17,8 +17,7 @@ const bump = (t: number) => Math.sin(Math.PI * t)
 /* ---------- 01 背包：同一格有「不取」與「取」兩個來源，較大的寫進下一行 ---------- */
 
 function zeroOne(p: HeroPalette): Hero {
-  const items = [{ w: 2, v: 3 }, { w: 3, v: 4 }]
-  const capacity = 5
+  const { items, capacity } = SPEC.zeroOne
   const rows = [0, 1, 2].map((used) => Array.from({ length: capacity + 1 }, (_, j) => solveZeroOneKnapsack(items.slice(0, used), j).value))
   const gap = 1.04
   const group = new Group()
@@ -69,6 +68,7 @@ function zeroOne(p: HeroPalette): Hero {
     group,
     seconds: 8,
     size: { width: 8.9, height: 7, y: 1.2 },
+    parts: cells.flat().map((cell) => [cell]),
     pose(u, theme) {
       rows[0].forEach((value, j) => place(0, j, value))
       moves.forEach(({ row, j, arcs }, i) => {
@@ -90,10 +90,8 @@ function zeroOne(p: HeroPalette): Hero {
 /* ---------- LCS：配對的橋保持順序，交叉的留不下來 ---------- */
 
 function lcs(p: HeroPalette): Hero {
-  const first = 'ABCBDA'
-  const second = 'BDCABA'
-  const kept = solveLcs(first, second).path.filter((cell) => cell.matched).map((cell) => ({ a: cell.row - 1, b: cell.column - 1 }))
-    .toSorted((one, other) => one.a - other.a)
+  const { first, second } = SPEC.lcs
+  const kept = lcsPairs()
   // 字母相同、卻會和已保留的橋交叉的配對。
   const crossing = Array.from(first).flatMap((letter, a) => Array.from(second).flatMap((other, b) => (
     letter === other && kept.some((pair) => (pair.a - a) * (pair.b - b) < 0) ? [{ a, b }] : []
@@ -133,6 +131,7 @@ function lcs(p: HeroPalette): Hero {
     group,
     seconds: 5.6,
     size: { width: 9, height: 6, y: 2.1 },
+    parts: [...good.map(({ stem }) => [stem]), ...upper.map((gem) => [gem]), ...lower.map((gem) => [gem])],
     pose(u, theme) {
       const lit = [new Array<number>(first.length).fill(0), new Array<number>(second.length).fill(0)]
       order.forEach(({ a, b, stem, good: stays }, i) => {
@@ -158,7 +157,7 @@ function lcs(p: HeroPalette): Hero {
 /* ---------- 石子合并：在分割點切開，兩段代價連同本次總和併成一個 ---------- */
 
 function stone(p: HeroPalette): Hero {
-  const values = [4, 2, 5, 3, 6, 2]
+  const { values } = SPEC.stone
   const { splits, costs } = solveStoneMerge(values)
   const last = values.length - 1
   const split = splits[0][last]
@@ -200,6 +199,7 @@ function stone(p: HeroPalette): Hero {
     group,
     seconds: 5.4,
     size: { width: 8.6, height: 6.6, y: 2.05 },
+    parts: [...blocks, ...pieces, total].map((mesh) => [mesh]),
     pose(u, theme) {
       const open = easeInOut(phase(u, 0.06, 0.26)) - easeInOut(phase(u, 0.82, 0.98)) * 0.6
       blocks.forEach((block, i) => block.position.set(x(i) + (i <= split ? -1 : 1) * open * 0.34, 0, 0))
@@ -228,12 +228,10 @@ function stone(p: HeroPalette): Hero {
 /* ---------- 网格：三個合法來源流進目前格，最大正方形浮起，兩條路線不能佔同一格 ---------- */
 
 function grid(p: HeroPalette): Hero {
-  const cells = [[1, 0, 1, 1, 1], [1, 1, 1, 1, 1], [0, 1, 1, 1, 1], [1, 1, 0, 1, 1], [1, 1, 1, 0, 1]]
-  const { table, side, bottomRight } = solveMaxSquare(cells)
+  const { cells } = SPEC.grid
+  const { side, bottomRight } = solveMaxSquare(cells)
   const size = cells.length
-  // dp 表比格子多一圈邊界時，換算到格子座標。
-  const pad = table.length - size
-  const value = (r: number, c: number) => table[r + pad][c + pad]
+  const value = squareValue(cells)
   const corner = findCorner(value, side, size)
   const group = new Group()
   const unit = 1.12
@@ -265,6 +263,7 @@ function grid(p: HeroPalette): Hero {
     group,
     seconds: 6.4,
     size: { width: 9.8, height: 8, y: 0.3 },
+    parts: tiles.flat().map((tile) => [tile]),
     pose(u, theme) {
       const lifted = easeInOut(phase(u, 0.5, 0.66))
       tiles.forEach((row, r) => row.forEach((tile, c) => {
@@ -311,7 +310,7 @@ interface TreePiece {
   deepest: number
 }
 
-function treePiece(p: HeroPalette, parent: number[], stretch: number): TreePiece {
+function treePiece(p: HeroPalette, parent: readonly number[], stretch: number): TreePiece {
   const layout = layoutRootedTree(buildRootedTree(parent, parent.map(() => 1)))
   const spots = treeSpots(layout, 7, 1.3, 0.24)
   for (const spot of spots) spot.y += 0.75
@@ -337,7 +336,7 @@ function treePiece(p: HeroPalette, parent: number[], stretch: number): TreePiece
 /* ---------- 换根基础：第一遍往上收、第二遍往下補 ---------- */
 
 function basic(p: HeroPalette): Hero {
-  const parent = [-1, 0, 0, 1, 1, 2, 2, 3, 3, 5]
+  const { parent } = SPEC.basic
   const tree = treePiece(p, parent, 1.2)
   const sizes = parent.map(() => 1)
   for (let id = parent.length - 1; id > 0; id--) sizes[parent[id]] += sizes[id]
@@ -352,6 +351,7 @@ function basic(p: HeroPalette): Hero {
     group: tree.group,
     seconds: 6,
     size: { width: 9.4, height: 6.8, y: 2.6 },
+    parts: tree.gems.map((gem) => [gem]),
     pose(u, theme) {
       const levels = tree.deepest
       const upward = (level: number) => turn(phase(u, 0, 0.48), levels - level, levels, 0)
@@ -376,8 +376,7 @@ function basic(p: HeroPalette): Hero {
 /* ---------- 树上选点：相鄰的兩個不能同選 ---------- */
 
 function select(p: HeroPalette): Hero {
-  const parent = [-1, 0, 0, 0, 1, 1, 2, 3, 3]
-  const weight = [6, 2, 3, 2, 4, 3, 5, 3, 4]
+  const { parent, weight } = SPEC.select
   const { chosen } = solveTreeIndependentSet(buildRootedTree(parent, weight))
   const tree = treePiece(p, parent, 1.1)
   const cradle = p.deep()
@@ -393,6 +392,7 @@ function select(p: HeroPalette): Hero {
     group: tree.group,
     seconds: 5.2,
     size: { width: 9.4, height: 6, y: 1.95 },
+    parts: tree.gems.map((gem, id) => [gem, bowls[id]]),
     pose(u, theme) {
       const taken = parent.map(() => 0)
       order.forEach((id, i) => {
@@ -417,13 +417,9 @@ function select(p: HeroPalette): Hero {
 /* ---------- 棋盘状压：上一行的擺法決定這一行哪些能放 ---------- */
 
 function board(p: HeroPalette): Hero {
-  const size = 5
-  const above = 0b10001
-  const legal = legalKingRows(size)
+  const { size, above } = SPEC.board
   const bits = (mask: number) => Array.from({ length: size }, (_, c) => c).filter((c) => (mask >> c) & 1)
-  const wrong = legal.filter((mask) => bits(mask).length === 2 && !areCompatibleKingRows(mask, above)).slice(0, 2)
-  const right = legal.find((mask) => mask > 0 && areCompatibleKingRows(mask, above)) ?? 0
-  const tries = [...wrong, right]
+  const tries = boardTries()
   const group = new Group()
   const unit = 1.2
   const x = (c: number) => (c - (size - 1) / 2) * unit
@@ -467,6 +463,10 @@ function board(p: HeroPalette): Hero {
     group,
     seconds: 6,
     size: { width: 8.8, height: 7, y: 1.3 },
+    parts: [
+      ...tiles[0].map((tile, c) => [tile, ...held.filter((_, k) => bits(above)[k] === c)]),
+      ...tiles[1].map((tile, c) => [tile, ...placed.at(-1)!.filter((king) => king.c === c).map((king) => king.piece)]),
+    ],
     pose(u, theme) {
       const cast = easeOut(phase(u, 0, 0.12))
       held.forEach((piece) => piece.scale.setScalar(1))
@@ -498,11 +498,11 @@ function board(p: HeroPalette): Hero {
 
 /** 主視覺換成立體畫面的課；其餘課程沿用原圖。 */
 export const LESSON_SCENES = {
-  'a/01': hero(zeroOne, { pitch: 0.5, yaw: 0.22, floor: null }),
-  'b/lcs': hero(lcs, { pitch: 0.16, yaw: 0.12, floor: null }),
-  'c/stone': hero(stone, { pitch: 0.26, yaw: 0.16 }),
-  'd/grid': hero(grid, { pitch: 0.72, yaw: 0.42, floor: -0.34 }),
-  'e/basic': hero(basic, { pitch: 0.12, floor: null }),
-  'f/select': hero(select, { pitch: 0.2, floor: null }),
-  'g/board': hero(board, { pitch: 0.42, yaw: 0.2, floor: null }),
-} satisfies Record<string, SceneFactory<null>>
+  'a/01': hero(LESSON_NODES['a/01'], zeroOne, { pitch: 0.5, yaw: 0.22, floor: null }),
+  'b/lcs': hero(LESSON_NODES['b/lcs'], lcs, { pitch: 0.16, yaw: 0.12, floor: null }),
+  'c/stone': hero(LESSON_NODES['c/stone'], stone, { pitch: 0.26, yaw: 0.16 }),
+  'd/grid': hero(LESSON_NODES['d/grid'], grid, { pitch: 0.72, yaw: 0.42, floor: -0.34 }),
+  'e/basic': hero(LESSON_NODES['e/basic'], basic, { pitch: 0.12, floor: null }),
+  'f/select': hero(LESSON_NODES['f/select'], select, { pitch: 0.2, floor: null }),
+  'g/board': hero(LESSON_NODES['g/board'], board, { pitch: 0.42, yaw: 0.2, floor: null }),
+} satisfies Record<keyof typeof LESSON_NODES, SceneFactory<HeroProps>>

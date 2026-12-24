@@ -1,4 +1,8 @@
 import { expect, test } from '@playwright/test'
+import { refuseWebGL } from './webgl.ts'
+
+// 這裡驗收的是沒有 WebGL 時才下載的原圖；立體頁首在 stage.spec.ts。
+test.beforeEach(({ page }) => refuseWebGL(page))
 
 const lessons = [
   '01',

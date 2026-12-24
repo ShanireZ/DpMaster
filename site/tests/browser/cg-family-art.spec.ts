@@ -1,4 +1,8 @@
 import { expect, test } from '@playwright/test'
+import { refuseWebGL } from './webgl.ts'
+
+// 這裡驗收的是沒有 WebGL 時才下載的原圖；立體頁首在 stage.spec.ts。
+test.beforeEach(({ page }) => refuseWebGL(page))
 
 const families = {
   c: ['stone', 'ring', 'palindrome', 'tree', 'merge'],
@@ -215,8 +219,7 @@ test('C–G category composition stays safe at intermediate widths and reduced m
     await page.setViewportSize(viewport)
     for (const [family, slugs] of Object.entries(families)) {
       await page.goto(`/part/${family}`)
-      const hero = page.locator(`img[data-family-art="${family}"][data-family-mode="hero"]`)
-      await expect(hero).toBeVisible()
+      await expect(page.locator('.partcover__art')).toBeVisible()
       await expect(page.locator(`.partjourney--${family} .typewaypoint`)).toHaveCount(slugs.length)
       const journeyArt = page.locator(`.partjourney--${family} .partjourney__art`)
       if (viewport.width <= 900) await expect(journeyArt).toBeHidden()

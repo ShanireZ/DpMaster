@@ -1,4 +1,4 @@
-import type { PartId } from '../../data/catalog.ts'
+import type { StagePart } from './stageTypes.ts'
 
 /** 可重現的偽隨機：同一種子永遠得到同一座地形，預繪製與測試才有依據。 */
 export function seeded(seed: number): () => number {
@@ -18,7 +18,7 @@ export interface HomeNode {
   /** 地面座標：x 向右，z 朝向觀看者。 */
   x: number
   z: number
-  family: PartId
+  family: StagePart
   size: number
 }
 
@@ -36,7 +36,7 @@ export interface HomeGraph {
 }
 
 const LAYERS = [3, 5, 6, 7, 8, 8, 8, 8, 8, 7, 7, 6, 5]
-const FAMILIES: readonly PartId[] = ['b', 'b', 'b', 'a', 'a', 'c', 'f', 'd', 'd', 'g', 'g', 'e', 'e']
+const FAMILIES: readonly StagePart[] = ['b', 'b', 'b', 'a', 'a', 'c', 'f', 'd', 'd', 'g', 'g', 'e', 'e']
 
 /** 種子 3838：最優路徑由光束落點先往前方走，再從標題下方通過。
  * 首頁地形：真正的分層帶權狀態圖，每條邊只從較早的層指向下一層。 */
@@ -99,23 +99,32 @@ export function pathWeight(graph: HomeGraph, path: readonly number[]): number {
     sum + graph.edges.find((edge) => edge.from === path[index] && edge.to === to)!.weight, 0)
 }
 
+export interface HomeState {
+  value: number
+  /** 每條進來的邊；第一個達到最大值的是被選的前驅。 */
+  sources: { from: number; weight: number; chosen: boolean }[]
+}
+
 /** 每個狀態「從任一起點走來」的最大權值，以及它選了哪個前驅（前綴 DP）。 */
-export function incomingOf(graph: HomeGraph, target: number): { from: number; chosen: boolean }[] {
-  const best = new Map<number, number>()
-  let sources: { from: number; value: number }[] = []
+export function bestInto(graph: HomeGraph): HomeState[] {
+  const states: HomeState[] = []
   for (const node of graph.nodes) {
-    const candidates = graph.edges
-      .filter((edge) => edge.to === node.id)
-      .map((edge) => ({ from: edge.from, value: best.get(edge.from)! + edge.weight }))
-    best.set(node.id, Math.max(0, ...candidates.map((candidate) => candidate.value)))
-    if (node.id === target) {
-      sources = candidates
-      break
-    }
+    const edges = graph.edges.filter((edge) => edge.to === node.id)
+    const totals = edges.map((edge) => states[edge.from].value + edge.weight)
+    const value = Math.max(0, ...totals)
+    const winner = totals.indexOf(value)
+    states[node.id] = { value, sources: edges.map(({ from, weight }, i) => ({ from, weight, chosen: i === winner })) }
   }
-  const top = Math.max(...sources.map((source) => source.value))
-  const winner = sources.findIndex((source) => source.value === top)
-  return sources.map((source, index) => ({ from: source.from, chosen: index === winner }))
+  return states
+}
+
+/** 沿被選的前驅一路往回，依前進方向排列。 */
+export function bestPathTo(states: readonly HomeState[], target: number): number[] {
+  const path = [target]
+  for (let step = states[target].sources.find((source) => source.chosen); step; step = states[step.from].sources.find((source) => source.chosen)) {
+    path.unshift(step.from)
+  }
+  return path
 }
 
 export interface JumpChain {

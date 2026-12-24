@@ -1241,7 +1241,7 @@
   .typepage:is([data-part-id='c'], [data-part-id='d'], [data-part-id='e'], [data-part-id='f'], [data-part-id='g']) .typehead__art {
     display: block;
     min-height: auto;
-    overflow: hidden;
+    overflow: clip visible;
   }
 
   .typepage:is([data-part-id='c'], [data-part-id='d'], [data-part-id='e'], [data-part-id='f'], [data-part-id='g']) .typehead__glyph {
@@ -1509,7 +1509,7 @@
   .typepage[data-part-id='b'] .typehead__art {
     display: block;
     min-height: auto;
-    overflow: hidden;
+    overflow: clip visible;
   }
 
   .typepage[data-part-id='b'] .typehead__glyph {
@@ -1578,7 +1578,7 @@
   .typepage[data-part-id='a'] .typehead__art {
     display: block;
     min-height: auto;
-    overflow: hidden;
+    overflow: clip visible;
   }
 
   .typepage[data-part-id='a'] .typehead__glyph {

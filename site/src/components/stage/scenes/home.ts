@@ -24,15 +24,17 @@ import {
   Vector2,
   Vector3,
 } from 'three'
-import { bestPathFrom, homeGraph, incomingOf } from '../heroModels.ts'
+import { bestInto, bestPathFrom, bestPathTo, homeGraph } from '../heroModels.ts'
+import type { HeroProps } from '../stageTypes.ts'
 import { approach, clamp, disposeTree, easeInOut, facet, lightRig, loft, paper, Rod } from '../kit.ts'
 import type { SceneFactory, StageTheme } from '../kit.ts'
 
 const TUBE_SEGMENTS = 160
 
-/** 首頁地形：真的分層狀態圖。光落在起點，沿 DP 算出的最優路徑走到底；點任何一格就從那裡重算。 */
-const createHomeScene: SceneFactory<null> = (context) => {
+/** 首頁地形：真的分層狀態圖。光落在起點，沿 DP 算出的最優路徑走到底；點任何一格，光改走「怎麼到這裡」。 */
+const createHomeScene: SceneFactory<HeroProps> = (context) => {
   const graph = homeGraph()
+  const states = bestInto(graph)
   const scene = new Scene()
   const camera = new PerspectiveCamera(30, 1, 1, 90)
   const rig = lightRig(scene, 13, 2048)
@@ -85,7 +87,10 @@ const createHomeScene: SceneFactory<null> = (context) => {
   let run = context.reduced() ? 1 : 0
   let clock = 0
   let hovered: number | null = null
-  let sources: { from: number; chosen: boolean }[] = []
+  let selected: number | null = null
+  let replays = 0
+  /** 正在展示來源的那一格：指著的優先，其次是選中的。 */
+  const focus = () => hovered ?? selected
   let aspect = 1.6
   const lean = { x: 0, y: 0, goalX: 0, goalY: 0 }
   const origin = spots[start].clone()
@@ -138,12 +143,28 @@ const createHomeScene: SceneFactory<null> = (context) => {
   return {
     scene,
     camera,
-    update() {},
+    update({ selected: next, replay }) {
+      if (next !== selected) {
+        selected = next
+        path = next === null ? bestPathFrom(graph, graph.start) : bestPathTo(states, next)
+        start = path[0]
+        // 取消選取時直接回到完成的樣子，不重演。
+        run = next === null || context.reduced() ? 1 : 0
+        glows.fill(0)
+        lay()
+      }
+      if (replay !== replays) {
+        replays = replay
+        if (!context.reduced()) run = 0
+      }
+    },
     resize(width, high) {
       aspect = width / high
       aim()
     },
     lean(point) {
+      // 讀卡片的時候地形不跟著游標晃。
+      if (selected !== null) return
       lean.goalX = point?.x ?? 0
       lean.goalY = point?.y ?? 0
     },
@@ -151,7 +172,7 @@ const createHomeScene: SceneFactory<null> = (context) => {
       const reduced = context.reduced()
       clock += delta
       const running = run < 1
-      run = reduced ? 1 : Math.min(1, run + delta / (0.6 + path.length * 0.26))
+      run = reduced ? 1 : Math.min(1, run + delta / ((0.6 + path.length * 0.26) * (selected === null ? 1 : 0.4)))
       const travel = easeInOut(run)
       const nextX = approach(lean.x, reduced ? 0 : lean.goalX, delta, 3)
       const nextY = approach(lean.y, reduced ? 0 : lean.goalY, delta, 3)
@@ -185,11 +206,13 @@ const createHomeScene: SceneFactory<null> = (context) => {
       })
 
       const reach = travel * (path.length - 1) + 0.25
+      const shownAt = focus()
+      const sources = shownAt === null ? [] : states[shownAt].sources
       graph.nodes.forEach((node, i) => {
         const step = path.indexOf(i)
         const lit = step >= 0 && step <= reach ? 1 : 0
         const source = sources.find((candidate) => candidate.from === i)
-        const lift = hovered === i ? 0.2 : source ? 0.1 : 0
+        const lift = shownAt === i ? 0.2 : source ? 0.1 : 0
         const nextLift = reduced ? lift : approach(lifts[i], lift, delta, 10)
         const nextGlow = reduced ? lit : approach(glows[i], lit, delta, 5)
         if (nextLift !== lifts[i] || nextGlow !== glows[i]) moving = true
@@ -201,7 +224,7 @@ const createHomeScene: SceneFactory<null> = (context) => {
         tint.copy(theme.family[node.family]).lerp(theme.canvas, theme.dark ? 0.5 : 0.12)
         tint.lerp(theme.canvas, veils[i])
         tint.lerp(theme.gold, glows[i] * 0.55 * (1 - veils[i]))
-        if (hovered === i) tint.lerp(theme.text, 0.3)
+        if (shownAt === i) tint.lerp(theme.text, 0.3)
         else if (source) tint.lerp(source.chosen ? theme.gold : theme.source, 0.6)
         tiles.setColorAt(i, tint)
       })
@@ -209,10 +232,10 @@ const createHomeScene: SceneFactory<null> = (context) => {
       if (tiles.instanceColor) tiles.instanceColor.needsUpdate = true
       incoming.forEach((rod, i) => {
         const source = sources[i]
-        rod.visible = source !== undefined && hovered !== null
-        if (!rod.visible) return
+        rod.visible = source !== undefined
+        if (!source) return
         rod.material = source.chosen ? winner : other
-        rod.place(at.copy(spots[source.from]).setY(spots[source.from].y + 0.3), size.copy(spots[hovered!]).setY(spots[hovered!].y + 0.36))
+        rod.place(at.copy(spots[source.from]).setY(spots[source.from].y + 0.3), size.copy(spots[shownAt!]).setY(spots[shownAt!].y + 0.36))
       })
       return moving || context.idle()
     },
@@ -246,14 +269,10 @@ const createHomeScene: SceneFactory<null> = (context) => {
     },
     hover(id) {
       hovered = id
-      sources = id === null ? [] : incomingOf(graph, id)
     },
-    choose(id) {
-      start = id
-      path = bestPathFrom(graph, id)
-      run = context.reduced() ? 1 : 0
-      glows.fill(0)
-      lay()
+    spot(id) {
+      const on = at.copy(spots[id]).setY(spots[id].y + lifts[id]).project(camera)
+      return { x: on.x, y: on.y, w: 0.05, h: 0.05 }
     },
     dispose() {
       beam.material.map?.dispose()

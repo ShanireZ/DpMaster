@@ -83,6 +83,13 @@ export function stateColor(t: StageTheme, state: CellState, out: Color): Color {
   }
 }
 
+export interface Spot {
+  x: number
+  y: number
+  w: number
+  h: number
+}
+
 export interface StageScene<P> {
   scene: Scene
   camera: Camera
@@ -100,7 +107,8 @@ export interface StageScene<P> {
   lean?(point: { x: number; y: number } | null): void
   turn?(pixels: number): void
   recenter?(): void
-  play?(): void
+  /** 某個目標目前在畫面上的範圍（中心與半寬半高，-1..1），供網頁文字貼著它擺放。 */
+  spot?(id: number): Spot
   scroll?(left: number): void
 }
 

@@ -1,10 +1,13 @@
 import { Color, Mesh, MeshBasicMaterial, OctahedronGeometry, TubeGeometry, Vector3 } from 'three'
-import type { BufferGeometry, Curve, Group, MeshLambertMaterial } from 'three'
+import type { BufferGeometry, Curve, Group, MeshLambertMaterial, Object3D } from 'three'
 import { facet, loft } from '../kit.ts'
 import type { SceneFactory, StageTheme } from '../kit.ts'
 import { Palette } from './pieces.ts'
 import { sculptureScene } from './sculpture.ts'
 import type { SculptureOptions } from './sculpture.ts'
+import { Spotlight } from './spotlight.ts'
+import type { StageNode } from '../heroNodes.ts'
+import type { HeroProps } from '../stageTypes.ts'
 
 /** 一件主視覺：姿勢完全由進度 u（0..1）決定，所以重播、減少動態與截圖都落在同一個終點。 */
 export interface Hero {
@@ -12,6 +15,8 @@ export interface Hero {
   seconds: number
   size: { width: number; height: number; y: number }
   pose(u: number, theme: StageTheme): void
+  /** 每個節點由哪些零件組成；順序就是 heroNodes 的編號。 */
+  parts: Object3D[][]
 }
 
 /** 主視覺用的三階紙色，全部由家族色推得。 */
@@ -57,32 +62,47 @@ export class Stem extends Mesh<BufferGeometry, MeshLambertMaterial> {
   }
 }
 
-export function hero(build: (palette: HeroPalette) => Hero, options: SculptureOptions = {}): SceneFactory<null> {
+export function hero(nodes: () => StageNode[], build: (palette: HeroPalette) => Hero, options: SculptureOptions = {}): SceneFactory<HeroProps> {
   return (context) => {
     const palette = new HeroPalette()
     const piece = build(palette)
+    const light = new Spotlight(piece.group, nodes(), piece.parts)
     let u = context.reduced() ? 1 : 0
     let hold = 0.35
-    return sculptureScene<null>(context, {
+    let replays = 0
+    return sculptureScene<HeroProps>(context, {
       group: piece.group,
       frame: () => piece.size,
+      update({ selected, replay }) {
+        light.select(selected)
+        // 來源與結果都要在場才指得出來，所以選取時直接看終局。
+        if (selected !== null) u = 1
+        if (replay === replays) return
+        replays = replay
+        if (context.reduced()) return
+        u = 0
+        hold = 0.15
+      },
       pose(delta) {
         const running = u < 1
         // 先靜一拍再開始，淡入時才看得到起點。
         if (running && hold > 0 && delta < 1) hold -= delta
         else u = Math.min(1, u + delta / piece.seconds)
+        light.release()
         piece.pose(u, palette.theme)
-        return running
+        return light.light(palette.theme, delta) || running
       },
       paint(theme) {
+        light.release()
         palette.apply(theme)
         piece.pose(u, theme)
+        light.light(theme, 0)
       },
-      play() {
-        if (context.reduced()) return
-        u = 0
-        hold = 0.15
-      },
+      pick: (x, y, camera, size) => light.pick(x, y, camera, size),
+      hover: (id) => light.hover(id),
+      spot: (id, camera) => light.spot(id, camera),
+      held: () => light.active,
+      dispose: () => light.dispose(),
     }, { sway: 0.16, ...options })
   }
 }
