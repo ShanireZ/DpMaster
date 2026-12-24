@@ -1,0 +1,80 @@
+/* 文章裡的立體圖：框先佔好高度，載入前後版面不動。 */
+.diagram {
+  position: relative;
+}
+
+.diagram:not([data-stage='failed']) {
+  aspect-ratio: 2 / 1;
+  padding-block-end: 44px;
+  box-sizing: content-box;
+}
+
+.diagram > .stage-canvas {
+  inset: 0 0 44px;
+  height: calc(100% - 44px);
+}
+
+.diagram__tags {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--t-med) var(--ease-out);
+}
+
+.diagram[data-stage='ready'] .diagram__tags {
+  opacity: 1;
+}
+
+.diagram__tag {
+  position: absolute;
+  top: 0;
+  left: 0;
+  padding: 1px 7px;
+  border-radius: var(--r-1);
+  background: var(--surface-1);
+  color: var(--text-1);
+  font-family: var(--font-mono), var(--font-body);
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.5;
+  white-space: nowrap;
+  transition: opacity var(--t-fast) var(--ease-out);
+}
+
+/* 壓在零件上的短字不加底，靠一圈底色描邊保住對比。 */
+.diagram__tag[data-bare] {
+  padding: 0 2px;
+  background: none;
+  font-size: 16px;
+  -webkit-text-stroke: 5px var(--canvas);
+  paint-order: stroke fill;
+}
+
+.diagram__tag[data-tone='source'] { color: var(--viz-source); }
+.diagram__tag[data-tone='chosen'] { color: var(--viz-chosen); }
+.diagram__tag[data-tone='invalid'] { color: var(--viz-invalid); }
+.diagram__tag[data-tone='accent'] { color: color-mix(in srgb, var(--accent-1) 78%, var(--text-1)); }
+.diagram__tag[data-shown='false'] { opacity: 0; }
+.diagram__tag[data-role='rest'] { opacity: 0.28; }
+
+@media (width <= 620px) {
+  .diagram:not([data-stage='failed']) {
+    aspect-ratio: 3 / 2;
+  }
+
+  /* 近乎正方的盤面給它高度，格子裡的字才放得下。 */
+  .diagram:not([data-stage='failed']):is([data-diagram='b/backtrack'], [data-diagram='c/split'], [data-diagram='c/length'], [data-diagram^='d/']) {
+    aspect-ratio: 6 / 5;
+  }
+
+  .diagram__tag {
+    padding: 0 5px;
+    font-size: 12px;
+  }
+
+  .diagram__tag[data-bare] {
+    font-size: 13px;
+    -webkit-text-stroke-width: 4px;
+  }
+}

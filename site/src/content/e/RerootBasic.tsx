@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import { MousePointerClick, Gamepad2 } from 'lucide-react'
 import { M, MB } from '../../components/ui/Math'
+import { Diagram } from '../../components/stage/diagrams/Diagram.tsx'
 import InfoBox from '../../components/ui/InfoBox'
 import CodeBlock from '../../components/ui/CodeBlock'
 import RerootTwoPassDemo from '../../components/demos/reroot/RerootTwoPassDemo'
@@ -141,7 +142,7 @@ export default function RerootBasic() {
           </p>
         </div>
         <figure className="figure">
-          <BruteFigure />
+          <Diagram id="e/brute" label="暴力：每个点各自从头跑一遍，共 n 遍"><BruteFigure /></Diagram>
           <figcaption className="figure__cap">
             暴力：把每个点轮流当根，各自从头遍历一遍——同样的树被反复走了 n 遍，总计 O(n²)。
           </figcaption>
@@ -163,7 +164,7 @@ export default function RerootBasic() {
           </p>
         </div>
         <figure className="figure">
-          <TwoPassFigure />
+          <Diagram id="e/passes" label="换根两遍 DFS：第一遍后序求子树大小，第二遍前序换根"><TwoPassFigure /></Diagram>
           <figcaption className="figure__cap">
             第一遍后序（叶→根）求子树大小 sz[]，第二遍前序（根→叶）顺着边把根一路换下去——两遍合计 O(n)。
           </figcaption>
@@ -179,7 +180,7 @@ export default function RerootBasic() {
           </p>
         </div>
         <figure className="figure">
-          <CoefFigure />
+          <Diagram id="e/move" label="根从 u 挪到子 v：子树内每点近 1，子树外每点远 1"><CoefFigure /></Diagram>
           <figcaption className="figure__cap">
             根 u→v：v 的子树里 sz[v] 个点各近 1 步（−sz），其余 n−sz[v] 个点各远 1 步（+）。净变化 = n − 2·sz[v]。
           </figcaption>

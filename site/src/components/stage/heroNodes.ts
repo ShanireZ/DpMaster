@@ -7,6 +7,7 @@ import { solveStoneMerge } from '../../algorithms/stone-merge/index.ts'
 import { buildRootedTree, solveTreeIndependentSet } from '../../algorithms/tree-dp/index.ts'
 import { bestInto, homeGraph, jumpChain, matrixProduct, mergeOrder } from './heroModels.ts'
 import type { StagePart } from './stageTypes.ts'
+import type { TagSide } from './diagrams/layoutTags.ts'
 
 /**
  * 主視覺裡每個可點零件的來歷。數值全部由演算法算出，場景只引用同一份輸入（SPEC），
@@ -20,6 +21,8 @@ export interface StageNode {
   formulas: string[]
   sources: StageSource[]
   link?: { to: string; label: string }
+  /** 文章圖裡貼著這個零件的網頁文字。 */
+  tag?: { text: string; side: TagSide; tone?: 'source' | 'chosen' | 'invalid' | 'accent' }
 }
 
 export interface StageSource {
@@ -28,15 +31,15 @@ export interface StageSource {
   chosen: boolean
 }
 
-const node = (name: string, value: string | number | undefined, meaning: string, formulas: string[] = [], sources: StageSource[] = []): StageNode => ({
+export const node = (name: string, value: string | number | undefined, meaning: string, formulas: string[] = [], sources: StageSource[] = []): StageNode => ({
   name,
   ...(value === undefined ? {} : { value: String(value) }),
   meaning,
   formulas,
   sources,
 })
-const from = (id: number, note: string, chosen = true): StageSource => ({ id, note, chosen })
-const add = (values: readonly number[]) => values.map((value, i) => (i > 0 && value < 0 ? `(${value})` : String(value))).join(' + ')
+export const from = (id: number, note: string, chosen = true): StageSource => ({ id, note, chosen })
+export const add = (values: readonly number[]) => values.map((value, i) => (i > 0 && value < 0 ? `(${value})` : String(value))).join(' + ')
 const sum = (values: readonly number[]) => values.reduce((total, value) => total + value, 0)
 const bits = (mask: number, size: number) => Array.from({ length: size }, (_, c) => c).filter((c) => (mask >> c) & 1)
 const binary = (mask: number, size: number) => mask.toString(2).padStart(size, '0')
@@ -472,15 +475,3 @@ export const LESSON_NODES = {
 } satisfies Record<string, () => StageNode[]>
 
 export { homeNodes }
-
-/** 從一個節點沿「被選」的來源一路往回，直到沒有來源為止。 */
-export function trail(nodes: readonly StageNode[], start: number): Set<number> {
-  const seen = new Set<number>()
-  const queue = [start]
-  for (let id = queue.pop(); id !== undefined; id = queue.pop()) {
-    if (seen.has(id)) continue
-    seen.add(id)
-    queue.push(...nodes[id].sources.filter((source) => source.chosen).map((source) => source.id))
-  }
-  return seen
-}

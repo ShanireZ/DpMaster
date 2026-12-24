@@ -14,11 +14,16 @@ import type { HeroProps } from '../stageTypes.ts'
 export interface Hero {
   group: Group
   seconds: number
-  size: { width: number; height: number; y: number }
+  /** 手動取景的範圍；文章裡的圖改用 options.room，依零件自動取景。 */
+  size?: { width: number; height: number; y: number }
   /** drift 是閒置時的秒數，只用來做風與微光，不影響教學內容。 */
   pose(u: number, theme: StageTheme, drift: number): void
   /** 每個節點由哪些零件組成；順序就是 heroNodes 的編號。 */
   parts: Object3D[][]
+  /** 貼在零件上的字此刻該不該出現；沒寫就看零件本身是否可見。 */
+  told?(id: number): boolean
+  /** 文字與卡片貼著哪些零件；沒寫就是整組。 */
+  anchors?: Partial<Record<number, Object3D[]>>
 }
 
 /** 主視覺用的三階紙色，全部由家族色推得。 */
@@ -66,19 +71,46 @@ export class Stem extends Mesh<BufferGeometry, Craft> {
   }
 }
 
+/** 看得見的零件各自外框的角點，換算到 group 座標。 */
+function cornersOf(group: Group): Vector3[] {
+  group.updateWorldMatrix(true, true)
+  const inverse = group.matrixWorld.clone().invert()
+  const points: Vector3[] = []
+  group.traverseVisible((child) => {
+    if (!(child instanceof Mesh)) return
+    child.geometry.computeBoundingBox()
+    const { min, max } = child.geometry.boundingBox!
+    for (let corner = 0; corner < 8; corner++) {
+      points.push(new Vector3(corner & 1 ? max.x : min.x, corner & 2 ? max.y : min.y, corner & 4 ? max.z : min.z)
+        .applyMatrix4(child.matrixWorld).applyMatrix4(inverse))
+    }
+  })
+  return points
+}
+
 export function hero(nodes: () => StageNode[], build: (palette: HeroPalette) => Hero, options: SculptureOptions = {}): SceneFactory<HeroProps> {
   return (context) => {
     const palette = new HeroPalette()
     const piece = build(palette)
     const light = new Spotlight(piece.group, nodes(), piece.parts)
+    let corners: Vector3[] | null = null
     let u = context.reduced() ? 1 : 0
     let hold = 0.35
     let replays = 0
+    let paused = false
     let drift = 0
     return sculptureScene<HeroProps>(context, {
       group: piece.group,
-      frame: () => piece.size,
-      update({ selected, replay }) {
+      frame: () => piece.size ?? { width: 1, height: 1, y: 0 },
+      bounds() {
+        if (corners) return corners
+        piece.pose(1, palette.theme, 0)
+        corners = cornersOf(piece.group)
+        piece.pose(u, palette.theme, drift)
+        return corners
+      },
+      update({ selected, replay, waiting = false }) {
+        paused = waiting && !context.reduced()
         light.select(selected)
         // 來源與結果都要在場才指得出來，所以選取時直接看終局。
         if (selected !== null) u = 1
@@ -90,10 +122,10 @@ export function hero(nodes: () => StageNode[], build: (palette: HeroPalette) => 
       },
       pose(delta, seconds) {
         drift = seconds
-        const running = u < 1
+        const running = u < 1 && !paused
         // 先靜一拍再開始，淡入時才看得到起點。
         if (running && hold > 0 && delta < 1) hold -= delta
-        else u = Math.min(1, u + delta / piece.seconds)
+        else if (running) u = Math.min(1, u + delta / piece.seconds)
         light.release()
         piece.pose(u, palette.theme, drift)
         return light.light(palette.theme, delta) || running
@@ -106,7 +138,7 @@ export function hero(nodes: () => StageNode[], build: (palette: HeroPalette) => 
       },
       pick: (x, y, camera, size) => light.pick(x, y, camera, size),
       hover: (id) => light.hover(id),
-      spot: (id, camera) => light.spot(id, camera),
+      spot: (id, camera) => ({ ...light.spot(id, camera, piece.anchors?.[id]), seen: piece.told?.(id) ?? piece.parts[id][0].visible }),
       held: () => light.active,
       dispose: () => light.dispose(),
     }, { sway: 0.16, ...options })

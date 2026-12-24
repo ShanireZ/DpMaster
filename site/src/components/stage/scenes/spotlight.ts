@@ -1,7 +1,7 @@
 import { Box3, Color, Group, Matrix4, Mesh, Raycaster, Vector2, Vector3 } from 'three'
 import type { Material, Object3D, PerspectiveCamera } from 'three'
 import type { Craft } from '../craft.ts'
-import { trail } from '../heroNodes.ts'
+import { trail } from '../trail.ts'
 import type { StageNode } from '../heroNodes.ts'
 import { approach, TransitionArc } from '../kit.ts'
 import type { Spot, StageTheme } from '../kit.ts'
@@ -144,10 +144,10 @@ export class Spotlight {
   }
 
   /** 節點在 root 座標裡的外框；每次重算，因為零件會動。 */
-  private box(id: number): Box3 {
+  private box(pieces: readonly Object3D[]): Box3 {
     BOX.makeEmpty()
     INVERSE.copy(this.root.matrixWorld).invert()
-    for (const piece of this.parts[id]) {
+    for (const piece of pieces) {
       piece.updateWorldMatrix(true, true)
       piece.traverse((child) => {
         if (!(child instanceof Mesh)) return
@@ -179,8 +179,8 @@ export class Spotlight {
     return out
   }
 
-  spot(id: number, camera: PerspectiveCamera): Spot {
-    const box = this.box(id)
+  spot(id: number, camera: PerspectiveCamera, pieces = this.parts[id]): Spot {
+    const box = this.box(pieces)
     const at = box.getCenter(new Vector3()).applyMatrix4(this.root.matrixWorld).project(camera)
     let [w, h] = [0, 0]
     for (let corner = 0; corner < 8; corner++) {

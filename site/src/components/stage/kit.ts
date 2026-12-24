@@ -86,6 +86,8 @@ export interface Spot {
   y: number
   w: number
   h: number
+  /** 這一刻零件還沒出場，貼在上面的字也先不出現。 */
+  seen?: boolean
 }
 
 export interface StageScene<P> {

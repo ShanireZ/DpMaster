@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import { MousePointerClick } from 'lucide-react'
 import { M, MB } from '../../components/ui/Math'
+import { Diagram } from '../../components/stage/diagrams/Diagram.tsx'
 import InfoBox from '../../components/ui/InfoBox'
 import CodeBlock from '../../components/ui/CodeBlock'
 import IndepSetDemo from '../../components/demos/treedp/IndepSetDemo'
@@ -132,7 +133,7 @@ export default function TreeSelect() {
           </p>
         </div>
         <figure className="figure">
-          <PostorderFigure />
+          <Diagram id="f/postorder" label="后序遍历：孩子先于父亲被处理"><PostorderFigure /></Diagram>
           <figcaption className="figure__cap">
             树形 DP 的处理次序是<strong>后序遍历</strong>：先把每棵子树算透，父亲才拿孩子的结果做决策。
           </figcaption>
@@ -152,7 +153,7 @@ export default function TreeSelect() {
           </p>
         </div>
         <figure className="figure">
-          <IndepDecisionFigure />
+          <Diagram id="f/decision" label="选点 u 时 dp[u][0] 与 dp[u][1] 的分叉"><IndepDecisionFigure /></Diagram>
           <figcaption className="figure__cap">
             u 不选，孩子自由（各取 <M>{'\\max'}</M>）；u 选，孩子被禁（只能取孩子的「不选」态）。
           </figcaption>
@@ -234,7 +235,7 @@ export default function TreeSelect() {
           </p>
         </div>
         <figure className="figure">
-          <CoverContrastFigure />
+          <Diagram id="f/contrast" label="同一棵树上的最大独立集与最小点覆盖互补"><CoverContrastFigure /></Diagram>
           <figcaption className="figure__cap">
             同一棵树：最大独立集与最小点覆盖的选中集<strong>互为补集</strong>（König 定理在树上的直观体现）。
           </figcaption>

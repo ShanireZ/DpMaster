@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import { MousePointerClick } from 'lucide-react'
 import { M, MB } from '../../components/ui/Math'
+import { Diagram } from '../../components/stage/diagrams/Diagram.tsx'
 import InfoBox from '../../components/ui/InfoBox'
 import CodeBlock from '../../components/ui/CodeBlock'
 import LCSDemo from '../../components/demos/grid/LCSDemo'
@@ -195,7 +196,7 @@ export default function LCS() {
           </p>
         </div>
         <figure className="figure">
-          <SetupFigure />
+          <Diagram id="b/setup" label="两串字符与它们的一条最长公共子序列"><SetupFigure /></Diagram>
           <figcaption className="figure__cap">
             A=ABCBDAB、B=BDCAB。连线把公共子序列 B C A B 的四对字符勾出——线不交叉，正说明它在两串里的下标各自递增（保持了原次序）。
           </figcaption>
@@ -220,7 +221,7 @@ export default function LCS() {
           </p>
         </div>
         <figure className="figure">
-          <DecisionFigure />
+          <Diagram id="b/decision" label="LCS 转移：末位相等取左上加一，否则取上、左的较大者"><DecisionFigure /></Diagram>
           <figcaption className="figure__cap">
             算 dp[i][j] 只看末位：相等就把这对配上、各退一格，长度 = 左上 + 1；不等则末位至少有一个用不上，丢 A 末位或丢 B 末位，取较大者。
           </figcaption>
@@ -296,7 +297,7 @@ export default function LCS() {
           </p>
         </div>
         <figure className="figure">
-          <BacktrackFigure />
+          <Diagram id="b/backtrack" label="沿转移来路从右下角回溯，斜向一步摘一个公共字符"><BacktrackFigure /></Diagram>
           <figcaption className="figure__cap">
             从右下角回溯：绿格是「相等」时斜向的一步，各摘下一个字符；灰路是「不等」时的直行（不摘）。逆序拼出 B C B——正是这对串的一条 LCS。
           </figcaption>
@@ -320,7 +321,7 @@ export default function LCS() {
           </p>
         </div>
         <figure className="figure">
-          <PermToLisFigure />
+          <Diagram id="b/lis" label="位置序列的最长上升子序列即为 LCS"><PermToLisFigure /></Diagram>
           <figcaption className="figure__cap">
             A 取 1 2 3 4 5（位置即数值），B=2 4 1 5 3 逐个换成它在 A 里的位置，得位置序列 2 4 1 5 3；它的一条最长上升子序列 2 4 5（长 3）就等于 LCS 长度。
           </figcaption>

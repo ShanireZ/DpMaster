@@ -2,6 +2,7 @@ import type { CSSProperties } from 'react'
 import { Link } from 'react-router-dom'
 import { MousePointerClick } from 'lucide-react'
 import { M, MB } from '../../components/ui/Math'
+import { Diagram } from '../../components/stage/diagrams/Diagram.tsx'
 import InfoBox from '../../components/ui/InfoBox'
 import CodeBlock from '../../components/ui/CodeBlock'
 import MaxSquareDemo from '../../components/demos/grid/MaxSquareDemo'
@@ -156,7 +157,7 @@ export default function GridDP() {
           </p>
         </div>
         <figure className="figure">
-          <GridSetupFigure />
+          <Diagram id="d/setup" label="0/1 矩阵中最大的全 1 正方形"><GridSetupFigure /></Diagram>
           <figcaption className="figure__cap">
             本节主问题——「最大正方形」：一张 0/1 矩阵，1 是可用格、0 是空洞，要找出<strong>全由 1 组成的最大正方形</strong>。图中最大的是一个 3×3 块，边长 3、面积 9。
           </figcaption>
@@ -182,7 +183,7 @@ export default function GridDP() {
           </p>
         </div>
         <figure className="figure">
-          <SquareTransitionFigure />
+          <Diagram id="d/square" label="以 (i,j) 为右下角的正方形由上、左、左上三格取 min 加一"><SquareTransitionFigure /></Diagram>
           <figcaption className="figure__cap">
             以 (i,j) 为右下角的正方形，被上 dp[i−1][j]、左 dp[i][j−1]、左上 dp[i−1][j−1] 三个方向共同「顶住」——取三者最短板 +1。任一方向缺一格，正方形就撑不起来。
           </figcaption>
@@ -269,7 +270,7 @@ export default function GridDP() {
           </p>
         </div>
         <figure className="figure">
-          <TwoPathFigure />
+          <Diagram id="d/paths" label="两条路径同步推进，走 k 步都落在反对角线上"><TwoPathFigure /></Diagram>
           <figcaption className="figure__cap">
             两条路径同步从左上走到右下：走了 k 步时，两条路都落在反对角线 x+y=k 上。只需记两条路当前的行号 x1、x2，列号 y=k−x 自动定出——四维 dp 压成三维 dp[k][x1][x2]。
           </figcaption>

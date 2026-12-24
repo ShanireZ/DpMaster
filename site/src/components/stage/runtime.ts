@@ -278,6 +278,7 @@ export function mountStage<P>(options: StageOptions<P>): StageHandle<P> | null {
         y: ((1 - at.y) / 2) * clientHeight,
         w: (at.w / 2) * clientWidth,
         h: (at.h / 2) * clientHeight,
+        seen: at.seen,
       }
     },
     dispose() {

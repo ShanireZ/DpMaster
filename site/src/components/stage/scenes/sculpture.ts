@@ -21,6 +21,8 @@ export interface Sculpture<P> {
   group: Group
   /** 依畫面長寬比擺放，回傳要完整入鏡的範圍（世界單位）。 */
   frame(aspect: number): { width: number; height: number; y: number }
+  /** 演完時每個零件外框的角點（group 座標）；配合 room 使用，鏡頭依實際大小取景。 */
+  bounds?(): readonly Vector3[]
   update?(props: P): void
   pose(delta: number, seconds: number): boolean
   paint(theme: StageTheme): void
@@ -40,6 +42,8 @@ export interface SculptureOptions {
   /** 閒置時的緩慢擺動幅度；0 表示不動。 */
   sway?: number
   floor?: number | null
+  /** 四邊留給文字的空間（CSS 像素）：上、右、下、左。給了它就不看 frame。 */
+  room?: readonly [number, number, number, number]
   /** 陰影範圍（世界單位）。 */
   span?: number
 }
@@ -77,7 +81,7 @@ const RIM = new Vector3()
 export function sculptureScene<P>(
   context: StageContext,
   sculpture: Sculpture<P>,
-  { pitch = 0.3, yaw = 0, turnLimit = 0.9, sway = 0, floor = 0, span = 6 }: SculptureOptions = {},
+  { pitch = 0.3, yaw = 0, turnLimit = 0.9, sway = 0, floor = 0, span = 6, room }: SculptureOptions = {},
 ): StageScene<P> {
   const scene = new Scene()
   const camera = new PerspectiveCamera(FOV, 1, 0.1, 200)
@@ -100,7 +104,52 @@ export function sculptureScene<P>(
   let goal = 0
   const target = new Vector3()
 
+  /**
+   * 相機方向固定，求剛好裝下所有角點的距離與平移。對每個角點 p（相機座標），
+   * 條件是 |p.x − cx| ≤ t·(D − p.z)，所以 D 與 cx 都有閉式解，直向同理。
+   */
+  function fit(points: readonly Vector3[], [top, right, bottom, left]: NonNullable<SculptureOptions['room']>): void {
+    const half = Math.tan((FOV * Math.PI) / 360)
+    // 邊距最多吃掉畫面的一半，窄螢幕上圖仍是主角。
+    const ease = (a: number, b: number, whole: number) => Math.min(1, (whole * 0.5) / (a + b || 1))
+    const across = ease(left, right, size.width)
+    const down = ease(top, bottom, size.height)
+    const tx = half * aspect * (1 - ((left + right) * across) / size.width)
+    const ty = half * (1 - ((top + bottom) * down) / size.height)
+    const [sin, cos] = [Math.sin(pitch), Math.cos(pitch)]
+    const [turnSin, turnCos] = [Math.sin(pivot.rotation.y), Math.cos(pivot.rotation.y)]
+    // 兩側邊距不等時，畫面裡可用的範圍偏向空的那一邊。
+    const lx = (half * aspect * (left - right) * across) / size.width
+    const ly = (half * (bottom - top) * down) / size.height
+    let [x0, x1, y0, y1] = [Infinity, -Infinity, Infinity, -Infinity]
+    for (const { x, y, z } of points) {
+      const px = x * turnCos + z * turnSin
+      const deep = z * turnCos - x * turnSin
+      const py = y * cos - deep * sin
+      const pz = y * sin + deep * cos
+      x0 = Math.min(x0, px - (tx - lx) * pz)
+      x1 = Math.max(x1, px + (tx + lx) * pz)
+      y0 = Math.min(y0, py - (ty - ly) * pz)
+      y1 = Math.max(y1, py + (ty + ly) * pz)
+    }
+    const distance = Math.max((x1 - x0) / (2 * tx), (y1 - y0) / (2 * ty))
+    const cx = (x0 + x1) / 2 - lx * distance
+    const cy = (y0 + y1) / 2 - ly * distance
+    target.set(cx, cy * cos, -cy * sin)
+    camera.position.set(cx, target.y + sin * distance, target.z + cos * distance)
+    camera.near = distance / 20
+    camera.far = distance * 4
+    camera.lookAt(target)
+    camera.updateProjectionMatrix()
+    camera.updateMatrixWorld()
+  }
+
   function aim(): void {
+    const points = room && sculpture.bounds?.()
+    if (room && points) {
+      fit(points, room)
+      return
+    }
     const { width, height, y } = sculpture.frame(aspect)
     const half = Math.tan((FOV * Math.PI) / 360)
     const distance = Math.max(height / 2 / half, width / 2 / (half * aspect))
@@ -132,7 +181,10 @@ export function sculptureScene<P>(
       const idle = sway > 0 && context.idle()
       turned = context.reduced() ? goal : approach(turned, goal, delta, 10)
       const angle = yaw + turned + (idle ? Math.sin(clock * 0.42) * sway : 0)
-      pivot.rotation.y = angle
+      if (angle !== pivot.rotation.y) {
+        pivot.rotation.y = angle
+        if (room) aim()
+      }
       const moving = sculpture.pose(context.reduced() ? 1e3 : delta, clock)
       return moving || (idle && !held) || turned !== goal
     },

@@ -44,6 +44,8 @@ export type StageProp =
 export interface HeroProps {
   selected: number | null
   replay: number
+  /** 還沒讀到這張圖：停在起點，等看得見再播。 */
+  waiting?: boolean
 }
 
 export type StageStatus = 'pending' | 'ready' | 'failed'

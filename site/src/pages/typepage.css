@@ -364,7 +364,7 @@
   border-bottom: 2px solid color-mix(in srgb, var(--accent-1) 42%, var(--border-strong));
 }
 
-.figure svg {
+.figure svg:not(.lucide) {
   display: block;
   width: 100%;
   height: auto;
@@ -1340,13 +1340,13 @@
   height: 30px;
 }
 
-.typepage[data-part-id='a'] .figure svg {
+.typepage[data-part-id='a'] .figure svg:not(.lucide) {
   position: relative;
   z-index: 1;
   min-height: 150px;
 }
 
-.typepage[data-part-id='a'] .figure svg rect {
+.typepage[data-part-id='a'] .figure svg:not(.lucide) rect {
   rx: 2px;
 }
 

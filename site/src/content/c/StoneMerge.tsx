@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import { MousePointerClick, Gamepad2 } from 'lucide-react'
 import { M, MB } from '../../components/ui/Math'
+import { Diagram } from '../../components/stage/diagrams/Diagram.tsx'
 import InfoBox from '../../components/ui/InfoBox'
 import CodeBlock from '../../components/ui/CodeBlock'
 import StoneMergeDemo from '../../components/demos/interval/StoneMergeDemo'
@@ -82,7 +83,7 @@ export default function StoneMerge() {
           </p>
         </div>
         <figure className="figure">
-          <MergeSetupFigure />
+          <Diagram id="c/setup" label="一排石子，相邻两堆合并"><MergeSetupFigure /></Diagram>
           <figcaption className="figure__cap">4 堆石子排成一排，只能合并相邻两堆；合并第 1、2 堆（6 与 5）付出代价 11。</figcaption>
         </figure>
         <div className="prose">
@@ -106,7 +107,7 @@ export default function StoneMerge() {
           </p>
         </div>
         <figure className="figure">
-          <IntervalSplitFigure />
+          <Diagram id="c/split" label="区间在分割点 k 处断成两个子区间"><IntervalSplitFigure /></Diagram>
           <figcaption className="figure__cap">dp[l][r] 枚举分割点 k：左半 dp[l][k] 与右半 dp[k+1][r] 各自先合成一堆，再合并这最后两堆，追加代价 = 整段区间和 sum(l..r)。</figcaption>
         </figure>
         <div className="prose">
@@ -181,7 +182,7 @@ export default function StoneMerge() {
           </p>
         </div>
         <figure className="figure">
-          <LengthOrderFigure />
+          <Diagram id="c/length" label="三角表按区间长度由对角线向右上填充"><LengthOrderFigure /></Diagram>
           <figcaption className="figure__cap">三角表沿对角线成层：主对角线是长度 1（已知 0），每向右上错一格长度加 1。填表从对角线出发，一层层推向右上角 dp[1][n]。</figcaption>
         </figure>
         <div className="prose">

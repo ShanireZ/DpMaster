@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import { MousePointerClick, Gamepad2 } from 'lucide-react'
 import { M, MB } from '../../components/ui/Math'
+import { Diagram } from '../../components/stage/diagrams/Diagram.tsx'
 import InfoBox from '../../components/ui/InfoBox'
 import CodeBlock from '../../components/ui/CodeBlock'
 import ZeroOneDemo from '../../components/demos/knapsack/ZeroOneDemo.tsx'
@@ -89,7 +90,7 @@ export default function Knapsack01() {
           </p>
         </div>
         <figure className="figure">
-          <SetupFigure />
+          <Diagram id="a/setup" label="三件物品与一个背包"><SetupFigure /></Diagram>
           <figcaption className="figure__cap">3 件物品（重量 w、价值 v）与容量 m=8 的背包，该带走哪些？</figcaption>
         </figure>
         <div className="prose">
@@ -117,7 +118,7 @@ export default function Knapsack01() {
           </p>
         </div>
         <figure className="figure">
-          <DecisionFigure />
+          <Diagram id="a/decision" label="第 i 件取或不取的两条来源"><DecisionFigure /></Diagram>
           <figcaption className="figure__cap">每一格 f[i][j] 只有两条路：不取继承上一行，取则腾出 w 再补上 v，最后取较大者。</figcaption>
         </figure>
         <div className="prose">
@@ -205,7 +206,7 @@ export default function Knapsack01() {
           </p>
         </div>
         <figure className="figure">
-          <ForwardBugFigure />
+          <Diagram id="a/bug" label="同一件物品在逆推与正推下的结果对比"><ForwardBugFigure /></Diagram>
           <figcaption className="figure__cap">
             同一件物品：逆推每格都取「装它之前」的旧值，恒为 3（只装 1 件）；正推却让 f[0]→f[2]→f[4]→f[6] 链式 +3，一路滚到 9，同一件被装了 3 次。
           </figcaption>

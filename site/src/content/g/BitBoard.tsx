@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import { MousePointerClick, Gamepad2 } from 'lucide-react'
 import { M, MB } from '../../components/ui/Math'
+import { Diagram } from '../../components/stage/diagrams/Diagram.tsx'
 import InfoBox from '../../components/ui/InfoBox'
 import CodeBlock from '../../components/ui/CodeBlock'
 import BoardDemo from '../../components/demos/bitmask/BoardDemo'
@@ -163,7 +164,7 @@ export default function BitBoard() {
           </p>
         </div>
         <figure className="figure">
-          <RowToMaskFigure />
+          <Diagram id="g/mask" label="一行棋盘压成二进制 mask"><RowToMaskFigure /></Diagram>
           <figcaption className="figure__cap">一行棋盘「放 / 不放」正好对应一个二进制整数 mask——第 c 列放了王，就让第 c 位是 1。</figcaption>
         </figure>
         <div className="prose">
@@ -193,7 +194,7 @@ export default function BitBoard() {
           </p>
         </div>
         <figure className="figure">
-          <BoardCheckFigure />
+          <Diagram id="g/check" label="行内与行间的合法性判定"><BoardCheckFigure /></Diagram>
           <figcaption className="figure__cap">行内用 x&(x&lt;&lt;1) 查横向相邻；行间用 x&y 等查上下同列/斜角冲突（虚线为冲突列）。</figcaption>
         </figure>
         <div className="prose">
@@ -216,7 +217,7 @@ export default function BitBoard() {
           <p>用 <M>{'3\\times 3'}</M> 棋盘、放 <M>{'K=2'}</M> 个王，把方程跑几步。先列出「行内合法」的一行摆法（<M>{'n=3'}</M>）：</p>
         </div>
         <figure className="figure">
-          <BitLattice bits={[1, 0, 1]} showBinary={false} />
+          <Diagram id="g/legal" label="摆法 101：两个王之间空一格"><BitLattice bits={[1, 0, 1]} showBinary={false} /></Diagram>
           <figcaption className="figure__cap">摆法 101（列 1、列 3）——两个 1 不相邻，行内合法；而 011、110 因相邻被淘汰。</figcaption>
         </figure>
         <div className="steps">
@@ -267,7 +268,7 @@ export default function BitBoard() {
           </p>
         </div>
         <figure className="figure">
-          <CannonTwoRowFigure />
+          <Diagram id="g/cannon" label="炮兵攻击隔两格，新行避开前两行"><CannonTwoRowFigure /></Diagram>
           <figcaption className="figure__cap">炮兵攻击隔两格：新行要同时避开 i−1 与 i−2 两行，所以状态必须携带「前两行」的 mask。</figcaption>
         </figure>
         <div className="prose">

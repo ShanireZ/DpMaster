@@ -13,7 +13,14 @@ import type { HeroProps, StageStatus } from './stageTypes.ts'
 /**
  * 一座可以追問的主視覺。canvas 與 tools 分開給：首頁的畫布在文字底下，按鈕得在上面。
  */
-export function useHeroStage(load: LoadHero, { target, turns = false, eager = true }: { target?: RefObject<HTMLElement | null>; turns?: boolean; eager?: boolean } = {}) {
+export function useHeroStage(load: LoadHero, { target, turns = false, eager = true, waiting = false, onFrame }: {
+  target?: RefObject<HTMLElement | null>
+  turns?: boolean
+  eager?: boolean
+  waiting?: boolean
+  /** 每次畫完一影格，零件的位置都可能變了。 */
+  onFrame?: () => void
+} = {}) {
   const [status, setStatus] = useState<StageStatus>('pending')
   const [nodes, setNodes] = useState<StageNode[]>([])
   const [selected, setSelected] = useState<number | null>(null)
@@ -29,7 +36,7 @@ export function useHeroStage(load: LoadHero, { target, turns = false, eager = tr
     setNodes(hero.nodes)
     return hero
   }, [load])
-  const props = useMemo<HeroProps>(() => ({ selected, replay }), [selected, replay])
+  const props = useMemo<HeroProps>(() => ({ selected, replay, waiting }), [selected, replay, waiting])
   const pick = useCallback((id: number, keyboard = false) => {
     setSelected(id)
     setByKeyboard(keyboard)
@@ -47,7 +54,10 @@ export function useHeroStage(load: LoadHero, { target, turns = false, eager = tr
   /** 從卡片裡追到來源：原本的按鈕會消失，焦點要留在卡片上。 */
   const trace = useCallback((id: number) => pick(id, true), [pick])
   const onPick = useCallback((id: number) => pick(id), [pick])
-  const onDraw = useCallback(() => card.current?.place(), [])
+  const onDraw = useCallback(() => {
+    card.current?.place()
+    onFrame?.()
+  }, [onFrame])
 
   const canvas = (
     <StageCanvas
@@ -93,5 +103,5 @@ export function useHeroStage(load: LoadHero, { target, turns = false, eager = tr
       )}
     </>
   )
-  return { status, canvas, tools }
+  return { status, nodes, selected, spots, canvas, tools }
 }
