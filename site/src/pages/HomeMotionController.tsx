@@ -159,14 +159,17 @@ export default function HomeMotionController({ rootRef }: HomeMotionControllerPr
                   ? gsap.utils.clamp(0, 1, (dragStartScroll - start) / (end - start))
                   : 0
                 dragMoved = false
-                atlas.setPointerCapture(event.pointerId)
-                atlas.classList.add('state-atlas--dragging')
               }
               const onPointerMove = (event: PointerEvent) => {
                 if (event.pointerId !== activePointerId) return
                 const delta = event.clientX - dragStartX
-                if (!dragMoved && Math.abs(delta) < 6) return
-                dragMoved = true
+                if (!dragMoved) {
+                  if (Math.abs(delta) < 6) return
+                  dragMoved = true
+                  // 真的拖起來才接管指標：一按下就接管的話，點擊會改送給整條軌道，裡面的連結收不到。
+                  atlas.setPointerCapture(event.pointerId)
+                  atlas.classList.add('state-atlas--dragging')
+                }
                 event.preventDefault()
 
                 const { start, end } = scrollBounds()
@@ -190,8 +193,9 @@ export default function HomeMotionController({ rootRef }: HomeMotionControllerPr
               atlas.classList.add('state-atlas--draggable')
               atlas.addEventListener('pointerdown', onPointerDown)
               atlas.addEventListener('pointermove', onPointerMove)
-              atlas.addEventListener('pointerup', endDrag)
-              atlas.addEventListener('pointercancel', endDrag)
+              // 還沒接管指標之前，可能在軌道外放開，所以在整個視窗上收尾。
+              window.addEventListener('pointerup', endDrag)
+              window.addEventListener('pointercancel', endDrag)
               atlas.addEventListener('lostpointercapture', endDrag)
               atlas.addEventListener('dragstart', onNativeDragStart)
               atlas.addEventListener('click', onClickCapture, true)
@@ -201,8 +205,8 @@ export default function HomeMotionController({ rootRef }: HomeMotionControllerPr
                 atlas.classList.remove('state-atlas--draggable', 'state-atlas--dragging')
                 atlas.removeEventListener('pointerdown', onPointerDown)
                 atlas.removeEventListener('pointermove', onPointerMove)
-                atlas.removeEventListener('pointerup', endDrag)
-                atlas.removeEventListener('pointercancel', endDrag)
+                window.removeEventListener('pointerup', endDrag)
+                window.removeEventListener('pointercancel', endDrag)
                 atlas.removeEventListener('lostpointercapture', endDrag)
                 atlas.removeEventListener('dragstart', onNativeDragStart)
                 atlas.removeEventListener('click', onClickCapture, true)
