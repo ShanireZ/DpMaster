@@ -48,7 +48,7 @@ function texFor(element: Element): string {
 }
 
 function renderFigure(element: Element, context: RenderContext): string {
-  const visual = element.querySelector('[role="img"][aria-label], svg[aria-label]')
+  const visual = element.querySelector('[role="img"][aria-label], svg[aria-label], .diagram[aria-label]')
   const image = element.querySelector('img[alt]:not([alt=""])')
   const caption = compact(element.querySelector('figcaption')?.textContent ?? '')
   const label = compact(visual?.getAttribute('aria-label') ?? image?.getAttribute('alt') ?? '')

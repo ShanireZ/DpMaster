@@ -44,7 +44,7 @@ Use existing UI components and classes:
 
 * `section.lesson` and `h2.section-title`.
 * `.prose` for readable lesson text.
-* `figure.figure` with SVG illustrations.
+* `figure.figure` with SVG illustrations. Lessons with live diagrams wrap the SVG in `Diagram`, which keeps it as the fallback.
 * `.steps` and `.step` for hand calculation.
 * `<InfoBox kind="key|warn">`.
 * `<ExampleCard>`, `<Field>`, and `<Exercise>`.

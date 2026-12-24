@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
+import { refuseWebGL } from './webgl.ts'
 
 const lessons = {
   a: ['01', 'complete', 'multiple', 'group', 'mixed', 'cost2d', 'dep', 'variant', 'fractional'],
@@ -116,6 +117,8 @@ async function inspectHero(page: Page) {
 }
 
 test('all 37 lesson titles and plates fit at desktop and 390px mobile', async ({ page }) => {
+  // 有立體頁首的課平常不下載圖版；關掉 WebGL，37 張都要能接手。
+  await refuseWebGL(page)
   test.setTimeout(90_000)
   const runtimeErrors: string[] = []
   page.on('console', (message) => {

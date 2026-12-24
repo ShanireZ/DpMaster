@@ -10,14 +10,14 @@ import { hasFamilyArt } from '../components/art/familyArtRegistry.ts'
 import { useStaticLessonContents } from '../app/StaticLessonContent.ts'
 import { scheduleHashScroll } from '../lib/hashNavigation.ts'
 import { HeroStage } from '../components/stage/HeroStage.tsx'
-import { loadLessonScene, type LoadHero } from '../components/stage/heroScenes.ts'
+import { lessonSceneLabel, loadLessonScene, type LoadHero } from '../components/stage/heroScenes.ts'
 import './typepage.css'
 
 const NotFound = lazy(() => import('./NotFound'))
 
-function LessonHero({ load, children }: { load: LoadHero | undefined; children: ReactNode }) {
+function LessonHero({ load, label, children }: { load: LoadHero | undefined; label: string; children: ReactNode }) {
   if (!load) return <div className="typehead__glyph">{children}</div>
-  return <HeroStage className="typehead__glyph" load={load}>{children}</HeroStage>
+  return <HeroStage className="typehead__glyph" load={load} label={label}>{children}</HeroStage>
 }
 
 interface OutlineItem {
@@ -192,7 +192,11 @@ export default function TypePage() {
                 <p className="typehead__blurb">{type.blurb}</p>
               </div>
               <div className="typehead__art">
-                <LessonHero key={`${part.id}/${type.slug}`} load={loadLessonScene[`${part.id}/${type.slug}`]}>
+                <LessonHero
+                  key={`${part.id}/${type.slug}`}
+                  load={loadLessonScene[`${part.id}/${type.slug}`]}
+                  label={`${type.title}：${lessonSceneLabel[`${part.id}/${type.slug}`]}`}
+                >
                   <FamilyLessonPlate
                     partId={part.id}
                     slug={type.slug}

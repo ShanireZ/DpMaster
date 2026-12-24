@@ -209,6 +209,12 @@
 }
 
 /* 鍵盤走到清單時才浮出來；滑鼠直接點畫面。 */
+.stage-name {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
 .stage-nodes {
   position: absolute;
   z-index: 3;

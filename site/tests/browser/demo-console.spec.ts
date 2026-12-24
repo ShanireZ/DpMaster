@@ -237,7 +237,7 @@ test('every console stays inside the page and keeps its transport usable at any 
   for (const route of ['/part/a/01', '/part/b/lcs', '/part/d/grid', '/part/f/select']) {
     await page.goto(route)
     await expect(page.locator('.demo-console').first()).toBeVisible()
-    for (const width of [320, 360, 390, 480, 600, 768, 1024, 1280]) {
+    for (const width of [320, 360, 390, 480, 600, 700, 768, 820, 900, 1024, 1280, 1440]) {
       await page.setViewportSize({ width, height: 900 })
       const audit = await page.locator('.demo-console').evaluateAll((demos) => demos.map((demo) => {
         const outer = demo.getBoundingClientRect()
@@ -245,12 +245,18 @@ test('every console stays inside the page and keeps its transport usable at any 
         return {
           spill: demo.scrollWidth - demo.clientWidth,
           target: Math.min(...controls.map((box) => Math.min(box.width, box.height))),
+          // 步數、進度與速度各佔各的位置，不能疊在一起。
+          overlaps: [...demo.querySelectorAll('.playback')].flatMap((bar) => {
+            const parts = [...bar.querySelectorAll('button, input, .playback__count')].map((part) => part.getBoundingClientRect())
+            return parts.filter((a, i) => parts.slice(i + 1).some((b) => a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1))
+          }).length,
           outside: controls.filter((box) => box.left < outer.left - 1 || box.right > outer.right + 1).length,
         }
       }))
-      for (const { spill, target, outside } of audit) {
+      for (const { spill, target, overlaps, outside } of audit) {
         expect(spill, `${route} ${width}px spill`).toBeLessThanOrEqual(1)
         expect(target, `${route} ${width}px transport target`).toBeGreaterThanOrEqual(44)
+        expect(overlaps, `${route} ${width}px transport overlaps`).toBe(0)
         expect(outside, `${route} ${width}px transport outside`).toBe(0)
       }
       expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), `${route} ${width}px`).toBeLessThanOrEqual(1)

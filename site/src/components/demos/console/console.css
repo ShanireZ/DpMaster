@@ -185,7 +185,8 @@
   padding-block: var(--sp-2);
 }
 
-@container instrument-rail (min-width: 480px) {
+/* 一行要放得下按鍵、150px 的進度與速度；放不下就分兩行。 */
+@container instrument-rail (min-width: 550px) {
   .demo-console .instrument-rail .playback {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr) auto;
@@ -204,6 +205,12 @@
 
   .demo-console .instrument-rail .playback__speed {
     grid-column: 3;
+  }
+}
+
+@container instrument-rail (min-width: 400.02px) and (max-width: 549.98px) {
+  .demo-console .instrument-rail .playback {
+    justify-content: space-between;
   }
 }
 

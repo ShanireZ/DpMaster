@@ -14,9 +14,9 @@ test('lesson atlas stays interactive, console-clean, and contained on desktop an
   await expect(page.locator('.lesson-outline--desktop')).toBeVisible()
   await expect(page.locator('.lesson-outline--desktop a[aria-current="location"]')).toHaveCount(1)
 
-  const firstDemo = page.locator('.demo').first()
+  const firstDemo = page.locator('.demo-console').first()
   await firstDemo.locator('.playback__primary').click()
-  await expect(firstDemo.locator('.dp-cell.is-current')).toHaveCount(1)
+  await expect(firstDemo.locator('td[aria-current="step"]')).toHaveCount(1)
 
   await page.setViewportSize({ width: 390, height: 844 })
   await expect(page.locator('.lesson-outline--mobile')).toBeVisible()

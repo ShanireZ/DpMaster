@@ -73,6 +73,8 @@ for (const [name, part] of [['home and families', HEROES.slice(0, 8)], ['lessons
       await expect(canvas).toHaveAttribute('aria-hidden', 'true')
       await expect.poll(async () => (await picture(canvas)).ink, { message: `${route} draws something` }).toBeGreaterThan(2000)
       await expect(root.locator(still)).toHaveCount(0)
+      // 課程圖版原本有文字說明，換成立體畫面後不能丟。
+      if (still === '.poly-lesson-plate') await expect(root.getByRole('img', { name: /：.+/ }), route).toHaveCount(1)
     }
     expect(pictures).toEqual([])
     expect(problems).toEqual([])

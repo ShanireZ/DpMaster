@@ -42,6 +42,15 @@ test('the Markdown renderer preserves semantic content and removes browser-only 
   assert.doesNotMatch(markdown, /重复导航|播放|secret|leak\(\)|<script|<input|<button/)
 })
 
+test('a live diagram keeps its description although its line drawing is only a fallback', () => {
+  const markdown = renderMarkdownRepresentation({
+    html: '<main><h1>LCS</h1><figure class="figure"><div class="diagram" role="group" aria-label="沿来路回溯"><canvas aria-hidden="true"></canvas></div><figcaption>摘出 BCB。</figcaption></figure></main>',
+    canonical: 'https://dp.round1.cc/part/b/lcs',
+    summary: '摘要',
+  })
+  assert.match(markdown, /> 图示：沿来路回溯。摘出 BCB。/)
+})
+
 test('a route writes its Markdown representation only under the internal asset prefix', () => {
   const outDir = mkdtempSync(join(tmpdir(), 'dpmaster-markdown-'))
   try {

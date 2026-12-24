@@ -47,6 +47,16 @@ A stage draws the current frame as a Three.js scene. `StageTable` covers tables 
 * **Pointer.** Hover shows a cell's sources, click returns to the step that wrote it, and horizontal drag scrolls or turns. Everything a pointer can do is also reachable through the playback controls or the data table.
 * **Colour.** State colours come from the `--viz-*` roles through `stateColor` in `kit.ts` and repaint on theme change; family colours never stand in for a state.
 
+# Diagrams
+
+`Diagram` in `site/src/components/stage/diagrams/` turns an article figure into a scene. Each id has a node list in `diagramNodes.ts` and a builder in the family's `scenes<Family>.ts`.
+
+* **Text stays web text.** Labels come from each node's `tag` and follow the piece on every drawn frame. `layoutTags.ts` keeps the stated side when it fits and otherwise picks the side with the least overlap, always inside the frame.
+* **Numbers are checked.** Values come from the public solvers, or are tested against them when the caption fixes a particular answer.
+* **Once, when read.** The scene starts when more than half of it is visible, plays once, and rests. Only the corner button replays it.
+* **Description.** `label` names the figure for assistive technology and is projected into the Markdown representation with the caption.
+* **Framing.** `hero()` fits the camera to the pieces and reserves `room` in pixels for labels; do not tune cameras by hand per width.
+
 # Interaction Contract
 
 Frame-based visualizations use the single `StepPlayer` Interface and `PlaybackControls` Adapter under `site/src/components/dp-engine/playback/`. Pure state helpers clamp empty, single-frame, and out-of-range tracks; the hook owns timing, replay-at-end, speed, pause-on-track-change, and timer cleanup.
@@ -66,6 +76,10 @@ Both visual layouts expose the same controls:
 Prefer small default examples that fit on laptop screens. Keep input editing bounded so the model remains readable and fast. If a topic needs a richer specialized view, keep its teaching Adapter local to `site/src/components/demos/<topic>/` and still reuse `DPViz` where practical. Do not put HTML, colors, KaTeX, or `VizModel` into a public algorithm result.
 
 Specialized interactions that are not a finite frame track (for example editable geometry or continuous topic-specific animation) are not forced into `StepPlayer`. If such a view later adopts a frame model, it must use the shared playback Interface instead of adding another transport bar.
+
+# Demo Console
+
+Demos with a stage use `DemoConsole` in `site/src/components/demos/console/`: the stage stays in view beside its parameters, and modes, examples, random input, and restore sit in one bar. Parameters are changed on fields that show the problem's own shape. On narrow screens they open in a sheet that leaves the stage visible.
 
 # Demo Workbench
 

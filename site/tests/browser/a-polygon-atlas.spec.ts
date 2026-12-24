@@ -194,27 +194,30 @@ test('A lesson cues keep inline copy readable and DP panels use the available wi
   }
 
   await page.setViewportSize({ width: 390, height: 844 })
-  await page.goto('/part/a/01')
-  await expect(page.locator('.lesson-flow')).toBeVisible()
+  // 操作台自己貼齊邊框，沒有內距；其餘推演保留原本的安全距離。
+  for (const { slug, inset } of [{ slug: '01', inset: false }, { slug: 'complete', inset: true }]) {
+    await page.goto(`/part/a/${slug}`)
+    await expect(page.locator('.lesson-flow')).toBeVisible()
 
-  const mobileLayout = await page.evaluate(() => {
-    const cue = document.querySelector('.pointer-cue')?.getBoundingClientRect()
-    const table = document.querySelector('.dpviz__stage')?.getBoundingClientRect()
-    const panel = document.querySelector('.dpviz__panel')?.getBoundingClientRect()
-    const body = document.querySelector('.demo__body')
-    const bodyStyle = body ? getComputedStyle(body) : null
-    return {
-      cueFits: !!cue && cue.right <= document.documentElement.clientWidth + 1,
-      demoInset: bodyStyle
-        ? Math.min(Number.parseFloat(bodyStyle.paddingLeft), Number.parseFloat(bodyStyle.paddingRight))
-        : 0,
-      panelBelowTable: !!table && !!panel && panel.top >= table.bottom - 1,
-      noOverflow: document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1,
-    }
-  })
+    const mobileLayout = await page.evaluate(() => {
+      const cue = document.querySelector('.pointer-cue')?.getBoundingClientRect()
+      const table = document.querySelector('.dpviz__stage, .dpviz__viewport')?.getBoundingClientRect()
+      const panel = document.querySelector('.dpviz__panel')?.getBoundingClientRect()
+      const body = document.querySelector('.demo__body')
+      const bodyStyle = body ? getComputedStyle(body) : null
+      return {
+        cueFits: !!cue && cue.right <= document.documentElement.clientWidth + 1,
+        demoInset: bodyStyle
+          ? Math.min(Number.parseFloat(bodyStyle.paddingLeft), Number.parseFloat(bodyStyle.paddingRight))
+          : 0,
+        panelBelowTable: !!table && !!panel && panel.top >= table.bottom - 1,
+        noOverflow: document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1,
+      }
+    })
 
-  expect(mobileLayout.cueFits).toBe(true)
-  expect(mobileLayout.demoInset).toBeGreaterThanOrEqual(11)
-  expect(mobileLayout.panelBelowTable).toBe(true)
-  expect(mobileLayout.noOverflow).toBe(true)
+    expect(mobileLayout.cueFits).toBe(true)
+    if (inset) expect(mobileLayout.demoInset).toBeGreaterThanOrEqual(11)
+    expect(mobileLayout.panelBelowTable).toBe(true)
+    expect(mobileLayout.noOverflow).toBe(true)
+  }
 })

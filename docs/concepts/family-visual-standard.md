@@ -26,12 +26,21 @@ Keep shared geometry, lighting direction, detail density, fine engineering lines
 
 ## Live heroes
 
-The home hero, all seven family heroes, and the page tops registered in [heroScenes.ts](../../site/src/components/stage/heroScenes.ts) play a Three.js scene over the original picture. Lessons outside that registry keep their plate.
+The home hero, all seven family heroes, and the page tops registered in [heroScenes.ts](../../site/src/components/stage/heroScenes.ts) are Three.js scenes. Lessons outside that registry keep their plate.
 
-- The original picture stays in the prerendered HTML as first paint and fallback. The scene fades in over it only after its first frame is drawn; without WebGL, or after a lost context, the picture returns.
+- The page starts without the original picture and the scene builds itself from an empty stage. The picture is downloaded only when WebGL is unavailable or the context is lost.
 - A scene shows the family's own state, transition, or boundary, and its pose depends only on progress from 0 to 1. Replay, reduced motion, and screenshots therefore share one end state.
-- Click replays, horizontal drag turns, and vertical gestures and the wheel stay with the page. Reduced motion shows the finished pose and holds it still.
-- Scenes contain no lesson titles, formulas, or explanations. The accessible name stays on the original plate.
+- Every selectable piece is a `StageNode` in [heroNodes.ts](../../site/src/components/stage/heroNodes.ts), with values taken from the solvers. Selecting one lights its sources and opens a card beside it; following a source selects that piece. Only the corner button replays.
+- Horizontal drag turns; vertical gestures and the wheel stay with the page. Reduced motion shows the finished pose and holds it still.
+- Scenes contain no lesson titles, formulas, or explanations. A lesson scene carries the same accessible description as the plate it replaces.
+
+The home categories reuse the family scenes. Selecting a piece never leaves the page; each category and lesson has its own link.
+
+## Material and composition
+
+- Build recognizable, crafted objects: brass-bound boards, stone pedestals, turned chessmen, cut crystals. Give each material its own grain and edge wear through `craft.ts` and `scenes/joinery.ts`.
+- Trees show bark, branching, and roots without foliage. Decoration that does not carry a state, value, or transition is clutter.
+- Size, height, and count encode data. When a stack has four slabs, the weight is four.
 
 ## Assets and responsive composition
 
@@ -61,6 +70,10 @@ A lesson's first real demo opens with one of two things, never both:
 - For lessons without a stage, a decorative `DemoSculptureHero` asset of its own. Keep empty alt text and `aria-hidden`; exclude controls, embedded SVG, and coupling to parameters, solver results, or playback frames. Do not reuse another lesson's art or bake dynamic state into the picture.
 
 Large tables scroll inside their own viewport. Mobile layouts preserve the main algorithm structure and rearrange controls, tables, and explanation. State roles need a second channel beyond color: outline, symbol, pattern, or line style. Reduced motion changes presentation, never steps or results.
+
+## Article diagrams
+
+The sample lessons' figures use the `Diagram` component: a small scene, web text pinned to its pieces, and the existing caption. The line drawing passed as its child is the fallback without WebGL. See the [visualization engine contract](../engineering/visualization-engine.md#diagrams).
 
 ## Acceptance
 
