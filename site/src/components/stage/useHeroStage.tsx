@@ -13,7 +13,7 @@ import type { HeroProps, StageStatus } from './stageTypes.ts'
 /**
  * 一座可以追問的主視覺。canvas 與 tools 分開給：首頁的畫布在文字底下，按鈕得在上面。
  */
-export function useHeroStage(load: LoadHero, { target, turns = false }: { target?: RefObject<HTMLElement | null>; turns?: boolean } = {}) {
+export function useHeroStage(load: LoadHero, { target, turns = false, eager = true }: { target?: RefObject<HTMLElement | null>; turns?: boolean; eager?: boolean } = {}) {
   const [status, setStatus] = useState<StageStatus>('pending')
   const [nodes, setNodes] = useState<StageNode[]>([])
   const [selected, setSelected] = useState<number | null>(null)
@@ -61,7 +61,7 @@ export function useHeroStage(load: LoadHero, { target, turns = false }: { target
       ref={spots}
       target={target}
       turns={turns}
-      eager
+      eager={eager}
     />
   )
   const tools = status === 'ready' && nodes.length > 0 && (

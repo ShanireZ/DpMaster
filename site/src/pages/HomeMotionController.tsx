@@ -3,11 +3,18 @@ import type { RefObject } from 'react'
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 
-type HomeMotionControllerProps = {
-  rootRef: RefObject<HTMLDivElement | null>
+/** 橫向軌道接管捲動時，跳到某個家族得經過它。 */
+export interface AtlasMotion {
+  show(scene: HTMLElement, behavior: ScrollBehavior): void
 }
 
-export default function HomeMotionController({ rootRef }: HomeMotionControllerProps) {
+type HomeMotionControllerProps = {
+  rootRef: RefObject<HTMLDivElement | null>
+  /** 只有橫向模式才有值。 */
+  atlasRef: RefObject<AtlasMotion | null>
+}
+
+export default function HomeMotionController({ rootRef, atlasRef }: HomeMotionControllerProps) {
   useEffect(() => {
     let disposed = false
     let cleanup = () => {}
@@ -121,6 +128,15 @@ export default function HomeMotionController({ rootRef }: HomeMotionControllerPr
                   end: Number(trigger?.end ?? distance()),
                 }
               }
+              atlasRef.current = {
+                show(scene, behavior) {
+                  atlas.scrollLeft = 0
+                  const { start, end } = scrollBounds()
+                  const left = scene.getBoundingClientRect().left - track.getBoundingClientRect().left
+                  const centred = left - (atlas.clientWidth - scene.offsetWidth) / 2
+                  window.scrollTo({ top: gsap.utils.clamp(start, end, start + centred), left: window.scrollX, behavior })
+                },
+              }
               const endDrag = (event?: PointerEvent) => {
                 if (activePointerId === null) return
                 if (event && event.pointerId !== activePointerId) return
@@ -202,6 +218,7 @@ export default function HomeMotionController({ rootRef }: HomeMotionControllerPr
 
               return () => {
                 endDrag()
+                atlasRef.current = null
                 atlas.classList.remove('state-atlas--draggable', 'state-atlas--dragging')
                 atlas.removeEventListener('pointerdown', onPointerDown)
                 atlas.removeEventListener('pointermove', onPointerMove)
@@ -239,7 +256,7 @@ export default function HomeMotionController({ rootRef }: HomeMotionControllerPr
       disposed = true
       cleanup()
     }
-  }, [rootRef])
+  }, [atlasRef, rootRef])
 
   return null
 }

@@ -1,13 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import type { CSSProperties } from 'react'
-import { ArrowRight, ArrowUpRight, MoveHorizontal } from 'lucide-react'
-import PartGlyph from '../components/PartGlyph'
+import { ArrowRight, ArrowUpRight } from 'lucide-react'
 import Magnet from '../components/motion/Magnet'
-import { PARTS } from '../data/catalog'
 import { useHeroStage } from '../components/stage/useHeroStage.tsx'
 import { loadHomeScene } from '../components/stage/heroScenes.ts'
 import HomeMotionController from './HomeMotionController'
+import type { AtlasMotion } from './HomeMotionController'
+import { StateAtlas } from './StateAtlas.tsx'
 import './home.css'
 
 type HeroTheme = 'dark' | 'light'
@@ -64,11 +63,11 @@ export default function Home() {
   const heroRef = useRef<HTMLElement>(null)
   const heroTheme = useHeroTheme()
   const hero = useHeroStage(loadHomeScene, { target: heroRef })
-  const lessonTotal = PARTS.reduce((total, part) => total + part.types.length, 0)
+  const atlasMotion = useRef<AtlasMotion>(null)
 
   return (
     <div ref={rootRef} className="home">
-      <HomeMotionController rootRef={rootRef} />
+      <HomeMotionController rootRef={rootRef} atlasRef={atlasMotion} />
 
       <section ref={heroRef} className="home-hero" data-stage={hero.status} aria-labelledby="home-hero-title">
         {hero.status === 'failed' && <HeroImage theme={heroTheme} />}
@@ -102,63 +101,7 @@ export default function Home() {
         {hero.tools}
       </section>
 
-      <section
-        className="state-atlas"
-        aria-labelledby="state-atlas-title"
-        aria-describedby="state-atlas-instructions"
-      >
-        <div className="state-atlas__track">
-          <div className="state-atlas__intro">
-            <h2 id="state-atlas-title">
-              七种
-              <span>状态空间</span>
-            </h2>
-            <p>
-              {lessonTotal} 门课程沿七个 DP 家族展开，从状态含义进入，沿转移路径抵达答案。
-            </p>
-            <span className="state-atlas__gesture" id="state-atlas-instructions">
-              <MoveHorizontal size={16} aria-hidden="true" />
-              滚动或左右拖动浏览
-            </span>
-          </div>
-
-          <ol className="family-scenes">
-            {PARTS.map((part) => (
-              <li
-                className="family-scene"
-                key={part.id}
-                style={
-                  {
-                    '--family-color': `var(--${part.id}-1)`,
-                    '--family-gradient': `var(--grad-${part.id})`,
-                  } as CSSProperties
-                }
-              >
-                <Link
-                  to={`/part/${part.id}`}
-                  className="family-scene__link"
-                  draggable={false}
-                  aria-label={`进入${part.title}，共 ${part.types.length} 个类型`}
-                >
-                  <span className="family-scene__code" aria-hidden="true">{part.code}</span>
-                  <span className="family-scene__ghost" aria-hidden="true">{part.code}</span>
-                  <span className="family-scene__glyph" aria-hidden="true">
-                    <PartGlyph id={part.id} size={240} />
-                  </span>
-                  <span className="family-scene__copy">
-                    <span className="family-scene__meta">{part.types.length} 个类型</span>
-                    <h3>{part.title}</h3>
-                    <span className="family-scene__tagline">{part.tagline}</span>
-                    <span className="family-scene__action">
-                      从此开始 <ArrowUpRight size={20} />
-                    </span>
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ol>
-        </div>
-      </section>
+      <StateAtlas motion={atlasMotion} />
     </div>
   )
 }

@@ -231,7 +231,9 @@
 }
 
 /* ---------------- 狀態圖譜：桌面橫向敘事，行動裝置端縱向展開 ---------------- */
+/* 側欄收合時寬度會變，裡面的版面以自己的寬度為準。 */
 .state-atlas {
+  container-type: inline-size;
   position: relative;
   background: var(--canvas);
   color: var(--text-1);
@@ -289,144 +291,201 @@
 }
 
 .family-scene {
-  --family-color: var(--accent-1);
-  --family-gradient: var(--grad-brand);
   position: relative;
+  overflow: clip;
   min-height: 72dvh;
-  overflow: hidden;
-  background:
-    radial-gradient(circle at 22% 46%, color-mix(in srgb, var(--family-color) 14%, transparent), transparent 34%),
-    var(--canvas);
-}
-
-.family-scene__link {
-  position: relative;
-  min-height: inherit;
-  padding: clamp(var(--sp-7), 8vw, var(--sp-10)) var(--content-px);
+  padding: clamp(var(--sp-7), 6vw, var(--sp-9)) var(--content-px);
   display: grid;
-  grid-template-columns: minmax(220px, 0.9fr) minmax(280px, 1fr);
-  gap: clamp(var(--sp-6), 7vw, var(--sp-10));
+  grid-template-columns: minmax(0, 1.2fr) minmax(300px, 1fr);
+  gap: clamp(var(--sp-5), 4vw, var(--sp-8));
   align-items: center;
-  color: inherit;
-  isolation: isolate;
+  scroll-margin-top: var(--topbar-h);
+  background: radial-gradient(ellipse 46% 62% at 29% 52%, color-mix(in srgb, var(--accent-1) 11%, transparent), transparent);
 }
 
-.family-scene__link::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: linear-gradient(120deg, color-mix(in srgb, var(--family-color) 10%, transparent), transparent 54%);
-  opacity: 0;
-  transition: opacity var(--t-slow) var(--ease-out);
-}
-
-.family-scene__link:hover::after,
-.family-scene__link:focus-visible::after {
-  opacity: 1;
-}
-
-.family-scene__link:focus-visible {
-  outline: 2px solid var(--family-color);
-  outline-offset: -4px;
-}
-
-.family-scene__code {
-  position: absolute;
-  top: var(--sp-6);
-  left: var(--content-px);
-  color: var(--family-color);
-  font-family: var(--font-mono);
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: 0.16em;
-}
-
-.family-scene__ghost {
-  position: absolute;
-  right: -0.05em;
-  bottom: -0.24em;
-  z-index: -1;
-  color: transparent;
-  font-family: var(--font-display);
-  font-size: clamp(260px, 38vw, 620px);
-  font-weight: 700;
-  line-height: 1;
-  -webkit-text-stroke: 1px color-mix(in srgb, var(--family-color) 13%, transparent);
-  -webkit-user-select: none;
-  user-select: none;
-}
-
-.family-scene__glyph {
+/* 模型的畫布比欄位寬一截，讓影子與光暈自然收掉，不撞到欄邊。 */
+.family-scene__model {
+  position: relative;
+  height: min(68dvh, 640px);
   display: grid;
   place-items: center;
-  color: var(--family-color);
-  opacity: 0.86;
-  transition:
-    opacity var(--t-med),
-    transform var(--t-slow) var(--ease-out);
+  color: var(--accent-1);
 }
 
-.family-scene__glyph svg {
-  width: min(30vw, 300px);
-  height: auto;
-  filter: drop-shadow(0 24px 56px color-mix(in srgb, var(--family-color) 18%, transparent));
+.family-scene__model > .stage-canvas {
+  inset: -9% -4%;
+  width: 108%;
+  height: 118%;
 }
 
 .family-scene__copy {
   position: relative;
   z-index: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-}
-
-.family-scene__meta {
-  color: var(--family-color);
-  font-family: var(--font-mono);
-  font-size: 12px;
+  max-width: 560px;
 }
 
 .family-scene h3 {
-  margin-top: var(--sp-3);
-  font-size: clamp(52px, 7vw, 106px);
-  line-height: 0.94;
-  letter-spacing: -0.065em;
+  font-size: clamp(48px, 5.4vw, 88px);
+  line-height: 1;
+  letter-spacing: -0.055em;
+}
+
+.family-scene h3 a {
+  transition: color var(--t-fast);
+}
+
+.family-scene h3 a:hover {
+  color: var(--accent-1);
 }
 
 .family-scene__tagline {
-  max-width: 32em;
-  margin-top: var(--sp-5);
+  margin-top: var(--sp-4);
   color: var(--text-2);
-  font-size: clamp(15px, 1.2vw, 18px);
+  font-size: clamp(15px, 1.2vw, 17px);
   line-height: 1.7;
 }
 
+.family-scene__lessons {
+  margin: var(--sp-6) 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: var(--sp-6);
+  list-style: none;
+}
+
+.family-scene__lessons a,
+.family-scene__lessons span {
+  position: relative;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  border-bottom: 1px solid var(--border);
+  color: var(--text-1);
+  font-size: 15px;
+  transition: color var(--t-fast), padding-inline-start var(--t-med) var(--ease-out);
+}
+
+.family-scene__lessons span {
+  color: var(--text-3);
+}
+
+/* 指到哪一課，左邊亮起一小顆寶石，文字讓位。 */
+.family-scene__lessons a::before {
+  content: '';
+  position: absolute;
+  left: 2px;
+  width: 8px;
+  height: 8px;
+  background: var(--accent-1);
+  opacity: 0;
+  transform: rotate(45deg) scale(0.6);
+  transition: opacity var(--t-fast), transform var(--t-med) var(--ease-out);
+}
+
+.family-scene__lessons a:hover,
+.family-scene__lessons a:focus-visible {
+  padding-inline-start: 20px;
+  color: var(--accent-1);
+}
+
+.family-scene__lessons a:hover::before,
+.family-scene__lessons a:focus-visible::before {
+  opacity: 1;
+  transform: rotate(45deg) scale(1);
+}
+
 .family-scene__action {
+  min-height: 48px;
+  margin-top: var(--sp-6);
+  padding: 0 var(--sp-5);
   display: inline-flex;
   align-items: center;
   gap: var(--sp-2);
-  margin-top: var(--sp-6);
-  padding-bottom: 6px;
-  border-bottom: 1px solid color-mix(in srgb, var(--family-color) 52%, transparent);
+  border: 1px solid color-mix(in srgb, var(--accent-1) 60%, transparent);
+  border-radius: var(--r-1);
   color: var(--text-1);
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 700;
+  transition: background-color var(--t-fast), transform var(--t-fast) var(--ease-out);
 }
 
-.family-scene__action svg,
-.family-scene__glyph {
+.family-scene__action:hover {
+  background: color-mix(in srgb, var(--accent-1) 14%, transparent);
+}
+
+.family-scene__action:active {
+  transform: scale(0.98);
+}
+
+.family-scene__action svg {
   transition: transform var(--t-med) var(--ease-out);
 }
 
-.family-scene__link:hover .family-scene__glyph,
-.family-scene__link:focus-visible .family-scene__glyph {
-  transform: scale(1.05) rotate(2deg);
+.family-scene__action:hover svg {
+  transform: translateX(4px);
 }
 
-.family-scene__link:hover .family-scene__action svg,
-.family-scene__link:focus-visible .family-scene__action svg {
-  transform: translate(4px, -4px);
+/* ---------- A–G 索引 ---------- */
+.family-index {
+  position: sticky;
+  z-index: 4;
+  bottom: 0;
+  padding: var(--sp-2) var(--content-px);
+  border-top: 1px solid var(--border);
+  background: var(--canvas);
+}
+
+.family-index ol {
+  margin: 0;
+  padding: 0;
+  display: flex;
+  list-style: none;
+}
+
+.family-index li {
+  flex: 0 1 auto;
+}
+
+.family-index a {
+  position: relative;
+  min-width: 44px;
+  min-height: 48px;
+  padding: 0 var(--sp-4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-2);
+  color: var(--text-2);
+  font-size: 14px;
+  white-space: nowrap;
+  transition: color var(--t-fast);
+}
+
+.family-index b {
+  font-family: var(--font-mono);
+}
+
+.family-index a::after {
+  content: '';
+  position: absolute;
+  inset: calc(var(--sp-2) * -1 - 1px) 0 auto;
+  height: 2px;
+  background: var(--accent-1);
+  transform: scaleX(0);
+  transition: transform var(--t-med) var(--ease-out);
+}
+
+.family-index a:hover {
+  color: var(--text-1);
+}
+
+.family-index a[aria-current] {
+  color: var(--accent-1);
+}
+
+.family-index a[aria-current]::after {
+  transform: scaleX(1);
 }
 
 .home--gsap .home-hero__image,
@@ -459,32 +518,13 @@
     -webkit-user-drag: none;
   }
 
-  .home--gsap .state-atlas--draggable .family-scene__link {
-    cursor: grab;
-    -webkit-user-drag: none;
-  }
-
-  .home--gsap .state-atlas--dragging,
-  .home--gsap .state-atlas--dragging .family-scene__link {
+  .home--gsap .state-atlas--dragging {
     cursor: grabbing;
   }
 
-  .home--gsap .state-atlas--dragging .family-scene__link::after {
-    opacity: 0;
-    transition: none;
-  }
-
-  .home--gsap .state-atlas--dragging .family-scene__glyph,
-  .home--gsap .state-atlas--dragging .family-scene__action svg {
-    transform: none;
-    transition: none;
-  }
-
-  .home--gsap .state-atlas--draggable .family-scene__link:hover .family-scene__glyph,
-  .home--gsap .state-atlas--draggable .family-scene__link:hover .family-scene__action svg,
-  .home--gsap .state-atlas--draggable .family-scene__link:focus-visible .family-scene__glyph,
-  .home--gsap .state-atlas--draggable .family-scene__link:focus-visible .family-scene__action svg {
-    transform: none;
+  .home--gsap .state-atlas--dragging a,
+  .home--gsap .state-atlas--dragging .stage-canvas {
+    pointer-events: none;
   }
 
   .state-atlas__track {
@@ -506,14 +546,15 @@
   }
 
   .family-scene {
-    width: min(68vw, 980px);
+    width: min(94cqw, 1360px);
     min-height: 100%;
     flex: 0 0 auto;
+    padding: calc(var(--topbar-h) + var(--sp-4)) clamp(var(--sp-6), 4vw, var(--sp-8)) 84px;
   }
 
-  .family-scene__link {
-    min-height: 100%;
-    padding-inline: clamp(var(--sp-7), 6vw, var(--sp-9));
+  .family-index {
+    position: absolute;
+    inset: auto 0 0;
   }
 }
 
@@ -583,34 +624,32 @@
     min-height: 68dvh;
   }
 
-  .family-scene__link {
-    padding-top: var(--sp-9);
-    padding-bottom: var(--sp-8);
-    grid-template-columns: 1fr;
-    gap: var(--sp-5);
+  .family-scene {
+    grid-template-columns: minmax(0, 1fr);
     align-content: center;
+    padding-block: var(--sp-7);
+    background: radial-gradient(ellipse 80% 40% at 50% 26%, color-mix(in srgb, var(--accent-1) 11%, transparent), transparent);
   }
 
-  .family-scene__code {
-    top: var(--sp-5);
-  }
-
-  .family-scene__glyph {
-    justify-content: start;
-  }
-
-  .family-scene__glyph svg {
-    width: min(54vw, 230px);
+  .family-scene__model {
+    height: min(52dvh, 92vw);
   }
 
   .family-scene h3 {
-    font-size: clamp(48px, 15vw, 74px);
+    font-size: clamp(44px, 13vw, 64px);
   }
 
-  .family-scene__ghost {
-    right: -0.12em;
-    bottom: -0.18em;
-    font-size: clamp(250px, 88vw, 390px);
+  .family-index {
+    padding-inline: var(--sp-2);
+  }
+
+  .family-index span {
+    display: none;
+  }
+
+  .family-index a {
+    min-width: 42px;
+    padding: 0;
   }
 }
 
@@ -636,9 +675,11 @@
 
   .home-hero__primary,
   .home-hero__secondary,
-  .family-scene__link::after,
-  .family-scene__glyph,
-  .family-scene__action svg {
+  .family-scene__lessons a,
+  .family-scene__lessons a::before,
+  .family-scene__action,
+  .family-scene__action svg,
+  .family-index a::after {
     transition-duration: 0.01ms;
   }
 }

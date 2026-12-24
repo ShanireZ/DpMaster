@@ -17,6 +17,8 @@ export interface StageOptions<P> {
   target?: HTMLElement | null
   /** 橫向捲動容器：場景跟著捲動平移，滑鼠橫拖也交給它。 */
   scroller?: HTMLElement | null
+  /** 橫拖轉動場景；沒開的話橫拖留給外層（首頁的橫向軌道）。 */
+  turns?: boolean
   onReady(): void
   onLost(): void
   onPick?(id: number): void
@@ -238,8 +240,9 @@ export function mountStage<P>(options: StageOptions<P>): StageHandle<P> | null {
 
   const resize = new ResizeObserver(() => shared.measure(view))
   resize.observe(options.canvas)
-  const watch = new IntersectionObserver(([entry]) => {
-    view.visible = entry.isIntersecting
+  const watch = new IntersectionObserver((entries) => {
+    // 主執行緒忙的時候，進出好幾次會併成一批送來；只有最後一筆是現況。
+    view.visible = entries.at(-1)!.isIntersecting
     if (view.visible) stage.invalidate()
   }, { rootMargin: '80px' })
   watch.observe(options.canvas)
@@ -312,16 +315,18 @@ function wirePointer<P>(options: StageOptions<P>, scene: StageScene<P>, stage: S
     stage.invalidate()
   }
   const onMove = (event: PointerEvent) => {
+    // 外層接管了指標時收不到放開的事件，改看按鍵狀態。
+    if (drag && event.buttons === 0) drag = null
     if (drag && event.pointerId === drag.id) {
       const dx = event.clientX - drag.x
       const dy = event.clientY - drag.y
       if (!drag.moved) {
         if (Math.abs(dx) < DRAG_THRESHOLD || Math.abs(dx) < Math.abs(dy)) return
         drag.moved = true
-        target.setPointerCapture(event.pointerId)
+        if (options.turns || scroller) target.setPointerCapture(event.pointerId)
         setHover(null)
       }
-      if (scene.turn) scene.turn(dx)
+      if (options.turns) scene.turn?.(dx)
       else if (scroller && event.pointerType === 'mouse') scroller.scrollLeft -= dx
       drag.x = event.clientX
       stage.invalidate()

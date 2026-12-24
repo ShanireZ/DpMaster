@@ -40,7 +40,7 @@ export function NodeCard({ nodes, id, spots, focus, onSelect, onClose, ref }: {
       const at = spots.current?.spot(id)
       if (!at) return
       const box = spots.current!.box()
-      if (box.bottom < 40 || box.top > window.innerHeight - 40) {
+      if (box.bottom < 40 || box.top > window.innerHeight - 40 || box.right < 80 || box.left > window.innerWidth - 80) {
         onClose()
         return
       }

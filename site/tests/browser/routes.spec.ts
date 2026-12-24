@@ -556,7 +556,7 @@ test('home state atlas drag stays aligned and settles without catch-up motion', 
         document.documentElement.dataset.atlasNativeDragStarts ?? 0,
       ),
       animatedSceneChildren: document.querySelectorAll(
-        '.family-scene__glyph[style*="transform"], .family-scene__copy[style*="transform"]',
+        '.family-scene__model[style*="transform"], .family-scene__copy[style*="transform"]',
       ).length,
     }
   })

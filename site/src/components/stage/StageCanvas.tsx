@@ -107,6 +107,7 @@ export function StageCanvas<P>({
           props: latest.current.props,
           target: target?.current,
           scroller: scroller?.current,
+          turns,
           onReady: () => latest.current.onStatus('ready'),
           onLost: () => latest.current.onStatus('failed'),
           onPick: (id) => latest.current.onPick?.(id),
@@ -134,7 +135,7 @@ export function StageCanvas<P>({
       handleRef.current?.dispose()
       handleRef.current = null
     }
-  }, [eager, load, scroller, target])
+  }, [eager, load, scroller, target, turns])
 
   return (
     <canvas
