@@ -44,7 +44,7 @@ const createPilesScene: SceneFactory<PropSceneProps<'piles'>> = (context) => {
   const brass = palette.brass()
   const group = new Group()
   const stones = new Swarm(pebble(D * 0.56, 2), MAX_STONES, 7, 'stone')
-  const labels = new LabelField(8, undefined, 160)
+  const labels = new LabelField(8, 160)
   void labels.atlas.settleFonts().then(context.invalidate)
   // 石板鑲銅框；每堆石子各有一只銅邊淺盤。
   const board = new Group()

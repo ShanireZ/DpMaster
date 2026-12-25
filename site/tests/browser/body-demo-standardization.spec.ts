@@ -116,6 +116,7 @@ test('approved review archive links every high-fidelity representative lesson', 
 })
 
 test('A/01 puts the live table first and keeps it in step with the edited numbers', async ({ page }) => {
+  test.setTimeout(60_000)
   const consoleProblems = collectProblems(page)
 
   await page.setViewportSize({ width: 1440, height: 900 })

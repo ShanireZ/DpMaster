@@ -457,3 +457,17 @@ test('the widest table scrolls inside its frame on a phone', async ({ page }) =>
   expect(size.canvas).toBeLessThanOrEqual(1)
   expect(size.pixels).toBeLessThan(4_000_000)
 })
+
+test('enlarging the page redraws the stage at the new sharpness', async ({ page, browserName }) => {
+  test.skip(browserName !== 'chromium', 'page zoom is emulated over CDP')
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/part/a/01')
+  const canvas = page.locator('.typehead__glyph .stage-canvas')
+  await expect(canvas).toHaveAttribute('data-stage-status', 'ready', { timeout: 15_000 })
+  const sharpness = () => canvas.evaluate((element: HTMLCanvasElement) => Math.round((element.width / element.clientWidth) * 10) / 10)
+  expect(await sharpness()).toBe(1)
+  // 放大到兩倍：版面寬度減半，每個 CSS 像素變成兩個螢幕像素。
+  const session = await page.context().newCDPSession(page)
+  await session.send('Emulation.setDeviceMetricsOverride', { width: 800, height: 450, deviceScaleFactor: 2, mobile: false })
+  await expect.poll(sharpness).toBe(2)
+})

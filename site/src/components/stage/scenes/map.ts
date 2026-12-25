@@ -58,7 +58,7 @@ const createMapScene: SceneFactory<PropSceneProps<'map'>> = (context) => {
   }
   const stands = new Group()
   const lanes = new Group()
-  const labels = new LabelField(8, undefined, 12)
+  const labels = new LabelField(8, 12)
   void labels.atlas.settleFonts().then(context.invalidate)
   const halo = new Halo(RADIUS + 0.1, false)
   group.add(stands, lanes, labels, halo)

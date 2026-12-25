@@ -28,7 +28,7 @@ const createPowersScene: SceneFactory<PowersSceneProps> = (context) => {
   let theme: StageTheme
   const group = new Group()
   const stand = new Group()
-  const labels = new LabelField(24, undefined, 180)
+  const labels = new LabelField(24, 180)
   void labels.atlas.settleFonts().then(context.invalidate)
   group.add(stand, labels)
 

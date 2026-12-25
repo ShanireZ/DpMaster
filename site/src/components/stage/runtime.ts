@@ -42,7 +42,7 @@ interface View {
   context: CanvasRenderingContext2D
   width: number
   height: number
-  /** 螢幕的像素比；停下來時一律用它，文字才清楚。 */
+  /** 螢幕的像素比，放大網頁時跟著變；停下來時一律用它，文字才清楚。 */
   ratio: number
   /** 動的時候解析度打幾折：1 不打折。 */
   pace: number
@@ -238,7 +238,10 @@ export function mountStage<P>(options: StageOptions<P>): StageHandle<P> | null {
   scene.update(options.props)
   shared.views.add(view)
 
-  const resize = new ResizeObserver(() => shared.measure(view))
+  const resize = new ResizeObserver(() => {
+    view.ratio = pixelRatio()
+    shared.measure(view)
+  })
   resize.observe(options.canvas)
   const watch = new IntersectionObserver((entries) => {
     // 主執行緒忙的時候，進出好幾次會併成一批送來；只有最後一筆是現況。

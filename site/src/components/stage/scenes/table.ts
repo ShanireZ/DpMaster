@@ -131,7 +131,7 @@ const createTableScene: SceneFactory<TableSceneProps> = (context) => {
     // 圖集容量＝整段演示會出現的不同字串，加上表頭與框線。
     const strings = new Set<string>()
     for (const frame of model.frames) for (const row of frame.values) for (const value of row) strings.add(String(value))
-    labels = new LabelField((count * (layered ? 4 : 3)) + model.rows + model.cols + 4, undefined, strings.size + model.rows + model.cols + 12)
+    labels = new LabelField((count * (layered ? 4 : 3)) + model.rows + model.cols + 4, strings.size + model.rows + model.cols + 12)
     void labels.atlas.settleFonts().then(context.invalidate)
     scene.add(tiles, labels)
     if (lower) scene.add(lower)

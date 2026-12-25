@@ -14,6 +14,12 @@ export function Field({ label, children }: { label: string; children: ReactNode 
   )
 }
 
+/** 填錯的說明。kept 是退回的值；欄位後來換成別的值，這句話就過期了。 */
+interface Complaint {
+  text: string
+  kept: number
+}
+
 export interface NumberFieldProps {
   label: string
   value: number
@@ -22,7 +28,7 @@ export interface NumberFieldProps {
   onChange: (value: number) => void
   onFocus?: () => void
   /** 表格裡的錯誤說明由整列統一顯示。 */
-  onError?: (message: string | null) => void
+  onError?: (complaint: Complaint | null) => void
   errorId?: string
 }
 
@@ -30,14 +36,16 @@ export interface NumberFieldProps {
 export function NumberField({ label, value, min, max, onChange, onFocus, onError, errorId }: NumberFieldProps) {
   const ownId = useId()
   const [draft, setDraft] = useState<string | null>(null)
-  const [error, setError] = useState<string | null>(null)
+  const [error, setError] = useState<Complaint | null>(null)
   const start = useRef(value)
   const drag = useRef<{ x: number; from: number; moved: boolean } | null>(null)
 
-  const complain = (message: string | null) => {
-    setError(message)
-    onError?.(message)
+  const complain = (text: string | null) => {
+    const complaint = text === null ? null : { text, kept: start.current }
+    setError(complaint)
+    onError?.(complaint)
   }
+  const told = error?.kept === value ? error : null
   const set = (next: number) => {
     const clamped = Math.max(min, Math.min(max, next))
     // 用按鍵或拖動定下的值，就是之後填錯時要退回的值。
@@ -67,6 +75,8 @@ export function NumberField({ label, value, min, max, onChange, onFocus, onError
     } else if (event.key === 'Enter') event.currentTarget.blur()
   }
   const onPointerMove = (event: PointerEvent<HTMLInputElement>) => {
+    // 在欄位外面放開時收不到事件，改看按鍵狀態。
+    if (event.buttons === 0) drag.current = null
     const held = drag.current
     if (!held) return
     const away = event.clientX - held.x
@@ -92,13 +102,15 @@ export function NumberField({ label, value, min, max, onChange, onFocus, onError
         aria-valuenow={value}
         aria-valuemin={min}
         aria-valuemax={max}
-        aria-invalid={error !== null}
-        aria-describedby={error === null ? undefined : errorId ?? ownId}
+        // 離開之後欄位已經退回正確的值，只剩說明。
+        aria-invalid={told !== null && draft !== null}
+        aria-describedby={told === null ? undefined : errorId ?? ownId}
         value={draft ?? String(value)}
         onChange={(event) => type(event.target.value)}
         onFocus={(event) => {
           start.current = value
-          complain(null)
+          // 只收掉自己的說明；剛離開的那一格為什麼退回，還要看得到。
+          if (error !== null) complain(null)
           event.currentTarget.select()
           onFocus?.()
         }}
@@ -119,7 +131,7 @@ export function NumberField({ label, value, min, max, onChange, onFocus, onError
           drag.current = null
         }}
       />
-      {error !== null && !onError && <p className="demo-field__error" id={ownId} role="status">{error}</p>}
+      {told !== null && !onError && <p className="demo-field__error" id={ownId} role="status">{told.text}</p>}
     </>
   )
 }
@@ -184,7 +196,7 @@ export function NumberTable<K extends string>({
   maxRows?: number
 }) {
   const errorId = useId()
-  const [error, setError] = useState<{ row: number; text: string } | null>(null)
+  const [error, setError] = useState<(Complaint & { row: number; key: K }) | null>(null)
   const nameOf = (row: number) => names?.[row] ?? `${row + 1}`
   return (
     <Field label={label}>
@@ -221,7 +233,7 @@ export function NumberTable<K extends string>({
                     min={column.min}
                     max={column.max}
                     errorId={errorId}
-                    onError={(text) => setError(text === null ? null : { row: i, text: `${unit} ${nameOf(i)}：${text}` })}
+                    onError={(told) => setError(told && { ...told, row: i, key: column.key })}
                     onFocus={() => onSelect(i)}
                     onChange={(next) => onChange(rows.map((item, k) => (k === i ? { ...item, [column.key]: next } : item)))}
                   />}
@@ -249,7 +261,9 @@ export function NumberTable<K extends string>({
           ))}
         </tbody>
       </table>
-      {error && <p className="demo-field__error" id={errorId} role="status">{error.text}</p>}
+      {error && rows[error.row]?.[error.key] === error.kept && (
+        <p className="demo-field__error" id={errorId} role="status">{unit} {nameOf(error.row)}：{error.text}</p>
+      )}
       {create && rows.length < maxRows && (
         <button
           type="button"
@@ -289,7 +303,8 @@ export function TileField({
 }) {
   const errorId = useId()
   const rowRef = useRef<HTMLDivElement>(null)
-  const [error, setError] = useState<string | null>(null)
+  const [error, setError] = useState<{ text: string; at: number; kept: string } | null>(null)
+  const told = error && tiles[error.at] === error.kept ? error.text : null
   const go = (index: number) => rowRef.current?.querySelectorAll('input')[index]?.focus()
   const last = tiles.length - 1
 
@@ -316,7 +331,7 @@ export function TileField({
             autoCapitalize="characters"
             spellCheck={false}
             aria-label={`${label}第 ${i + 1} 个`}
-            aria-describedby={error === null ? undefined : errorId}
+            aria-describedby={told === null ? undefined : errorId}
             data-selected={selected === i}
             value={tile}
             onFocus={(event) => {
@@ -324,12 +339,12 @@ export function TileField({
               onSelect(i)
             }}
             onChange={(event) => {
-              // 新打的字可能落在原本那個字的前面或後面。
+              // 新打的字可能落在原本那個字的前面或後面；貼上一整串時也只留一個字。
               const typed = event.target.value.trim()
-              const text = typed.length > 1 && typed.endsWith(tile) ? typed.slice(0, -1) : typed.slice(-1)
+              const text = (typed.length > 1 && typed.endsWith(tile) ? typed.slice(0, -1) : typed).slice(-1)
               if (!text) return
               const problem = onType(i, text)
-              setError(problem)
+              setError(problem === null ? null : { text: problem, at: i, kept: tile })
               if (problem === null && i < last) go(i + 1)
             }}
             onKeyDown={(event) => onKeyDown(event, i)}
@@ -346,7 +361,7 @@ export function TileField({
           </button>
         )}
       </div>
-      {error && <p className="demo-field__error" id={errorId} role="status">{error}</p>}
+      {told && <p className="demo-field__error" id={errorId} role="status">{told}</p>}
     </Field>
   )
 }
@@ -366,7 +381,7 @@ export function ListField({ label, values, min, max, least, most, selected, onSe
   create: () => number
 }) {
   const errorId = useId()
-  const [error, setError] = useState<string | null>(null)
+  const [error, setError] = useState<(Complaint & { at: number }) | null>(null)
   const out = selected !== null && selected < values.length ? selected : values.length - 1
   return (
     <Field label={label}>
@@ -379,7 +394,7 @@ export function ListField({ label, values, min, max, least, most, selected, onSe
               min={min}
               max={max}
               errorId={errorId}
-              onError={setError}
+              onError={(told) => setError(told && { ...told, at: i })}
               onFocus={() => onSelect(i)}
               onChange={(next) => onChange(values.map((old, k) => (k === i ? next : old)))}
             />
@@ -396,6 +411,7 @@ export function ListField({ label, values, min, max, least, most, selected, onSe
             aria-label={`删掉第 ${out + 1} 个`}
             onClick={() => {
               onSelect(null)
+              setError(null)
               onChange(values.filter((_, i) => i !== out))
             }}
           >
@@ -403,7 +419,7 @@ export function ListField({ label, values, min, max, least, most, selected, onSe
           </button>
         )}
       </div>
-      {error && <p className="demo-field__error" id={errorId} role="status">{error}</p>}
+      {error && values[error.at] === error.kept && <p className="demo-field__error" id={errorId} role="status">{error.text}</p>}
     </Field>
   )
 }
@@ -433,7 +449,7 @@ export function GridField({
 }) {
   const errorId = useId()
   const gridRef = useRef<HTMLDivElement>(null)
-  const [error, setError] = useState<string | null>(null)
+  const [error, setError] = useState<(Complaint & { r: number; c: number }) | null>(null)
   const cols = Math.max(...cells.map((row) => row.length))
   const put = (r: number, c: number, value: number) =>
     onChange(cells.map((row, i) => row.map((old, j) => (i === r && j === c ? value : old))))
@@ -475,7 +491,7 @@ export function GridField({
                 min={0}
                 max={max}
                 errorId={errorId}
-                onError={setError}
+                onError={(told) => setError(told && { ...told, r, c })}
                 onFocus={() => onSelect(id)}
                 onChange={(next) => put(r, c, next)}
               />
@@ -483,7 +499,7 @@ export function GridField({
           )
         }))}
       </div>
-      {error && <p className="demo-field__error" id={errorId} role="status">{error}</p>}
+      {error && cells[error.r]?.[error.c] === error.kept && <p className="demo-field__error" id={errorId} role="status">{error.text}</p>}
     </Field>
   )
 }

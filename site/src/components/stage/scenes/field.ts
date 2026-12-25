@@ -32,7 +32,7 @@ const createFieldScene: SceneFactory<PropSceneProps<'field'>> = (context) => {
     legs.position.y = -0.44
     base.add(carve(facet(tileGeometry(wide, 0.20, deep, 0.03), 7, 0, 0.18), slate), brassFrame(palette, wide, deep, 0.3), legs)
   }
-  const labels = new LabelField(MAX + 4, undefined, 40)
+  const labels = new LabelField(MAX + 4, 40)
   void labels.atlas.settleFonts().then(context.invalidate)
   group.add(tiles, pawns, collars, base, labels)
 

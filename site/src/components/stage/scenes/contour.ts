@@ -70,7 +70,7 @@ const createContourScene: SceneFactory<ContourSceneProps> = (context) => {
   const base = new Group()
   const pipes = new Group()
   const edge = new Group()
-  const labels = new LabelField(12, undefined, 8)
+  const labels = new LabelField(12, 8)
   void labels.atlas.settleFonts().then(context.invalidate)
   group.add(tiles, knobs, base, pipes, edge, labels)
 

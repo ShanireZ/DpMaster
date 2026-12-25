@@ -26,7 +26,7 @@ const createRingScene: SceneFactory<RingSceneProps> = (context) => {
   const stand = new Group()
   const knife = new Group()
   knife.add(block(p, 0.13, 0.8, 0.8, stained(p, 'chosen'), 3))
-  const labels = new LabelField(16, undefined, 120)
+  const labels = new LabelField(16, 120)
   void labels.atlas.settleFonts().then(context.invalidate)
   group.add(stand, knife, labels)
 

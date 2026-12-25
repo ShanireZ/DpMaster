@@ -3,6 +3,7 @@ import { useLocation } from 'react-router-dom'
 import { MessageSquarePlus, X, Send, Check, Loader2 } from 'lucide-react'
 import { platformLabel } from './platform.ts'
 import { getPart } from '../../data/catalog'
+import { useStepAside } from './useStepAside.ts'
 import { CLIENT_RUNTIME } from '../../config/client-runtime.ts'
 import { trackAnalyticsEvent } from '../../analytics/index.ts'
 import './feedback.css'
@@ -164,6 +165,7 @@ export default function FeedbackWidget() {
   const [copied, setCopied] = useState(false)
   const [page, setPage] = useState('')
   const triggerRef = useRef<HTMLButtonElement>(null)
+  const aside = useStepAside(triggerRef)
   const descRef = useRef<HTMLTextAreaElement>(null)
   const dialogRef = useRef<HTMLDivElement>(null)
   const doneRef = useRef<HTMLButtonElement>(null)
@@ -332,6 +334,7 @@ export default function FeedbackWidget() {
         type="button"
         ref={triggerRef}
         className="fbw__fab"
+        data-aside={aside}
         onClick={() => {
           setOpen(true)
           trackAnalyticsEvent({ event: 'feedback_opened', path: location.pathname })

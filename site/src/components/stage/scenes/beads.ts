@@ -22,7 +22,7 @@ const createBeadsScene: SceneFactory<PropSceneProps<'beads'>> = (context) => {
   const group = new Group()
   const beads = new Swarm(medalGeometry(0.37, 0.34, 10), MAX * 2, 11, 'tile')
   const rims = new Swarm(medalRim(0.385, 0.4, 10), MAX * 2, 11, 'brass')
-  const labels = new LabelField(MAX * 2, undefined, 30)
+  const labels = new LabelField(MAX * 2, 30)
   void labels.atlas.settleFonts().then(context.invalidate)
   const cords = [new Rod(cord, 0.05), new Rod(cord, 0.05)]
   const bridges: { rod: Rod; from: number; to: number; grown: number }[] = []

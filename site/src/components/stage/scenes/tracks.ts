@@ -47,7 +47,7 @@ const createTracksScene: SceneFactory<PropSceneProps<'tracks'>> = (context) => {
   const group = new Group()
   const frames = new Group()
   const bars = new Group()
-  const labels = new LabelField(120, undefined, 100)
+  const labels = new LabelField(120, 100)
   void labels.atlas.settleFonts().then(context.invalidate)
   const halo = new Halo(0.5, true)
   group.add(frames, bars, labels, halo)

@@ -43,7 +43,7 @@ const createBarsScene: SceneFactory<PropSceneProps<'bars'>> = (context) => {
   const group = new Group()
   const stand = new Group()
   const ducts = new Group()
-  const labels = new LabelField(40, undefined, 90)
+  const labels = new LabelField(40, 90)
   void labels.atlas.settleFonts().then(context.invalidate)
   const halo = new Halo(0.56, true)
   group.add(stand, ducts, labels, halo)

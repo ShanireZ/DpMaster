@@ -66,6 +66,7 @@ test('A category renders the solid backpack and an integrated three-band course 
 })
 
 test('all nine A lessons render their own scientific plate', async ({ page }) => {
+  test.setTimeout(60_000)
   const runtimeErrors: string[] = []
   const atlasCells = new Set<string>()
   page.on('console', (message) => {

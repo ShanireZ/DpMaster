@@ -37,7 +37,7 @@ const createTreeScene: SceneFactory<TreeSceneProps> = (context) => {
   const caps = new Swarm(collarGeometry(0.17, 0.24), MAX, 7, 'brass')
   // 邊上掛的數：一塊小圓牌。
   const tags = new Swarm(medalGeometry(TAG, 0.16), MAX, 7, 'tile')
-  const labels = new LabelField(MAX * 7, undefined, 120)
+  const labels = new LabelField(MAX * 7, 120)
   void labels.atlas.settleFonts().then(context.invalidate)
   const crown = new Mesh(facet(new TorusGeometry(RADIUS + 0.17, 0.05, 6, 40), 3, 0, 0.05), palette.brass())
   const crownGoal = new Vector3()

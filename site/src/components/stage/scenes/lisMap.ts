@@ -66,7 +66,7 @@ const createLisMapScene: SceneFactory<LisMapProps> = (context) => {
   const links = Array.from({ length: MAX }, () => new Rod(thread, 0.06, 6))
   const arc = new TransitionArc(0.045, 0.22)
   const pulse = new Mesh(new OctahedronGeometry(0.14), new MeshBasicMaterial({ toneMapped: false }))
-  const labels = new LabelField(MAX * 5, undefined, 24)
+  const labels = new LabelField(MAX * 5, 24)
   void labels.atlas.settleFonts().then(context.invalidate)
   const halo = new Halo(0.66, false)
   group.add(frame, shelf, arc, pulse, labels, halo, ...links)

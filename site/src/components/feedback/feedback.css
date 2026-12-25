@@ -16,7 +16,7 @@
   font-weight: 700;
   font-size: 14px;
   box-shadow: var(--shadow-2), var(--inset-hi);
-  transition: transform var(--t-fast) var(--ease), box-shadow var(--t-fast);
+  transition: transform var(--t-fast) var(--ease), box-shadow var(--t-fast), opacity var(--t-fast);
 }
 .fbw__fab:hover {
   transform: translateY(-2px);
@@ -24,6 +24,11 @@
 }
 .fbw__fab:active {
   transform: translateY(-1px) scale(0.98);
+}
+/* 底下正好是操作鍵時讓開；鍵盤走到它時照常出現。 */
+.fbw__fab[data-aside='true']:not(:focus-visible) {
+  opacity: 0;
+  pointer-events: none;
 }
 .fbw__fab-label {
   font-family: var(--font-body);

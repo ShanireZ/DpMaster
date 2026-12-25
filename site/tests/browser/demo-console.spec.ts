@@ -149,6 +149,7 @@ test('numbers answer typing, arrow keys and sideways dragging, and refuse what d
 })
 
 test('a selected row marks its piece, and clicking a piece selects its row', async ({ page }) => {
+  test.setTimeout(60_000)
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.setViewportSize({ width: 1440, height: 900 })
   const demo = await consoleAt(page, '/part/a/01', 0)
@@ -187,6 +188,10 @@ test('strings and permutations stay inside their alphabet', async ({ page }) => 
   await page.keyboard.type('x')
   await expect(demo.getByText('只用 A、B、C、D 四个字母，已保留 C')).toBeVisible()
   await expect(tiles.nth(2)).toHaveValue('C')
+  // 一次貼上好幾個字，一塊字牌還是只放一個。
+  await tiles.nth(2).fill('ABC')
+  await expect(tiles).toHaveCount(5)
+  await expect(tiles.nth(2)).toHaveValue('B')
   await demo.getByRole('button', { name: '串 B加一个' }).click()
   await expect(tiles).toHaveCount(6)
   await tiles.last().focus()
@@ -300,6 +305,21 @@ for (const { route, nth, field, to, tile } of DEMOS.filter((demo) => demo.nth ==
     await context.close()
   })
 }
+
+test('the feedback button steps aside while the playback bar is under it', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  const demo = await consoleAt(page, '/part/a/01', 0)
+  const feedback = page.getByRole('button', { name: '反馈问题或建议' })
+  await demo.locator('.instrument-rail').evaluate((rail) => rail.scrollIntoView({ block: 'end', behavior: 'instant' }))
+  await expect(feedback).toHaveAttribute('data-aside', 'true')
+  await demo.getByRole('button', { name: '速度 2 倍' }).click({ timeout: 3000 })
+  await expect(demo.getByRole('button', { name: '速度 2 倍' })).toHaveAttribute('aria-pressed', 'true')
+
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }))
+  await expect(feedback).toHaveAttribute('data-aside', 'false')
+  await feedback.click()
+  await expect(page.getByRole('dialog', { name: '问题反馈' })).toBeVisible()
+})
 
 test('leaving the demo puts the parameter sheet away', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })

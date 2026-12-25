@@ -54,7 +54,7 @@ const createBoardScene: SceneFactory<BoardSceneProps> = (context) => {
     legs.position.y = -0.44
     base.add(carve(facet(tileGeometry(wide, 0.26, deep, 0.03), 7, 0, 0.18), slate), brassFrame(palette, wide, deep, 0.3), legs)
   }
-  const labels = new LabelField(MAX * 5, undefined, 12)
+  const labels = new LabelField(MAX * 5, 12)
   group.add(tiles, kings, crowns, base, labels)
 
   let props: BoardSceneProps | null = null

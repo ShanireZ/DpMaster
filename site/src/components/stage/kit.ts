@@ -361,13 +361,14 @@ const PER_ROW = 10
 
 type Draw = (context: CanvasRenderingContext2D, width: number, height: number) => void
 
-/** 數字圖集：每個不同的字串只畫一次，格子再多也只是一張貼圖。 */
+/** 數字圖集：每個不同的字串只畫一次，格子再多也只是一張貼圖。滿了就把這一影格沒用到的格子讓出來。 */
 export class LabelAtlas {
   readonly texture: CanvasTexture
   private readonly canvas = document.createElement('canvas')
   private readonly context: CanvasRenderingContext2D
-  private readonly slots = new Map<string, { index: number; draw: Draw }>()
+  private readonly slots = new Map<string, { index: number; draw: Draw; used: number }>()
   private readonly rows: number
+  private frame = 0
 
   constructor(capacity: number) {
     this.rows = Math.max(1, Math.ceil(capacity / PER_ROW))
@@ -388,15 +389,30 @@ export class LabelAtlas {
     this.texture.needsUpdate = true
   }
 
+  /** 每次重擺文字之前呼叫：之後要到的格子，在下一次呼叫之前都不會換字。 */
+  begin(): void {
+    this.frame++
+  }
+
+  /** capacity 要放得下同一影格的所有字串。 */
   slot(id: string, draw: Draw = drawText(id)): number {
     const known = this.slots.get(id)
-    if (known) return known.index
-    if (this.slots.size >= this.rows * PER_ROW) return 0
-    const index = this.slots.size
-    this.slots.set(id, { index, draw })
+    if (known) {
+      known.used = this.frame
+      return known.index
+    }
+    const index = this.slots.size < this.rows * PER_ROW ? this.slots.size : this.reclaim()
+    this.slots.set(id, { index, draw, used: this.frame })
     this.render(index, draw)
     this.texture.needsUpdate = true
     return index
+  }
+
+  private reclaim(): number {
+    let oldest: [string, { index: number; used: number }] | null = null
+    for (const entry of this.slots) if (!oldest || entry[1].used < oldest[1].used) oldest = entry
+    this.slots.delete(oldest![0])
+    return oldest![1].index
   }
 
   private render(index: number, draw: Draw): void {
@@ -405,6 +421,7 @@ export class LabelAtlas {
     this.context.beginPath()
     this.context.rect(0, 0, SLOT_W, SLOT_H)
     this.context.clip()
+    this.context.clearRect(0, 0, SLOT_W, SLOT_H)
     this.context.fillStyle = '#fff'
     this.context.strokeStyle = '#fff'
     draw(this.context, SLOT_W, SLOT_H)
@@ -518,8 +535,9 @@ export class LabelField extends Mesh<BufferGeometry, MeshBasicMaterial> {
   private used = 0
   private readonly capacity: number
 
-  constructor(capacity: number, shared?: LabelAtlas, strings = capacity) {
-    const atlas = shared ?? new LabelAtlas(strings)
+  /** strings 是同一影格最多有幾個不同的字串。 */
+  constructor(capacity: number, strings = capacity) {
+    const atlas = new LabelAtlas(strings)
     const geometry = new BufferGeometry()
     const material = new MeshBasicMaterial({
       map: atlas.texture,
@@ -547,6 +565,7 @@ export class LabelField extends Mesh<BufferGeometry, MeshBasicMaterial> {
 
   begin(): void {
     this.used = 0
+    this.atlas.begin()
   }
 
   /** right、up 為半寬與半高向量，決定字面朝向。 */

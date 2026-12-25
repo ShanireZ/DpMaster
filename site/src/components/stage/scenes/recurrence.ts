@@ -25,7 +25,7 @@ const createRecurrenceScene: SceneFactory<RecurrenceSceneProps> = (context) => {
   let theme: StageTheme
   const group = new Group()
   const stand = new Group()
-  const labels = new LabelField(32, undefined, 180)
+  const labels = new LabelField(32, 180)
   void labels.atlas.settleFonts().then(context.invalidate)
   group.add(stand, labels)
 

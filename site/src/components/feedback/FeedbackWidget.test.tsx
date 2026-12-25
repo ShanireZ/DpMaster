@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, afterEach } from 'vitest'
+import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest'
 import { render, screen, fireEvent, waitFor } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import FeedbackWidget from './FeedbackWidget.tsx'
@@ -11,6 +11,10 @@ function renderWidget(path = '/') {
     </MemoryRouter>,
   )
 }
+
+beforeEach(() => {
+  vi.stubGlobal('ResizeObserver', class { observe() {} disconnect() {} })
+})
 
 afterEach(() => {
   vi.unstubAllGlobals()
