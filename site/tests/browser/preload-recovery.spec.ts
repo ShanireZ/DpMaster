@@ -5,6 +5,9 @@ for (const [family, heading, homeChunk] of [
   ['d', '矩阵 DP', 'web-vitals'],
 ] as const) {
   test(`@cross-browser leaving home with ${homeChunk} pending keeps the navigation to ${family}`, async ({ page, baseURL, browserName }) => {
+    // A single WebKit page process can stall for seconds on Windows; see playwright.config.ts.
+    test.slow(browserName === 'webkit')
+    const startupTimeout = browserName === 'webkit' ? 45_000 : 5_000
     const target = `/part/${family}`
     const chunk = new RegExp(`/assets/${homeChunk}-[^/]+\\.js$`, 'u')
     const documents: string[] = []
@@ -56,9 +59,9 @@ for (const [family, heading, homeChunk] of [
 
     try {
       await page.goto('/', { waitUntil: 'commit' })
-      await expect.poll(() => held).toBe(true)
+      await expect.poll(() => held, { timeout: startupTimeout }).toBe(true)
       await page.goto(target)
-      await expect(page.getByRole('heading', { level: 1, name: heading })).toBeVisible()
+      await expect(page.getByRole('heading', { level: 1, name: heading })).toBeVisible({ timeout: startupTimeout })
       const state = await page.evaluate(() => ({
         recoveryKeys: Object.keys(sessionStorage).filter((key) => key.startsWith('dp:preload-recovery:')),
         abandonedImport: sessionStorage.getItem('test:abandoned-home-import'),
@@ -141,7 +144,7 @@ for (const [family, asset, kind] of [
     await link.focus()
     await link.press('Enter')
     await expect.poll(() => reloads, { timeout: startupTimeout }).toBe(1)
-    await expect(page.getByRole('heading', { level: 1, name: family === 'c' ? '区间 DP' : '矩阵 DP' })).toBeVisible()
+    await expect(page.getByRole('heading', { level: 1, name: family === 'c' ? '区间 DP' : '矩阵 DP' })).toBeVisible({ timeout: startupTimeout })
     expect(failures).toBeGreaterThan(0)
 
     const originalMessage = await page.evaluate(() => sessionStorage.getItem('test:preload-message'))
@@ -161,7 +164,9 @@ for (const [family, asset, kind] of [
 
 for (const [family, chunk] of [['c', 'interval'], ['d', 'matrix']] as const) {
   test(`@cross-browser ${family} art failure preserves the import error and reloads the current SPA route once`, async ({ page, browserName }) => {
-    const startupTimeout = browserName === 'webkit' ? 15_000 : 5_000
+    // A single WebKit page process can stall for seconds on Windows; see playwright.config.ts.
+    test.slow(browserName === 'webkit')
+    const startupTimeout = browserName === 'webkit' ? 45_000 : 5_000
     let reloads = 0
     let failures = 0
     const errors: string[] = []
@@ -204,9 +209,9 @@ for (const [family, chunk] of [['c', 'interval'], ['d', 'matrix']] as const) {
     await link.press('Enter')
     await expect(page).toHaveURL(`/part/${family}`)
     await expect.poll(() => failures, { timeout: startupTimeout }).toBeGreaterThan(0)
-    await expect.poll(() => reloads).toBe(1)
-    await expect(page.locator('.partcover__art')).toBeVisible()
-    await expect(page.locator('.route-announcer')).toContainText(family === 'c' ? '区间 DP' : '矩阵 DP')
+    await expect.poll(() => reloads, { timeout: startupTimeout }).toBe(1)
+    await expect(page.locator('.partcover__art')).toBeVisible({ timeout: startupTimeout })
+    await expect(page.locator('.route-announcer')).toContainText(family === 'c' ? '区间 DP' : '矩阵 DP', { timeout: startupTimeout })
 
     const recovery = await page.evaluate(() => ({
       keys: Object.keys(sessionStorage).filter((key) => key.startsWith('dp:preload-recovery:')),
@@ -226,7 +231,9 @@ for (const [family, chunk] of [['c', 'interval'], ['d', 'matrix']] as const) {
     const path = `/part/${family}`
     const origin = 'https://dp.round1.cc'
     const asset = new RegExp(`^/assets/${chunk}-[^/]+\\.js$`, 'u')
-    const startupTimeout = browserName === 'webkit' ? 15_000 : 5_000
+    // A single WebKit page process can stall for seconds on Windows; see playwright.config.ts.
+    test.slow(browserName === 'webkit')
+    const startupTimeout = browserName === 'webkit' ? 45_000 : 5_000
     const clientErrors: unknown[] = []
     let navigationCount = 0
     let chunkFailures = 0
