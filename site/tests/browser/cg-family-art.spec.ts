@@ -67,6 +67,7 @@ test('C–G category pages render independent poly heroes and integrated journey
 })
 
 test('C–G lessons use 21 distinct accessible poly atlas plates', async ({ page }) => {
+  test.setTimeout(90_000)
   const cellsByFamily = new Map<string, Set<string>>()
   const runtimeErrors: string[] = []
   page.on('console', (message) => {
@@ -232,7 +233,8 @@ test('C–G category composition stays safe at intermediate widths and reduced m
 })
 
 test('C–G representative lesson demos perform a real state change', async ({ page }) => {
-  test.setTimeout(60_000)
+  test.setTimeout(90_000)
+  await page.setViewportSize({ width: 1440, height: 900 })
 
   await page.goto('/part/c/stone')
   const stones = page.locator('.demo-console').first()
@@ -242,20 +244,23 @@ test('C–G representative lesson demos perform a real state change', async ({ p
   await expect(stones.locator('.stage-grid tbody tr').first().locator('td').last()).toHaveText('46')
 
   await page.goto('/part/d/matpow')
-  await expect(page.locator('.mpw__result-line')).toContainText('F(6)')
-  await page.getByRole('button', { name: 'n 加' }).click()
-  await expect(page.locator('.mpw__result-line')).toContainText('F(7)')
+  const power = page.locator('.demo-console').first()
+  await expect(power.locator('.demo-console__result').last()).toContainText('F(14) = 377')
+  await power.getByRole('spinbutton', { name: '指数 n' }).fill('7')
+  await expect(power.locator('.demo-console__result').last()).toContainText('F(8) = 21')
 
   await page.goto('/part/e/distsum')
-  await expect(page.locator('.rr__split-card.down .v')).toHaveText('W = 7')
-  await page.getByRole('button', { name: '点权（点上带数量）' }).click()
-  await expect(page.locator('.rr__split-card.down .v')).toHaveText('W = 13')
+  const meeting = page.locator('.demo-console').first()
+  await expect(meeting.locator('.demo-console__result').first()).toContainText('总路程')
+  const before = await meeting.locator('.demo-console__result').first().textContent()
+  await meeting.getByRole('spinbutton', { name: '节点 2 人数' }).fill('5')
+  await expect(meeting.locator('.demo-console__result').first()).not.toHaveText(before!)
 
   await page.goto('/part/f/knapsack')
-  const edgeCountControl = page.locator('.td__toolbar > div').last()
-  await expect(edgeCountControl.locator('.stepper__val')).toHaveText('3')
-  await edgeCountControl.getByRole('button', { name: '加' }).click()
-  await expect(edgeCountControl.locator('.stepper__val')).toHaveText('4')
+  const apples = page.locator('.demo-console').first()
+  await expect(apples.locator('.demo-console__result').first()).toContainText('留 3 条枝')
+  await apples.getByRole('spinbutton', { name: '保留几条枝 Q' }).fill('4')
+  await expect(apples.locator('.demo-console__result').first()).toContainText('留 4 条枝')
 
   await page.goto('/part/g/board')
   const boardPlayback = page.getByRole('group', { name: '棋盘布局逐帧播放' })

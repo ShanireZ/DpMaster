@@ -109,15 +109,14 @@ export function layoutRerootTree(tree: RerootTree): { nodes: RerootNodeLayout[];
   const x = Array<number>(tree.n).fill(0)
   let leafCursor = 0
   const leafCount = Math.max(1, tree.children.filter((children) => children.length === 0).length)
-  for (let index = tree.order.length - 1; index >= 0; index--) {
-    const node = tree.order[index]
-    if (tree.children[node].length === 0) {
-      x[node] = (leafCursor + 0.5) / leafCount
-      leafCursor++
-    } else {
-      x[node] = tree.children[node].reduce((sum, child) => sum + x[child], 0) / tree.children[node].length
-    }
+  // 葉子要按深度優先的順序排位置；按層排的話，深淺不一的樹枝會交叉。
+  const place = (node: number): void => {
+    tree.children[node].forEach(place)
+    x[node] = tree.children[node].length === 0
+      ? (leafCursor++ + 0.5) / leafCount
+      : tree.children[node].reduce((sum, child) => sum + x[child], 0) / tree.children[node].length
   }
+  place(tree.root)
   const nodes = Array.from({ length: tree.n }, (_, node): RerootNodeLayout => ({
     id: node,
     parent: tree.parent[node],

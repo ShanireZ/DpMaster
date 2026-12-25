@@ -1,154 +1,90 @@
 import { useMemo, useState } from 'react'
-import { Minus, Plus } from 'lucide-react'
+import { traceTreeChain } from '../../../algorithms/tree-dp/index.ts'
+import { useRestart } from '../../dp-engine/playback/useRestart.ts'
 import { useStepPlayer } from '../../dp-engine/playback/useStepPlayer'
-import diameterHeroArt from '../../../assets/demo-art/tree-diameter-instrument-v1.avif'
-import { DemoSculptureHero } from '../shared'
+import { StageLegend } from '../../stage/StageLegend.tsx'
+import { STEP_SHARE } from '../../stage/stageTypes.ts'
+import { rootedStage } from '../../stage/treeModel.ts'
+import { DemoConsole } from '../console/DemoConsole.tsx'
+import { InstrumentRail } from '../shared'
+import { TreeFigure } from './TreeFigure.tsx'
+import { Panel } from './TreeCanvas'
+import { WeightPanel } from './WeightPanel.tsx'
 import { buildTree, layoutTree, solveMaxSubtreeChain } from './treedpSolver'
-import { TreeCanvas, StepBar, Legend, Panel, type NodePaint } from './TreeCanvas'
-import '../shared/demo-workbench.css'
-import './treedp-demo.css'
+import { CHAIN_EXAMPLES, randomTree } from './treeParams.ts'
 
-//          1
-//        /   \
-//       2     3
-//      / \     \
-//     4   5     6
-const PARENT = [-1, 0, 0, 1, 1, 2]
-
-function DStepper({ i, value, onChange }: { i: number; value: number; onChange: (v: number) => void }) {
-  return (
-    <div className="td__node-chip">
-      <span className="td__node-dot">{i + 1}</span>
-      <div>
-        <div className="stepper__lab">点 {i + 1} · 点权</div>
-        <div className="stepper__row">
-          <button type="button" onClick={() => onChange(value - 1)} disabled={value <= 1} aria-label="减">
-            <Minus size={13} />
-          </button>
-          <span className="stepper__val">{value}</span>
-          <button type="button" onClick={() => onChange(value + 1)} disabled={value >= 15} aria-label="加">
-            <Plus size={13} />
-          </button>
-        </div>
-      </div>
-    </div>
-  )
-}
-
+/** 後序算每個點的向下最長鏈，最後把拐彎點與它的兩條最深鏈連成直徑。 */
 export default function DiameterDemo() {
-  const [w, setW] = useState<number[]>([2, 3, 4, 5, 1, 6])
+  const [params, setParams] = useState(CHAIN_EXAMPLES[0].value)
+  const [selected, setSelected] = useState<number | null>(null)
+  const { parents, weights } = params
+  const { tree, layout, result, path } = useMemo(() => {
+    const tree = buildTree([...parents], weights)
+    const result = solveMaxSubtreeChain(tree)
+    return { tree, layout: layoutTree(tree), result, path: traceTreeChain(tree, result) }
+  }, [parents, weights])
 
-  const tree = useMemo(() => buildTree(PARENT, w), [w])
-  const layout = useMemo(() => layoutTree(tree), [tree])
-  const res = useMemo(() => solveMaxSubtreeChain(tree), [tree])
+  // 最後多一步：所有點都結算完，才指得出直徑。
+  const player = useStepPlayer(result.steps.length + 1)
+  useRestart(player, result)
+  const at = Math.min(player.index, result.steps.length)
+  const done = at === result.steps.length
+  const step = result.steps[Math.min(at, result.steps.length - 1)]
+  const stage = useMemo(() => {
+    const settled = new Set(step.settled)
+    const best = [...tree.children[step.u]].filter((id) => result.down[id] > 0).sort((a, b) => result.down[b] - result.down[a]).slice(0, 2)
+    const on = new Set(path)
+    return rootedStage(tree, layout, {
+      state: (id) => {
+        if (done) return id === result.argThrough ? 'current' : on.has(id) ? 'chosen' : 'settled'
+        if (id === step.u) return 'current'
+        return best.includes(id) ? 'chosen' : tree.parent[id] === step.u ? 'source' : settled.has(id) ? 'settled' : 'idle'
+      },
+      lines: (id) => [`w=${weights[id]}`, ...(settled.has(id) ? [`↓${result.down[id]}`] : [])],
+      edge: (parent, child) => (done
+        ? { chosen: on.has(parent) && on.has(child) }
+        : parent === step.u ? { flow: [child, parent], chosen: best.includes(child) } : {}),
+    })
+  }, [tree, layout, result, path, step, done, weights])
 
-  const inputsHash = w.join('_')
-  const p = useStepPlayer(res.steps.length)
-  const step = res.steps[Math.min(p.index, res.steps.length - 1)]
-  const isLastFrame = p.index >= res.steps.length - 1
-  const settledSet = useMemo(() => new Set(step.settled), [step])
-  const justDone = step.u
-
-  // 計算「過 argThrough 的那條鏈」用哪些邊，末影格高亮
-  const throughEdges = useMemo(() => {
-    if (!isLastFrame) return new Set<string>()
-    const u = res.argThrough
-    const s = new Set<string>()
-    // 從 u 出發，沿 down 值最大的孩子走兩條最深鏈
-    const kids = tree.children[u]
-      .map((c) => ({ c, g: Math.max(0, res.down[c]) }))
-      .filter((x) => x.g > 0)
-      .sort((a, b) => b.g - a.g)
-    const walk = (from: number) => {
-      let cur = from
-      let parent = u
-      while (true) {
-        s.add(`${parent}-${cur}`)
-        const nx = tree.children[cur]
-          .map((c) => ({ c, g: Math.max(0, res.down[c]) }))
-          .filter((x) => x.g > 0)
-          .sort((a, b) => b.g - a.g)[0]
-        if (!nx) break
-        parent = cur
-        cur = nx.c
-      }
-    }
-    if (kids[0]) walk(kids[0].c)
-    if (kids[1]) walk(kids[1].c)
-    return s
-  }, [isLastFrame, res, tree])
-
-  const paintNode = (id: number): NodePaint => {
-    const settled = settledSet.has(id)
-    const isCurrent = id === justDone && !isLastFrame
-    const isPeak = isLastFrame && id === res.argThrough
-    let fill = 'var(--surface-3)'
-    let stroke = 'var(--border-strong)'
-    let textColor = 'var(--text-1)'
-    if (isPeak) {
-      fill = 'color-mix(in srgb, var(--viz-chosen) 28%, var(--surface-3))'
-      stroke = 'var(--viz-chosen)'
-    } else if (isCurrent) {
-      fill = 'var(--grad-accent)'
-      stroke = 'var(--accent-2)'
-      textColor = 'var(--text-on-accent)'
-    } else if (settled) {
-      fill = 'color-mix(in srgb, var(--accent-1) 12%, var(--surface-3))'
-      stroke = 'var(--accent-2)'
-    }
-    const sub = settled ? [`↓${res.down[id]}`] : [`w=${w[id]}`]
-    return { fill, stroke, strokeWidth: isCurrent ? 2.6 : settled ? 2 : 1.6, textColor, sub, dim: !settled && !isCurrent }
+  const jumpTo = (id: number) => {
+    setSelected(id)
+    player.pause()
+    player.setIndex(result.steps.findIndex(({ u }) => u === id))
   }
-
-  const edgeActive = (a: number, b: number) => throughEdges.has(`${a}-${b}`)
-  const setWeight = (i: number, v: number) => setW((arr) => arr.map((x, k) => (k === i ? v : x)))
-
   return (
-    <div>
-      <DemoSculptureHero family="f" lesson="diameter" src={diameterHeroArt} />
-      <div className="td__toolbar">
-        <div>
-          <div className="td__group-label">改点权，看每个点的向下最长链 down 与「过点」最长链</div>
-          <div className="td__nodes">
-            {w.map((v, i) => (
-              <DStepper key={i} i={i} value={v} onChange={(nv) => setWeight(i, nv)} />
-            ))}
-          </div>
-        </div>
-      </div>
-
-      <div className="td__hint">
-        节点下方 <b>↓down</b> = 从该点向下、必含它的最长链权和。过某点的最长链 = 它<strong>两条最深孩子链</strong>拼起来 + 自身权。
-        全局最长（带权直径）= <b className="ans">{res.diameter}</b>，峰顶在 <b>{res.argThrough + 1}</b> 号。
-      </div>
-
-      <div className="td__stage">
-        <TreeCanvas
-          key={inputsHash}
-          layout={layout}
-          paintNode={paintNode}
-          edgeActive={edgeActive}
-          ariaLabel="树的带权直径：向下链与过点链后序动画"
-        />
-      </div>
-
-      <StepBar player={p} />
-
-      <Legend
-        items={[
-          { color: 'var(--accent-2)', label: '当前处理' },
-          { color: 'var(--viz-chosen)', label: '直径峰顶 + 链' },
-        ]}
+    <DemoConsole
+      label="直径推演"
+      value={params}
+      onChange={(next) => {
+        setSelected(null)
+        setParams(next)
+      }}
+      examples={CHAIN_EXAMPLES}
+      random={() => randomTree(12)}
+      panel={<WeightPanel label="每个点的权" column="点权" most={15} value={params} selected={selected} onSelect={setSelected} onChange={setParams} />}
+    >
+      <TreeFigure
+        stage={stage}
+        layout={layout}
+        selected={selected}
+        step={at}
+        stepMs={(640 / player.speed) * STEP_SHARE}
+        onPick={jumpTo}
+        label="树的带权直径，后序推演"
+        legend={<StageLegend current={done ? '拐弯点' : '正在结算'} source="其它孩子" chosen={done ? '直径' : '最深的两条链'} />}
+        table={{
+          caption: '每个点在这一步的向下链与过点链',
+          head: ['节点', '点权', '向下 down', '过点最长'],
+          rows: weights.map((weight, id) => [id + 1, weight, ...(step.settled.includes(id) ? [result.down[id], result.through[id]] : ['·', '·'])]),
+        }}
       />
-
-      <Panel html={step.caption} />
-
-      {isLastFrame && (
-        <div className="td__readout">
-          绿色高亮的两条链在 <b>{res.argThrough + 1}</b> 号<strong>拐弯拼接</strong>，就是全树带权最长路径 <b className="ans">{res.diameter}</b>。
-          每个点只在自己这里当一次「拐点」，一遍后序即可求出——无需两遍 DFS。
-        </div>
-      )}
-    </div>
+      <InstrumentRail player={player} label="直径逐帧播放" />
+      {done ? (
+        <p className="demo-console__result">
+          直径 {path.map((id) => id + 1).join(' → ')}，在节点 {result.argThrough + 1} 拐弯，总和 {path.map((id) => weights[id]).join(' + ')} = <b className="ok">{result.diameter}</b>
+        </p>
+      ) : <Panel html={step.caption} />}
+    </DemoConsole>
   )
 }

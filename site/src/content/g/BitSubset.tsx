@@ -5,6 +5,7 @@ import CodeBlock from '../../components/ui/CodeBlock'
 import SubsetEnumDemo from '../../components/demos/bitmask/SubsetEnumDemo'
 import { ExampleCard, Field, Exercise } from '../../components/ui/ProblemBits'
 import { BitLattice, SubsetEnumFigure, CountVariantFigure } from './BitArt'
+import { Diagram } from '../../components/stage/diagrams/Diagram.tsx'
 
 const CODE_SUBSET = `
 // 枚举集合 S 的所有非空子集 T：经典写法，复杂度对单个 S 是 O(2^popcount(S))
@@ -75,7 +76,7 @@ export default function BitSubset() {
           </p>
         </div>
         <figure className="figure">
-          <SubsetEnumFigure />
+          <Diagram id="g/subset/hops" label="母集 1011 的七个子集由大到小，不属于它的数被跨过"><SubsetEnumFigure /></Diagram>
           <figcaption className="figure__cap">母集 S=1011 的全部非空子集，由 T=(T−1)&S 依次生成——只在 S 的 1 位上取值，自动跳过 S 之外的元素。</figcaption>
         </figure>
         <div className="prose">
@@ -95,8 +96,8 @@ export default function BitSubset() {
           <p>盯住 <M>{'S=1011'}</M> 看一轮。子集要在 <M>{'S'}</M> 的三个 <M>{'1'}</M> 位（第 0、1、3 位）里取值，第 2 位恒为 <M>{'0'}</M>：</p>
         </div>
         <figure className="figure">
-          <BitLattice bits={[1, 1, 0, 1]} highlight={[0, 1, 3]} showBinary={false} />
-          <figcaption className="figure__cap">母集 S=1011：可自由取值的是第 0、1、3 位（描边）；第 2 位不在 S 里，任何子集该位都是 0。</figcaption>
+          <Diagram id="g/subset/mother" label="第 0、1、3 位可以选，第 2 位锁住"><BitLattice bits={[1, 1, 0, 1]} highlight={[0, 1, 3]} showBinary={false} /></Diagram>
+          <figcaption className="figure__cap">母集 S=1011：可自由取值的是第 0、1、3 位；第 2 位不在 S 里，任何子集该位都是 0。</figcaption>
         </figure>
         <div className="steps">
           <div className="step">
@@ -120,17 +121,13 @@ export default function BitSubset() {
         </div>
         <div className="pointer-cue">
           <MousePointerClick size={18} />
-          下面的演示让你<strong>自己拼母集 <M>{'S'}</M></strong>，再单步跑 <code>T=(T−1)&S</code>——看它每一步落在哪个子集、如何绕开 <M>{'S'}</M> 之外的位。
+          下面的演示让你<strong>自己拼母集 <M>{'S'}</M></strong>，再单步跑 <code>T=(T−1)&S</code>——看它每一步落在哪个子集、怎么绕开 <M>{'S'}</M> 之外的位。
         </div>
       </section>
 
       <section className="lesson">
         <h2 className="section-title">亲手跑一遍子集枚举</h2>
-        <div className="demo">
-          <div className="demo__body">
-            <SubsetEnumDemo />
-          </div>
-        </div>
+        <SubsetEnumDemo />
       </section>
 
       <section className="lesson">
@@ -141,7 +138,7 @@ export default function BitSubset() {
           </p>
         </div>
         <figure className="figure">
-          <CountVariantFigure />
+          <Diagram id="g/subset/remainder" label="用过 1、2 之后接上 3，余数从 0、1 落到 3、1"><CountVariantFigure /></Diagram>
           <figcaption className="figure__cap">状态 dp[mask][r]：主维 mask 记已用数字集合，附加维 r 记当前数模 d 的余数——位掩码承载「用了谁」，附加维承载「算到哪」。</figcaption>
         </figure>
         <div className="prose">

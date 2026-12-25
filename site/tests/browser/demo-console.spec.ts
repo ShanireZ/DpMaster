@@ -3,7 +3,7 @@ import type { Locator, Page } from '@playwright/test'
 import { collectProblems } from './console.ts'
 
 /** 每個推演：第幾個、一個可以直接改的欄位、新值，以及改完後會跟著變的地方。 */
-const DEMOS: { route: string; nth: number; field: string; from: string; to: string; tile?: boolean }[] = [
+const DEMOS: { route: string; nth: number; field: string; from: string; to: string; tile?: boolean; still?: boolean }[] = [
   { route: '/part/a/01', nth: 0, field: '物品 1 重量 w', from: '2', to: '5' },
   { route: '/part/a/01', nth: 1, field: '物品 1 价值 v', from: '3', to: '7' },
   { route: '/part/b/lcs', nth: 0, field: '串 A第 1 个', from: 'A', to: 'D', tile: true },
@@ -13,6 +13,50 @@ const DEMOS: { route: string; nth: number; field: string; from: string; to: stri
   { route: '/part/d/grid', nth: 1, field: '第 1 行第 2 列', from: '2', to: '9' },
   { route: '/part/f/select', nth: 0, field: '员工 1 董事长 欢乐值', from: '3', to: '19' },
   { route: '/part/g/board', nth: 0, field: '棋盘边长 N', from: '4', to: '5' },
+  { route: '/part/a/complete', nth: 0, field: '物品 1 重量 w', from: '2', to: '5' },
+  { route: '/part/a/complete', nth: 1, field: '物品 1 价值 v', from: '3', to: '7' },
+  { route: '/part/a/multiple', nth: 0, field: '件数上限 m', from: '13', to: '7', still: true },
+  { route: '/part/a/multiple', nth: 1, field: '物品 1 件数 m', from: '3', to: '1' },
+  { route: '/part/a/group', nth: 0, field: '物品 1 价值 v', from: '3', to: '9' },
+  { route: '/part/a/group', nth: 1, field: '物品 1 价值 v', from: '3', to: '9' },
+  { route: '/part/a/mixed', nth: 0, field: '物品 1 v', from: '3', to: '8' },
+  { route: '/part/a/cost2d', nth: 0, field: '物品 1 价值 v', from: '3', to: '8' },
+  { route: '/part/a/dep', nth: 0, field: '物品 主件 价值 v', from: '3', to: '8' },
+  { route: '/part/a/variant', nth: 0, field: '物品 1 重量 w', from: '2', to: '1' },
+  { route: '/part/a/variant', nth: 1, field: '物品 1 重量 w', from: '2', to: '1' },
+  { route: '/part/a/fractional', nth: 0, field: '物品 1 重量 w', from: '2', to: '5', still: true },
+  { route: '/part/b/path', nth: 0, field: '第 1 行第 1 列', from: '3', to: '9' },
+  { route: '/part/b/path', nth: 1, field: '行数', from: '4', to: '3' },
+  { route: '/part/b/maxseg', nth: 0, field: '第 1 个', from: '-2', to: '9' },
+  { route: '/part/b/maxseg', nth: 1, field: '第 2 个', from: '-1', to: '-7' },
+  { route: '/part/b/lis', nth: 0, field: '第 1 个', from: '2', to: '9' },
+  { route: '/part/b/lis', nth: 1, field: '第 1 个', from: '2', to: '9' },
+  { route: '/part/b/edit', nth: 0, field: '源串 A第 1 个', from: 'h', to: 'r', tile: true },
+  { route: '/part/b/edit', nth: 1, field: '源串 A第 1 个', from: 'h', to: 'r', tile: true },
+  { route: '/part/b/fsm', nth: 0, field: '第 2 个', from: '2', to: '9' },
+  { route: '/part/b/fsm', nth: 1, field: '第 1 个', from: '7', to: '2' },
+  { route: '/part/b/count', nth: 0, field: '台阶数 n', from: '5', to: '8' },
+  { route: '/part/b/count', nth: 1, field: '要拆的数 N', from: '5', to: '4' },
+  { route: '/part/c/ring', nth: 0, field: '堆 0 石子数 a', from: '3', to: '12' },
+  { route: '/part/c/ring', nth: 1, field: '堆 2 石子数 a', from: '3', to: '12', still: true },
+  { route: '/part/c/palindrome', nth: 0, field: '字符串 s第 2 个', from: 'c', to: 'b', tile: true },
+  { route: '/part/c/palindrome', nth: 1, field: '字符串 s第 1 个', from: 'g', to: 'e', tile: true },
+  { route: '/part/c/tree', nth: 0, field: '节点 1 分数', from: '5', to: '9' },
+  { route: '/part/c/tree', nth: 1, field: '节点 1 分数', from: '5', to: '9', still: true },
+  { route: '/part/c/merge', nth: 0, field: '第 1 个', from: '3', to: '9' },
+  { route: '/part/c/merge', nth: 1, field: '第 1 个', from: '1', to: '2' },
+  { route: '/part/d/matpow', nth: 0, field: '指数 n', from: '13', to: '7' },
+  { route: '/part/d/matpow', nth: 1, field: '第 2 个', from: '0', to: '2' },
+  { route: '/part/e/distsum', nth: 0, field: '节点 2 人数', from: '3', to: '5', still: true },
+  { route: '/part/e/inout', nth: 0, field: '拆开哪个点', from: '2', to: '3', still: true },
+  { route: '/part/e/center', nth: 0, field: '从哪个点拎起来', from: '1', to: '2', still: true },
+  { route: '/part/f/knapsack', nth: 0, field: '枝 1–2 苹果', from: '2', to: '9', still: true },
+  { route: '/part/f/diameter', nth: 0, field: '节点 1 点权', from: '2', to: '7' },
+  { route: '/part/f/cover', nth: 0, field: '节点 1 造价', from: '5', to: '9' },
+  { route: '/part/f/count', nth: 0, field: '节点 1 权', from: '5', to: '9', still: true },
+  { route: '/part/g/tsp', nth: 0, field: '点 2 横', from: '4', to: '7' },
+  { route: '/part/g/cover', nth: 0, field: '选择 A 代价', from: '2', to: '6' },
+  { route: '/part/g/plug', nth: 0, field: '几行', from: '3', to: '2' },
 ]
 
 const consoleAt = async (page: Page, route: string, nth: number) => {
@@ -40,7 +84,7 @@ const pixels = (canvas: Locator) => canvas.evaluate((element: HTMLCanvasElement)
 
 const progress = (demo: Locator) => demo.locator('.playback__count')
 
-for (const { route, nth, field, from, to, tile } of DEMOS) {
+for (const { route, nth, field, from, to, tile, still } of DEMOS) {
   test(`${route} #${nth}: a typed value redraws the stage and starts over; restore brings it back`, async ({ page }) => {
     const problems = collectProblems(page)
     await page.emulateMedia({ reducedMotion: 'reduce' })
@@ -48,16 +92,17 @@ for (const { route, nth, field, from, to, tile } of DEMOS) {
     const demo = await consoleAt(page, route, nth)
     const input = demo.getByRole(tile ? 'textbox' : 'spinbutton', { name: field, exact: true })
     await expect(input).toHaveValue(from)
-    const next = demo.getByRole('button', { name: '下一步' })
-    await next.click()
-    await expect(progress(demo)).toHaveText(/^2\s*\//)
+    if (!still) {
+      await demo.getByRole('button', { name: '下一步' }).click()
+      await expect(progress(demo)).toHaveText(/^2\s*\//)
+    }
     const canvases = demo.locator('.stage-canvas')
     const before = await Promise.all((await canvases.all()).map(pixels))
 
     await input.click()
     await page.keyboard.type(to)
     await expect(input).toHaveValue(to)
-    await expect(progress(demo)).toHaveText(/^1\s*\//)
+    if (!still) await expect(progress(demo)).toHaveText(/^1\s*\//)
     await expect.poll(async () => (await Promise.all((await canvases.all()).map(pixels))).join()).not.toBe(before.join())
     await expect(demo.getByRole('combobox', { name: '例子' })).toHaveValue('')
 
@@ -186,37 +231,71 @@ test('tree shapes and examples swap the whole input', async ({ page }) => {
   await expect(board.locator('.bm__note--warn')).toHaveCount(0)
 })
 
-for (const { width, height } of [{ width: 390, height: 844 }, { width: 640, height: 900 }]) {
-  test(`${width}px: the parameters rise from below and leave the stage in view`, async ({ browser }) => {
+const cell = (demo: Locator, r: number, c: number) => demo.getByRole('button', { name: `第 ${r} 行第 ${c} 列`, exact: true })
+const result = (demo: Locator) => demo.locator('.demo-console__result').last()
+
+test('the subset grid flips by click and the count follows', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  const subset = await consoleAt(page, '/part/g/subset', 0)
+  await expect(result(subset)).toContainText('= 7 个')
+  await cell(subset, 1, 2).click()
+  await expect(result(subset)).toContainText('= 15 个')
+  for (const c of [1, 2, 3, 4]) await cell(subset, 1, c).click()
+  await expect(result(subset)).toContainText('没有非空子集')
+  await cell(subset, 1, 4).click()
+  await expect(result(subset)).toContainText('= 1 个')
+})
+
+test('the cover grid flips by click and the cheapest choice follows', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  const cover = await consoleAt(page, '/part/g/cover', 0)
+  await expect(result(cover)).toContainText('最少花 4：用 A、B')
+  await cell(cover, 1, 4).click()
+  await expect(result(cover)).toContainText('最少花 5：用 C')
+  await cell(cover, 3, 4).click()
+  await expect(result(cover)).toContainText('盖不满')
+})
+
+test('the plug grid flips by click and the tilings are counted again', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  const plug = await consoleAt(page, '/part/g/plug', 0)
+  await expect(result(plug)).toContainText('共有 2 种铺法')
+  await cell(plug, 1, 1).click()
+  await expect(result(plug)).toContainText('铺不成')
+  await expect(plug.locator('.playback')).toHaveCount(0)
+  await cell(plug, 1, 2).click()
+  await expect(result(plug)).toContainText('共有 1 种铺法')
+})
+
+for (const { route, nth, field, to, tile } of DEMOS.filter((demo) => demo.nth === 0)) for (const { width, height } of [{ width: 390, height: 844 }, { width: 640, height: 900 }]) {
+  test(`${route}, ${width}px: the parameters rise from below and leave the stage in view`, async ({ browser }) => {
     const context = await browser.newContext({ viewport: { width, height }, hasTouch: true, reducedMotion: 'reduce' })
     const page = await context.newPage()
     const problems = collectProblems(page)
-    for (const { route, nth, field, to, tile } of DEMOS.filter((demo) => demo.nth === 0)) {
-      const demo = await consoleAt(page, route, nth)
-      await expect(demo.locator('.demo-console__panel')).toHaveCount(0)
-      const opener = demo.getByRole('button', { name: '参数' })
-      await opener.tap()
-      const sheet = page.getByRole('dialog', { name: '参数' })
-      await expect(sheet).toBeFocused()
-      await page.waitForTimeout(250)
-      const top = (await sheet.boundingBox())!.y
-      const stage = (await demo.locator('.stage-canvas').first().boundingBox())!
-      expect(top, `${route} sheet leaves the upper half`).toBeGreaterThanOrEqual(height * 0.5)
-      expect(Math.min(top, stage.y + stage.height) - Math.max(62, stage.y), `${route} stage above the sheet`).toBeGreaterThan(180)
+    const demo = await consoleAt(page, route, nth)
+    await expect(demo.locator('.demo-console__panel')).toHaveCount(0)
+    const opener = demo.getByRole('button', { name: '参数' })
+    await opener.tap()
+    const sheet = page.getByRole('dialog', { name: '参数' })
+    await expect(sheet).toBeFocused()
+    await page.waitForTimeout(250)
+    const top = (await sheet.boundingBox())!.y
+    const stage = (await demo.locator('.stage-canvas').first().boundingBox())!
+    expect(top, `${route} sheet leaves the upper half`).toBeGreaterThanOrEqual(height * 0.5)
+    expect(Math.min(top, stage.y + stage.height) - Math.max(62, stage.y), `${route} stage above the sheet`).toBeGreaterThan(180)
 
-      const input = sheet.getByRole(tile ? 'textbox' : 'spinbutton', { name: field, exact: true })
-      await input.tap()
-      await page.keyboard.type(to)
-      await expect(input).toHaveValue(to)
-      const small = await sheet.locator('button, input:not([type=range])').evaluateAll((controls) => controls
-        .map((control) => ({ name: control.getAttribute('aria-label') ?? control.textContent, box: control.getBoundingClientRect() }))
-        .filter(({ box }) => box.height < 40 || box.width < 34).map(({ name }) => name))
-      expect(small, `${route} touch targets`).toEqual([])
-      await page.keyboard.press('Escape')
-      await expect(sheet).toHaveCount(0)
-      await expect(opener).toBeFocused()
-      expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1)
-    }
+    const input = sheet.getByRole(tile ? 'textbox' : 'spinbutton', { name: field, exact: true })
+    await input.tap()
+    await page.keyboard.type(to)
+    await expect(input).toHaveValue(to)
+    const small = await sheet.locator('button, input:not([type=range])').evaluateAll((controls) => controls
+      .map((control) => ({ name: control.getAttribute('aria-label') ?? control.textContent, box: control.getBoundingClientRect() }))
+      .filter(({ box }) => box.height < 40 || box.width < 34).map(({ name }) => name))
+    expect(small, `${route} touch targets`).toEqual([])
+    await page.keyboard.press('Escape')
+    await expect(sheet).toHaveCount(0)
+    await expect(opener).toBeFocused()
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1)
     expect(problems).toEqual([])
     await context.close()
   })
@@ -232,34 +311,32 @@ test('leaving the demo puts the parameter sheet away', async ({ page }) => {
   await expect(sheet).toHaveCount(0)
 })
 
-test('every console stays inside the page and keeps its transport usable at any width', async ({ page }) => {
+for (const route of new Set(DEMOS.map((demo) => demo.route))) test(`${route}: every console stays inside the page and keeps its transport usable at any width`, async ({ page }) => {
   test.setTimeout(90_000)
-  for (const route of ['/part/a/01', '/part/b/lcs', '/part/d/grid', '/part/f/select']) {
-    await page.goto(route)
-    await expect(page.locator('.demo-console').first()).toBeVisible()
-    for (const width of [320, 360, 390, 480, 600, 700, 768, 820, 900, 1024, 1280, 1440]) {
-      await page.setViewportSize({ width, height: 900 })
-      const audit = await page.locator('.demo-console').evaluateAll((demos) => demos.map((demo) => {
-        const outer = demo.getBoundingClientRect()
-        const controls = [...demo.querySelectorAll('.playback button')].map((button) => button.getBoundingClientRect())
-        return {
-          spill: demo.scrollWidth - demo.clientWidth,
-          target: Math.min(...controls.map((box) => Math.min(box.width, box.height))),
-          // 步數、進度與速度各佔各的位置，不能疊在一起。
-          overlaps: [...demo.querySelectorAll('.playback')].flatMap((bar) => {
-            const parts = [...bar.querySelectorAll('button, input, .playback__count')].map((part) => part.getBoundingClientRect())
-            return parts.filter((a, i) => parts.slice(i + 1).some((b) => a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1))
-          }).length,
-          outside: controls.filter((box) => box.left < outer.left - 1 || box.right > outer.right + 1).length,
-        }
-      }))
-      for (const { spill, target, overlaps, outside } of audit) {
-        expect(spill, `${route} ${width}px spill`).toBeLessThanOrEqual(1)
-        expect(target, `${route} ${width}px transport target`).toBeGreaterThanOrEqual(44)
-        expect(overlaps, `${route} ${width}px transport overlaps`).toBe(0)
-        expect(outside, `${route} ${width}px transport outside`).toBe(0)
+  await page.goto(route)
+  await expect(page.locator('.demo-console').first()).toBeVisible()
+  for (const width of [320, 360, 390, 480, 600, 700, 768, 820, 900, 1024, 1280, 1440]) {
+    await page.setViewportSize({ width, height: 900 })
+    const audit = await page.locator('.demo-console').evaluateAll((demos) => demos.map((demo) => {
+      const outer = demo.getBoundingClientRect()
+      const controls = [...demo.querySelectorAll('.playback button')].map((button) => button.getBoundingClientRect())
+      return {
+        spill: demo.scrollWidth - demo.clientWidth,
+        target: Math.min(44, ...controls.map((box) => Math.min(box.width, box.height))),
+        // 步數、進度與速度各佔各的位置，不能疊在一起。
+        overlaps: [...demo.querySelectorAll('.playback')].flatMap((bar) => {
+          const parts = [...bar.querySelectorAll('button, input, .playback__count')].map((part) => part.getBoundingClientRect())
+          return parts.filter((a, i) => parts.slice(i + 1).some((b) => a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1))
+        }).length,
+        outside: controls.filter((box) => box.left < outer.left - 1 || box.right > outer.right + 1).length,
       }
-      expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), `${route} ${width}px`).toBeLessThanOrEqual(1)
+    }))
+    for (const { spill, target, overlaps, outside } of audit) {
+      expect(spill, `${route} ${width}px spill`).toBeLessThanOrEqual(1)
+      expect(target, `${route} ${width}px transport target`).toBeGreaterThanOrEqual(44)
+      expect(overlaps, `${route} ${width}px transport overlaps`).toBe(0)
+      expect(outside, `${route} ${width}px transport outside`).toBe(0)
     }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), `${route} ${width}px`).toBeLessThanOrEqual(1)
   }
 })

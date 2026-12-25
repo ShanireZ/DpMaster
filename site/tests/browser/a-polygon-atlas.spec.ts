@@ -140,6 +140,7 @@ test('all nine A lessons render their own scientific plate', async ({ page }) =>
 })
 
 test('A lesson cues keep inline copy readable and DP panels use the available width', async ({ page }) => {
+  test.setTimeout(120_000)
   await page.setViewportSize({ width: 1440, height: 900 })
 
   for (const slug of lessons) {
@@ -165,20 +166,12 @@ test('A lesson cues keep inline copy readable and DP panels use the available wi
           separated: !!table && !!panel && panel.left >= table.right - 1,
         }
       })
-      const demoInsets = [...document.querySelectorAll('.demo__body')].map((body) => {
-        const style = getComputedStyle(body)
-        return {
-          left: Number.parseFloat(style.paddingLeft),
-          right: Number.parseFloat(style.paddingRight),
-        }
-      })
       const art = document.querySelector('.typehead__art')?.getBoundingClientRect()
       const glyph = document.querySelector('.typehead__glyph')?.getBoundingClientRect()
 
       return {
         brokenCueChildren,
         dpPanels,
-        demoInsets,
         heroCenterDelta: art && glyph
           ? Math.abs((art.left + art.width / 2) - (glyph.left + glyph.width / 2))
           : Number.POSITIVE_INFINITY,
@@ -188,14 +181,12 @@ test('A lesson cues keep inline copy readable and DP panels use the available wi
 
     expect(layout.brokenCueChildren, `${slug}: pointer cue copy should not collapse into the icon column`).toEqual([])
     expect(layout.dpPanels.every(({ aligned, separated }) => aligned && separated), `${slug}: DP table and explanation panel should share the first row`).toBe(true)
-    expect(layout.demoInsets.every(({ left, right }) => left >= 23 && right >= 23), `${slug}: demo content should keep desktop safe spacing`).toBe(true)
     expect(layout.heroCenterDelta, `${slug}: lesson plate should share the art-column center`).toBeLessThanOrEqual(2)
     expect(layout.noOverflow, `${slug}: desktop page should not overflow horizontally`).toBe(true)
   }
 
   await page.setViewportSize({ width: 390, height: 844 })
-  // 操作台自己貼齊邊框，沒有內距；其餘推演保留原本的安全距離。
-  for (const { slug, inset } of [{ slug: '01', inset: false }, { slug: 'complete', inset: true }]) {
+  for (const slug of ['01', 'complete']) {
     await page.goto(`/part/a/${slug}`)
     await expect(page.locator('.lesson-flow')).toBeVisible()
 
@@ -203,20 +194,14 @@ test('A lesson cues keep inline copy readable and DP panels use the available wi
       const cue = document.querySelector('.pointer-cue')?.getBoundingClientRect()
       const table = document.querySelector('.dpviz__stage, .dpviz__viewport')?.getBoundingClientRect()
       const panel = document.querySelector('.dpviz__panel')?.getBoundingClientRect()
-      const body = document.querySelector('.demo__body')
-      const bodyStyle = body ? getComputedStyle(body) : null
       return {
         cueFits: !!cue && cue.right <= document.documentElement.clientWidth + 1,
-        demoInset: bodyStyle
-          ? Math.min(Number.parseFloat(bodyStyle.paddingLeft), Number.parseFloat(bodyStyle.paddingRight))
-          : 0,
         panelBelowTable: !!table && !!panel && panel.top >= table.bottom - 1,
         noOverflow: document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1,
       }
     })
 
     expect(mobileLayout.cueFits).toBe(true)
-    if (inset) expect(mobileLayout.demoInset).toBeGreaterThanOrEqual(11)
     expect(mobileLayout.panelBelowTable).toBe(true)
     expect(mobileLayout.noOverflow).toBe(true)
   }

@@ -37,7 +37,7 @@ The engine and surrounding demos support:
 
 # Stages
 
-A stage draws the current frame as a Three.js scene. `StageTable` covers tables and arrays, `StageFigure` wraps the SVG carriers (trees, boards), and `HeroStage` covers page tops. All live in `site/src/components/stage/`.
+A stage draws the current frame as a Three.js scene. `StageTable` covers tables and arrays and can place the problem's own objects beside the table through a frame's `prop` (`StageProp` in `stageTypes.ts`: packs, tracks, maps, bars, and so on). `StageFigure` wraps the SVG carriers (trees, boards, grids), and `HeroStage` covers page tops. All live in `site/src/components/stage/`.
 
 * **Same data.** A stage reads the same model and frame as its table or SVG and never computes answers. Pure projections (`tableModel.ts`, `treeModel.ts`) are unit-tested without WebGL.
 * **Real content stays in the DOM.** The `<table>` or SVG remains for assistive technology while the stage is ready, becomes visible through 「查看数据表」, and is what everyone sees when the stage is pending or failed. Formulas, captions, and controls are always web text.
@@ -49,7 +49,7 @@ A stage draws the current frame as a Three.js scene. `StageTable` covers tables 
 
 # Diagrams
 
-`Diagram` in `site/src/components/stage/diagrams/` turns an article figure into a scene. Each id has a node list in `diagramNodes.ts` and a builder in the family's `scenes<Family>.ts`.
+`Diagram` in `site/src/components/stage/diagrams/` turns an article figure into a scene. The first seven lessons keep their node lists in `diagramNodes.ts` and builders in `scenes<Family>.ts`. Every other lesson has two files under `stage/lessons/<family>/`: `<slug>.nodes.ts` holds the data and node lists for the page top and all figures, and `<slug>.ts` builds them with `lesson()`. Register the lesson once in `lessons/index.ts`; its figures are then `<family>/<slug>/<name>`, and the unit and browser tests pick them up from the folder.
 
 * **Text stays web text.** Labels come from each node's `tag` and follow the piece on every drawn frame. `layoutTags.ts` keeps the stated side when it fits and otherwise picks the side with the least overlap, always inside the frame.
 * **Numbers are checked.** Values come from the public solvers, or are tested against them when the caption fixes a particular answer.
@@ -79,8 +79,11 @@ Specialized interactions that are not a finite frame track (for example editable
 
 # Demo Console
 
-Demos with a stage use `DemoConsole` in `site/src/components/demos/console/`: the stage stays in view beside its parameters, and modes, examples, random input, and restore sit in one bar. Parameters are changed on fields that show the problem's own shape. On narrow screens they open in a sheet that leaves the stage visible.
+Every demo uses `DemoConsole` in `site/src/components/demos/console/`: the stage stays in view beside its parameters, and modes, examples, random input, and restore sit in one bar. Parameters are changed on fields that show the problem's own shape. On narrow screens they open in a sheet that leaves the stage visible.
 
-# Demo Workbench
+* **Examples.** Each demo offers a few named examples that show different outcomes, including one that fails or surprises when the problem has one.
+* **Refusals.** A value that does not fit keeps the last valid one and says why next to the field.
+* **Selection.** Selecting a parameter marks its piece on the stage, and clicking the piece selects the parameter.
+* **Result.** `.demo-console__result` states the answer for the current input in words, from the public solver.
 
-Editable demos share their control, stepper, readout, safe-spacing, and responsive layout rules through `site/src/components/demos/shared/demo-workbench.css`. Topic CSS may extend that contract but must not import another topic's stylesheet. Wide state tables scroll inside `.dpviz__scroll`; the lesson page itself must not overflow horizontally. Container-narrow demos stack table, legend, explanation, and playback controls in that order. Stage tables use one order at every width: picture, playback controls, explanation.
+Topic CSS must not import another topic's stylesheet. Wide state tables scroll inside `.dpviz__scroll`; the lesson page itself must not overflow horizontally. Stages use one order at every width: picture, playback controls, explanation.

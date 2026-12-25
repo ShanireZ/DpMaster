@@ -5,6 +5,7 @@ import CodeBlock from '../../components/ui/CodeBlock'
 import TspDemo from '../../components/demos/bitmask/TspDemo'
 import { ExampleCard, Field, Exercise } from '../../components/ui/ProblemBits'
 import { BitLattice, TspStateFigure, TspTransFigure, OpenClosedFigure } from './BitArt'
+import { Diagram } from '../../components/stage/diagrams/Diagram.tsx'
 
 const CODE_P10447 = `
 #include <iostream>
@@ -144,8 +145,8 @@ export default function BitTSP() {
           </p>
         </div>
         <figure className="figure">
-          <TspStateFigure />
-          <figcaption className="figure__cap">TSP 状态两个维度：已访问集合 S（用比特点阵表示）+ 当前停留的点 i。</figcaption>
+          <Diagram id="g/tsp/state" label="状态要记两件事：走过哪些点，现在停在哪里"><TspStateFigure /></Diagram>
+          <figcaption className="figure__cap">TSP 状态两个维度：已访问集合 S（每一位对应一个点）+ 当前停留的点 i。</figcaption>
         </figure>
         <div className="prose">
           <p>
@@ -165,7 +166,7 @@ export default function BitTSP() {
           </p>
         </div>
         <figure className="figure">
-          <TspTransFigure />
+          <Diagram id="g/tsp/move" label="从点 1 走向没去过的点 2，集合多亮一位"><TspTransFigure /></Diagram>
           <figcaption className="figure__cap">从当前点 i 走向未访问点 j：集合并入 j，用 S ∪ {'{j}'} 更新 dp[S∪{'{j}'}][j]。</figcaption>
         </figure>
         <div className="prose">
@@ -186,8 +187,8 @@ export default function BitTSP() {
           <p>取 <M>{'4'}</M> 个点，起点为 <M>{'0'}</M>，看几个关键状态怎么被填出来。集合用 4 位二进制表示（最高位是点 3）：</p>
         </div>
         <figure className="figure">
-          <BitLattice bits={[1, 1, 0, 0]} labels={['0', '1', '2', '3']} showBinary={false} />
-          <figcaption className="figure__cap">集合 S = 0011：点 0、1 已访问，点 2、3 待访问（顶端为点编号）。</figcaption>
+          <Diagram id="g/tsp/mask" label="集合 0011：点 0、1 走过，点 2、3 还没去"><BitLattice bits={[1, 1, 0, 0]} labels={['0', '1', '2', '3']} showBinary={false} /></Diagram>
+          <figcaption className="figure__cap">集合 S = 0011：点 0、1 已访问，点 2、3 待访问。</figcaption>
         </figure>
         <div className="steps">
           <div className="step">
@@ -217,7 +218,7 @@ export default function BitTSP() {
         </div>
         <div className="pointer-cue">
           <MousePointerClick size={18} />
-          下面的演示把 <M>{'dp[S][i]'}</M> 直接铺成<strong>网格</strong>：行是集合 mask，列是当前点。拖动小地图上的点、增删点数，看整张表怎么从起点一格格点亮。
+          下面的演示把 <M>{'dp[S][i]'}</M> 直接铺成<strong>网格</strong>：行是集合 mask（一定含起点），列是当前点，旁边的地图画出走到那里的路。改每个点的位置、增删点数，看整张表怎么从起点一格格填满。
         </div>
       </section>
 
@@ -228,11 +229,7 @@ export default function BitTSP() {
             <M>{'dp[S][i]'}</M> 有两个下标，天生就是<strong>二维表格</strong>：把 <M>{'2^n'}</M> 个集合当作行、<M>{'n'}</M> 个当前点当作列。每一步转移，都是从某个已算好的格子，指向「集合更大一位、当前点为 <M>{'j'}</M>」的新格子。
           </p>
         </div>
-        <div className="demo">
-          <div className="demo__body">
-            <TspDemo />
-          </div>
-        </div>
+        <TspDemo />
       </section>
 
       <section className="lesson">
@@ -246,8 +243,8 @@ export default function BitTSP() {
           </p>
         </div>
         <figure className="figure">
-          <OpenClosedFigure />
-          <figcaption className="figure__cap">开环：走遍即止；闭环：末尾必须再加一条回到起点 0 的边（虚线）。差别只在收尾。</figcaption>
+          <Diagram id="g/tsp/loop" label="开环走完就停，闭环还要加上回到起点的一段"><OpenClosedFigure /></Diagram>
+          <figcaption className="figure__cap">开环：走遍即止；闭环：末尾必须再加一条回到起点 0 的边（拱）。差别只在收尾。</figcaption>
         </figure>
         <InfoBox kind="warn" title="常见陷阱：开环 / 闭环、有向 / 无向别混">
           闭环忘了 <M>{'+dist(i,0)'}</M> 会算成开环，答案偏小；开环误加了回边则偏大。另外「售货员」是<strong>有向图</strong>，<M>{'dist(i,j)'}</M> 未必等于 <M>{'dist(j,i)'}</M>，转移里务必用<strong>方向正确</strong>的那条边。起点固定为 <M>{'0'}</M> 是惯例——回路从哪点断开都一样，固定起点可省去一层枚举。

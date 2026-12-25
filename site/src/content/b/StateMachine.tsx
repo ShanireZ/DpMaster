@@ -5,6 +5,7 @@ import CodeBlock from '../../components/ui/CodeBlock'
 import StateMachineDemo from '../../components/demos/fsm/StateMachineDemo'
 import StockStateDemo from '../../components/demos/fsm/StockStateDemo'
 import { ExampleCard, Field, Exercise } from '../../components/ui/ProblemBits'
+import { Diagram } from '../../components/stage/diagrams/Diagram.tsx'
 import { SetupFigure, TransitionFigure, StockFigure } from './StateMachineArt'
 
 const CODE_P2196 = `
@@ -101,9 +102,9 @@ export default function StateMachine() {
           </p>
         </div>
         <figure className="figure">
-          <SetupFigure />
+          <Diagram id="b/fsm/setup" label="受限选取：选出的数两两不相邻"><SetupFigure /></Diagram>
           <figcaption className="figure__cap">
-            受限选取：a=[1,2,3,1]，相邻两数用红虚线连着表示互斥。选 a1+a3=1+3=4 是最大——不能贪心地把最大的 3 和它两边一起拿。
+            受限选取：a=[1,2,3,1]，相邻两数用锁链连着表示互斥。选 a1+a3=1+3=4 是最大——不能贪心地把最大的 3 和它两边一起拿。
           </figcaption>
         </figure>
         <div className="prose">
@@ -124,7 +125,7 @@ export default function StateMachine() {
           </p>
         </div>
         <figure className="figure">
-          <TransitionFigure />
+          <Diagram id="b/fsm/transition" label="选与不选两状态之间的转移"><TransitionFigure /></Diagram>
           <figcaption className="figure__cap">
             两状态之间的转移：不选 dp[i][0] 可承接上一位置的任一状态（取 max）；选 dp[i][1] 只能接上一位置的「不选」——这条独木桥正是「相邻互斥」的化身。
           </figcaption>
@@ -189,11 +190,7 @@ export default function StateMachine() {
 
       <section className="lesson">
         <h2 className="section-title">看两个状态一格一格长出来</h2>
-        <div className="demo">
-          <div className="demo__body">
-            <StateMachineDemo />
-          </div>
-        </div>
+        <StateMachineDemo />
       </section>
 
       <section className="lesson">
@@ -208,7 +205,7 @@ export default function StateMachine() {
           </p>
         </div>
         <figure className="figure">
-          <StockFigure />
+          <Diagram id="b/fsm/stock" label="股票买卖的持有与未持有状态机"><StockFigure /></Diagram>
           <figcaption className="figure__cap">
             股票状态机：持有(hold) 与 未持有(cash) 两节点。买入边把 cash→hold（现金 −price），卖出边把 hold→cash（现金 +price），两个自环是「不动」。若带冷却，卖出后要在 cash 多停一天才能再买入。
           </figcaption>
@@ -230,11 +227,7 @@ export default function StateMachine() {
           <MousePointerClick size={18} />
           下面的演示把状态机<strong>逐日推演</strong>：点某天或用按钮前进，看「持有 / 空仓」两状态的最优现金如何随每天<strong>买 / 卖 / 不动</strong>更新。改价格、勾上「冷却期」，观察那条被改的边如何影响全局。
         </div>
-        <div className="demo">
-          <div className="demo__body">
-            <StockStateDemo />
-          </div>
-        </div>
+        <StockStateDemo />
         <InfoBox kind="warn" title="常见陷阱 · 答案取「空仓」态，别取 max">
           股票问题最终答案是 <M>{'\\mathit{cash}[n]'}</M>（末日空仓），<strong>不是</strong> <M>{'\\max(\\mathit{hold}[n],\\mathit{cash}[n])'}</M>——手里还攥着一股不叫利润。
           另一处易错：<M>{'\\mathit{hold}'}</M> 的初值必须是 <M>{'-\\infty'}</M> 而非 0，否则「还没买就先算持有」会凭空多出一股。状态机 DP 的边界，往往就藏在这些「哪个状态一开始根本不可能」的细节里。

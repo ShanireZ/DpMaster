@@ -5,6 +5,7 @@ import InfoBox from '../../components/ui/InfoBox'
 import CodeBlock from '../../components/ui/CodeBlock'
 import DiameterDemo from '../../components/demos/treedp/DiameterDemo'
 import { ExampleCard, Field, Exercise } from '../../components/ui/ProblemBits'
+import { Diagram } from '../../components/stage/diagrams/Diagram.tsx'
 import { DiameterFigure, PostorderFigure, CentroidFigure } from './TreeArt'
 
 const CODE_DIAM = `
@@ -114,7 +115,7 @@ export default function TreeDiameter() {
           </p>
         </div>
         <figure className="figure">
-          <DiameterFigure />
+          <Diagram id="f/diameter/ridge" label="过 u 的最长路径由两条最深的孩子链拼成"><DiameterFigure /></Diagram>
           <figcaption className="figure__cap">
             过点 u 的最长路径 = u 的<strong>最深孩子链 + 次深孩子链</strong>；每个点只在自己当「屋脊」时贡献一次。
           </figcaption>
@@ -140,7 +141,7 @@ export default function TreeDiameter() {
           </p>
         </div>
         <figure className="figure">
-          <PostorderFigure />
+          <Diagram id="f/diameter/best" label="孩子的链先算好，父亲留最大和次大两条"><PostorderFigure /></Diagram>
           <figcaption className="figure__cap">
             后序遍历：<M>{'down[c]'}</M> 先算好，父亲才能在合并孩子时同步更新 <M>{'best_1,best_2'}</M> 与全局答案。
           </figcaption>
@@ -161,41 +162,37 @@ export default function TreeDiameter() {
           <div className="step">
             <span className="step__n">1</span>
             <div className="step__b">
-              <b>叶子 4、5、6。</b> <M>{'down[4]=4,\\ down[5]=1,\\ down[6]=6'}</M>（叶子的向下链就是自己的权）。
+              <b>叶子 4、5、6。</b> <M>{'down[4]=5,\\ down[5]=1,\\ down[6]=6'}</M>（叶子的向下链就是自己的权）。
             </div>
           </div>
           <div className="step">
             <span className="step__n">2</span>
             <div className="step__b">
-              <b>节点 2</b>（权 3，孩子 4、5）。孩子链 <M>{'4,1'}</M>，最大 4、次大 1。<M>{'down[2]=3+4=7'}</M>；过 2 的链 <M>{'=3+4+1=8'}</M>。
+              <b>节点 2</b>（权 3，孩子 4、5）。孩子链 <M>{'5,1'}</M>，最大 5、次大 1。<M>{'down[2]=3+5=8'}</M>；过 2 的链 <M>{'=3+5+1=9'}</M>。
             </div>
           </div>
           <div className="step">
             <span className="step__n">3</span>
             <div className="step__b">
-              <b>节点 3</b>（权 1，孩子 6）：<M>{'down[3]=1+6=7'}</M>，过 3 只有一条孩子链，<M>{'through=1+6=7'}</M>。 <b>根 1</b>（权 2，孩子 2、3）：孩子链 <M>{'down[2]=7,down[3]=7'}</M>，<M>{'through(1)=2+7+7=16'}</M>。
+              <b>节点 3</b>（权 4，孩子 6）：<M>{'down[3]=4+6=10'}</M>，过 3 只有一条孩子链，<M>{'through=4+6=10'}</M>。 <b>根 1</b>（权 2，孩子 2、3）：孩子链 <M>{'down[2]=8,down[3]=10'}</M>，<M>{'through(1)=2+8+10=20'}</M>。
             </div>
           </div>
           <div className="step">
             <span className="step__n">✓</span>
             <div className="step__b">
-              <b>直径</b> <M>{'\\max(8,7,16,\\dots)=16'}</M>——峰顶在根 1，链是「4→2→1→3→6」。
+              <b>直径</b> <M>{'\\max(9,10,20,\\dots)=20'}</M>——峰顶在根 1，链是「4→2→1→3→6」。
             </div>
           </div>
         </div>
         <div className="pointer-cue">
           <MousePointerClick size={18} />
-          下面的演示逐点点亮 <M>{'down[u]'}</M>，末帧把「拐点 + 两条最深链」高亮成绿色；改点权看直径与峰顶如何移动。
+          下面的演示逐点点亮 <M>{'down[u]'}</M>，最后一步把整条直径连同它的拐点一起标出来；改点权看直径与峰顶如何移动。
         </div>
       </section>
 
       <section className="lesson">
         <h2 className="section-title">看直径在哪拐弯</h2>
-        <div className="demo">
-          <div className="demo__body">
-            <DiameterDemo />
-          </div>
-        </div>
+        <DiameterDemo />
       </section>
 
       <section className="lesson">
@@ -225,7 +222,7 @@ export default function TreeDiameter() {
           </p>
         </div>
         <figure className="figure">
-          <CentroidFigure />
+          <Diagram id="f/diameter/centroid" label="树的重心：删去后最大子树最小"><CentroidFigure /></Diagram>
           <figcaption className="figure__cap">
             重心：删去它后剩下的最大连通块最小——各方向最均衡。用子树大小 <M>{'sz[u]'}</M> 一遍判定。
           </figcaption>

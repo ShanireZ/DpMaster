@@ -1,5 +1,7 @@
 import type { Arrow, CellState, Frame, VizModel } from '../../dp-engine/types.ts'
 import { key } from '../../dp-engine/types.ts'
+import { editTrace } from './editTrace.ts'
+import type { StageProp } from '../../stage/stageTypes.ts'
 import { recordEditDistance } from '../../../algorithms/edit-distance/internal.ts'
 
 function settled(values: (number | null)[][]): Record<string, CellState> {
@@ -10,6 +12,17 @@ function settled(values: (number | null)[][]): Record<string, CellState> {
     }
   }
   return states
+}
+
+/** 最優改法裡原樣留下的那些字，兩兩相連。 */
+function kept(source: string, target: string): [number, number][] {
+  let [i, j] = [0, 0]
+  return editTrace(source, target).steps.flatMap(({ op }): [number, number][] => {
+    const pair: [number, number] = [i, j]
+    if (op !== 'ins') i++
+    if (op !== 'del') j++
+    return op === 'keep' ? [pair] : []
+  })
 }
 
 export function edit2D(source: string, target: string): VizModel {
@@ -23,9 +36,13 @@ export function edit2D(source: string, target: string): VizModel {
   const initialStates = settled(table)
   for (let row = 0; row < rows; row++) initialStates[key(row, 0)] = 'source'
   for (let column = 0; column < columns; column++) initialStates[key(0, column)] = 'source'
+  const beads = (pair: [number, number] | null, matches: [number, number][], chosen: [number, number][] = []): StageProp =>
+    ({ kind: 'beads', first: source, second: target, pair, matches, chosen })
+  const matches: [number, number][] = []
   const frames: Frame[] = [{
     values: snap(),
     states: initialStates,
+    prop: beads(null, []),
     caption: '<b>边界</b>：首列表示逐个删除，首行表示逐个插入。这是整张表的地基。',
     formula: 'dp[i][0]=i,\\quad dp[0][j]=j',
   }]
@@ -57,7 +74,8 @@ export function edit2D(source: string, target: string): VizModel {
       `删=<b>${event.deleteCost}</b>，插=<b>${event.insertCost}</b>，` +
       `${event.same ? '匹配' : '替换'}=<b>${event.substituteCost}</b> → 取最小 <b>${event.distance}</b>。`
     const formula = `dp[${row}][${column}]=\\min(${event.deleteCost},\\ ${event.insertCost},\\ ${event.substituteCost})=${event.distance}`
-    frames.push({ values: snap(), states, arrows, active: { r: row, c: column }, caption, formula })
+    if (event.same) matches.push([row - 1, column - 1])
+    frames.push({ values: snap(), states, arrows, active: { r: row, c: column }, caption, formula, prop: beads([row - 1, column - 1], matches.slice()) })
   }
 
   const finalStates = settled(table)
@@ -67,6 +85,7 @@ export function edit2D(source: string, target: string): VizModel {
     states: finalStates,
     caption: `答案在右下角 <b>dp[${source.length}][${target.length}] = ${run.result.distance}</b>。`,
     formula: `dp[${source.length}][${target.length}]=${run.result.distance}`,
+    prop: beads(null, [], kept(source, target)),
   })
   return {
     rows,

@@ -103,6 +103,7 @@ test('B category renders the high-fidelity polygon index sculpture and an integr
 })
 
 test('all seven B lessons use distinct accessible semantic plates', async ({ page }) => {
+  test.setTimeout(60_000)
   const runtimeErrors: string[] = []
   const atlasCells = new Set<string>()
   page.on('console', (message) => {
@@ -231,7 +232,7 @@ test('LIS workbench advances a real DP state without runtime errors', async ({ p
   page.on('pageerror', (error) => runtimeErrors.push(error.message))
 
   await page.goto('/part/b/lis')
-  const player = page.getByRole('group', { name: 'DP 表格逐帧播放' })
+  const player = page.getByRole('region', { name: '最长上升子序列推演' }).getByRole('group', { name: 'DP 表格逐帧播放' })
   await expect(player.getByText('1/56', { exact: true })).toBeVisible()
   await player.getByRole('button', { name: '下一步', exact: true }).click()
   await expect(player.getByText('2/56', { exact: true })).toBeVisible()

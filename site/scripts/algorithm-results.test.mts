@@ -99,6 +99,8 @@ import {
   solveTreeJointWeight,
   solveTreeKnapsack,
   solveTreeMaxSubtreeChain,
+  traceTreeChain,
+  traceTreeKnapsack,
   type RootedTree,
   type TreeJointWeightResult,
 } from '../src/algorithms/tree-dp/index.ts'
@@ -120,11 +122,13 @@ import { solveBitmaskCover, type BitmaskCoverChoice } from '../src/algorithms/bi
 import { executeBitmaskCover, recordBitmaskCover } from '../src/algorithms/bitmask-cover/internal.ts'
 import { solveBitmaskSubsets } from '../src/algorithms/bitmask-subset/index.ts'
 import { executeBitmaskSubsets, recordBitmaskSubsets } from '../src/algorithms/bitmask-subset/internal.ts'
+import { solvePlugLoops } from '../src/algorithms/bitmask-plug/index.ts'
+import { companionMatrix, identityMatrix, multiplyMatrix, traceMatrixPower } from '../src/algorithms/matrix-power/index.ts'
 import { solveBitmaskTsp } from '../src/algorithms/bitmask-tsp/index.ts'
 import { executeBitmaskTsp, recordBitmaskTsp } from '../src/algorithms/bitmask-tsp/internal.ts'
 import type { Frame, VizModel } from '../src/components/dp-engine/types.ts'
 import { knapsack2D } from '../src/components/demos/knapsack/solvers.ts'
-import { lisNaive } from '../src/components/demos/lis/lisSolver.ts'
+import { lisNaive, lisTails } from '../src/components/demos/lis/lisSolver.ts'
 import { stoneMerge } from '../src/components/demos/interval/stoneSolver.ts'
 import { kadane, minSegViz } from '../src/components/demos/linear/maxsegSolver.ts'
 import { integerPartition, stairCount } from '../src/components/demos/linear/countSolver.ts'
@@ -133,7 +137,7 @@ import { lcs2D } from '../src/components/demos/grid/lcsSolver.ts'
 import { twoPath2D } from '../src/components/demos/grid/twoPathSolver.ts'
 import { gridCount2D, triangle2D } from '../src/components/demos/grid/pathSolver.ts'
 import { maxSquare2D } from '../src/components/demos/grid/maxSquareSolver.ts'
-import { fsmPickTable, stockStates } from '../src/components/demos/fsm/fsmSolver.ts'
+import { fsmPickTable, stockTable } from '../src/components/demos/fsm/fsmSolver.ts'
 import { buildScoreTree, scoreTree } from '../src/components/demos/interval/scoreTreeSolver.ts'
 import { ringMerge } from '../src/components/demos/interval/ringSolver.ts'
 import { palindromeInsert, palindromeLps } from '../src/components/demos/interval/palindromeSolver.ts'
@@ -141,8 +145,8 @@ import { merge248, takeEnds } from '../src/components/demos/interval/mergeSolver
 import { rerootDistSum } from '../src/components/demos/reroot/rerootSolver.ts'
 import { solveIndepSet } from '../src/components/demos/treedp/treedpSolver.ts'
 import { countKings, findOneLayout } from '../src/components/demos/bitmask/boardSolver.ts'
-import { solveCover } from '../src/components/demos/bitmask/coverSolver.ts'
-import { enumerateSubsets } from '../src/components/demos/bitmask/subsetSolver.ts'
+import { coverTable, solveCover } from '../src/components/demos/bitmask/coverSolver.ts'
+import { enumerateSubsets, subsetTable } from '../src/components/demos/bitmask/subsetSolver.ts'
 import { tspHamilton } from '../src/components/demos/bitmask/tspSolver.ts'
 
 function bruteKnapsack(items: readonly KnapsackItem[], capacity: number): number {
@@ -1338,6 +1342,7 @@ test('teaching Adapters preserve frame contracts and project the typed result', 
   const lisModel = lisNaive(values)
   assertTeachingModel(lisModel)
   assert.equal(Math.max(...numericCells(lastFrame(lisModel).values[1])), solveLis(values).length)
+  for (const row of [values, [3, 3, 5, 5, 4, 6], [7, 5, 4, 3, 1]]) assert.equal(numericCells(lastFrame(lisTails(row)).values[0]).length, solveLis(row).length)
 
   const stones = [7, 6, 5, 4]
   for (const objective of ['min', 'max'] as const) {
@@ -1391,7 +1396,22 @@ test('teaching Adapters preserve frame contracts and project the typed result', 
   const fsmModel = fsmPickTable(subarrayValues)
   assertTeachingModel(fsmModel)
   assert.equal(Math.max(...numericCells(lastFrame(fsmModel).values.map((row) => row.at(-1)))), solveLinearFsm(subarrayValues).value)
-  assert.deepEqual(stockStates([1, 3, 2, 5], true), solveStockFsm([1, 3, 2, 5], true).days)
+  for (const prices of [[7, 1, 5, 3, 6, 4], [2, 4, 1, 7, 3], [1, 2, 3, 4, 5], [9, 7, 4, 2], [3, 8, 1, 6, 2, 9, 4]]) {
+    for (const cooldown of [false, true]) {
+      const { frames } = stockTable(prices, cooldown)
+      const { days, profit } = solveStockFsm(prices, cooldown)
+      const last = frames.at(-1)!
+      assert.deepEqual(last.values, [[0, ...days.map(({ cash }) => cash)], [null, ...days.map(({ hold }) => hold)]])
+      assert.equal(last.values[0].at(-1), profit)
+      // 石樑上標的買賣加起來，必須正好是這一步寫進表裡的現金。
+      for (const { prop, active, values } of frames) {
+        assert.ok(prop?.kind === 'bars')
+        const cash = prop.items.reduce((sum, { note }, i) => sum + (note === '买' ? -prices[i] : note === '卖' ? prices[i] : 0), 0)
+        const at = active ?? { r: 0, c: frames[0].prop === prop ? 0 : prices.length }
+        assert.equal(cash, values[at.r][at.c])
+      }
+    }
+  }
 })
 
 test('reroot public distance results match independent weighted and node-weighted oracles', () => {
@@ -1505,6 +1525,36 @@ test('tree knapsack public results match exhaustive root-connected edge subsets'
       const position = new Map(result.order.map((node, index) => [node, index]))
       for (let node = 0; node < tree.n; node++) {
         for (const child of tree.children[node]) assert.ok(position.get(child)! < position.get(node)!)
+      }
+    }
+  }
+})
+
+test('the traced longest chain is a simple path that turns where the solver says and weighs the diameter', () => {
+  for (const tree of weightedRootedCases()) {
+    const result = solveTreeMaxSubtreeChain(tree)
+    const path = traceTreeChain(tree, result)
+    assert.equal(new Set(path).size, path.length)
+    path.slice(1).forEach((node, index) => assert.ok(tree.parent[node] === path[index] || tree.parent[path[index]] === node))
+    assert.ok(path.includes(result.argThrough))
+    assert.equal(path.reduce((sum, node) => sum + tree.weight[node], 0), result.diameter)
+  }
+})
+
+test('the traced tree knapsack keeps root-connected edges that fill the limit and add up to the answer', () => {
+  for (const tree of weightedRootedCases()) {
+    const parentEdge = Array.from({ length: tree.n }, (_, node) => (node === tree.root ? 0 : 1 + ((node * 5 + tree.n * 7) % 11)))
+    for (let edgeLimit = 0; edgeLimit < tree.n; edgeLimit++) {
+      const result = solveTreeKnapsack(tree, parentEdge, edgeLimit)
+      const { share, kept } = traceTreeKnapsack(tree, parentEdge, result, edgeLimit)
+      const label = JSON.stringify({ parent: tree.parent, parentEdge, edgeLimit })
+      assert.equal(kept.size, edgeLimit, label)
+      assert.equal([...kept].reduce((sum, node) => sum + parentEdge[node], 0), result.ans, label)
+      for (const node of kept) assert.ok(tree.parent[node] === tree.root || kept.has(tree.parent[node]), label)
+      for (let node = 0; node < tree.n; node++) {
+        const below = tree.children[node].filter((child) => kept.has(child))
+        const held = node === tree.root || kept.has(node)
+        assert.equal(share[node], held ? below.reduce((sum, child) => sum + 1 + share[child]!, 0) : null, label)
       }
     }
   }
@@ -1768,6 +1818,101 @@ test('bitmask-TSP public results match exhaustive Hamilton paths', () => {
   }
 })
 
+/** 逐條走：從第一個空格出發，數經過所有空格再回來的閉合回路。 */
+function brutePlugLoops(cells: number[][]): number {
+  const [rows, cols] = [cells.length, cells[0].length]
+  const free = cells.flatMap((row, r) => row.flatMap((cell, c) => (cell === 1 ? [r * cols + c] : [])))
+  if (free.length < 4) return 0
+  const next = (at: number) => [[0, 1], [1, 0], [0, -1], [-1, 0]].flatMap(([dr, dc]) => {
+    const [r, c] = [Math.floor(at / cols) + dr, (at % cols) + dc]
+    return r >= 0 && r < rows && c >= 0 && c < cols && cells[r][c] === 1 ? [r * cols + c] : []
+  })
+  const seen = new Set([free[0]])
+  const walk = (at: number): number => {
+    if (seen.size === free.length) return next(at).includes(free[0]) ? 1 : 0
+    return next(at).reduce((sum, to) => {
+      if (seen.has(to)) return sum
+      seen.add(to)
+      const ways = walk(to)
+      seen.delete(to)
+      return sum + ways
+    }, 0)
+  }
+  // 順時針和逆時針算同一條。
+  return walk(free[0]) / 2
+}
+
+test('plug loop counts match exhaustive walks on every grid up to 3×4 and the known 6×6 total', () => {
+  const full = (rows: number, cols: number) => Array.from({ length: rows }, () => Array<number>(cols).fill(1))
+  for (const [rows, cols] of [[2, 2], [2, 5], [3, 3], [3, 4], [4, 3]]) {
+    for (let mask = 0; mask < 1 << (rows * cols); mask++) {
+      const cells = full(rows, cols).map((row, r) => row.map((_, c) => (mask >> (r * cols + c)) & 1))
+      assert.equal(solvePlugLoops(cells).count, brutePlugLoops(cells), JSON.stringify(cells))
+    }
+  }
+  assert.equal(solvePlugLoops(full(4, 5)).count, brutePlugLoops(full(4, 5)))
+  assert.equal(solvePlugLoops(full(6, 6)).count, 1072)
+  assert.throws(() => solvePlugLoops([]), RangeError)
+  assert.throws(() => solvePlugLoops([[1, 1], [1]]), RangeError)
+})
+
+test('the traced plug steps lay one closed line through every open cell', () => {
+  const grids = [
+    [[1, 1, 1], [1, 0, 1], [1, 1, 1]],
+    [[1, 1, 1, 1], [1, 1, 1, 1], [1, 1, 1, 1], [1, 1, 1, 1]],
+    [[0, 0, 1, 1, 1], [1, 1, 1, 1, 1], [1, 1, 1, 1, 1], [1, 1, 1, 1, 1]],
+    [[1, 1, 0], [1, 1, 0], [0, 0, 0]],
+  ]
+  for (const cells of grids) {
+    const [rows, cols] = [cells.length, cells[0].length]
+    const { steps, count, live } = solvePlugLoops(cells)
+    assert.ok(count > 0)
+    assert.equal(steps.length, rows * cols)
+    assert.equal(live.length, rows * cols)
+    const joins = new Map<number, number[]>()
+    const join = (a: number, b: number) => {
+      joins.set(a, [...(joins.get(a) ?? []), b])
+      joins.set(b, [...(joins.get(b) ?? []), a])
+    }
+    steps.forEach(({ row, col, left, up, contour }, index) => {
+      assert.equal(row * cols + col, index)
+      if (left) join(index, index - 1)
+      if (up) join(index, index - cols)
+      const depth = contour.reduce<number>((level, plug) => {
+        const now = level + (plug === 1 ? 1 : plug === 2 ? -1 : 0)
+        assert.ok(now >= 0, 'brackets never close before they open')
+        return now
+      }, 0)
+      assert.equal(depth, 0, 'every plug has its partner')
+      // 這一格伸出去的插頭，下一格一定接得到。
+      if (col + 1 < cols) assert.equal(steps[index + 1].left, contour[col + 1])
+      if (row + 1 < rows) assert.equal(steps[index + cols].up > 0, contour[col] > 0)
+    })
+    const open = cells.flat().flatMap((cell, index) => (cell === 1 ? [index] : []))
+    assert.deepEqual([...joins.keys()].sort((a, b) => a - b), open)
+    for (const ends of joins.values()) assert.equal(ends.length, 2)
+    const seen = new Set<number>()
+    for (let at: number | undefined = open[0]; at !== undefined; at = joins.get(at)!.find((to) => !seen.has(to))) seen.add(at)
+    assert.equal(seen.size, open.length, 'a single loop, not several')
+  }
+})
+
+test('every traced matrix power equals plain repeated multiplication and its recurrence', () => {
+  for (const coef of [[1, 1], [1, 0, 1], [2, 3]]) {
+    const base = companionMatrix(coef)
+    let plain = identityMatrix(coef.length)
+    const terms = coef.map(() => 1)
+    for (let exponent = 1; exponent <= 30; exponent++) {
+      plain = multiplyMatrix(plain, base)
+      terms.push(coef.reduce((sum, value, back) => (sum + value * terms[terms.length - 1 - back]) % 1_000_000_007, 0))
+      const steps = traceMatrixPower(base, exponent)
+      assert.deepEqual(steps.at(-1)!.result, plain)
+      assert.equal(steps.reduce((sum, { bit, used }) => sum + (used ? 2 ** bit : 0), 0), exponent)
+      assert.equal(plain[0].reduce((sum, value) => (sum + value) % 1_000_000_007, 0), terms.at(-1))
+    }
+  }
+})
+
 test('Task 3 recorded runs share the exact public result implementations', () => {
   const scores = [5, 7, 1, 2, 10]
   assert.deepEqual(recordScoreTree(scores).result, solveScoreTree(scores))
@@ -1794,6 +1939,23 @@ test('Task 3 recorded runs share the exact public result implementations', () =>
   assert.deepEqual(recordTreeKnapsack(tree, [0, 2, 3, 4, 5], 3).result, solveTreeKnapsack(tree, [0, 2, 3, 4, 5], 3))
   assert.deepEqual(recordTreeJointWeight(tree).result, solveTreeJointWeight(tree))
   assert.deepEqual(recordKingsBoard(4, 4).result, solveKingsBoard(4, 4))
+  for (const choices of [
+    [{ cover: 0b0011, cost: 2 }, { cover: 0b1100, cost: 2 }, { cover: 0b1111, cost: 5 }],
+    [{ cover: 0b0111, cost: 3 }, { cover: 0b1110, cost: 4 }, { cover: 0b1001, cost: 2 }],
+    [{ cover: 0b0011, cost: 2 }, { cover: 0b0110, cost: 1 }, { cover: 0b0101, cost: 3 }],
+  ]) {
+    const { ans, full, picks } = solveCover(4, choices)
+    const model = coverTable(choices)
+    assertTeachingModel(model)
+    assert.equal(lastFrame(model).values[3][3], ans < 0 ? null : ans)
+    assert.equal(picks.reduce((mask, index) => mask | choices[index].cover, 0), ans < 0 ? 0 : full)
+    assert.equal(picks.reduce((sum, index) => sum + choices[index].cost, 0), Math.max(0, ans))
+  }
+  for (const source of [0b1011, 0b0101, 0b1111, 0b0001]) {
+    const model = subsetTable(source, 4)
+    assertTeachingModel(model)
+    assert.deepEqual(lastFrame(model).values.map((bits) => parseInt(bits.join(''), 2)), solveBitmaskSubsets(source).subsets)
+  }
   const choices = [{ cover: 0b011, cost: 2 }, { cover: 0b110, cost: 3 }]
   assert.deepEqual(recordBitmaskCover(3, choices).result, solveBitmaskCover(3, choices))
   assert.deepEqual(recordBitmaskSubsets(0b101101).result, solveBitmaskSubsets(0b101101))

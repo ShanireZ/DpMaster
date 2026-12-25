@@ -1,208 +1,123 @@
 import { useMemo, useState } from 'react'
-import { Minus, Plus, X, Scissors, Boxes } from 'lucide-react'
-import fractionalHeroArt from '../../../assets/demo-art/knapsack-fractional-instrument-v1.avif'
-import { DemoSculptureHero } from '../shared'
-import './fractional-demo.css'
+import { solveZeroOneKnapsack } from '../../../algorithms/knapsack/index.ts'
+import { TrackFigure } from '../../stage/TrackFigure.tsx'
+import type { Track, TrackPiece } from '../../stage/stageTypes.ts'
+import { DemoConsole } from '../console/DemoConsole.tsx'
+import type { ConsoleExample } from '../console/DemoConsole.tsx'
+import { NumberTable, RangeField } from '../console/fields.tsx'
+import { between, list } from '../console/random.ts'
+import { fit } from './fit.ts'
+import { knapsack2D } from './solvers.ts'
+import type { Item } from './solvers.ts'
 
-interface Item {
-  w: number
-  v: number
+interface Params {
+  items: Item[]
+  cap: number
 }
 
-function Stepper({
-  label,
-  value,
-  min,
-  max,
-  onChange,
-}: {
-  label: string
-  value: number
-  min: number
-  max: number
-  onChange: (v: number) => void
-}) {
-  return (
-    <div>
-      <div className="stepper__lab">{label}</div>
-      <div className="stepper__row">
-        <button type="button" onClick={() => onChange(value - 1)} disabled={value <= min} aria-label={`${label} 减`}>
-          <Minus size={13} />
-        </button>
-        <span className="stepper__val">{value}</span>
-        <button type="button" onClick={() => onChange(value + 1)} disabled={value >= max} aria-label={`${label} 加`}>
-          <Plus size={13} />
-        </button>
-      </div>
-    </div>
-  )
+const EXAMPLES: ConsoleExample<Params>[] = [
+  { name: '最后一件切开', value: { items: [{ w: 2, v: 3 }, { w: 3, v: 4 }, { w: 4, v: 5 }], cap: 8 } },
+  { name: '整取差很多', value: { items: [{ w: 3, v: 9 }, { w: 5, v: 14 }, { w: 4, v: 8 }], cap: 7 } },
+  { name: '刚好不用切', value: { items: [{ w: 2, v: 6 }, { w: 3, v: 6 }, { w: 5, v: 5 }], cap: 5 } },
+]
+
+const random = (): Params => ({
+  items: list(between(3, 4), () => ({ w: between(1, 6), v: between(1, 15) })),
+  cap: between(5, 12),
+})
+
+const tidy = (value: number) => String(Math.round(value * 100) / 100)
+
+/** 依單位價值由高到低裝；最後一件只裝得下一部分。 */
+function greedy(items: readonly Item[], cap: number) {
+  let left = cap
+  return items
+    .map((item, id) => ({ ...item, id }))
+    .toSorted((a, b) => b.v / b.w - a.v / a.w)
+    .map((item) => {
+      const units = Math.min(left, item.w)
+      left -= units
+      return { ...item, units, value: (item.v / item.w) * units }
+    })
 }
 
-// 四捨五入到最多 2 位小數、去掉多餘的 0（10.75 / 9 / 7.5）。
-const fmt = (x: number) => {
-  const r = Math.round(x * 100) / 100
-  return Number.isInteger(r) ? String(r) : String(r)
+/** 裝不滿的部分留一段淺槽，看得見浪費了多少。 */
+const padded = (pieces: TrackPiece[], cap: number): TrackPiece[] => {
+  const left = cap - pieces.reduce((sum, piece) => sum + piece.w, 0)
+  return left > 0 ? [...pieces, { id: null, w: left, text: `空${left}`, tone: 'ghost' }] : pieces
 }
 
-interface Seg {
-  kind: 'full' | 'cut' | 'empty'
-  span: number // 佔容量的格數（可為小數）
-  text: string
-}
-
-// 貪心（可分割）：按 v/w 降序裝，最後一件按剩餘容量比例切開。
-function greedyFractional(items: Item[], cap: number): { value: number; segs: Seg[] } {
-  const order = [...items].sort((a, b) => b.v / b.w - a.v / a.w)
-  let rest = cap
-  let value = 0
-  const segs: Seg[] = []
-  for (const it of order) {
-    if (rest <= 0) break
-    if (rest >= it.w) {
-      // 整件裝入
-      value += it.v
-      rest -= it.w
-      segs.push({ kind: 'full', span: it.w, text: `w=${it.w} v=${it.v}` })
-    } else {
-      // 只裝得下一部分 → 切開
-      const frac = rest / it.w
-      value += it.v * frac
-      segs.push({
-        kind: 'cut',
-        span: rest,
-        text: `切 ${fmt(frac * 100)}%`,
-      })
-      rest = 0
-    }
-  }
-  if (rest > 0) segs.push({ kind: 'empty', span: rest, text: rest === cap ? '空' : '空余' })
-  return { value, segs }
-}
-
-// 整取 01 揹包（不可分割）最優價值，自寫小揹包作對照。
-function best01(items: Item[], cap: number): number {
-  const f = new Array(cap + 1).fill(0)
-  for (const it of items) {
-    for (let j = cap; j >= it.w; j--) {
-      f[j] = Math.max(f[j], f[j - it.w] + it.v)
-    }
-  }
-  return f[cap]
-}
-
-/**
- * 分數揹包（辨析課）自建輕量視覺化：
- * 貪心按 v/w 降序把整段填進容量條、最後一件切開（斜紋）；
- * 旁邊並列唯讀的「整取 01-DP 最優」，凸顯可分割時貪心 ≥ 整取且 O(n log n) 更簡單。
- */
+/** 可切分的揹包：同一份容量，切開裝與整件裝各一道量槽。 */
 export default function KnapsackFractionalDemo() {
-  const [items, setItems] = useState<Item[]>([
-    { w: 2, v: 3 },
-    { w: 3, v: 4 },
-    { w: 4, v: 5 },
-  ])
-  const [cap, setCap] = useState(8)
+  const [params, setParams] = useState(EXAMPLES[0].value)
+  const [selected, setSelected] = useState<number | null>(null)
+  const { items, cap } = params
+  const fills = useMemo(() => greedy(items, cap), [items, cap])
+  const cut = fills.reduce((sum, fill) => sum + fill.value, 0)
+  const whole = solveZeroOneKnapsack(items, cap).value
 
-  const greedy = useMemo(() => greedyFractional(items, cap), [items, cap])
-  const dp = useMemo(() => best01(items, cap), [items, cap])
-
-  const setItem = (i: number, patch: Partial<Item>) =>
-    setItems((arr) => arr.map((it, k) => (k === i ? { ...it, ...patch } : it)))
-
-  const delta = greedy.value - dp
-
-  // 刻度：0..cap
-  const ticks = Array.from({ length: cap + 1 }, (_, k) => k)
+  const rows = useMemo((): Track[] => {
+    const prop = knapsack2D(items, cap).frames.at(-1)!.prop
+    const taken = prop?.kind === 'pack' ? prop.taken : []
+    return [
+      {
+        key: 'cut',
+        label: '可切',
+        length: cap,
+        pieces: padded(fills.filter(({ units }) => units > 0).map(({ id, w, units }) => ({
+          id, w: units, text: units === w ? `${w}` : `${units}/${w}`, ...(units < w && { tone: 'current' as const }),
+        })), cap),
+      },
+      { key: 'whole', label: '整取', length: cap, pieces: padded(taken.map((id) => ({ id, w: items[id].w, text: `${items[id].w}` })), cap) },
+    ]
+  }, [fills, items, cap])
 
   return (
-    <div>
-      <DemoSculptureHero family="a" lesson="fractional" src={fractionalHeroArt} />
-      <div className="frd__toolbar">
-        <div>
-          <div className="frd__group-label">物品（可分割 · 可改重量 / 价值）</div>
-          <div className="frd__items">
-            {items.map((it, i) => (
-              <div className="frd__item" key={i}>
-                <span className="frd__item-i">{i + 1}</span>
-                {items.length > 1 && (
-                  <button type="button" className="frd__remove" onClick={() => setItems((a) => a.filter((_, k) => k !== i))} aria-label="删除物品">
-                    <X size={12} />
-                  </button>
-                )}
-                <Stepper label="重量 w" value={it.w} min={1} max={cap} onChange={(w) => setItem(i, { w })} />
-                <Stepper label="价值 v" value={it.v} min={1} max={30} onChange={(v) => setItem(i, { v })} />
-                <span className="frd__ratio">v/w={fmt(it.v / it.w)}</span>
-              </div>
-            ))}
-            {items.length < 5 && (
-              <button type="button" className="frd__add" onClick={() => setItems((a) => [...a, { w: 3, v: 4 }])}>
-                <Plus size={15} /> 加物品
-              </button>
-            )}
-          </div>
-        </div>
-        <div>
-          <div className="frd__group-label">背包容量 C</div>
-          <Stepper label="C" value={cap} min={2} max={16} onChange={setCap} />
-        </div>
-      </div>
-
-      <div className="frd__stage">
-        <div className="frd__stage-label">
-          <span>
-            贪心装填：按 <span className="mono">v/w</span> 从高到低填，最后一件切开填满
-          </span>
-          <span className="mono">已排序</span>
-        </div>
-        <div className="frd__bar">
-          {greedy.segs.map((s, i) => (
-            <div
-              key={i}
-              className={`frd__seg ${s.kind}`}
-              style={{ flexGrow: s.span, flexBasis: 0 }}
-              title={s.text}
-            >
-              <span className="frd__seg-txt">{s.text}</span>
-            </div>
-          ))}
-        </div>
-        <div className="frd__ticks">
-          {ticks.map((t) => (
-            <span key={t} className="frd__tick" style={{ left: `${(t / cap) * 100}%` }}>
-              {t}
-            </span>
-          ))}
-        </div>
-      </div>
-
-      <div className="frd__compare">
-        <div className="frd__card win">
-          <div className="frd__card-head">
-            <Scissors size={15} /> 可分割 · 贪心（本页）
-          </div>
-          <div className="frd__card-val">{fmt(greedy.value)}</div>
-          <div className="frd__card-sub">按 v/w 降序、最后一件切开 · O(n log n)</div>
-        </div>
-        <div className="frd__card">
-          <div className="frd__card-head">
-            <Boxes size={15} /> 若整取 · 01-DP 最优
-          </div>
-          <div className="frd__card-val">{fmt(dp)}</div>
-          <div className="frd__card-sub">每件整取或不取 · 需要背包 DP</div>
-        </div>
-      </div>
-
-      <div className="frd__delta">
-        {delta > 1e-9 ? (
-          <>
-            可切分时，贪心多拿到 <b>+{fmt(delta)}</b>：把最值钱的那件切一部分塞满了整取时留下的缝隙。
-          </>
-        ) : (
-          <>
-            这组数据恰好整取就能填满，两者持平（贪心永远 <b>≥</b> 整取，绝不会更差）。
-          </>
-        )}
-      </div>
-    </div>
+    <DemoConsole
+      label="可切分背包推演"
+      value={params}
+      onChange={(next) => {
+        setSelected(null)
+        setParams(next)
+      }}
+      examples={EXAMPLES}
+      random={random}
+      panel={(
+        <>
+          <NumberTable
+            label="物品"
+            unit="物品"
+            columns={[
+              { key: 'w', label: '重量 w', min: 1, max: cap },
+              { key: 'v', label: '价值 v', min: 1, max: 30 },
+            ]}
+            rows={items}
+            selected={selected}
+            onSelect={setSelected}
+            onChange={(next) => setParams({ ...params, items: next })}
+            create={() => ({ w: 3, v: 4 })}
+            minRows={1}
+            maxRows={5}
+          />
+          <RangeField label="背包容量 C" value={cap} min={2} max={16} onChange={(next) => setParams({ items: fit(items, next), cap: next })} />
+        </>
+      )}
+    >
+      <TrackFigure
+        rows={rows}
+        selected={selected}
+        onPick={setSelected}
+        legend="按 v/w 从高到低装"
+        table={{
+          caption: '按单位价值从高到低装',
+          head: ['物品', 'v/w', '装了多少', '得到价值'],
+          rows: fills.map(({ id, w, v, units, value }) => [id + 1, tidy(v / w), `${units}/${w}`, tidy(value)]),
+        }}
+      />
+      <p className="demo-console__result">
+        能切开时贪心得 <b className="ok">{tidy(cut)}</b>，只能整件拿时最多 <b>{whole}</b>
+        {cut - whole > 1e-9 ? <>，切一刀填满空隙，多得 <b className="ok">{tidy(cut - whole)}</b>。</> : '，这组数据整件拿也一样好。'}
+      </p>
+    </DemoConsole>
   )
 }

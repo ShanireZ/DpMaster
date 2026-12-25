@@ -196,7 +196,9 @@ test('historical client-effect maintenance stays outside public lastmod evidence
       ['cat-file', 'blob', afterBlob],
       { cwd: new URL('../../', import.meta.url), encoding: 'utf8' },
     )
-    assert.equal(semanticProjectionChanged(file, after, before), false, file)
+    // 依賴會照現在的檔案樹解析；KnapsackHero 後來刪了，換成同樣沒有輸入的元件。
+    const current = (text: string) => text.replace("import { KnapsackHero } from './KnapsackHero.tsx'", 'const KnapsackHero = () => null')
+    assert.equal(semanticProjectionChanged(file, current(after), current(before)), false, file)
   }
 })
 

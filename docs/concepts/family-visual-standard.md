@@ -26,11 +26,11 @@ Keep shared geometry, lighting direction, detail density, fine engineering lines
 
 ## Live heroes
 
-The home hero, all seven family heroes, and the page tops registered in [heroScenes.ts](../../site/src/components/stage/heroScenes.ts) are Three.js scenes. Lessons outside that registry keep their plate.
+The home hero, all seven family heroes, and all 37 lesson page tops are Three.js scenes. Covers and the first seven lessons live in [heroScenes.ts](../../site/src/components/stage/heroScenes.ts); every other lesson has a module under [lessons/](../../site/src/components/stage/lessons/index.ts) that holds its page top and its article diagrams.
 
 - The page starts without the original picture and the scene builds itself from an empty stage. The picture is downloaded only when WebGL is unavailable or the context is lost.
 - A scene shows the family's own state, transition, or boundary, and its pose depends only on progress from 0 to 1. Replay, reduced motion, and screenshots therefore share one end state.
-- Every selectable piece is a `StageNode` in [heroNodes.ts](../../site/src/components/stage/heroNodes.ts), with values taken from the solvers. Selecting one lights its sources and opens a card beside it; following a source selects that piece. Only the corner button replays.
+- Every selectable piece is a `StageNode` with values taken from the solvers, listed in [heroNodes.ts](../../site/src/components/stage/heroNodes.ts) or the lesson's `<slug>.nodes.ts`. Selecting one lights its sources and opens a card beside it; following a source selects that piece. Only the corner button replays.
 - Horizontal drag turns; vertical gestures and the wheel stay with the page. Reduced motion shows the finished pose and holds it still.
 - Scenes contain no lesson titles, formulas, or explanations. A lesson scene carries the same accessible description as the plate it replaces.
 
@@ -62,21 +62,18 @@ The family specifications link to desktop light/dark and mobile concept referenc
 
 All 37 ready lessons use `data-demo-standard="instrument"` and `data-demo-intensity="enhanced"`, with at least one real editable demo. Use the catalog scope rather than a second lesson allowlist.
 
-Existing `.demo` layouts share the vertical instrument rail, sequential numbering, engineering grid, focus treatment, and 44×44px touch targets. New work uses `DemoWorkbench`, `InstrumentRail`, `DemoTableViewport`, `DemoDetailSwitch`, and `VizStateRole`. Reuse shared playback through these primitives.
+`DemoConsole` supplies the frame, focus treatment, and 44×44px touch targets, and spans the lesson column without another frame around it, so the parameters sit beside the stage at a 1280px window. Demos are built from `DemoConsole`, `StageTable` or `StageFigure`, `InstrumentRail`, and `VizStateRole`; reuse shared playback through these primitives.
 
-A lesson's first real demo opens with one of two things, never both:
-
-- A live stage driven by the current playback frame, following the [visualization engine contract](../engineering/visualization-engine.md#stages). Stage demos have no separate decorative picture.
-- For lessons without a stage, a decorative `DemoSculptureHero` asset of its own. Keep empty alt text and `aria-hidden`; exclude controls, embedded SVG, and coupling to parameters, solver results, or playback frames. Do not reuse another lesson's art or bake dynamic state into the picture.
+Every demo opens with its live stage, following the [visualization engine contract](../engineering/visualization-engine.md#stages), inside the [demo console](../engineering/visualization-engine.md#demo-console). Demos have no separate decorative picture.
 
 Large tables scroll inside their own viewport. Mobile layouts preserve the main algorithm structure and rearrange controls, tables, and explanation. State roles need a second channel beyond color: outline, symbol, pattern, or line style. Reduced motion changes presentation, never steps or results.
 
 ## Article diagrams
 
-The sample lessons' figures use the `Diagram` component: a small scene, web text pinned to its pieces, and the existing caption. The line drawing passed as its child is the fallback without WebGL. See the [visualization engine contract](../engineering/visualization-engine.md#diagrams).
+Every article figure uses the `Diagram` component: a small scene, web text pinned to its pieces, and the existing caption. The line drawing passed as its child is the fallback without WebGL. See the [visualization engine contract](../engineering/visualization-engine.md#diagrams).
 
 ## Acceptance
 
-Check light/dark and reduced motion, plus 1600×1000, 1440×900, 1024px, 820px, and 390×844 layouts. Require no page overflow, one family hero, a same-motif journey, a unique accessible lesson plate per ready slug, no production `PartGlyph` fallback, and, per lesson, either a live stage or one independent static demo hero. Check stages and live heroes with WebGL, without WebGL, and after a lost context. The current route loads only its own family art module/assets.
+Check light/dark and reduced motion, plus 1600×1000, 1440×900, 1024px, 820px, and 390×844 layouts. Require no page overflow, one family hero, a same-motif journey, a unique accessible lesson plate per ready slug, no production `PartGlyph` fallback, and a live stage in every demo. Check stages and live heroes with WebGL, without WebGL, and after a lost context. The current route loads only its own family art module/assets.
 
 Asset limits remain 760 KB per file and 80 KB per CSS file; the total build budget is enforced by [check-assets.mts](../../site/scripts/check-assets.mts). Optimize assets rather than increasing limits.

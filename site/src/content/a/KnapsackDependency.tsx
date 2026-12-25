@@ -5,6 +5,7 @@ import InfoBox from '../../components/ui/InfoBox'
 import CodeBlock from '../../components/ui/CodeBlock'
 import KnapsackDependencyDemo from '../../components/demos/knapsack/KnapsackDependencyDemo'
 import { ExampleCard, Field, Exercise } from '../../components/ui/ProblemBits'
+import { Diagram } from '../../components/stage/diagrams/Diagram.tsx'
 import { DepSetupFigure, DepReduceFigure, DepTransitionFigure } from './KnapsackDependencyArt'
 
 const CODE_P1064 = `
@@ -76,8 +77,8 @@ export default function KnapsackDependency() {
           </p>
         </div>
         <figure className="figure">
-          <DepSetupFigure />
-          <figcaption className="figure__cap">1 个主件 + 2 个附件：虚线是「依赖」，附件指向主件，选附件的前提是先选主件。</figcaption>
+          <Diagram id="a/dep/setup" label="一个主件与两个附件，附件依赖主件"><DepSetupFigure /></Diagram>
+          <figcaption className="figure__cap">1 个主件 + 2 个附件：锁链是「依赖」，把附件拴在主件上，选附件的前提是先选主件。</figcaption>
         </figure>
         <div className="prose">
           <p>
@@ -100,7 +101,7 @@ export default function KnapsackDependency() {
           </p>
         </div>
         <figure className="figure">
-          <DepReduceFigure />
+          <Diagram id="a/dep/reduce" label="把主件与附件子集枚举成四个组合，归为同一组"><DepReduceFigure /></Diagram>
           <figcaption className="figure__cap">
             主件 + 附件子集枚举成 4 个组合：仅主(2,3)、主+附1(4,7)、主+附2(5,8)、主+附1+2(7,12)。它们归为同一组，组内至多选一个。
           </figcaption>
@@ -126,7 +127,7 @@ export default function KnapsackDependency() {
           </p>
         </div>
         <figure className="figure">
-          <DepTransitionFigure />
+          <Diagram id="a/dep/transition" label="有依赖的背包落到分组背包的一格转移"><DepTransitionFigure /></Diagram>
           <figcaption className="figure__cap">每格 f[j] 两条路：不选本组(这个主件一带都不要)，或在组内枚举某个组合 c 取 max。两条路都基于本组处理前的旧值。</figcaption>
         </figure>
         <div className="prose">
@@ -188,11 +189,7 @@ export default function KnapsackDependency() {
 
       <section className="lesson">
         <h2 className="section-title">看它把依赖枚成组、再逐格转移</h2>
-        <div className="demo">
-          <div className="demo__body">
-            <KnapsackDependencyDemo />
-          </div>
-        </div>
+        <KnapsackDependencyDemo />
       </section>
 
       <section className="lesson">

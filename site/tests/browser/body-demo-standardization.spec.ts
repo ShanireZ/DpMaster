@@ -41,124 +41,63 @@ const ALL_LESSON_ROUTES = [
   '/part/g/plug',
 ] as const
 
-/** 推演已換成立體舞台的樣板課不再放裝飾雕塑，見 stage.spec.ts。 */
-const ALL_LESSON_HEROES = [
-  { route: '/part/a/complete', lesson: 'complete', asset: 'knapsack-complete-instrument-v1' },
-  { route: '/part/a/multiple', lesson: 'multiple', asset: 'knapsack-multiple-instrument-v1' },
-  { route: '/part/a/group', lesson: 'group', asset: 'knapsack-group-instrument-v1' },
-  { route: '/part/a/mixed', lesson: 'mixed', asset: 'knapsack-mixed-instrument-v1' },
-  { route: '/part/a/cost2d', lesson: 'cost2d', asset: 'knapsack-cost2d-instrument-v1' },
-  { route: '/part/a/dep', lesson: 'dep', asset: 'knapsack-dependency-instrument-v1' },
-  { route: '/part/a/variant', lesson: 'variant', asset: 'knapsack-variant-instrument-v1' },
-  { route: '/part/a/fractional', lesson: 'fractional', asset: 'knapsack-fractional-instrument-v1' },
-  { route: '/part/b/path', lesson: 'path', asset: 'linear-path-instrument-v1' },
-  { route: '/part/b/maxseg', lesson: 'maxseg', asset: 'linear-maxseg-instrument-v1' },
-  { route: '/part/b/lis', lesson: 'lis', asset: 'linear-lis-instrument-v1' },
-  { route: '/part/b/edit', lesson: 'edit', asset: 'linear-edit-instrument-v1' },
-  { route: '/part/b/fsm', lesson: 'fsm', asset: 'fsm-instrument-v1' },
-  { route: '/part/b/count', lesson: 'count', asset: 'linear-count-instrument-v1' },
-  { route: '/part/c/ring', lesson: 'ring', asset: 'interval-ring-instrument-v1' },
-  { route: '/part/c/palindrome', lesson: 'palindrome', asset: 'interval-palindrome-instrument-v1' },
-  { route: '/part/c/tree', lesson: 'tree', asset: 'interval-tree-instrument-v1' },
-  { route: '/part/c/merge', lesson: 'merge', asset: 'interval-merge-instrument-v1' },
-  { route: '/part/d/matpow', lesson: 'matpow', asset: 'matrix-power-instrument-v1' },
-  { route: '/part/e/distsum', lesson: 'distsum', asset: 'reroot-distsum-instrument-v1' },
-  { route: '/part/e/inout', lesson: 'inout', asset: 'reroot-inout-instrument-v1' },
-  { route: '/part/e/center', lesson: 'center', asset: 'reroot-center-instrument-v1' },
-  { route: '/part/f/knapsack', lesson: 'knapsack', asset: 'tree-knapsack-instrument-v1' },
-  { route: '/part/f/diameter', lesson: 'diameter', asset: 'tree-diameter-instrument-v1' },
-  { route: '/part/f/cover', lesson: 'cover', asset: 'tree-cover-instrument-v1' },
-  { route: '/part/f/count', lesson: 'count', asset: 'tree-count-instrument-v1' },
-  { route: '/part/g/tsp', lesson: 'tsp', asset: 'bitmask-tsp-instrument-v1' },
-  { route: '/part/g/cover', lesson: 'cover', asset: 'bitmask-cover-instrument-v1' },
-  { route: '/part/g/subset', lesson: 'subset', asset: 'bitmask-subset-instrument-v1' },
-  { route: '/part/g/plug', lesson: 'plug', asset: 'bitmask-plug-instrument-v1' },
+const REPRESENTATIVE_LESSONS = [
+  { route: '/part/a/01' },
+  { route: '/part/a/dep' },
+  { route: '/part/b/lcs' },
+  { route: '/part/b/fsm' },
+  { route: '/part/c/stone' },
+  { route: '/part/c/ring' },
+  { route: '/part/d/grid' },
+  { route: '/part/d/matpow' },
+  { route: '/part/e/basic' },
+  { route: '/part/e/distsum' },
+  { route: '/part/f/knapsack' },
+  { route: '/part/f/cover' },
+  { route: '/part/g/board' },
+  { route: '/part/g/plug' },
 ] as const
 
-const REPRESENTATIVE_HEROES = [
-  { route: '/part/a/01', lesson: '01', asset: 'knapsack-01-instrument-v2' },
-  { route: '/part/a/dep', lesson: 'dep', asset: 'knapsack-dependency-instrument-v1' },
-  { route: '/part/b/lcs', lesson: 'lcs', asset: 'lcs-instrument-v1' },
-  { route: '/part/b/fsm', lesson: 'fsm', asset: 'fsm-instrument-v1' },
-  { route: '/part/c/stone', lesson: 'stone', asset: 'interval-stone-instrument-v1' },
-  { route: '/part/c/ring', lesson: 'ring', asset: 'interval-ring-instrument-v1' },
-  { route: '/part/d/grid', lesson: 'grid', asset: 'matrix-grid-instrument-v1' },
-  { route: '/part/d/matpow', lesson: 'matpow', asset: 'matrix-power-instrument-v1' },
-  { route: '/part/e/basic', lesson: 'basic', asset: 'reroot-basic-instrument-v1' },
-  { route: '/part/e/distsum', lesson: 'distsum', asset: 'reroot-distsum-instrument-v1' },
-  { route: '/part/f/knapsack', lesson: 'knapsack', asset: 'tree-knapsack-instrument-v1' },
-  { route: '/part/f/cover', lesson: 'cover', asset: 'tree-cover-instrument-v1' },
-  { route: '/part/g/board', lesson: 'board', asset: 'bitmask-board-instrument-v1' },
-  { route: '/part/g/plug', lesson: 'plug', asset: 'bitmask-plug-instrument-v1' },
-] as const
+for (const family of ['a', 'b', 'c', 'd', 'e', 'f', 'g']) {
+  test(`${family}: every lesson uses the approved instrument shell without page overflow`, async ({ page }) => {
+    test.setTimeout(60_000)
+    await page.setViewportSize({ width: 1440, height: 900 })
 
-test('all 37 lessons use the approved instrument shell without page overflow', async ({ page }) => {
-  test.setTimeout(60_000)
+    for (const route of ALL_LESSON_ROUTES.filter((lesson) => lesson.startsWith(`/part/${family}/`))) {
+      await page.goto(route)
+      await expect(page.locator('.typepage')).toHaveAttribute('data-demo-standard', 'instrument')
+      await expect(page.locator('.typepage')).toHaveAttribute('data-demo-intensity', 'enhanced')
+      expect(
+        await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1),
+        `${route} should not overflow horizontally`,
+      ).toBe(true)
+
+      const instruments = page.locator('.demo-console')
+      expect(await instruments.count(), `${route} should expose at least one algorithm instrument`).toBeGreaterThan(0)
+
+      // 常見的筆電寬度下，參數台仍在舞台旁邊，不收進抽屜。
+      await page.setViewportSize({ width: 1280, height: 800 })
+      expect(await instruments.evaluateAll((consoles) => consoles.every((element) => {
+        const stage = element.querySelector('.demo-console__stage')!.getBoundingClientRect()
+        const panel = element.querySelector('.demo-console__panel')!.getBoundingClientRect()
+        return panel.width > 0 && panel.left >= stage.right - 1
+      })), `${route} should keep the parameters beside the stage`).toBe(true)
+      await page.setViewportSize({ width: 1440, height: 900 })
+    }
+  })
+}
+
+test('no lesson requests the retired demo sculptures', async ({ page }) => {
+  test.setTimeout(120_000)
   await page.setViewportSize({ width: 1440, height: 900 })
-
+  const sculptures: string[] = []
+  page.on('request', (request) => { if (/-instrument-v\d/.test(request.url())) sculptures.push(request.url()) })
   for (const route of ALL_LESSON_ROUTES) {
     await page.goto(route)
-    await expect(page.locator('.typepage')).toHaveAttribute('data-demo-standard', 'instrument')
-    await expect(page.locator('.typepage')).toHaveAttribute('data-demo-intensity', 'enhanced')
-    expect(
-      await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1),
-      `${route} should not overflow horizontally`,
-    ).toBe(true)
-
-    const instruments = page.locator('.demo, .demo-console, .demo-workbench')
-    expect(await instruments.count(), `${route} should expose at least one algorithm instrument`).toBeGreaterThan(0)
+    await expect(page.locator('.demo-console').first()).toBeVisible()
+    await expect(page.locator('[data-demo-hero]')).toHaveCount(0)
   }
-})
-
-test('high-fidelity demo heroes stay decorative and course-specific', async ({ page }) => {
-  test.setTimeout(60_000)
-  await page.setViewportSize({ width: 1440, height: 900 })
-
-  const loadedSources = new Set<string>()
-  for (const { route, lesson, asset } of ALL_LESSON_HEROES) {
-    await page.goto(route)
-    const hero = page.locator(`[data-demo-hero="${lesson}"]`).first()
-    const image = hero.locator('img')
-    await expect(hero, `${route} should expose its own decorative sculpture`).toBeVisible()
-    await expect(hero).toHaveAttribute('aria-hidden', 'true')
-    await expect(image).toHaveAttribute('alt', '')
-    await expect(image).toHaveAttribute('src', new RegExp(`${asset}-.+\\.avif$`))
-    await expect(image).toHaveCSS('object-fit', 'contain')
-    await expect(hero.locator('button, input, select, svg, [data-step]')).toHaveCount(0)
-    const source = await image.getAttribute('src')
-    expect(source, `${route} should load a concrete Hero asset`).toBeTruthy()
-    expect(loadedSources.has(source ?? ''), `${route} should not reuse another lesson's Hero`).toBe(false)
-    loadedSources.add(source ?? '')
-  }
-  expect(loadedSources.size).toBe(ALL_LESSON_HEROES.length)
-})
-
-test('group lesson sculpture stays inside its frame above the editor controls', async ({ page }) => {
-  await page.setViewportSize({ width: 1366, height: 617 })
-  await page.goto('/part/a/group')
-
-  const demo = page.locator('.demo__body').first()
-  const hero = demo.locator('[data-demo-hero="group"]')
-  const image = hero.locator('img')
-  const toolbar = demo.locator('.demo-control__toolbar')
-
-  expect(await hero.evaluate((element) => {
-    const frame = element.getBoundingClientRect()
-    const art = element.querySelector('img')?.getBoundingClientRect()
-    return art
-      ? art.top >= frame.top - 1
-        && art.right <= frame.right + 1
-        && art.bottom <= frame.bottom + 1
-        && art.left >= frame.left - 1
-      : false
-  })).toBe(true)
-  expect(await toolbar.evaluate((element) => {
-    const controls = element.getBoundingClientRect()
-    const art = element.previousElementSibling?.querySelector('img')?.getBoundingClientRect()
-    return art ? controls.top >= art.bottom : false
-  })).toBe(true)
-  await expect(image).toHaveCSS('position', 'absolute')
-  await expect(hero).toHaveCSS('overflow', 'hidden')
+  expect(sculptures).toEqual([])
 })
 
 test('approved review archive links every high-fidelity representative lesson', async ({ page }) => {
@@ -170,10 +109,10 @@ test('approved review archive links every high-fidelity representative lesson', 
 
   const review = page.getByRole('dialog', { name: '代表课程评审归档' })
   await expect(review).toBeVisible()
-  await expect(review.locator('.standard-review__routes a')).toHaveCount(REPRESENTATIVE_HEROES.length)
+  await expect(review.locator('.standard-review__routes a')).toHaveCount(REPRESENTATIVE_LESSONS.length)
   expect(await review.locator('.standard-review__routes a').evaluateAll((links) =>
     links.map((link) => link.getAttribute('href')),
-  )).toEqual(REPRESENTATIVE_HEROES.map(({ route }) => route))
+  )).toEqual(REPRESENTATIVE_LESSONS.map(({ route }) => route))
 })
 
 test('A/01 puts the live table first and keeps it in step with the edited numbers', async ({ page }) => {
@@ -234,135 +173,6 @@ test('A/01 puts the live table first and keeps it in step with the edited number
   expect(consoleProblems).toEqual([])
 })
 
-test('complete knapsack owns a distinct decorative hero and repeat-use language', async ({ page }) => {
-  await page.setViewportSize({ width: 1440, height: 900 })
-  await page.goto('/part/a/complete')
-
-  const demo = page.locator('.kd.demo-editor')
-  const hero = demo.locator('.knapsack-hero')
-  const heroImage = hero.locator('img')
-  await expect(demo).toHaveAttribute('data-knapsack-variant', 'complete')
-  await expect(hero).toHaveAttribute('data-variant', 'complete')
-  await expect(heroImage).toHaveAttribute('src', /knapsack-complete-instrument-v1-.+\.avif$/)
-  await expect(demo.locator('.knapsack-settings__rule')).toContainText('每种物品可重复取用 · 容量正序更新')
-  await expect(demo.locator('.demo-control__group-label').first()).toContainText('每种可重复取用')
-  await expect(demo.locator('.demo-control__modes')).toHaveCount(0)
-
-  const heroSrc = await heroImage.getAttribute('src')
-  await demo.getByRole('spinbutton', { name: 'm 数值' }).fill('18')
-  await demo.getByRole('spinbutton', { name: 'm 数值' }).press('Tab')
-  await demo.getByRole('group', { name: 'DP 表格逐帧播放' }).getByRole('button', { name: '下一步' }).click()
-  await expect(heroImage).toHaveAttribute('src', heroSrc ?? '')
-  await expect(hero.locator('svg, ol, [data-decision]')).toHaveCount(0)
-})
-
-test('knapsack editor and playback rail keep deliberate spacing at narrow widths', async ({ page }) => {
-  await page.setViewportSize({ width: 640, height: 900 })
-  await page.goto('/part/a/complete')
-
-  const demo = page.locator('.kd.demo-editor')
-  const itemBoxes = await demo.locator('.demo-control__item').evaluateAll((items) =>
-    items.slice(0, 2).map((item) => item.getBoundingClientRect().toJSON()),
-  )
-  expect(itemBoxes).toHaveLength(2)
-  expect(itemBoxes[0].width).toBeLessThanOrEqual(230)
-  expect(Math.abs(itemBoxes[0].top - itemBoxes[1].top)).toBeLessThanOrEqual(1)
-
-  // 立體表格獨占一行：捲動框不得伸出題目區。
-  expect(await demo.evaluate((element) => {
-    const outer = element.getBoundingClientRect()
-    const scroller = element.querySelector('.demo-table-viewport__scroller')!.getBoundingClientRect()
-    return scroller.left >= outer.left - 1 && scroller.right <= outer.right + 1
-  })).toBe(true)
-
-  const railAtTablet = await demo.evaluate((element) => {
-    const box = (selector: string) => element.querySelector(selector)?.getBoundingClientRect()
-    return {
-      transport: box('.instrument-rail .playback__transport'),
-      progress: box('.instrument-rail .playback__progress'),
-      speed: box('.instrument-rail .playback__speed'),
-    }
-  })
-  expect(Math.abs((railAtTablet.transport?.top ?? 0) - (railAtTablet.speed?.top ?? 0))).toBeLessThanOrEqual(1)
-  expect((railAtTablet.speed?.left ?? 0) - (railAtTablet.transport?.right ?? 0)).toBeGreaterThanOrEqual(8)
-  expect((railAtTablet.progress?.top ?? 0)).toBeGreaterThanOrEqual(railAtTablet.transport?.bottom ?? Infinity)
-
-  await page.setViewportSize({ width: 390, height: 844 })
-  const railAtMobile = await demo.evaluate((element) => {
-    const box = (selector: string) => element.querySelector(selector)?.getBoundingClientRect()
-    return {
-      transport: box('.instrument-rail .playback__transport'),
-      progress: box('.instrument-rail .playback__progress'),
-      speed: box('.instrument-rail .playback__speed'),
-    }
-  })
-  expect((railAtMobile.progress?.top ?? 0)).toBeGreaterThanOrEqual(railAtMobile.transport?.bottom ?? Infinity)
-  expect((railAtMobile.speed?.top ?? 0)).toBeGreaterThanOrEqual(railAtMobile.progress?.bottom ?? Infinity)
-  await demo.getByRole('button', { name: '速度 2 倍' }).click()
-  await expect(demo.getByRole('button', { name: '速度 2 倍' })).toHaveAttribute('aria-pressed', 'true')
-  expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1)).toBe(true)
-
-  for (const width of [320, 360, 390, 430, 480, 540, 600, 640, 720, 740, 768]) {
-    await page.setViewportSize({ width, height: 900 })
-    const audit = await demo.evaluate((element) => {
-      const rect = (selector: string) => element.querySelector(selector)?.getBoundingClientRect()
-      const item = element.querySelector('.demo-control__item')
-      const itemBox = item?.getBoundingClientRect()
-      const itemControls = item ? [...item.querySelectorAll('button, input')].map((control) => control.getBoundingClientRect()) : []
-      const rail = rect('.instrument-rail')
-      const railParts = [
-        rect('.instrument-rail .playback__transport'),
-        rect('.instrument-rail .playback__progress'),
-        rect('.instrument-rail .playback__speed'),
-      ].filter((box): box is DOMRect => Boolean(box))
-      const playbackButtons = [...element.querySelectorAll('.instrument-rail .playback button')]
-        .map((button) => button.getBoundingClientRect())
-      const overlaps = railParts.some((box, index) => railParts.slice(index + 1).some((other) =>
-        Math.min(box.right, other.right) - Math.max(box.left, other.left) > 1
-        && Math.min(box.bottom, other.bottom) - Math.max(box.top, other.top) > 1,
-      ))
-      const outer = element.getBoundingClientRect()
-      const scroller = rect('.demo-table-viewport__scroller')
-
-      return {
-        pageOverflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
-        demoOverflow: element.scrollWidth - element.clientWidth,
-        settingsOverflow: (element.querySelector('.knapsack-settings__body')?.scrollWidth ?? 0)
-          - (element.querySelector('.knapsack-settings__body')?.clientWidth ?? 0),
-        itemWidth: itemBox?.width ?? Number.POSITIVE_INFINITY,
-        itemControlOverflow: itemBox
-          ? itemControls.some((box) => box.left < itemBox.left - 1 || box.right > itemBox.right + 1)
-          : true,
-        railOverflow: rail
-          ? railParts.some((box) => box.left < rail.left - 1 || box.right > rail.right + 1)
-          : true,
-        railPartsOverlap: overlaps,
-        minPlaybackButton: Math.min(...playbackButtons.map((box) => Math.min(box.width, box.height))),
-        tableInside: scroller ? scroller.left >= outer.left - 1 && scroller.right <= outer.right + 1 : false,
-      }
-    })
-
-    expect(audit.pageOverflow, `${width}px page overflow`).toBeLessThanOrEqual(1)
-    expect(audit.demoOverflow, `${width}px demo overflow`).toBeLessThanOrEqual(1)
-    expect(audit.settingsOverflow, `${width}px settings overflow`).toBeLessThanOrEqual(1)
-    expect(audit.itemWidth, `${width}px item width`).toBeLessThanOrEqual(225)
-    expect(audit.itemControlOverflow, `${width}px item controls`).toBe(false)
-    expect(audit.railOverflow, `${width}px rail overflow`).toBe(false)
-    expect(audit.railPartsOverlap, `${width}px rail overlap`).toBe(false)
-    expect(audit.minPlaybackButton, `${width}px playback target`).toBeGreaterThanOrEqual(44)
-    expect(audit.tableInside, `${width}px table stays inside the demo`).toBe(true)
-
-    if (width === 320) {
-      const crumb = page.locator('.crumbs .cur')
-      await expect(crumb).toHaveText('完全背包')
-      expect((await crumb.boundingBox())?.height).toBeLessThanOrEqual(22)
-      expect(await page.locator('.crumbs > a, .crumbs > .sep').evaluateAll((elements) =>
-        elements.every((element) => getComputedStyle(element).display === 'none'),
-      )).toBe(true)
-    }
-  }
-})
-
 test('shared DP tables use local scrolling and the unified instrument rail', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/part/a/01')
@@ -379,52 +189,29 @@ test('shared DP tables use local scrolling and the unified instrument rail', asy
   ).toBe(true)
 })
 
-test('plug DP is a formal operable Demo with mobile detail switching and 44px controls', async ({ page }) => {
+test('plug DP steps through a real tiling, keeps its table on a phone and finishes under reduced motion', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/part/g/plug')
 
-  const workbench = page.locator('.plug-contour-demo')
-  await expect(workbench).toBeVisible()
-  await expect(workbench.locator('.plug-stage > svg')).toBeHidden()
-  await expect(workbench.locator('.plug-stage__mobile')).toBeVisible()
-  await expect(workbench.locator('.plug-stage__mobile li')).toHaveCount(5)
-  await expect(workbench.getByText('1 / 6', { exact: true })).toBeVisible()
-  await workbench.getByRole('button', { name: '下一步' }).click()
-  await expect(workbench.getByText('2 / 6', { exact: true })).toBeVisible()
+  const demo = page.locator('.demo-console').first()
+  const count = demo.locator('.playback__count')
+  await expect(count).toHaveText(/^1\s*\/\s*12$/)
+  await demo.getByRole('button', { name: '下一步' }).click()
+  await expect(count).toHaveText(/^2\s*\/\s*12$/)
 
-  await workbench.getByRole('tab', { name: '表格' }).click()
-  const tableScroller = workbench.getByRole('region', { name: '插头 DP 轮廓状态转移表' })
-  await expect(tableScroller).toBeVisible()
-  expect(await tableScroller.evaluate((element) => element.scrollWidth > element.clientWidth)).toBe(true)
-
-  const controlSizes = await workbench.locator('button, [role="tab"]').evaluateAll((controls) =>
-    controls
-      .filter((control) => getComputedStyle(control).display !== 'none')
-      .map((control) => {
-        const box = control.getBoundingClientRect()
-        return Math.min(box.width, box.height)
-      }),
-  )
-  expect(Math.min(...controlSizes)).toBeGreaterThanOrEqual(44)
+  await demo.getByText('查看数据表').click()
+  await expect(demo.locator('table tbody tr')).toHaveCount(12)
+  const sizes = await demo.locator('.playback button').evaluateAll((controls) => controls.map((control) => {
+    const box = control.getBoundingClientRect()
+    return Math.min(box.width, box.height)
+  }))
+  expect(Math.min(...sizes)).toBeGreaterThanOrEqual(44)
   expect(
     await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1),
   ).toBe(true)
-})
 
-test('plug DP preserves geometry between themes and resolves completion under reduced motion', async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: 'reduce' })
-  await page.setViewportSize({ width: 1440, height: 900 })
-  await page.goto('/part/g/plug')
-
-  const workbench = page.locator('.plug-contour-demo')
-  const before = await workbench.boundingBox()
-  await page.getByRole('button', { name: '切换深浅色' }).click()
-  const after = await workbench.boundingBox()
-  expect(after).toEqual(before)
-
-  const next = workbench.getByRole('button', { name: '下一步' })
-  for (let index = 0; index < 5; index += 1) await next.click()
-  await expect(workbench).toHaveAttribute('data-complete', 'true')
-  await expect(workbench.getByText('6 / 6', { exact: true })).toBeVisible()
-  await expect(workbench.locator('.demo-workbench__completion')).toHaveCSS('animation-name', 'none')
+  for (let step = 2; step < 12; step += 1) await demo.getByRole('button', { name: '下一步' }).click()
+  await expect(count).toHaveText(/^12\s*\/\s*12$/)
+  await expect(demo.locator('.demo-console__result').first()).toContainText('整条线闭合')
 })

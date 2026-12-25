@@ -1,136 +1,93 @@
 import { useMemo, useState } from 'react'
-import { M } from '../../ui/Math'
-import inoutHeroArt from '../../../assets/demo-art/reroot-inout-instrument-v1.avif'
-import { DemoSculptureHero } from '../shared'
-import { buildTree, layoutTree, inOutDecompose } from './rerootSolver'
-import type { Edge } from './rerootSolver'
-import { TreeCanvas } from './TreeCanvas'
-import type { NodeStyle, EdgeStyle } from './TreeCanvas'
+import { StageLegend } from '../../stage/StageLegend.tsx'
+import { hangStage } from '../../stage/treeModel.ts'
+import { DemoConsole } from '../console/DemoConsole.tsx'
+import type { ConsoleExample } from '../console/DemoConsole.tsx'
+import { RangeField } from '../console/fields.tsx'
+import { between } from '../console/random.ts'
+import { ShapeField } from '../console/ShapeField.tsx'
+import { HangingTree } from './HangingTree.tsx'
+import { edgesOf, randomShape, SHAPES, shapeOf } from './hangingTrees.ts'
+import { buildTree, inOutDecompose } from './rerootSolver'
 import './reroot-demo.css'
 
-// 固定根 0，把每個點的距離和拆成「子樹內 down」+「子樹外 up」兩塊。
-// 點一個點：樹上按「在它子樹內 / 外」分色，右側讀數給出 down+up=dist，
-// 並點破 up[u] = dist[父] − (父方向裡被自己子樹佔掉的那部分) 的換根回推。
-const N = 8
-const EDGES: Edge[] = [
-  { u: 0, v: 1 },
-  { u: 0, v: 2 },
-  { u: 1, v: 3 },
-  { u: 1, v: 4 },
-  { u: 3, v: 5 },
-  { u: 2, v: 6 },
-  { u: 2, v: 7 },
+interface Params {
+  parents: readonly number[]
+  /** 要拆開看的點。 */
+  picked: number
+}
+
+const EXAMPLES: ConsoleExample<Params>[] = [
+  { name: '里外都有', value: { parents: shapeOf('lopsided'), picked: 1 } },
+  { name: '叶子，全在外面', value: { parents: shapeOf('lopsided'), picked: 5 } },
+  { name: '根，全在里面', value: { parents: shapeOf('lopsided'), picked: 0 } },
+  { name: '链的中间', value: { parents: shapeOf('chain'), picked: 2 } },
 ]
 
+/** 固定根不動，點一個節點，把它的距離和拆成子樹內與子樹外。 */
 export default function RerootInOutDemo() {
-  const [sel, setSel] = useState(1)
-
-  const { tree, nodes, maxDepth, io, inSub } = useMemo(() => {
-    const tree = buildTree(N, EDGES, 0)
-    const { nodes, maxDepth } = layoutTree(tree)
-    const io = inOutDecompose(tree)
-    // 計算 sel 的子樹集合（用於分色）
-    const inSub = new Array<boolean>(N).fill(false)
-    const stack = [sel]
-    while (stack.length) {
-      const u = stack.pop() as number
-      inSub[u] = true
-      for (const c of tree.children[u]) stack.push(c)
-    }
-    return { tree, nodes, maxDepth, io, inSub }
-  }, [sel])
-
-  const nodeStyle = (id: number): NodeStyle => {
-    if (id === sel) {
-      return {
-        fill: 'var(--grad-accent)',
-        stroke: 'var(--accent-1)',
-        strokeWidth: 3,
-        textFill: 'var(--text-on-accent)',
-        r: 23,
-      }
-    }
-    // 在 sel 子樹內 = 青（down 方向）；子樹外 = 灰紫強調淺底（up 方向）
-    return inSub[id]
-      ? {
-          fill: 'color-mix(in srgb, var(--viz-source) 16%, var(--surface-3))',
-          stroke: 'var(--viz-source)',
-          strokeWidth: 2,
-          textFill: 'var(--text-1)',
-        }
-      : {
-          fill: 'color-mix(in srgb, var(--accent-1) 12%, var(--surface-3))',
-          stroke: 'color-mix(in srgb, var(--accent-1) 55%, var(--border-strong))',
-          strokeWidth: 1.8,
-          textFill: 'var(--text-1)',
-        }
-  }
-
-  const edgeStyle = (child: number): EdgeStyle => {
-    // 連向 sel 子樹內的邊高亮青，其餘灰
-    return inSub[child]
-      ? { stroke: 'var(--viz-source)', strokeWidth: 2.4 }
-      : { stroke: 'var(--border-strong)', strokeWidth: 1.6 }
-  }
-
-  const down = io.down[sel]
-  const up = io.up[sel]
-  const dist = io.dist[sel]
-  const parent = tree.parent[sel]
+  const [params, setParams] = useState(EXAMPLES[0].value)
+  const { parents, picked } = params
+  const { tree, result, stage, within } = useMemo(() => {
+    const tree = buildTree(parents.length, edgesOf(parents))
+    const result = inOutDecompose(tree)
+    const within = parents.map((_, id) => {
+      for (let at = id; at >= 0; at = parents[at]) if (at === picked) return true
+      return false
+    })
+    const stage = hangStage(tree, {
+      state: (id) => (id === picked ? 'current' : within[id] ? 'source' : 'settled'),
+      lines: (id) => (id === picked ? [`内 ${result.down[id]}`, `外 ${result.up[id]}`] : [within[id] ? '内' : '外']),
+      edge: (parent, child) => (child === picked ? { flow: [parent, child], chosen: true } : within[child] ? { flow: [child, parent] } : {}),
+    })
+    return { tree, result, stage, within }
+  }, [parents, picked])
+  const { down, up, dist, sz, n } = result
+  const above = parents[picked]
 
   return (
-    <div>
-      <DemoSculptureHero family="e" lesson="inout" src={inoutHeroArt} />
-      <div className="rr__hint">
-        固定根 = 节点 1。点任意节点，把它的距离和拆成两块：
-        <span style={{ color: 'var(--viz-source)' }}>子树内（向下，down）</span> +{' '}
-        <span style={{ color: 'var(--accent-1)' }}>子树外（父方向，up）</span>。
-      </div>
-
-      <div className="rr__stage">
-        <TreeCanvas
-          nodes={nodes}
-          maxDepth={maxDepth}
-          nodeStyle={nodeStyle}
-          edgeStyle={edgeStyle}
-          subLabel={(id) => (id === sel ? null : inSub[id] ? '内' : '外')}
-          onNodeClick={setSel}
-          ariaLabel="点节点，把它的距离和拆成子树内与子树外两部分"
-        />
-      </div>
-
-      <div className="rr__split">
-        <div className="rr__split-card down">
-          <div className="k">子树内 down[{sel + 1}]（向下）</div>
-          <div className="v">{down}</div>
-        </div>
-        <div className="rr__split-card up">
-          <div className="k">子树外 up[{sel + 1}]（父方向）</div>
-          <div className="v">{up}</div>
-        </div>
-        <div className="rr__split-card tot">
-          <div className="k">距离和 = 内 + 外</div>
-          <div className="v">
-            {down} + {up} = {dist}
-          </div>
-        </div>
-      </div>
-
-      <div className="rr__caption">
-        {parent < 0 ? (
-          <>
-            <b>节点 {sel + 1} 是根</b>：它没有「子树外」，<M>{'\\mathrm{up}=0'}</M>，距离和就等于向下的{' '}
-            <b>down = {down}</b>。这是换根的<strong>起点</strong>。
-          </>
-        ) : (
-          <>
-            换根到 <b>节点 {sel + 1}</b> 时，它的「子树外」<M>{'\\mathrm{up}[u]'}</M> 要从父亲{' '}
-            <b>节点 {parent + 1}</b> 那里回推：父亲的全部信息里，<strong>减去「本来朝着自己这棵子树」的那部分</strong>，
-            剩下的就是 <M>{'u'}</M> 的父方向贡献。子树内 <M>{'\\mathrm{down}'}</M> 在第一遍后序里已备好，
-            子树外 <M>{'\\mathrm{up}'}</M> 在第二遍前序里由父传子——两者一合并，<b>dist[{sel + 1}] = {dist}</b>。
-          </>
-        )}
-      </div>
-    </div>
+    <DemoConsole
+      label="内外两段推演"
+      value={params}
+      onChange={setParams}
+      examples={EXAMPLES}
+      random={() => {
+        const shape = randomShape()
+        return { parents: shape, picked: between(0, shape.length - 1) }
+      }}
+      panel={(
+        <>
+          <ShapeField
+            shapes={SHAPES}
+            value={SHAPES.find((shape) => shape.parents.join() === parents.join())?.id ?? null}
+            onChange={(shape) => setParams({ parents: shape.parents, picked: Math.min(picked, shape.parents.length - 1) })}
+          />
+          <RangeField label="拆开哪个点" value={picked + 1} min={1} max={parents.length} onChange={(id) => setParams({ parents, picked: id - 1 })} />
+        </>
+      )}
+    >
+      <HangingTree
+        tree={tree}
+        stage={stage}
+        levels={Math.max(...tree.depth)}
+        picked={picked}
+        onPick={(id) => setParams({ parents, picked: id })}
+        label="点节点，把它的距离和拆成子树内与子树外两部分"
+        legend={<StageLegend current="要拆开的点" source="子树内 down" chosen="从父亲传来 up" settled="子树外" />}
+        table={{
+          caption: '每个点的距离和，拆成内外两段',
+          head: ['节点', '在子树', '内 down', '外 up', '距离和'],
+          rows: parents.map((_, id) => [id + 1, within[id] ? '内' : '外', down[id], up[id], dist[id]]),
+        }}
+      />
+      <p className="demo-console__result">
+        节点 {picked + 1} 的距离和 = 内 {down[picked]} + 外 {up[picked]} = <b className="ok">{dist[picked]}</b>
+      </p>
+      <p className="demo-console__result">
+        {above < 0
+          ? '它是根，没有子树外，up = 0，换根从这里开始。'
+          : <>父亲的距离和 {dist[above]}，扣掉朝自己这边的 {down[picked]} + {sz[picked]}，剩下 {dist[above] - down[picked] - sz[picked]}；外面 {n - sz[picked]} 个点再各远一步，up = <b className="ok">{up[picked]}</b>。</>}
+      </p>
+    </DemoConsole>
   )
 }

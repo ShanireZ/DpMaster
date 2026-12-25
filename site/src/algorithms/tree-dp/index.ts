@@ -153,3 +153,51 @@ export function solveTreeKnapsack(
 export function solveTreeJointWeight(tree: RootedTree): TreeJointWeightResult {
   return executeTreeJointWeight(tree, ignoreEvents)
 }
+
+/** 最長鏈的節點，從一端走到另一端；中間那個拐彎的點是 argThrough。 */
+export function traceTreeChain(tree: RootedTree, { down, argThrough }: Pick<TreeMaxSubtreeChainResult, 'down' | 'argThrough'>): number[] {
+  const deepest = (node: number) => tree.children[node].filter((child) => down[child] > 0).sort((a, b) => down[b] - down[a])
+  const walk = (node: number): number[] => {
+    const [next] = deepest(node)
+    return next === undefined ? [node] : [node, ...walk(next)]
+  }
+  const [first, second] = deepest(argThrough)
+  return [
+    ...(first === undefined ? [] : walk(first).reverse()),
+    argThrough,
+    ...(second === undefined ? [] : walk(second)),
+  ]
+}
+
+/** 最優方案裡，每個節點的子樹分到幾條邊、哪些節點連向父親的邊被保留。 */
+export function traceTreeKnapsack(
+  tree: RootedTree,
+  parentEdge: readonly number[],
+  { dp, sizeEdges }: Pick<TreeKnapsackResult, 'dp' | 'sizeEdges'>,
+  edgeLimit: number,
+): { share: (number | null)[]; kept: Set<number> } {
+  const share = Array<number | null>(tree.n).fill(null)
+  const kept = new Set<number>()
+  const give = (children: readonly number[], left: number): { value: number; takes: number[] } => {
+    const [child, ...rest] = children
+    if (child === undefined) return { value: 0, takes: [] }
+    let best = { value: -Infinity, takes: [] as number[] }
+    for (let take = 0; take <= Math.min(left, sizeEdges[child] + 1); take++) {
+      const others = give(rest, left - take)
+      const value = (take === 0 ? 0 : parentEdge[child] + dp[child][take - 1]) + others.value
+      if (value > best.value) best = { value, takes: [take, ...others.takes] }
+    }
+    return best
+  }
+  const visit = (node: number, edges: number): void => {
+    share[node] = edges
+    give(tree.children[node], edges).takes.forEach((take, index) => {
+      if (take === 0) return
+      const child = tree.children[node][index]
+      kept.add(child)
+      visit(child, take - 1)
+    })
+  }
+  visit(tree.root, Math.min(edgeLimit, sizeEdges[tree.root]))
+  return { share, kept }
+}

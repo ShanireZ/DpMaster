@@ -6,6 +6,10 @@ import type { GroupItem } from '../../../algorithms/knapsack-group/index.ts'
 export type GItem = GroupItem
 export type Group = GItem[]
 
+/** 第 g 組（0-based）第 k 件在「全部組攤平」之後的編號；參數台與舞台都用它。 */
+export const flatIndex = (groups: readonly Group[], g: number, k: number): number =>
+  groups.slice(0, g).reduce((sum, group) => sum + group.length, k)
+
 function settled(vals: (number | null)[][]): Record<string, CellState> {
   const s: Record<string, CellState> = {}
   for (let r = 0; r < vals.length; r++)
@@ -25,6 +29,10 @@ export function group2D(groups: Group[], W: number): VizModel {
   const f: (number | null)[][] = Array.from({ length: G + 1 }, () => Array<number | null>(W + 1).fill(null))
   for (let j = 0; j <= W; j++) f[0][j] = 0
   const snap = () => f.map((row) => row.slice())
+  // packs[g][j]：f[g][j] 這個值實際由哪些件組成，供舞台上的背包使用。
+  const packs: number[][][] = Array.from({ length: G + 1 }, () => Array.from({ length: W + 1 }, () => []))
+  const prop = (taken: number[], considering: number | null, capacity = W): Frame['prop'] =>
+    ({ kind: 'pack', items: groups.flat(), capacity, taken, considering })
   const frames: Frame[] = []
 
   frames.push({
@@ -32,12 +40,15 @@ export function group2D(groups: Group[], W: number): VizModel {
     states: settled(f),
     caption: '<b>第 0 行</b>：一组都不考虑时，任何容量下最大价值都是 <b>0</b>（初始化的地基）。',
     formula: 'f[0][j] = 0',
+    prop: prop([], null),
   })
 
   for (const event of run.events) {
       if (event.type !== 'table-cell') continue
       const { groupIndex: g, capacity: j, items, skip, bestTake, takeIndex: takeIdx, best, takeWins } = event
       f[g][j] = best
+      const hit = takeIdx < 0 ? null : flatIndex(groups, g - 1, takeIdx)
+      packs[g][j] = takeWins ? [...packs[g - 1][j - items[takeIdx].w], hit!] : packs[g - 1][j]
 
       const states = settled(f)
       const arrows: Arrow[] = []
@@ -67,7 +78,7 @@ export function group2D(groups: Group[], W: number): VizModel {
         caption = `组 <b>${g}</b> [${items_str}] · 容量 <b>${j}</b>：组内没有件装得下（j 太小），只能不选本组 = <b>${skip}</b>。`
         formula = `f[${g}][${j}]=f[${g - 1}][${j}]=${skip}`
       }
-      frames.push({ values: snap(), states, arrows, active: { r: g, c: j }, caption, formula })
+      frames.push({ values: snap(), states, arrows, active: { r: g, c: j }, caption, formula, prop: prop(packs[g][j], hit, j) })
   }
 
   const fin = settled(f)
@@ -77,6 +88,7 @@ export function group2D(groups: Group[], W: number): VizModel {
     states: fin,
     caption: `答案在右下角 <b>f[${G}][${W}] = ${run.result.value}</b>，考虑全部 ${G} 组、容量 ${W}、每组至多取一件时的最大价值。`,
     formula: `f[${G}][${W}]=${run.result.value}`,
+    prop: prop(packs[G][W], null),
   })
 
   return {

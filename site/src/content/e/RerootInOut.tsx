@@ -4,6 +4,7 @@ import InfoBox from '../../components/ui/InfoBox'
 import CodeBlock from '../../components/ui/CodeBlock'
 import RerootInOutDemo from '../../components/demos/reroot/RerootInOutDemo'
 import { ExampleCard, Field, Exercise } from '../../components/ui/ProblemBits'
+import { Diagram } from '../../components/stage/diagrams/Diagram.tsx'
 import { InOutFigure, TwoPassFigure } from './RerootArt'
 
 const CODE_P3047 = `
@@ -89,7 +90,7 @@ export default function RerootInOut() {
           </p>
         </div>
         <figure className="figure">
-          <InOutFigure />
+          <Diagram id="e/inout/split" label="每点距离和 = 子树内 down 加子树外 up"><InOutFigure /></Diagram>
           <figcaption className="figure__cap">
             u 的答案分两块：向下的 down[u]（第一遍后序备好）+ 父方向的 up[u]（第二遍前序由父传子补上）。
           </figcaption>
@@ -113,7 +114,7 @@ export default function RerootInOut() {
           </p>
         </div>
         <figure className="figure">
-          <TwoPassFigure />
+          <Diagram id="e/inout/passes" label="换根两遍 DFS：第一遍后序求子树大小，第二遍前序换根"><TwoPassFigure /></Diagram>
           <figcaption className="figure__cap">
             仍是两遍 DFS：第一遍后序把每层的子树内点权和堆好，第二遍前序换根时「先扣重复、再合并、后复原」。
           </figcaption>
@@ -175,11 +176,7 @@ export default function RerootInOut() {
 
       <section className="lesson">
         <h2 className="section-title">看「内 + 外」怎么拼出答案</h2>
-        <div className="demo">
-          <div className="demo__body">
-            <RerootInOutDemo />
-          </div>
-        </div>
+        <RerootInOutDemo />
       </section>
 
       <section className="lesson">

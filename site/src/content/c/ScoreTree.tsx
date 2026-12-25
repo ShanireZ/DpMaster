@@ -6,6 +6,7 @@ import CodeBlock from '../../components/ui/CodeBlock'
 import ScoreTreeDemo from '../../components/demos/interval/ScoreTreeDemo'
 import ScoreTreeBuildDemo from '../../components/demos/interval/ScoreTreeBuildDemo'
 import { ExampleCard, Field, Exercise } from '../../components/ui/ProblemBits'
+import { Diagram } from '../../components/stage/diagrams/Diagram.tsx'
 import { InorderRootFigure, IntervalSubtreeFigure, ScoreTransFigure } from './ScoreTreeArt'
 
 const CODE_P1040 = `
@@ -126,7 +127,7 @@ export default function ScoreTree() {
           </p>
         </div>
         <figure className="figure">
-          <InorderRootFigure />
+          <Diagram id="c/tree/root" label="中序序列固定，选一个节点作根，序列劈成左右两半"><InorderRootFigure /></Diagram>
           <figcaption className="figure__cap">中序固定为 1…5。任选一个节点当根（图中选了节点 3）——它<strong>左边</strong>的节点全落进左子树、<strong>右边</strong>的全落进右子树。这就是「枚举根」。</figcaption>
         </figure>
         <div className="prose">
@@ -135,7 +136,7 @@ export default function ScoreTree() {
           </p>
         </div>
         <figure className="figure">
-          <IntervalSubtreeFigure />
+          <Diagram id="c/tree/interval" label="一段连续的中序区间恰好对应二叉树的一棵子树"><IntervalSubtreeFigure /></Diagram>
           <figcaption className="figure__cap">一段连续区间 [i,j] ↔ 一棵子树：钦定根 k 后，[i,k−1] 成左子树、[k+1,j] 成右子树——区间的「劈分」正是树的「拆解」，这就是「区间即子树」。</figcaption>
         </figure>
         <div className="prose">
@@ -154,7 +155,7 @@ export default function ScoreTree() {
           </p>
         </div>
         <figure className="figure">
-          <ScoreTransFigure />
+          <Diagram id="c/tree/transition" label="枚举根的转移：左子树乘右子树加根分数，空子树记 1"><ScoreTransFigure /></Diagram>
           <figcaption className="figure__cap">dp[i][j] 枚举根 k：左子树取 dp[i][k−1]、右子树取 dp[k+1][j]（任一为空则记 1），二者相乘再加上根分数 score[k]。</figcaption>
         </figure>
         <div className="prose">
@@ -216,11 +217,7 @@ export default function ScoreTree() {
 
       <section className="lesson">
         <h2 className="section-title">看三角表一层一层长出来 · 枚举根、左右相乘</h2>
-        <div className="demo">
-          <div className="demo__body">
-            <ScoreTreeDemo />
-          </div>
-        </div>
+        <ScoreTreeDemo />
         <div className="prose">
           <p>
             表是个<strong>上三角</strong>（只有 <M>{'i\\le j'}</M> 才是合法区间）。填表<strong>外层枚举长度 <M>{'\\mathrm{len}=2\\ldots n'}</M>、内层枚举左端点 <M>{'i'}</M>、最内枚举根 <M>{'k'}</M></strong>——三层循环、外层是长度，和几乎所有区间 DP 一个骨架。约 <M>{'O(n^2)'}</M> 个区间、每个枚举 <M>{'O(n)'}</M> 个根，总复杂度 <M>{'O(n^3)'}</M>。加分二叉树的 <M>{'n\\le 30'}</M>，轻松通过。中文伪代码：
@@ -273,11 +270,7 @@ export default function ScoreTree() {
 
       <section className="lesson">
         <h2 className="section-title">建树演示：区间 ⇔ 子树</h2>
-        <div className="demo">
-          <div className="demo__body">
-            <ScoreTreeBuildDemo />
-          </div>
-        </div>
+        <ScoreTreeBuildDemo />
         <InfoBox kind="warn" title="两个常见坑：空子树的 1，和相等时记哪个根">
           其一，<strong>空子树加分是 <M>{'1'}</M> 不是 <M>{'0'}</M></strong>——它进的是<strong>乘法</strong>，记 0 会把整棵子树的加分抹成 0。写代码时用「越界即取 1」处理端点根（<M>{'k=i'}</M> 或 <M>{'k=j'}</M>）。
           其二，本题<strong>前序遍历不唯一时要求字典序最小</strong>：枚举 <M>{'k'}</M> 从小到大、且转移用<strong>严格大于</strong> <M>{'>'}</M> 才更新，就能让相等时<strong>保留更小的根</strong>——更小的根当前序第一个，字典序自然更小。

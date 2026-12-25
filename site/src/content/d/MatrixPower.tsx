@@ -7,6 +7,7 @@ import CodeBlock from '../../components/ui/CodeBlock'
 import MatrixPowerDemo from '../../components/demos/matrix/MatrixPowerDemo'
 import MatrixBuildDemo from '../../components/demos/matrix/MatrixBuildDemo'
 import { ExampleCard, Field, Exercise } from '../../components/ui/ProblemBits'
+import { Diagram } from '../../components/stage/diagrams/Diagram.tsx'
 import { RecurExplodeFigure, VecMatFigure, FastPowFigure, BuildRowsFigure } from './MatrixPowerArt'
 
 const preMono: CSSProperties = {
@@ -226,7 +227,7 @@ export default function MatrixPower() {
           </p>
         </div>
         <figure className="figure">
-          <RecurExplodeFigure />
+          <Diagram id="d/matpow/explode" label="线性递推逐项计算，n 极大时超时"><RecurExplodeFigure /></Diagram>
           <figcaption className="figure__cap">
             逐项递推每次只前进一格，要走 n 步才到 f[n]；n 达 2⁶³ 时 O(n) 彻底超时，逐格填表的思路在这里失效。
           </figcaption>
@@ -251,7 +252,7 @@ export default function MatrixPower() {
           <MB>{'[\\,F(n),\\ F(n-1)\\,]=[\\,F(n-1),\\ F(n-2)\\,]\\cdot M'}</MB>
         </div>
         <figure className="figure">
-          <VecMatFigure />
+          <Diagram id="d/matpow/step" label="状态向量乘以转移矩阵得到下一状态向量"><VecMatFigure /></Diagram>
           <figcaption className="figure__cap">
             状态向量右乘转移矩阵 M=[[1,1],[1,0]]：结果第一列算出 F(n-1)+F(n-2)=F(n)，第二列把 F(n-1) 原样移下——一次乘法 = 递推走一步。
           </figcaption>
@@ -289,7 +290,7 @@ export default function MatrixPower() {
           </p>
         </div>
         <figure className="figure">
-          <FastPowFigure />
+          <Diagram id="d/matpow/square" label="矩阵快速幂：倍增平方序列按二进制位选取相乘"><FastPowFigure /></Diagram>
           <figcaption className="figure__cap">
             n=13=1101₂：上排 M,M²,M⁴,M⁸ 靠平方逐个倍增；n 的二进制里为 1 的位（第 0、2、3 位）对应的幂被挑出，相乘得到 M¹³。
           </figcaption>
@@ -317,11 +318,7 @@ return res                    # 循环 ⌊log₂ n⌋+1 次，每次一到两回
 
       <section className="lesson">
         <h2 className="section-title">看 Mⁿ 在倍增里累乘出来</h2>
-        <div className="demo">
-          <div className="demo__body">
-            <MatrixPowerDemo />
-          </div>
-        </div>
+        <MatrixPowerDemo />
       </section>
 
       <section className="lesson">
@@ -341,7 +338,7 @@ return res                    # 循环 ⌊log₂ n⌋+1 次，每次一到两回
           <MB>{'M=\\begin{bmatrix}1 & 0 & 1\\\\ 1 & 0 & 0\\\\ 0 & 1 & 0\\end{bmatrix}'}</MB>
         </div>
         <figure className="figure">
-          <BuildRowsFigure />
+          <Diagram id="d/matpow/rows" label="从 a[x]=a[x-1]+a[x-3] 构造 3x3 转移矩阵"><BuildRowsFigure /></Diagram>
           <figcaption className="figure__cap">
             a[x]=a[x-1]+a[x-3] 的 3×3 转移矩阵：首行是递推系数 [1,0,1]（真正做加法的一行）；其余两行是「位移行」，把旧的 a[x-1]、a[x-2] 原样搬下来，各只有一个 1。
           </figcaption>
@@ -361,17 +358,13 @@ return res                    # 循环 ⌊log₂ n⌋+1 次，每次一到两回
         </InfoBox>
         <div className="pointer-cue">
           <MousePointerClick size={18} />
-          下面的演示给你两个递推预设，把状态向量、转移矩阵、输出向量<strong>并排</strong>摆好；点矩阵任意一行，它会点亮对应的输出分量并讲清<strong>这一行系数从哪来</strong>。切换预设，看维数与矩阵一起变。
+          下面的演示把状态向量、转移矩阵、输出向量<strong>并排</strong>摆好；点矩阵任意一行，它会点亮流过这一行的旧项，并讲清<strong>这一行系数从哪来</strong>。改递推系数，看维数与矩阵一起变。
         </div>
       </section>
 
       <section className="lesson">
         <h2 className="section-title">看转移矩阵怎么从递推拼出来</h2>
-        <div className="demo">
-          <div className="demo__body">
-            <MatrixBuildDemo />
-          </div>
-        </div>
+        <MatrixBuildDemo />
       </section>
 
       <section className="lesson">

@@ -11,7 +11,7 @@ import type { HeroPalette } from '../scenes/hero.ts'
 import { brassFrame, feet } from '../scenes/joinery.ts'
 import { medalGeometry, medalRim } from '../scenes/pieces.ts'
 
-export const v = (x: number, y: number, z = 0) => new Vector3(x, y, z)
+export const v = (x: number, y = 0, z = 0) => new Vector3(x, y, z)
 export const bump = (t: number) => Math.sin(Math.PI * clamp(t))
 /** 到位時略微超過再收回。 */
 export const settle = (t: number) => { const k = clamp(t) - 1; return 1 + 2.4 * k * k * k + 1.4 * k * k }
@@ -156,28 +156,37 @@ export interface Grove {
   medals: Group[]
   spots: Vector3[]
   depth: number[]
-  limbs: { limb: Limb; shape: LimbShape; child: number; parent: number }[]
+  limbs: { limb: Limb; shape: LimbShape; collar: Mesh; child: number; parent: number }[]
   grow(t: number): void
 }
 
 /** 圓牌做節點、樹枝做邊的一棵樹；根在上，最深一層在 y=0。 */
-export function grove(p: HeroPalette, parent: readonly number[], { wide, row, radius, tone, thick = 0.12 }: { wide: number; row: number; radius: number; tone: (id: number) => Craft; thick?: number }): Grove {
-  const layout = layoutRootedTree(buildRootedTree(parent, parent.map(() => 1)))
+export function grove(p: HeroPalette, parent: readonly number[], { wide = 1, row = 1, radius, tone, thick = 0.12, at }: { wide?: number; row?: number; radius: number; tone: (id: number) => Craft; thick?: number; at?: readonly Vector3[] }): Grove {
   const group = new Group()
   const spots: Vector3[] = []
   const depth: number[] = []
-  for (const node of layout.nodes) {
-    spots[node.id] = v((node.x - 0.5) * wide, (layout.maxDepth - node.depth) * row, 0)
-    depth[node.id] = node.depth
+  if (at) {
+    // 位置由呼叫端排好（例如左右有別的二叉樹），這裡只數深度。
+    const deep = (id: number): number => (parent[id] < 0 ? 0 : deep(parent[id]) + 1)
+    at.forEach((spot, id) => {
+      spots[id] = spot
+      depth[id] = deep(id)
+    })
+  } else {
+    const layout = layoutRootedTree(buildRootedTree(parent, parent.map(() => 1)))
+    for (const node of layout.nodes) {
+      spots[node.id] = v((node.x - 0.5) * wide, (layout.maxDepth - node.depth) * row, 0)
+      depth[node.id] = node.depth
+    }
   }
   const bark = p.deep('bark')
-  const limbs = layout.edges.map(({ a: up, b: child }) => {
+  const limbs = parent.flatMap((up, child) => (up < 0 ? [] : [{ up, child }])).map(({ up, child }) => {
     const shape = bough(spots[up].clone().add(v(0, -radius * 0.7, -0.08)), spots[child].clone().add(v(0, radius * 0.86, -0.08)), thick, thick * 0.6, 0.2)
     const limb = new Limb(bark, child * 5 + 3, { segments: 12, sides: 8, rough: 0.26 })
     const collar = p.carve(collarGeometry(thick * 0.85, 0.12, child), p.brass())
     collar.position.copy(spots[child]).add(v(0, radius * 1.02, -0.08))
     group.add(limb, collar)
-    return { limb, shape, child, parent: up }
+    return { limb, shape, collar, child, parent: up }
   })
   const medals = parent.map((_, id) => {
     const piece = medal(p, radius, tone(id))

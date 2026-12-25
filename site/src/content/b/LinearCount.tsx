@@ -7,6 +7,7 @@ import CodeBlock from '../../components/ui/CodeBlock'
 import StairCountDemo from '../../components/demos/linear/StairCountDemo'
 import PartitionDemo from '../../components/demos/linear/PartitionDemo'
 import { ExampleCard, Field, Exercise } from '../../components/ui/ProblemBits'
+import { Diagram } from '../../components/stage/diagrams/Diagram.tsx'
 import { MaxToPlusFigure, StairCountFigure, PartitionFigure } from './LinearCountArt'
 
 const preMono: CSSProperties = {
@@ -148,7 +149,7 @@ export default function LinearCount() {
           </p>
         </div>
         <figure className="figure">
-          <MaxToPlusFigure />
+          <Diagram id="b/count/swap" label="把转移里的 max 换成加法、f[0] 从 0 换成 1，就从求最优变成数方案"><MaxToPlusFigure /></Diagram>
           <figcaption className="figure__cap">
             同一条链式转移，从「最优 DP」翻面成「计数 DP」只动两处：中间的算子 max → +，地基 f[0] 从 0 → 1。
           </figcaption>
@@ -182,7 +183,7 @@ export default function LinearCount() {
           </p>
         </div>
         <figure className="figure">
-          <StairCountFigure />
+          <Diagram id="b/count/stairs" label="数楼梯：f[i]=f[i-1]+f[i-2]，两条来路相加，得到斐波那契数列"><StairCountFigure /></Diagram>
           <figcaption className="figure__cap">
             到第 i 级的两条来路（跨 1 级 / 跨 2 级）方案数相加；底部条带即 f[0..6]=1,1,2,3,5,8,13，斐波那契。
           </figcaption>
@@ -255,11 +256,7 @@ for i = 1 to n:
 
       <section className="lesson">
         <h2 className="section-title">看走法数一格一格叠出来</h2>
-        <div className="demo">
-          <div className="demo__body">
-            <StairCountDemo />
-          </div>
-        </div>
+        <StairCountDemo />
       </section>
 
       <section className="lesson">
@@ -284,7 +281,7 @@ for i = 1 to n:
           </p>
         </div>
         <figure className="figure">
-          <PartitionFigure />
+          <Diagram id="b/count/partition" label="整数划分二维转移：当前格由左邻与上方 i-j 行两个来源相加"><PartitionFigure /></Diagram>
           <figcaption className="figure__cap">
             dp[5][3] 由两个来源相加：左邻 dp[5][2]（完全不用 3）＋ 上方 dp[2][3]（先扣一个 3，余 2 再拆）。二维网格逐格填。
           </figcaption>
@@ -302,11 +299,7 @@ for i = 1 to n:
 
       <section className="lesson">
         <h2 className="section-title">看整数划分的二维表填满</h2>
-        <div className="demo">
-          <div className="demo__body">
-            <PartitionDemo />
-          </div>
-        </div>
+        <PartitionDemo />
       </section>
 
       <section className="lesson">

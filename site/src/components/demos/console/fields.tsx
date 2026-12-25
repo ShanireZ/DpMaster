@@ -46,14 +46,15 @@ export function NumberField({ label, value, min, max, onChange, onFocus, onError
   }
   const type = (text: string) => {
     setDraft(text)
-    const next = Number(text)
-    if (/^\d+$/.test(text.trim()) && next >= min && next <= max) {
+    const typed = text.trim().replace('−', '-')
+    const next = Number(typed)
+    if (/^-?\d+$/.test(typed) && next >= min && next <= max) {
       complain(null)
       if (next !== value) onChange(next)
       return
     }
-    // 還沒打完的空白不算錯；其他情況退回開始編輯前的值。
-    complain(text.trim() === '' ? null : `请填 ${min}–${max} 的整数，已保留 ${start.current}`)
+    // 還沒打完的空白或負號不算錯；其他情況退回開始編輯前的值。
+    complain(typed === '' || (typed === '-' && min < 0) ? null : `请填 ${min}–${max} 的整数，已保留 ${start.current}`)
     if (value !== start.current) onChange(start.current)
   }
   const onKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
@@ -84,7 +85,7 @@ export function NumberField({ label, value, min, max, onChange, onFocus, onError
       <input
         className="demo-number"
         type="text"
-        inputMode="numeric"
+        inputMode={min < 0 ? 'text' : 'numeric'}
         autoComplete="off"
         role="spinbutton"
         aria-label={label}
@@ -147,6 +148,8 @@ export interface NumberColumn<K extends string> {
   label: string
   min: number
   max: number
+  /** 這一列不能改這個值時，改顯示這段文字。 */
+  fixed?: (row: number) => string | null
 }
 
 /** 一列一件的小表：物品、員工、石堆都用它。 */
@@ -154,6 +157,7 @@ export function NumberTable<K extends string>({
   label,
   unit,
   names,
+  choice,
   columns,
   rows,
   selected,
@@ -168,6 +172,8 @@ export function NumberTable<K extends string>({
   unit: string
   /** 每列的名字；省略就用編號。 */
   names?: readonly string[]
+  /** 每列一個選項，放在名字旁邊。 */
+  choice?: { label: string; options: readonly { id: string; label: string }[]; of: (row: number) => string; onChange: (row: number, id: string) => void }
   columns: readonly NumberColumn<K>[]
   rows: readonly Record<K, number>[]
   selected: number | null
@@ -182,21 +188,34 @@ export function NumberTable<K extends string>({
   const nameOf = (row: number) => names?.[row] ?? `${row + 1}`
   return (
     <Field label={label}>
-      <table className="demo-numbers">
+      <table className="demo-numbers" data-choice={choice ? true : undefined}>
         <thead>
           <tr>
             <th scope="col">{unit}</th>
             {columns.map((column) => <th key={column.key} scope="col">{column.label}</th>)}
-            {maxRows > minRows && <td />}
+            {maxRows > minRows && <td className="demo-numbers__end" />}
           </tr>
         </thead>
         <tbody>
           {rows.map((row, i) => (
             <tr key={i} data-selected={selected === i} onPointerDown={() => onSelect(i)}>
-              <th scope="row">{nameOf(i)}</th>
+              <th scope="row">
+                {nameOf(i)}
+                {choice && (
+                  <select
+                    className="demo-choice"
+                    aria-label={`${unit} ${nameOf(i)} ${choice.label}`}
+                    value={choice.of(i)}
+                    onFocus={() => onSelect(i)}
+                    onChange={(event) => choice.onChange(i, event.target.value)}
+                  >
+                    {choice.options.map(({ id, label: text }) => <option key={id} value={id}>{text}</option>)}
+                  </select>
+                )}
+              </th>
               {columns.map((column) => (
                 <td key={column.key}>
-                  <NumberField
+                  {column.fixed?.(i) ?? <NumberField
                     label={`${unit} ${nameOf(i)} ${column.label}`}
                     value={row[column.key]}
                     min={column.min}
@@ -205,7 +224,7 @@ export function NumberTable<K extends string>({
                     onError={(text) => setError(text === null ? null : { row: i, text: `${unit} ${nameOf(i)}：${text}` })}
                     onFocus={() => onSelect(i)}
                     onChange={(next) => onChange(rows.map((item, k) => (k === i ? { ...item, [column.key]: next } : item)))}
-                  />
+                  />}
                 </td>
               ))}
               {maxRows > minRows && (
@@ -332,21 +351,82 @@ export function TileField({
   )
 }
 
+/** 一串可增減的整數：每格直接填，邊界與說明同 NumberField。 */
+export function ListField({ label, values, min, max, least, most, selected, onSelect, onChange, create }: {
+  label: string
+  values: readonly number[]
+  min: number
+  max: number
+  /** 最少與最多幾個。 */
+  least: number
+  most: number
+  selected: number | null
+  onSelect: (index: number | null) => void
+  onChange: (values: number[]) => void
+  create: () => number
+}) {
+  const errorId = useId()
+  const [error, setError] = useState<string | null>(null)
+  const out = selected !== null && selected < values.length ? selected : values.length - 1
+  return (
+    <Field label={label}>
+      <div className="demo-list">
+        {values.map((value, i) => (
+          <div key={i} data-selected={selected === i}>
+            <NumberField
+              label={`第 ${i + 1} 个`}
+              value={value}
+              min={min}
+              max={max}
+              errorId={errorId}
+              onError={setError}
+              onFocus={() => onSelect(i)}
+              onChange={(next) => onChange(values.map((old, k) => (k === i ? next : old)))}
+            />
+          </div>
+        ))}
+        {values.length < most && (
+          <button type="button" aria-label="加一个" onClick={() => onChange([...values, create()])}>
+            <Plus size={16} aria-hidden="true" />
+          </button>
+        )}
+        {values.length > least && (
+          <button
+            type="button"
+            aria-label={`删掉第 ${out + 1} 个`}
+            onClick={() => {
+              onSelect(null)
+              onChange(values.filter((_, i) => i !== out))
+            }}
+          >
+            <X size={16} aria-hidden="true" />
+          </button>
+        )}
+      </div>
+      {error && <p className="demo-field__error" id={errorId} role="status">{error}</p>}
+    </Field>
+  )
+}
+
 /** 小網格：0/1 點一下翻面，權值直接填。方向鍵在格子間移動。 */
 export function GridField({
   label,
   cells,
   flips,
   max = 1,
+  locked,
   selected,
   onSelect,
   onChange,
 }: {
   label: string
+  /** 各列長度可以不同，靠左對齊。 */
   cells: readonly (readonly number[])[]
   /** true：0/1，點擊翻面；false：填 0..max。 */
   flips: boolean
   max?: number
+  /** 不能翻的格子回傳它的名字。 */
+  locked?: (r: number, c: number) => string | null
   selected: number | null
   onSelect: (id: number) => void
   onChange: (cells: number[][]) => void
@@ -354,7 +434,7 @@ export function GridField({
   const errorId = useId()
   const gridRef = useRef<HTMLDivElement>(null)
   const [error, setError] = useState<string | null>(null)
-  const cols = cells[0].length
+  const cols = Math.max(...cells.map((row) => row.length))
   const put = (r: number, c: number, value: number) =>
     onChange(cells.map((row, i) => row.map((old, j) => (i === r && j === c ? value : old))))
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
@@ -369,6 +449,8 @@ export function GridField({
         {cells.flatMap((row, r) => row.map((value, c) => {
           const id = r * cols + c
           const name = `第 ${r + 1} 行第 ${c + 1} 列`
+          const fixed = locked?.(r, c) ?? null
+          const place = { gridRow: r + 1, gridColumn: c + 1 }
           return flips ? (
             <button
               type="button"
@@ -376,15 +458,17 @@ export function GridField({
               data-cell={id}
               data-selected={selected === id}
               aria-pressed={value === 1}
-              aria-label={name}
+              aria-label={fixed === null ? name : `${name}，${fixed}`}
+              aria-disabled={fixed !== null}
+              style={place}
               tabIndex={id === (selected !== null && selected < cells.length * cols ? selected : 0) ? 0 : -1}
               onFocus={() => onSelect(id)}
-              onClick={() => put(r, c, 1 - value)}
+              onClick={() => { if (fixed === null) put(r, c, 1 - value) }}
             >
-              {value}
+              {fixed ?? value}
             </button>
           ) : (
-            <div key={id} data-selected={selected === id}>
+            <div key={id} data-selected={selected === id} style={place}>
               <NumberField
                 label={name}
                 value={value}

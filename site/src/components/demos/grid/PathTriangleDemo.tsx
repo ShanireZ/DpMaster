@@ -1,152 +1,53 @@
 import { useMemo, useState } from 'react'
-import { Minus, Plus } from 'lucide-react'
-import DPViz from '../../dp-engine/DPViz'
-import pathHeroArt from '../../../assets/demo-art/linear-path-instrument-v1.avif'
-import { DemoSculptureHero } from '../shared'
+import { solveTrianglePath } from '../../../algorithms/grid-path/index.ts'
+import { StageTable } from '../../stage/StageTable.tsx'
+import { DemoConsole } from '../console/DemoConsole.tsx'
+import type { ConsoleExample } from '../console/DemoConsole.tsx'
+import { GridField, RangeField } from '../console/fields.tsx'
+import { between, list } from '../console/random.ts'
 import { triangle2D } from './pathSolver'
-import '../shared/demo-workbench.css'
 
-function Stepper({
-  label,
-  value,
-  min,
-  max,
-  onChange,
-}: {
-  label: string
-  value: number
-  min: number
-  max: number
-  onChange: (v: number) => void
-}) {
-  return (
-    <div>
-      <div className="stepper__lab">{label}</div>
-      <div className="stepper__row">
-        <button type="button" onClick={() => onChange(value - 1)} disabled={value <= min} aria-label={`${label} 减`}>
-          <Minus size={13} />
-        </button>
-        <span className="stepper__val">{value}</span>
-        <button type="button" onClick={() => onChange(value + 1)} disabled={value >= max} aria-label={`${label} 加`}>
-          <Plus size={13} />
-        </button>
-      </div>
-    </div>
-  )
-}
+const EXAMPLES: ConsoleExample<number[][]>[] = [
+  { name: '四行', value: [[3], [6, 5], [3, 8, 2], [2, 7, 4, 5]] },
+  { name: '只看眼前会选错', value: [[1], [9, 2], [1, 1, 8], [1, 1, 2, 9]] },
+  { name: '五行', value: [[7], [3, 8], [8, 1, 0], [2, 7, 4, 4], [4, 5, 2, 6, 5]] },
+]
+const resize = (rows: number, from: number[][]) => list(rows, (r) => list(r + 1, (c) => from[r]?.[c] ?? ((r + c) % 9) + 1))
 
-// 預設 4 行三角（答案 24，最優路徑 3→6→8→7）。改行數時按此範本裁剪 / 補行。
-const DEFAULT_TRI: number[][] = [[3], [6, 5], [3, 8, 2], [2, 7, 4, 5]]
-
-function resizeTri(tri: number[][], rows: number): number[][] {
-  const out: number[][] = []
-  for (let i = 0; i < rows; i++) {
-    const src = tri[i] ?? []
-    const row: number[] = []
-    for (let j = 0; j <= i; j++) row.push(src[j] ?? ((i + j) % 9) + 1) // 缺格補個 1..9 的值
-    out.push(row)
-  }
-  return out
-}
-
-/** 數字三角形二維演示：自底向上填表，每格從「正下方 / 右下方」取 max。可改每格數字與行數。 */
+/** 數字三角形：從最底行往上，每格加上下面兩格裡較大的。 */
 export default function PathTriangleDemo() {
-  const [rows, setRows] = useState(4)
-  const [tri, setTri] = useState<number[][]>(DEFAULT_TRI)
-
-  const shown = useMemo(() => resizeTri(tri, rows), [tri, rows])
-  const model = useMemo(() => triangle2D(shown), [shown])
-  const modelKey = `tri-${shown.map((r) => r.join('.')).join('_')}`
-
-  const setCell = (i: number, j: number, val: number) =>
-    setTri((prev) => {
-      const base = resizeTri(prev, Math.max(rows, prev.length))
-      base[i] = base[i].slice()
-      base[i][j] = val
-      return base
-    })
-
-  const setRowsClamped = (r: number) => {
-    setRows(r)
-    setTri((prev) => resizeTri(prev, r))
-  }
+  const [cells, setCells] = useState(EXAMPLES[0].value)
+  const [selected, setSelected] = useState<number | null>(null)
+  const model = useMemo(() => triangle2D(cells), [cells])
 
   return (
-    <div>
-      <DemoSculptureHero family="b" lesson="path" src={pathHeroArt} />
-      <div className="demo-control__toolbar">
-        <div>
-          <div className="demo-control__group-label">数字三角形（点数字上的 ± 改值 · 每步只能去正下方或右下方）</div>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-3)', alignItems: 'center' }}>
-            {shown.map((row, i) => (
-              <div key={i} style={{ display: 'flex', gap: 'var(--sp-3)' }}>
-                {row.map((val, j) => (
-                  <div
-                    key={j}
-                    style={{
-                      display: 'flex',
-                      flexDirection: 'column',
-                      alignItems: 'center',
-                      gap: 4,
-                      padding: '6px 8px',
-                      borderRadius: 'var(--r-2)',
-                      background: 'color-mix(in srgb, var(--accent-1) 6%, var(--surface-3))',
-                      border: '1px solid var(--border-strong)',
-                    }}
-                  >
-                    <button type="button"
-                      onClick={() => setCell(i, j, val + 1)}
-                      disabled={val >= 20}
-                      aria-label="加"
-                      style={{
-                        width: 22,
-                        height: 20,
-                        borderRadius: 5,
-                        border: '1px solid var(--border)',
-                        background: 'var(--surface-2)',
-                        color: 'var(--text-1)',
-                        display: 'grid',
-                        placeItems: 'center',
-                      }}
-                    >
-                      <Plus size={12} />
-                    </button>
-                    <span
-                      className="mono"
-                      style={{ fontSize: 17, fontWeight: 700, color: 'var(--accent-1)', minWidth: 20, textAlign: 'center' }}
-                    >
-                      {val}
-                    </span>
-                    <button type="button"
-                      onClick={() => setCell(i, j, val - 1)}
-                      disabled={val <= 0}
-                      aria-label="减"
-                      style={{
-                        width: 22,
-                        height: 20,
-                        borderRadius: 5,
-                        border: '1px solid var(--border)',
-                        background: 'var(--surface-2)',
-                        color: 'var(--text-1)',
-                        display: 'grid',
-                        placeItems: 'center',
-                      }}
-                    >
-                      <Minus size={12} />
-                    </button>
-                  </div>
-                ))}
-              </div>
-            ))}
-          </div>
-        </div>
-        <div>
-          <div className="demo-control__group-label">层数</div>
-          <Stepper label="行" value={rows} min={2} max={5} onChange={setRowsClamped} />
-        </div>
-      </div>
-
-      <DPViz key={modelKey} model={model} />
-    </div>
+    <DemoConsole
+      label="数字三角形推演"
+      value={cells}
+      onChange={(next) => {
+        setSelected(null)
+        setCells(next)
+      }}
+      examples={EXAMPLES}
+      random={() => list(between(3, 5), (r) => list(r + 1, () => between(0, 20)))}
+      panel={(
+        <>
+          <GridField label="三角形的数，靠左对齐" cells={cells} flips={false} max={20} selected={selected} onSelect={setSelected} onChange={setCells} />
+          <RangeField
+            label="行数"
+            value={cells.length}
+            min={2}
+            max={5}
+            onChange={(rows) => {
+              setSelected(null)
+              setCells(resize(rows, cells))
+            }}
+          />
+        </>
+      )}
+    >
+      <StageTable model={model} selected={selected} onSelect={setSelected} />
+      <p className="demo-console__result">每步去正下方或右下方，最大的路径和是 <b className="ok">{solveTrianglePath(cells).value}</b>。</p>
+    </DemoConsole>
   )
 }

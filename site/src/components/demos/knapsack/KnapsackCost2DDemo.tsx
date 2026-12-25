@@ -1,128 +1,83 @@
 import { useMemo, useState } from 'react'
-import { Minus, Plus, X } from 'lucide-react'
-import DPViz from '../../dp-engine/DPViz'
-import cost2dHeroArt from '../../../assets/demo-art/knapsack-cost2d-instrument-v1.avif'
-import { DemoSculptureHero } from '../shared'
-import { cost2D } from './cost2dSolver'
-import type { C2Item, C2Mode } from './cost2dSolver'
-import './knapsack-demo.css'
+import { StageTable } from '../../stage/StageTable.tsx'
+import { DemoConsole } from '../console/DemoConsole.tsx'
+import type { ConsoleExample } from '../console/DemoConsole.tsx'
+import { NumberTable, RangeField } from '../console/fields.tsx'
+import { between, list } from '../console/random.ts'
+import { cost2D } from './cost2dSolver.ts'
+import type { C2Item, C2Mode } from './cost2dSolver.ts'
 
-const MODES: { id: C2Mode; label: string }[] = [
-  { id: 'value', label: '求价值 v' },
-  { id: 'count', label: '价值恒 1 · 数个数' },
-]
-
-function Stepper({
-  label,
-  value,
-  min,
-  max,
-  onChange,
-}: {
-  label: string
-  value: number
-  min: number
-  max: number
-  onChange: (v: number) => void
-}) {
-  return (
-    <div>
-      <div className="stepper__lab">{label}</div>
-      <div className="stepper__row">
-        <button type="button" onClick={() => onChange(value - 1)} disabled={value <= min} aria-label={`${label} 减`}>
-          <Minus size={13} />
-        </button>
-        <span className="stepper__val">{value}</span>
-        <button type="button" onClick={() => onChange(value + 1)} disabled={value >= max} aria-label={`${label} 加`}>
-          <Plus size={13} />
-        </button>
-      </div>
-    </div>
-  )
+interface Params {
+  items: C2Item[]
+  a: number
+  b: number
 }
 
-/** 二維費用揹包演示：dp[費用2][費用1]，逐件更新，高亮 dp[x][y] ← dp[x−a][y−b]+v 的來源。 */
+const EXAMPLES: ConsoleExample<Params>[] = [
+  { name: '两件都装得下', value: { items: [{ a: 1, b: 2, v: 3 }, { a: 2, b: 1, v: 4 }], a: 4, b: 4 } },
+  { name: '第二种费用卡住', value: { items: [{ a: 1, b: 3, v: 5 }, { a: 1, b: 2, v: 4 }, { a: 2, b: 1, v: 3 }], a: 5, b: 4 } },
+  { name: '一种费用用不完', value: { items: [{ a: 3, b: 1, v: 6 }, { a: 3, b: 1, v: 5 }], a: 4, b: 6 } },
+]
+
+const MODES = [
+  { id: 'value', label: '求最大价值' },
+  { id: 'count', label: '数最多几件' },
+]
+
+const random = (): Params => ({
+  items: list(between(2, 3), () => ({ a: between(1, 3), b: between(1, 3), v: between(1, 9) })),
+  a: between(3, 6),
+  b: between(3, 6),
+})
+
+const within = (items: readonly C2Item[], a: number, b: number) =>
+  items.map((item) => ({ ...item, a: Math.min(item.a, a), b: Math.min(item.b, b) }))
+
+/** 二維費用：每件同時佔兩種容量，兩道量槽一起被填。 */
 export default function KnapsackCost2DDemo() {
-  const [items, setItems] = useState<C2Item[]>([
-    { a: 1, b: 2, v: 3 },
-    { a: 2, b: 1, v: 4 },
-  ])
-  const [capA, setCapA] = useState(4)
-  const [capB, setCapB] = useState(4)
-  const [mode, setMode] = useState<C2Mode>('value')
-  const count = mode === 'count'
-
-  const model = useMemo(() => cost2D(items, capA, capB, mode), [items, capA, capB, mode])
-  const modelKey = `c2-${mode}-${capA}-${capB}-${items.map((it) => `${it.a}.${it.b}.${it.v}`).join('|')}`
-
-  const setItem = (idx: number, patch: Partial<C2Item>) =>
-    setItems((arr) => arr.map((it, i) => (i === idx ? { ...it, ...patch } : it)))
-  const addItem = () => setItems((arr) => (arr.length < 3 ? [...arr, { a: 1, b: 1, v: 2 }] : arr))
-  const removeItem = (idx: number) => setItems((arr) => (arr.length > 1 ? arr.filter((_, i) => i !== idx) : arr))
+  const [params, setParams] = useState(EXAMPLES[0].value)
+  const [mode, setMode] = useState('value')
+  const [selected, setSelected] = useState<number | null>(null)
+  const { items, a, b } = params
+  const model = useMemo(() => cost2D(items, a, b, mode as C2Mode), [items, a, b, mode])
 
   return (
-    <div className="kd demo-editor">
-      <DemoSculptureHero family="a" lesson="cost2d" src={cost2dHeroArt} />
-      <div className="demo-control__toolbar">
-        <div>
-          <div className="demo-control__group-label">
-            {count
-              ? '物品（每件两种费用 a / b · 价值恒 1 只数个数 · 可改可增删）'
-              : '物品（每件两种费用 a / b 与价值 v · 可改可增删）'}
-          </div>
-          <div className="demo-control__items">
-            {items.map((it, idx) => (
-              <div className="demo-control__item" key={idx}>
-                <span className="demo-control__item-i">{idx + 1}</span>
-                {items.length > 1 && (
-                  <button type="button" className="demo-control__remove" onClick={() => removeItem(idx)} aria-label="删除物品">
-                    <X size={12} />
-                  </button>
-                )}
-                <Stepper label="费用1 a" value={it.a} min={1} max={capA} onChange={(a) => setItem(idx, { a })} />
-                <Stepper label="费用2 b" value={it.b} min={1} max={capB} onChange={(b) => setItem(idx, { b })} />
-                {count ? (
-                  <div>
-                    <div className="stepper__lab">价值</div>
-                    <div className="stepper__row" style={{ justifyContent: 'center' }}>
-                      <span className="stepper__val" title="数个数模式下每件价值恒为 1">恒 1</span>
-                    </div>
-                  </div>
-                ) : (
-                  <Stepper label="价值 v" value={it.v} min={1} max={30} onChange={(v) => setItem(idx, { v })} />
-                )}
-              </div>
-            ))}
-            {items.length < 3 && (
-              <button type="button" className="demo-control__add" onClick={addItem}>
-                <Plus size={15} /> 加件
-              </button>
-            )}
-          </div>
-        </div>
-        <div>
-          <div className="demo-control__group-label">费用1 上限 A</div>
-          <Stepper label="A" value={capA} min={2} max={6} onChange={setCapA} />
-        </div>
-        <div>
-          <div className="demo-control__group-label">费用2 上限 B</div>
-          <Stepper label="B" value={capB} min={2} max={6} onChange={setCapB} />
-        </div>
-      </div>
-
-      <div className="demo-control__modes">
-        {MODES.map((m) => (
-          <button type="button"
-            key={m.id}
-            className={`demo-control__mode${mode === m.id ? ' on' : ''}`}
-            onClick={() => setMode(m.id)}
-          >
-            {m.label}
-          </button>
-        ))}
-      </div>
-
-      <DPViz key={modelKey} model={model} />
-    </div>
+    <DemoConsole
+      label="二维费用背包推演"
+      value={params}
+      onChange={(next) => {
+        setSelected(null)
+        setParams(next)
+      }}
+      examples={EXAMPLES}
+      random={random}
+      modes={MODES}
+      mode={mode}
+      onMode={setMode}
+      panel={(
+        <>
+          <NumberTable
+            label="物品"
+            unit="物品"
+            columns={[
+              { key: 'a', label: '费用1 a', min: 1, max: a },
+              { key: 'b', label: '费用2 b', min: 1, max: b },
+              { key: 'v', label: '价值 v', min: 1, max: 30, ...(mode === 'count' && { fixed: () => '1' }) },
+            ]}
+            rows={items}
+            selected={selected}
+            onSelect={setSelected}
+            onChange={(next) => setParams({ ...params, items: next })}
+            create={() => ({ a: 1, b: 1, v: 2 })}
+            minRows={1}
+            maxRows={3}
+          />
+          <RangeField label="费用1 上限 A" value={a} min={2} max={6} onChange={(next) => setParams({ items: within(items, next, b), a: next, b })} />
+          <RangeField label="费用2 上限 B" value={b} min={2} max={6} onChange={(next) => setParams({ items: within(items, a, next), a, b: next })} />
+        </>
+      )}
+    >
+      <StageTable model={model} selected={selected} onSelect={setSelected} />
+    </DemoConsole>
   )
 }

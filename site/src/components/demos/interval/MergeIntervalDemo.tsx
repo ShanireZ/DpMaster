@@ -1,80 +1,42 @@
 import { useMemo, useState } from 'react'
-import { Minus, Plus, X } from 'lucide-react'
-import DPViz from '../../dp-engine/DPViz'
-import mergeHeroArt from '../../../assets/demo-art/interval-merge-instrument-v1.avif'
-import { DemoSculptureHero } from '../shared'
+import { solveTakeEnds } from '../../../algorithms/interval-merge/index.ts'
+import { StageTable } from '../../stage/StageTable.tsx'
+import { DemoConsole } from '../console/DemoConsole.tsx'
+import type { ConsoleExample } from '../console/DemoConsole.tsx'
+import { ListField } from '../console/fields.tsx'
+import { between, list } from '../console/random.ts'
 import { takeEnds } from './mergeSolver'
-import '../shared/demo-workbench.css'
 
-function Stepper({
-  label,
-  value,
-  min,
-  max,
-  onChange,
-}: {
-  label: string
-  value: number
-  min: number
-  max: number
-  onChange: (v: number) => void
-}) {
-  return (
-    <div>
-      <div className="stepper__lab">{label}</div>
-      <div className="stepper__row">
-        <button type="button" onClick={() => onChange(value - 1)} disabled={value <= min} aria-label={`${label} 减`}>
-          <Minus size={13} />
-        </button>
-        <span className="stepper__val">{value}</span>
-        <button type="button" onClick={() => onChange(value + 1)} disabled={value >= max} aria-label={`${label} 加`}>
-          <Plus size={13} />
-        </button>
-      </div>
-    </div>
-  )
-}
+const EXAMPLES: ConsoleExample<number[]>[] = [
+  { name: '先拿小的，逼对手让出 9', value: [3, 9, 1, 2] },
+  { name: '两端都大', value: [8, 2, 3, 9] },
+  { name: '先手反而输', value: [1, 20, 2] },
+  { name: '六个数', value: [4, 7, 2, 9, 5, 1] },
+]
 
-/** 兩端取數博弈區間 DP 三角表演示：dp[l][r] 按長度遞推，高亮取左 / 取右選中的那個收縮後子區間。 */
+/** 兩人輪流從兩端取數：拿到的減去對手接下來的淨勝，取較大的。 */
 export default function MergeIntervalDemo() {
-  const [nums, setNums] = useState<number[]>([3, 9, 1, 2])
-
-  const model = useMemo(() => takeEnds(nums), [nums])
-  const modelKey = `te-${nums.join('_')}`
-
-  const setNum = (i: number, val: number) => setNums((arr) => arr.map((s, k) => (k === i ? val : s)))
-  const addNum = () => setNums((arr) => (arr.length < 6 ? [...arr, 4] : arr))
-  const removeNum = (i: number) =>
-    setNums((arr) => (arr.length > 3 ? arr.filter((_, k) => k !== i) : arr))
+  const [values, setValues] = useState(EXAMPLES[0].value)
+  const [selected, setSelected] = useState<number | null>(null)
+  const model = useMemo(() => takeEnds(values), [values])
+  const { first, total } = useMemo(() => solveTakeEnds(values), [values])
 
   return (
-    <div>
-      <DemoSculptureHero family="c" lesson="merge" src={mergeHeroArt} />
-      <div className="demo-control__toolbar">
-        <div>
-          <div className="demo-control__group-label">一排数字（两人轮流从两端取 · 可改每个数值 · 3～6 个）</div>
-          <div className="demo-control__items">
-            {nums.map((s, i) => (
-              <div className="demo-control__item" key={i}>
-                <span className="demo-control__item-i">{i}</span>
-                {nums.length > 3 && (
-                  <button type="button" className="demo-control__remove" onClick={() => removeNum(i)} aria-label="删除该数">
-                    <X size={12} />
-                  </button>
-                )}
-                <Stepper label="数值 a" value={s} min={1} max={30} onChange={(v) => setNum(i, v)} />
-              </div>
-            ))}
-            {nums.length < 6 && (
-              <button type="button" className="demo-control__add" onClick={addNum}>
-                <Plus size={14} /> 加一个
-              </button>
-            )}
-          </div>
-        </div>
-      </div>
-
-      <DPViz key={modelKey} model={model} />
-    </div>
+    <DemoConsole
+      label="两端取数推演"
+      value={values}
+      onChange={(next) => {
+        setSelected(null)
+        setValues(next)
+      }}
+      examples={EXAMPLES}
+      random={() => list(between(4, 6), () => between(1, 15))}
+      panel={<ListField label="一排数字" values={values} min={1} max={30} least={3} most={6} selected={selected} onSelect={setSelected} onChange={setValues} create={() => 4} />}
+    >
+      <StageTable model={model} selected={selected} onSelect={setSelected} />
+      <p className="demo-console__result">
+        两人都不出错，先手得 <b className={first * 2 >= total ? 'ok' : 'bad'}>{first}</b>，后手得 {total - first}。
+      </p>
+    </DemoConsole>
   )
 }

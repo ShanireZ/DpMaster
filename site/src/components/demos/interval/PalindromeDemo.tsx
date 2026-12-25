@@ -1,63 +1,44 @@
 import { useMemo, useState } from 'react'
-import { RotateCcw } from 'lucide-react'
-import DPViz from '../../dp-engine/DPViz'
-import palindromeHeroArt from '../../../assets/demo-art/interval-palindrome-instrument-v1.avif'
-import { DemoSculptureHero } from '../shared'
-import { palindromeLps, normalize } from './palindromeSolver'
 import { solvePalindromeLps } from '../../../algorithms/palindrome/index.ts'
-import '../shared/demo-workbench.css'
-import './palindrome-demo.css'
+import { StageTable } from '../../stage/StageTable.tsx'
+import { DemoConsole } from '../console/DemoConsole.tsx'
+import type { ConsoleExample } from '../console/DemoConsole.tsx'
+import { PalindromePanel } from './PalindromePanel.tsx'
+import { randomWord } from './palindromeParams.ts'
+import { normalize, palindromeLps } from './palindromeSolver'
 
-const PRESETS = ['bcabb', 'google', 'character', 'aebcbda']
+const EXAMPLES: ConsoleExample<string>[] = [
+  { name: '首尾是一对', value: 'bcabb' },
+  { name: '尾巴落单', value: 'google' },
+  { name: '两个捣乱的字', value: 'aebcbda' },
+  { name: '没有一对相同', value: 'abcde' },
+]
 
-/** 最長迴文子序列區間 DP 三角表演示：dp[i][j] 按區間長度遞推，相等收縮（左下）/不等取大（下·左）。 */
+/** 最長回文子序列：兩端相同就往內收，不同就丟掉一端取大。 */
 export default function PalindromeDemo() {
-  const [text, setText] = useState('bcabb')
-
-  const chars = useMemo(() => normalize(text), [text])
-  const model = useMemo(() => palindromeLps(chars), [chars])
-  const modelKey = `plps-${chars.join('')}`
-  const lps = useMemo(() => solvePalindromeLps(chars).length, [chars])
+  const [word, setWord] = useState(EXAMPLES[0].value)
+  const [selected, setSelected] = useState<number | null>(null)
+  const { model, longest } = useMemo(() => {
+    const chars = normalize(word)
+    return { model: palindromeLps(chars), longest: solvePalindromeLps(chars).length }
+  }, [word])
 
   return (
-    <div>
-      <DemoSculptureHero family="c" lesson="palindrome" src={palindromeHeroArt} />
-      <div className="pal__toolbar">
-        <div style={{ flex: 1 }}>
-          <div className="demo-control__group-label">字符串（可编辑 · 取前 8 个字母/数字 · 大小写不敏感）</div>
-          <div className="pal__inrow">
-            <input
-              className="pal__input"
-              value={text}
-              maxLength={16}
-              spellCheck={false}
-              onChange={(e) => setText(e.target.value)}
-              aria-label="输入字符串"
-            />
-            <button type="button" className="pal__reset" onClick={() => setText('bcabb')} aria-label="复位">
-              <RotateCcw size={14} /> 复位
-            </button>
-          </div>
-          <div className="pal__presets">
-            {PRESETS.map((p) => (
-              <button type="button"
-                key={p}
-                className={`pal__chip ${chars.join('') === p ? 'on' : ''}`}
-                onClick={() => setText(p)}
-              >
-                {p}
-              </button>
-            ))}
-          </div>
-        </div>
-      </div>
-
-      <div className="demo-contrast__readout">
-        当前串 <b className="you">"{chars.join('')}"</b>（长度 {chars.length}）· 最长回文子序列长度{' '}
-        <b className="ok">dp[0][{chars.length - 1}] = {lps}</b> · 表内每格 dp[i][j] = 子串 s[i..j] 的最长回文子序列长。
-      </div>
-
-      <DPViz key={modelKey} model={model} />
-    </div>
+    <DemoConsole
+      label="最长回文子序列推演"
+      value={word}
+      onChange={(next) => {
+        setSelected(null)
+        setWord(next)
+      }}
+      examples={EXAMPLES}
+      random={randomWord}
+      panel={<PalindromePanel word={word} selected={selected} onSelect={setSelected} onChange={setWord} />}
+    >
+      <StageTable model={model} selected={selected} onSelect={setSelected} />
+      <p className="demo-console__result">
+        从 {word} 里删掉一些字母、不换顺序，最长能剩下 <b className="ok">{longest}</b> 个字母的回文。
+      </p>
+    </DemoConsole>
   )
 }

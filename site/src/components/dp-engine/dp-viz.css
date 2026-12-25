@@ -255,7 +255,7 @@
     grid-template-columns: minmax(0, 1fr) minmax(200px, 0.4fr);
   }
 
-  .dpviz__stage:has(> .stage-prop[data-stage-prop='piles']) {
+  .dpviz__stage:has(> .stage-prop:is([data-stage-prop='piles'], [data-stage-prop='tracks'])) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 

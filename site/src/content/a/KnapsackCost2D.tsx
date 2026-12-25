@@ -5,6 +5,7 @@ import InfoBox from '../../components/ui/InfoBox'
 import CodeBlock from '../../components/ui/CodeBlock'
 import KnapsackCost2DDemo from '../../components/demos/knapsack/KnapsackCost2DDemo'
 import { ExampleCard, Field, Exercise } from '../../components/ui/ProblemBits'
+import { Diagram } from '../../components/stage/diagrams/Diagram.tsx'
 import { Cost2DSetupFigure, Cost2DDimensionFigure, Cost2DDecisionFigure } from './KnapsackCost2DArt'
 
 const CODE_P1855 = `
@@ -70,7 +71,7 @@ export default function KnapsackCost2D() {
           </p>
         </div>
         <figure className="figure">
-          <Cost2DSetupFigure />
+          <Diagram id="a/cost2d/setup" label="两件带双重费用的物品与一个双约束背包"><Cost2DSetupFigure /></Diagram>
           <figcaption className="figure__cap">
             每件物品挂两个费用标签 (a, b)；背包有两条互相独立的容量线（A 与 B），装入的物品要让两种费用之和都不超限。
           </figcaption>
@@ -95,7 +96,7 @@ export default function KnapsackCost2D() {
           </p>
         </div>
         <figure className="figure">
-          <Cost2DDimensionFigure />
+          <Diagram id="a/cost2d/dimension" label="从一维费用到二维费用，DP 维度加一"><Cost2DDimensionFigure /></Diagram>
           <figcaption className="figure__cap">
             一条费用 → 一个下标 j（数轴）；两条费用 → 一对下标 (x, y)（平面）。二维费用不过是给 dp 增开一维。
           </figcaption>
@@ -112,7 +113,7 @@ export default function KnapsackCost2D() {
           </p>
         </div>
         <figure className="figure">
-          <Cost2DDecisionFigure />
+          <Diagram id="a/cost2d/decision" label="二维费用下第 i 件取或不取的决策分叉"><Cost2DDecisionFigure /></Diagram>
           <figcaption className="figure__cap">
             每格 dp[x][y] 仍是两条路取 max：不取则留原值；取则一次性扣掉两种费用 (x−a, y−b) 再补 v。
           </figcaption>
@@ -172,11 +173,7 @@ export default function KnapsackCost2D() {
 
       <section className="lesson">
         <h2 className="section-title">看它一件一件铺满平面</h2>
-        <div className="demo">
-          <div className="demo__body">
-            <KnapsackCost2DDemo />
-          </div>
-        </div>
+        <KnapsackCost2DDemo />
         <div className="prose">
           <p>
             注意演示里<strong>每处理一件，就把整张表刷一遍</strong>：能装下该件（<M>{'x\\ge a,\\ y\\ge b'}</M>）且更划算的格被抬高，其余不动。
@@ -185,7 +182,7 @@ export default function KnapsackCost2D() {
         </div>
         <div className="pointer-cue">
           <MousePointerClick size={18} />
-          用演示下方的按钮切到 <strong>「价值恒 1 · 数个数」</strong>模式：每件价值统一当 1，转移的 <M>{'+v_i'}</M> 变成 <M>{'+1'}</M>，<M>{'dp[x][y]'}</M> 就从「最大价值」变成「<strong>最多件数</strong>」，同一台机器，答案 <M>{'dp[4][4]'}</M> 从 7（价值）变成 2（装得下两件）。这正是下面「变形一」讲的 P1855 那一路。
+          把演示上方切到 <strong>「数最多几件」</strong>：每件价值统一当 1，转移的 <M>{'+v_i'}</M> 变成 <M>{'+1'}</M>，<M>{'dp[x][y]'}</M> 就从「最大价值」变成「<strong>最多件数</strong>」，同一台机器，答案 <M>{'dp[4][4]'}</M> 从 7（价值）变成 2（装得下两件）。这正是下面「变形一」讲的 P1855 那一路。
         </div>
       </section>
 

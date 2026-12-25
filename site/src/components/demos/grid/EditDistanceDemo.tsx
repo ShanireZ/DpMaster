@@ -1,91 +1,42 @@
 import { useMemo, useState } from 'react'
-import { RefreshCw } from 'lucide-react'
-import DPViz from '../../dp-engine/DPViz'
-import editHeroArt from '../../../assets/demo-art/linear-edit-instrument-v1.avif'
-import { DemoSculptureHero } from '../shared'
+import { solveEditDistance } from '../../../algorithms/edit-distance/index.ts'
+import { StageTable } from '../../stage/StageTable.tsx'
+import { DemoConsole } from '../console/DemoConsole.tsx'
+import type { ConsoleExample } from '../console/DemoConsole.tsx'
 import { edit2D } from './editSolver'
-import '../shared/demo-workbench.css'
-import './edit-traceback.css'
+import { WordPairPanel } from './WordPairPanel.tsx'
+import type { WordPair } from './WordPairPanel.tsx'
+import { randomWords } from './words.ts'
 
-// 只保留字母，轉小寫，並截到 6 個字元以內——網格 (m+1)×(n+1) 才不至於過大。
-function sanitize(s: string): string {
-  return s
-    .replace(/[^A-Za-z]/g, '')
-    .toLowerCase()
-    .slice(0, 6)
-}
-
-const PRESETS: Array<[string, string]> = [
-  ['horse', 'ros'], // 距離 3
-  ['kitten', 'sitten'], // kitten→sitten 距離 1（僅首字母 k→s）
-  ['abc', 'abc'], // 距離 0，全走對角線
-  ['flaw', 'lawn'], // 距離 2
+const EXAMPLES: ConsoleExample<WordPair>[] = [
+  { name: '三种操作都可能', value: { a: 'horse', b: 'ros' } },
+  { name: '只差一个字', value: { a: 'kitten', b: 'mitten' } },
+  { name: '两串一样', value: { a: 'abc', b: 'abc' } },
+  { name: '头删尾插', value: { a: 'flaw', b: 'lawn' } },
 ]
 
-/** 編輯距離主演示：兩串可編輯（≤6），二維填表 + 三向轉移逐格取 min。 */
+/** 編輯距離：每格從上、左、左上三個鄰格取最小。 */
 export default function EditDistanceDemo() {
-  const [a, setA] = useState('horse')
-  const [b, setB] = useState('ros')
-
-  const model = useMemo(() => edit2D(a || '', b || ''), [a, b])
-  const modelKey = `ed-${a}-${b}`
+  const [words, setWords] = useState(EXAMPLES[0].value)
+  const [selected, setSelected] = useState<number | null>(null)
+  const model = useMemo(() => edit2D(words.a, words.b), [words])
 
   return (
-    <div>
-      <DemoSculptureHero family="b" lesson="edit" src={editHeroArt} />
-      <div className="demo-control__toolbar">
-        <div>
-          <div className="demo-control__group-label">源串 A（改成 B · 仅字母 · ≤6）</div>
-          <input
-            className="ed__input"
-            value={a}
-            maxLength={6}
-            spellCheck={false}
-            onChange={(e) => setA(sanitize(e.target.value))}
-            aria-label="源串 A"
-          />
-        </div>
-        <div>
-          <div className="demo-control__group-label">目标串 B</div>
-          <input
-            className="ed__input"
-            value={b}
-            maxLength={6}
-            spellCheck={false}
-            onChange={(e) => setB(sanitize(e.target.value))}
-            aria-label="目标串 B"
-          />
-        </div>
-        <div>
-          <div className="demo-control__group-label">试几组</div>
-          <div className="ed__presets">
-            {PRESETS.map(([pa, pb]) => (
-              <button type="button"
-                key={`${pa}-${pb}`}
-                className={`demo-control__mode${a === pa && b === pb ? ' on' : ''}`}
-                onClick={() => {
-                  setA(pa)
-                  setB(pb)
-                }}
-              >
-                {pa || '∅'} → {pb || '∅'}
-              </button>
-            ))}
-            <button type="button"
-              className="demo-control__mode"
-              onClick={() => {
-                setA('horse')
-                setB('ros')
-              }}
-              aria-label="复位"
-            >
-              <RefreshCw size={13} style={{ verticalAlign: '-2px' }} /> 复位
-            </button>
-          </div>
-        </div>
-      </div>
-
-      <DPViz key={modelKey} model={model} />
-    </div>
+    <DemoConsole
+      label="编辑距离推演"
+      value={words}
+      onChange={(next) => {
+        setSelected(null)
+        setWords(next)
+      }}
+      examples={EXAMPLES}
+      random={randomWords}
+      panel={<WordPairPanel value={words} selected={selected} onSelect={setSelected} onChange={setWords} />}
+    >
+      <StageTable model={model} selected={selected} onSelect={setSelected} />
+      <p className="demo-console__result">
+        把 {words.a} 变成 {words.b}，最少 <b className="ok">{solveEditDistance(words.a, words.b).distance}</b> 步。
+      </p>
+    </DemoConsole>
   )
 }

@@ -1,103 +1,90 @@
 import { useMemo, useState } from 'react'
-import { M } from '../../ui/Math'
-import centerHeroArt from '../../../assets/demo-art/reroot-center-instrument-v1.avif'
-import { DemoSculptureHero } from '../shared'
-import { buildTree, layoutTree, eccentricity } from './rerootSolver'
-import type { Edge } from './rerootSolver'
-import { TreeCanvas } from './TreeCanvas'
-import type { NodeStyle, EdgeStyle } from './TreeCanvas'
+import { StageLegend } from '../../stage/StageLegend.tsx'
+import { hangStage } from '../../stage/treeModel.ts'
+import { DemoConsole } from '../console/DemoConsole.tsx'
+import type { ConsoleExample } from '../console/DemoConsole.tsx'
+import { RangeField } from '../console/fields.tsx'
+import { between } from '../console/random.ts'
+import { ShapeField } from '../console/ShapeField.tsx'
+import { HangingTree } from './HangingTree.tsx'
+import { edgesOf, randomShape, SHAPES, shapeOf } from './hangingTrees.ts'
+import { buildTree, eccentricity } from './rerootSolver'
 import './reroot-demo.css'
 
-// 主鏈 + 分支的小樹，直觀展示「每點偏心距」與中心。點節點看它到最遠點的距離拆成
-// 向下 down1 / 向上 up 兩支，最大者即偏心距；全樹偏心距最小者=中心。
-const N = 8
-const EDGES: Edge[] = [
-  { u: 0, v: 1 },
-  { u: 1, v: 2 },
-  { u: 2, v: 3 },
-  { u: 3, v: 4 },
-  { u: 2, v: 5 },
-  { u: 5, v: 6 },
-  { u: 1, v: 7 },
+interface Params {
+  parents: readonly number[]
+  /** 從哪個點把樹拎起來。 */
+  picked: number
+}
+
+const EXAMPLES: ConsoleExample<Params>[] = [
+  { name: '从端点拎起来', value: { parents: shapeOf('branch'), picked: 0 } },
+  { name: '从中心拎起来', value: { parents: shapeOf('branch'), picked: 2 } },
+  { name: '星形的一角', value: { parents: shapeOf('star'), picked: 3 } },
+  { name: '链的一头', value: { parents: shapeOf('chain'), picked: 5 } },
 ]
 
+/** 從選中的點把樹拎起來，垂下來有幾層，偏心距就是幾。 */
 export default function RerootEccDemo() {
-  const [sel, setSel] = useState(2)
-
-  const { nodes, maxDepth, ecc } = useMemo(() => {
-    const tree = buildTree(N, EDGES, 0)
-    const { nodes, maxDepth } = layoutTree(tree)
-    const ecc = eccentricity(tree)
-    return { tree, nodes, maxDepth, ecc }
-  }, [])
-
-  const nodeStyle = (id: number): NodeStyle => {
-    if (id === sel) {
-      return {
-        fill: 'var(--grad-accent)',
-        stroke: 'var(--accent-1)',
-        strokeWidth: 3,
-        textFill: 'var(--text-on-accent)',
-        r: 23,
-      }
-    }
-    if (id === ecc.center) {
-      return {
-        fill: 'color-mix(in srgb, var(--viz-chosen) 20%, var(--surface-3))',
-        stroke: 'var(--viz-chosen)',
-        strokeWidth: 2.5,
-        textFill: 'var(--text-1)',
-      }
-    }
-    return { fill: 'var(--surface-3)', stroke: 'var(--border-strong)', strokeWidth: 1.5, textFill: 'var(--text-1)' }
-  }
-
-  const edgeStyle = (): EdgeStyle => ({ stroke: 'var(--border-strong)', strokeWidth: 1.8 })
+  const [params, setParams] = useState(EXAMPLES[0].value)
+  const { parents, picked } = params
+  const { tree, result, stage } = useMemo(() => {
+    const result = eccentricity(buildTree(parents.length, edgesOf(parents)))
+    const tree = buildTree(parents.length, edgesOf(parents), picked)
+    const farthest = tree.depth.indexOf(Math.max(...tree.depth))
+    const path = new Set<number>()
+    for (let at = farthest; at >= 0; at = tree.parent[at]) path.add(at)
+    const stage = hangStage(tree, {
+      state: (id) => (id === picked ? 'current' : result.ecc[id] === result.radius ? 'chosen' : id === farthest ? 'source' : 'settled'),
+      lines: (id) => [`e=${result.ecc[id]}`],
+      edge: (parent, child) => (path.has(child) ? { flow: [parent, child] } : {}),
+    })
+    return { tree, result, stage }
+  }, [parents, picked])
+  const { down1, up, ecc, radius, diameter } = result
+  const isCenter = ecc[picked] === radius
 
   return (
-    <div>
-      <DemoSculptureHero family="e" lesson="center" src={centerHeroArt} />
-      <div className="rr__hint">
-        点任意节点，看它的<strong>偏心距</strong>（到最远点的距离）= max(向下最长链 down, 向上最长链 up)。
-        绿圈是偏心距<strong>最小</strong>的点 = 树的<strong>中心</strong>（半径 <b>{ecc.radius}</b>），
-        全树最大偏心距 = <strong>直径</strong> <b>{ecc.diameter}</b>。
-      </div>
-
-      <div className="rr__stage">
-        <TreeCanvas
-          nodes={nodes}
-          maxDepth={maxDepth}
-          nodeStyle={nodeStyle}
-          edgeStyle={edgeStyle}
-          subLabel={(id) => `e${ecc.ecc[id]}`}
-          onNodeClick={setSel}
-          ariaLabel="点节点看它的偏心距，绿圈为树的中心"
-        />
-      </div>
-
-      <div className="rr__split">
-        <div className="rr__split-card down">
-          <div className="k">向下最长链 down1[{sel + 1}]</div>
-          <div className="v">{ecc.down1[sel]}</div>
-        </div>
-        <div className="rr__split-card up">
-          <div className="k">向上最长链 up[{sel + 1}]（父方向）</div>
-          <div className="v">{ecc.up[sel]}</div>
-        </div>
-        <div className="rr__split-card tot">
-          <div className="k">偏心距 = max(down, up)</div>
-          <div className="v">
-            max({ecc.down1[sel]}, {ecc.up[sel]}) = {ecc.ecc[sel]}
-          </div>
-        </div>
-      </div>
-
-      <div className="rr__caption">
-        节点 <b style={{ color: 'var(--accent-1)' }}>{sel + 1}</b> 到最远点的距离是 <b>{ecc.ecc[sel]}</b>。
-        它由两支较量决出：往子树里最深走 <M>{'\\mathrm{down}'}</M>，或经父亲往树的其余部分最远走 <M>{'\\mathrm{up}'}</M>，取较大者。
-        <M>{'\\mathrm{up}'}</M> 正是换根第二遍求的——把「父的最长链（避开自己这支）」加一条边传下来。
-        {sel === ecc.center && <strong>　它就是当前的中心（偏心距最小）。</strong>}
-      </div>
-    </div>
+    <DemoConsole
+      label="偏心距推演"
+      value={params}
+      onChange={setParams}
+      examples={EXAMPLES}
+      random={() => {
+        const shape = randomShape()
+        return { parents: shape, picked: between(0, shape.length - 1) }
+      }}
+      panel={(
+        <>
+          <ShapeField
+            shapes={SHAPES}
+            value={SHAPES.find((shape) => shape.parents.join() === parents.join())?.id ?? null}
+            onChange={(shape) => setParams({ parents: shape.parents, picked: Math.min(picked, shape.parents.length - 1) })}
+          />
+          <RangeField label="从哪个点拎起来" value={picked + 1} min={1} max={parents.length} onChange={(id) => setParams({ parents, picked: id - 1 })} />
+        </>
+      )}
+    >
+      <HangingTree
+        tree={tree}
+        stage={stage}
+        levels={diameter}
+        picked={picked}
+        onPick={(id) => setParams({ parents, picked: id })}
+        label="点节点把树从它拎起来，看最远的点有多远"
+        legend={<StageLegend current="拎起来的点" source="最远的一支" chosen="中心" settled="其它点" />}
+        table={{
+          caption: '固定根为节点 1 时，每个点向下与向上的最长链',
+          head: ['节点', '向下 down', '向上 up', '偏心距 e'],
+          rows: parents.map((_, id) => [id + 1, down1[id], up[id], ecc[id]]),
+        }}
+      />
+      <p className="demo-console__result">
+        从节点 {picked + 1} 拎起来，树垂 <b className={isCenter ? 'ok' : 'bad'}>{ecc[picked]}</b> 层{isCenter ? '，不能再短了，它就是中心。' : <>；从中心拎起来只垂 <b className="ok">{radius}</b> 层。</>}
+      </p>
+      <p className="demo-console__result">
+        以节点 1 为固定根，向下最长 {down1[picked]}、向上最长 {up[picked]}，取大的：e = max({down1[picked]}, {up[picked]}) = <b>{ecc[picked]}</b>。直径是最大的偏心距 {diameter}。
+      </p>
+    </DemoConsole>
   )
 }

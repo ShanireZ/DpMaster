@@ -6,7 +6,7 @@ import { brassFrame } from './joinery.ts'
 import { Halo, Palette } from './pieces.ts'
 import { nearest, sculptureScene, Swarm } from './sculpture.ts'
 
-const MAX_STONES = 150
+const MAX_STONES = 160
 const MAX_PILES = 10
 const D = 0.34
 const SPACING = 1.5
@@ -150,14 +150,16 @@ const createPilesScene: SceneFactory<PropSceneProps<'piles'>> = (context) => {
       if (stones.step(delta)) moving = true
       labels.begin()
       const { piles, merge } = prop
+      // 堆數多時鏡頭退得遠，字跟著放大。
+      const s = Math.min(1.7, Math.max(1, piles.length / 4.7))
       piles.forEach((size, i) => {
         if (merge && i >= merge.left && i <= merge.right) return
-        labels.put(labels.atlas.slot(`${size}`), spot.set(pileX(i), 0.12, 1.12), WIDE, TALL, theme.accent)
+        labels.put(labels.atlas.slot(`${size}`), spot.set(pileX(i), 0.12, 1.12), RIGHT.copy(WIDE).multiplyScalar(s), UP.copy(TALL).multiplyScalar(s), theme.accent)
       })
       if (merge) {
         const total = sum(merge.left, merge.right)
         const layers = Math.max(...heap(total).map((place) => place.y))
-        labels.put(labels.atlas.slot(`+${total}`), spot.set(mid(merge.left, merge.right), layers + 0.78, 0), BIG, HIGH, theme.current)
+        labels.put(labels.atlas.slot(`+${total}`), spot.set(mid(merge.left, merge.right), layers + 0.78 * s, 0), RIGHT.copy(BIG).multiplyScalar(s), UP.copy(HIGH).multiplyScalar(s), theme.current)
       }
       labels.end()
       return moving
@@ -173,6 +175,8 @@ const createPilesScene: SceneFactory<PropSceneProps<'piles'>> = (context) => {
   }, { pitch: 0.5, turnLimit: 0.8 })
 }
 
+const RIGHT = new Vector3()
+const UP = new Vector3()
 const WIDE = new Vector3(0.4, 0, 0)
 const TALL = new Vector3(0, 0.25, -0.1)
 const BIG = new Vector3(0.56, 0, 0)

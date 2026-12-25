@@ -5,6 +5,7 @@ import InfoBox from '../../components/ui/InfoBox'
 import CodeBlock from '../../components/ui/CodeBlock'
 import JointWeightDemo from '../../components/demos/treedp/JointWeightDemo'
 import { ExampleCard, Field, Exercise } from '../../components/ui/ProblemBits'
+import { Diagram } from '../../components/stage/diagrams/Diagram.tsx'
 import { JointWeightFigure, PostorderFigure, BracketTreeFigure } from './TreeArt'
 
 const CODE_P1351 = `
@@ -139,7 +140,7 @@ export default function TreeCount() {
           </p>
         </div>
         <figure className="figure">
-          <JointWeightFigure />
+          <Diagram id="f/count/pairs" label="距离为 2 的点对有一个公共中间点"><JointWeightFigure /></Diagram>
           <figcaption className="figure__cap">
             距离 2 的点对 <M>{'(a,b)'}</M> 必经一个中间点 <M>{'m'}</M>；枚举 m，它的邻居两两配对即所有此类点对。
           </figcaption>
@@ -163,7 +164,7 @@ export default function TreeCount() {
           </p>
         </div>
         <figure className="figure">
-          <PostorderFigure />
+          <Diagram id="f/count/around" label="m 的邻居是父亲加上所有孩子"><PostorderFigure /></Diagram>
           <figcaption className="figure__cap">
             在树上，m 的邻居 = <strong>父亲 + 所有孩子</strong>；一遍 DFS 到每个点时就地统计，无需额外遍历。
           </figcaption>
@@ -214,11 +215,7 @@ export default function TreeCount() {
 
       <section className="lesson">
         <h2 className="section-title">点选中间点，看点对怎么冒出来</h2>
-        <div className="demo">
-          <div className="demo__body">
-            <JointWeightDemo />
-          </div>
-        </div>
+        <JointWeightDemo />
       </section>
 
       <section className="lesson">
@@ -239,9 +236,9 @@ export default function TreeCount() {
           </p>
         </div>
         <figure className="figure">
-          <BracketTreeFigure />
+          <Diagram id="f/count/bracket" label="沿根链往下，右括号配对后由前一位递推 f"><BracketTreeFigure /></Diagram>
           <figcaption className="figure__cap">
-            根链「(())」：每位的 <M>{'f'}</M> 由父亲 <M>{'O(1)'}</M> 递推，末位结尾有 2 个合法子串（<M>{'()'}</M> 与 <M>{'(())'}</M>）。
+            根链「(())」：每位的 <M>{'f'}</M> 由父亲 <M>{'O(1)'}</M> 递推，后两位结尾各有 1 个合法子串（<M>{'()'}</M> 与 <M>{'(())'}</M>），整条链合计 2 个。
           </figcaption>
         </figure>
         <InfoBox kind="warn" title="常见陷阱：DFS 上的栈必须回溯撤销">

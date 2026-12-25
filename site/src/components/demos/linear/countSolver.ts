@@ -1,5 +1,6 @@
 import type { Arrow, CellState, Frame, VizModel } from '../../dp-engine/types.ts'
 import { key } from '../../dp-engine/types.ts'
+import type { StageProp, Track } from '../../stage/stageTypes.ts'
 import { recordIntegerPartition, recordStairCount } from '../../../algorithms/linear-count/internal.ts'
 
 function settled(values: (number | null)[][]): Record<string, CellState> {
@@ -18,9 +19,20 @@ export function stairCount(step: number): VizModel {
   counts[0] = 1
   if (step >= 1) counts[1] = 1
   const snap = (): (number | null)[][] => [counts.slice()]
+  /** 石階：每級上面立著目前算出的走法數，兩條來路匯進 now。 */
+  const flight = (now: number | null): StageProp => ({
+    kind: 'bars',
+    stairs: true,
+    items: counts.map((count, i) => ({
+      text: count === null ? '' : `${count}`, high: count ?? 0, note: `${i}`,
+      ...(i === now ? { tone: 'current' as const } : now !== null && (i === now - 1 || i === now - 2) ? { tone: 'source' as const } : now === null && i === step && count !== null ? { tone: 'chosen' as const } : {}),
+    })),
+    links: now === null ? [] : [{ from: now - 1, to: now, tone: 'chosen' }, { from: now - 2, to: now, tone: 'chosen' }],
+  })
   const frames: Frame[] = [{
     values: snap(),
     states: settled(snap()),
+    prop: flight(null),
     caption: '<b>地基</b>：<b>f[0]=1</b>（原地站着算一种走法），当 n≥1 时 <b>f[1]=1</b>。',
     formula: step >= 1 ? 'f[0]=1,\\ f[1]=1' : 'f[0]=1',
   }]
@@ -40,6 +52,7 @@ export function stairCount(step: number): VizModel {
       values: snap(),
       states,
       active: { r: 0, c: event.step },
+      prop: flight(event.step),
       arrows,
       caption: `第 <b>${event.step}</b> 级：从前一级的 <b>${event.fromOne}</b> 种加上前两级的 <b>${event.fromTwo}</b> 种，得到 <b>${event.count}</b>。`,
       formula: `f[${event.step}]=${event.fromOne}+${event.fromTwo}=${event.count}`,
@@ -53,6 +66,7 @@ export function stairCount(step: number): VizModel {
     states: finalStates,
     caption: `答案 <b>f[${step}] = ${run.result.count}</b>。`,
     formula: `f[${step}]=${run.result.count}`,
+    prop: flight(null),
   })
   return {
     rows: 1,
@@ -61,6 +75,21 @@ export function stairCount(step: number): VizModel {
     colHeaderLabels: Array.from({ length: step + 1 }, (_, index) => `${index}`),
     frames,
   }
+}
+
+/** 兩道長 i 的量槽：一道完全不用 j，一道先放一個 j，剩下的再拆。 */
+function split(value: number, maximum: number, canUse: boolean, without: number, withMaximum: number): StageProp {
+  const rows: Track[] = [{ key: 'without', length: value, label: `${without} 种`, pieces: [{ id: null, w: value, text: `每份≤${maximum - 1}`, tone: 'ghost' }] }]
+  if (canUse) {
+    rows.push({
+      key: 'with', length: value, label: `${withMaximum} 种`,
+      pieces: [
+        { id: maximum, w: maximum, text: `${maximum}`, tone: 'current' },
+        ...(value > maximum ? [{ id: null, w: value - maximum, text: `每份≤${maximum}`, tone: 'ghost' as const }] : []),
+      ],
+    })
+  }
+  return { kind: 'tracks', rows }
 }
 
 export function integerPartition(total: number): VizModel {
@@ -96,7 +125,7 @@ export function integerPartition(total: number): VizModel {
     const formula = event.canUseMaximum
       ? `dp[${value}][${maximum}]=${event.withoutMaximum}+${event.withMaximum}=${event.count}`
       : `dp[${value}][${maximum}]=dp[${value}][${maximum - 1}]=${event.count}`
-    frames.push({ values: snap(), states, active: { r: value, c: maximum }, arrows, caption, formula })
+    frames.push({ values: snap(), states, active: { r: value, c: maximum }, arrows, caption, formula, prop: split(value, maximum, event.canUseMaximum, event.withoutMaximum, event.withMaximum) })
   }
 
   const finalStates = settled(table)

@@ -102,7 +102,7 @@ const createPackScene: SceneFactory<PropSceneProps<'pack'>> = (context) => {
       let token = tokens.find((candidate) => candidate.id === id)
       if (!token) {
         const copy = !id.endsWith(':0')
-        token = { id, item, mesh: itemPiece(palette, item, 0.25, (finish) => (copy ? twins : goods)[finish], brass), u: 0, goal: 0, slot: 0 }
+        token = { id, item, mesh: itemPiece(palette, item, 0.25, (finish) => (copy && prop!.wrong ? twins : goods)[finish], brass), u: 0, goal: 0, slot: 0 }
         tokens.push(token)
         group.add(token.mesh)
       }

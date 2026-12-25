@@ -5,6 +5,7 @@ import InfoBox from '../../components/ui/InfoBox'
 import CodeBlock from '../../components/ui/CodeBlock'
 import RerootEccDemo from '../../components/demos/reroot/RerootEccDemo'
 import { ExampleCard, Field, Exercise } from '../../components/ui/ProblemBits'
+import { Diagram } from '../../components/stage/diagrams/Diagram.tsx'
 import { EccentricityFigure, InOutFigure } from './RerootArt'
 
 const CODE_ECC = `
@@ -144,9 +145,9 @@ export default function RerootCenter() {
           </p>
         </div>
         <figure className="figure">
-          <EccentricityFigure />
+          <Diagram id="e/center/ecc" label="每个点的偏心距=它到最远点的距离，最小者是树的中心"><EccentricityFigure /></Diagram>
           <figcaption className="figure__cap">
-            每点标 e = 偏心距（到最远点的边数）。绿圈是偏心距最小的中心；虚线是直径（最长链 1↔5，长 4）。
+            每点标 e = 偏心距（到最远点的边数）。绿色是偏心距最小的中心；上方的弧是直径（最长链 1↔5，长 4）。
           </figcaption>
         </figure>
         <InfoBox kind="key" title="与 F 部分·直径/重心 DP 的分工">
@@ -173,7 +174,7 @@ export default function RerootCenter() {
           <MB>{'\\mathrm{ecc}[u]=\\max\\big(\\mathrm{down1}[u],\\ \\mathrm{up}[u]\\big)'}</MB>
         </div>
         <figure className="figure">
-          <InOutFigure />
+          <Diagram id="e/center/arms" label="节点 4 向上的最长链与向下的最长链，取较长的一支"><InOutFigure /></Diagram>
           <figcaption className="figure__cap">
             和内外合并同构：down（子树内向下）第一遍备好，up（父方向向上）第二遍由父传子。偏心距取两者较大。
           </figcaption>
@@ -223,17 +224,13 @@ export default function RerootCenter() {
         </div>
         <div className="pointer-cue">
           <MousePointerClick size={18} />
-          下面点任一节点，看它的偏心距如何由<strong>向下 down 与向上 up 两支较量</strong>决出，绿圈标出全树中心。
+          下面点任一节点，看它的偏心距如何由<strong>向下 down 与向上 up 两支较量</strong>决出。树会从你点的节点拎起来，垂几层就是几，绿色标出全树中心。
         </div>
       </section>
 
       <section className="lesson">
         <h2 className="section-title">看每点偏心距与中心</h2>
-        <div className="demo">
-          <div className="demo__body">
-            <RerootEccDemo />
-          </div>
-        </div>
+        <RerootEccDemo />
       </section>
 
       <section className="lesson">

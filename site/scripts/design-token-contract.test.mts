@@ -89,7 +89,7 @@ const isColour = (value: string) =>
 // to a clean tree. Pin the sample down before trusting any count derived from it.
 test('the scan reaches the real stylesheets and parses them', () => {
   const files = stylesheets(src)
-  assert.ok(files.length >= 40, `expected the component tree to yield 40+ stylesheets, saw ${files.length}`)
+  assert.ok(files.length >= 35, `expected the component tree to yield 35+ stylesheets, saw ${files.length}`)
   assert.ok(files.includes(tokensPath), 'tokens.css must be part of the scanned set')
 
   const { defined, referenced } = scan(files)

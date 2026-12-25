@@ -4,6 +4,7 @@ import InfoBox from '../../components/ui/InfoBox'
 import CodeBlock from '../../components/ui/CodeBlock'
 import RerootDistDemo from '../../components/demos/reroot/RerootDistDemo'
 import { ExampleCard, Field, Exercise } from '../../components/ui/ProblemBits'
+import { Diagram } from '../../components/stage/diagrams/Diagram.tsx'
 import { DistSetupFigure, CoefFigure, BruteFigure } from './RerootArt'
 
 const CODE_P2986 = `
@@ -137,7 +138,7 @@ export default function RerootDistSum() {
           </p>
         </div>
         <figure className="figure">
-          <DistSetupFigure />
+          <Diagram id="e/distsum/setup" label="带点权的树：每个村庄有人数，求集合点使总距离最小"><DistSetupFigure /></Diagram>
           <figcaption className="figure__cap">
             带点权的树：每个点标 ×w 表示人数/牛数。集合点要让「人数 × 距离」的加权总和最小。
           </figcaption>
@@ -149,7 +150,7 @@ export default function RerootDistSum() {
           </p>
         </div>
         <figure className="figure">
-          <BruteFigure />
+          <Diagram id="e/distsum/brute" label="暴力：每个点各自从头跑一遍，共 n 遍"><BruteFigure /></Diagram>
           <figcaption className="figure__cap">同样地，暴力对每个集合点各算一遍加权总距离——n 遍，O(n²)，大树上不可行。</figcaption>
         </figure>
       </section>
@@ -164,7 +165,7 @@ export default function RerootDistSum() {
           </p>
         </div>
         <figure className="figure">
-          <CoefFigure />
+          <Diagram id="e/distsum/coef" label="秤的两边：换根后各近一段路的人，与各远一段路的人"><CoefFigure /></Diagram>
           <figcaption className="figure__cap">
             根 u→v 走一条长 w 的边：v 子树内的点权 sz[v] 各近 w，其余 W−sz[v] 各远 w。系数乘上边权 w。
           </figcaption>
@@ -224,17 +225,13 @@ export default function RerootDistSum() {
         </div>
         <div className="pointer-cue">
           <MousePointerClick size={18} />
-          下面切换「无权 / 点权」两种模式，点节点当集合点看加权距离和，并盯住每个孩子的<strong>换根系数正负</strong>——负号指向更优的方向。
+          下面改每个点的人数，点节点当集合点看总路程，并盯住<strong>换根系数的正负</strong>——负号指向更优的方向，那条边会变绿。
         </div>
       </section>
 
       <section className="lesson">
         <h2 className="section-title">点节点，看距离和实时变</h2>
-        <div className="demo">
-          <div className="demo__body">
-            <RerootDistDemo />
-          </div>
-        </div>
+        <RerootDistDemo />
       </section>
 
       <section className="lesson">

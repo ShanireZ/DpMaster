@@ -5,6 +5,7 @@ import CodeBlock from '../../components/ui/CodeBlock'
 import CoverDemo from '../../components/demos/bitmask/CoverDemo'
 import { ExampleCard, Field, Exercise } from '../../components/ui/ProblemBits'
 import { BitLattice, CoverMaskFigure } from './BitArt'
+import { Diagram } from '../../components/stage/diagrams/Diagram.tsx'
 
 const CODE_P2831 = `
 #include <iostream>
@@ -138,7 +139,7 @@ export default function BitCover() {
           </p>
         </div>
         <figure className="figure">
-          <CoverMaskFigure />
+          <Diagram id="g/cover/masks" label="每个选择是一个 mask，A 与 C 按位或填满全集"><CoverMaskFigure /></Diagram>
           <figcaption className="figure__cap">每个选择覆盖的元素压成一个 mask；若干 mask 按位或起来，填满全集 (1&lt;&lt;5)−1 就算覆盖完成。</figcaption>
         </figure>
         <div className="prose">
@@ -163,7 +164,7 @@ export default function BitCover() {
           </p>
         </div>
         <figure className="figure">
-          <BitLattice bits={[1, 1, 1, 1, 1]} labels={['0', '1', '2', '3', '4']} showBinary={false} />
+          <Diagram id="g/cover/full" label="从空集按两次位或，走到全集 11111"><BitLattice bits={[1, 1, 1, 1, 1]} labels={['0', '1', '2', '3', '4']} showBinary={false} /></Diagram>
           <figcaption className="figure__cap">目标态：全集 (1&lt;&lt;n)−1（全 1）。dp 从 dp[0]=0 出发，每次按位或把 S 推向这一格，取到它的最小代价即答案。</figcaption>
         </figure>
         <InfoBox kind="key" title="本质">
@@ -177,8 +178,8 @@ export default function BitCover() {
           <p>用 4 个元素的小例子：选择 A 覆盖 <M>{'\\{0,1\\}'}</M> 代价 2、B 覆盖 <M>{'\\{2,3\\}'}</M> 代价 2、C 覆盖全部 <M>{'\\{0,1,2,3\\}'}</M> 代价 5。看 <M>{'dp'}</M> 怎么填：</p>
         </div>
         <figure className="figure">
-          <BitLattice bits={[1, 1, 0, 0]} labels={['0', '1', '2', '3']} showBinary={false} />
-          <figcaption className="figure__cap">选择 A 的覆盖 mask = 0011（元素 0、1）；顶端为元素编号。</figcaption>
+          <Diagram id="g/cover/choice" label="选择 A 盖住元素 0、1，对应 mask 0011"><BitLattice bits={[1, 1, 0, 0]} labels={['0', '1', '2', '3']} showBinary={false} /></Diagram>
+          <figcaption className="figure__cap">选择 A 的覆盖 mask = 0011（元素 0、1）。</figcaption>
         </figure>
         <div className="steps">
           <div className="step">
@@ -208,17 +209,13 @@ export default function BitCover() {
         </div>
         <div className="pointer-cue">
           <MousePointerClick size={18} />
-          下面的演示把 <M>{'dp[S]'}</M> 按集合从小到大排成一排。改选择的覆盖范围和代价，看每一步按位或如何把覆盖推向全集，终态取到最小代价。
+          下面的演示把 <M>{'dp[S]'}</M> 排成 4×4 的方格：行是高两位，列是低两位。改选择的覆盖范围和代价，看每一步按位或如何把覆盖推向全集，终态取到最小代价。
         </div>
       </section>
 
       <section className="lesson">
         <h2 className="section-title">看覆盖一步步填满全集</h2>
-        <div className="demo">
-          <div className="demo__body">
-            <CoverDemo />
-          </div>
-        </div>
+        <CoverDemo />
       </section>
 
       <section className="lesson">

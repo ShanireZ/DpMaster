@@ -195,7 +195,7 @@ export default function BitBoard() {
         </div>
         <figure className="figure">
           <Diagram id="g/check" label="行内与行间的合法性判定"><BoardCheckFigure /></Diagram>
-          <figcaption className="figure__cap">行内用 x&(x&lt;&lt;1) 查横向相邻；行间用 x&y 等查上下同列/斜角冲突（虚线为冲突列）。</figcaption>
+          <figcaption className="figure__cap">行内用 x&(x&lt;&lt;1) 查横向相邻；行间用 x&y 等查上下同列/斜角冲突（红色箭头指向冲突的位置）。</figcaption>
         </figure>
         <div className="prose">
           <p>

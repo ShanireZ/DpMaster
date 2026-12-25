@@ -1,134 +1,34 @@
 import { useMemo, useState } from 'react'
-import { Minus, Plus, X, Shuffle } from 'lucide-react'
-import DPViz from '../../dp-engine/DPViz'
-import lisHeroArt from '../../../assets/demo-art/linear-lis-instrument-v1.avif'
-import { DemoSculptureHero } from '../shared'
-import { lisNaive } from './lisSolver'
 import { solveLis } from '../../../algorithms/lis/index.ts'
-import '../shared/demo-workbench.css'
+import { StageTable } from '../../stage/StageTable.tsx'
+import { DemoConsole } from '../console/DemoConsole.tsx'
+import { ListField } from '../console/fields.tsx'
+import { EXAMPLES, random } from './examples.ts'
+import { lisNaive } from './lisSolver'
 
-// 三組預設：預設題最優 LIS=5；「已排好序」全升 → LIS=n；「遞減」→ LIS=1。
-const PRESETS: { label: string; a: number[] }[] = [
-  { label: '经典乱序', a: [2, 1, 5, 3, 6, 4, 8, 9, 7] },
-  { label: '已升序', a: [1, 2, 3, 4, 5, 6] },
-  { label: '严格递减', a: [7, 5, 4, 3, 1] },
-]
-
-function NumStepper({
-  value,
-  min,
-  max,
-  onChange,
-  onRemove,
-  removable,
-}: {
-  value: number
-  min: number
-  max: number
-  onChange: (v: number) => void
-  onRemove: () => void
-  removable: boolean
-}) {
-  return (
-    <div className="demo-control__item">
-      {removable && (
-        <button type="button" className="demo-control__remove" onClick={onRemove} aria-label="删除元素">
-          <X size={12} />
-        </button>
-      )}
-      <div>
-        <div className="stepper__lab">a 值</div>
-        <div className="stepper__row">
-          <button type="button" onClick={() => onChange(value - 1)} disabled={value <= min} aria-label="减">
-            <Minus size={13} />
-          </button>
-          <span className="stepper__val">{value}</span>
-          <button type="button" onClick={() => onChange(value + 1)} disabled={value >= max} aria-label="加">
-            <Plus size={13} />
-          </button>
-        </div>
-      </div>
-    </div>
-  )
-}
-
-/**
- * O(n²) LIS 主演示：一維 dp[i]「以 a[i] 結尾的最長上升子序列長度」，逐格填表。
- * 陣列可編輯（改每個值 / 加刪元素 / 一鍵換預設），即時重算並重播動畫。
- */
+/** O(n²) 的最長上升子序列：每個數往左找能接的、鏈最長的那一個。 */
 export default function LISDemo() {
-  const [a, setA] = useState<number[]>(PRESETS[0].a)
-
-  const model = useMemo(() => lisNaive(a), [a])
-  const ans = useMemo(() => solveLis(a).length, [a])
-
-  // key 變 → DPViz remount 重播。
-  const modelKey = `lis-${a.join('_')}`
-
-  const setAt = (i: number, v: number) => setA((arr) => arr.map((x, k) => (k === i ? v : x)))
-  const removeAt = (i: number) => setA((arr) => arr.filter((_, k) => k !== i))
-  const addOne = () => setA((arr) => [...arr, Math.max(1, arr[arr.length - 1] ?? 1)])
+  const [values, setValues] = useState(EXAMPLES[0].value)
+  const [selected, setSelected] = useState<number | null>(null)
+  const model = useMemo(() => lisNaive(values), [values])
+  const { length, indices } = useMemo(() => solveLis(values), [values])
 
   return (
-    <div>
-      <DemoSculptureHero family="b" lesson="lis" src={lisHeroArt} />
-      <div className="demo-control__modes">
-        {PRESETS.map((p) => (
-          <button type="button"
-            key={p.label}
-            className={`demo-control__mode${a.join(',') === p.a.join(',') ? ' on' : ''}`}
-            onClick={() => setA(p.a)}
-          >
-            {p.label}
-          </button>
-        ))}
-        <button type="button" className="demo-control__mode" onClick={() => setA(shuffle(a))} title="打乱当前数组">
-          <Shuffle size={13} style={{ verticalAlign: '-2px', marginRight: 4 }} />
-          打乱
-        </button>
-      </div>
-
-      <div className="demo-control__toolbar">
-        <div>
-          <div className="demo-control__group-label">数组 a[]（每个值可增减；上升即可，重复值不算「上升」）</div>
-          <div className="demo-control__items">
-            {a.map((v, i) => (
-              <NumStepper
-                key={i}
-                value={v}
-                min={1}
-                max={20}
-                onChange={(nv) => setAt(i, nv)}
-                onRemove={() => removeAt(i)}
-                removable={a.length > 2}
-              />
-            ))}
-            {a.length < 10 && (
-              <button type="button" className="demo-control__add" onClick={addOne}>
-                <Plus size={15} /> 加元素
-              </button>
-            )}
-          </div>
-        </div>
-      </div>
-
-      <div className="demo-contrast__readout">
-        当前数组的最长上升子序列长度：<b className="ok">LIS = {ans}</b>
-        <span className="you"> （= dp[] 全行最大值，可在任意位置结尾）</span>
-      </div>
-
-      <DPViz key={modelKey} model={model} />
-    </div>
+    <DemoConsole
+      label="最长上升子序列推演"
+      value={values}
+      onChange={(next) => {
+        setSelected(null)
+        setValues(next)
+      }}
+      examples={EXAMPLES}
+      random={random}
+      panel={<ListField label="数组 a" values={values} min={1} max={20} least={2} most={10} selected={selected} onSelect={setSelected} onChange={setValues} create={() => 10} />}
+    >
+      <StageTable model={model} selected={selected} onSelect={setSelected} />
+      <p className="demo-console__result">
+        最长上升子序列 <b className="ok">长度 {length}</b>，其中一条是 <b className="ok">{indices.map((i) => values[i]).join(' < ')}</b>。
+      </p>
+    </DemoConsole>
   )
-}
-
-// 簡單洗牌（Fisher–Yates），保證與原陣列不同（長度≥2 時）。
-function shuffle(src: number[]): number[] {
-  const a = src.slice()
-  for (let i = a.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1))
-    ;[a[i], a[j]] = [a[j], a[i]]
-  }
-  if (a.length >= 2 && a.join(',') === src.join(',')) [a[0], a[1]] = [a[1], a[0]]
-  return a
 }

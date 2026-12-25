@@ -633,160 +633,12 @@
 
 .exercise__link:hover { color: var(--accent-2); }
 
-/* ---- 互動演示：狀態劇場 ---- */
-.demo {
-  position: relative;
-  container-name: lesson-demo;
-  container-type: inline-size;
-  margin: clamp(var(--sp-7), 7vw, 88px) 0;
-  border-top: 1px solid var(--border-strong);
-  border-bottom: 1px solid var(--border-strong);
-  background:
-    linear-gradient(145deg, color-mix(in srgb, var(--accent-1) 4%, transparent), transparent 38%);
-}
-
-.demo::before {
-  position: absolute;
-  top: -1px;
-  left: 0;
-  width: clamp(74px, 16%, 180px);
-  height: 2px;
-  background: var(--accent-1);
-  content: '';
-}
-
-.demo__bar {
-  display: flex;
-  align-items: center;
-  gap: var(--sp-3);
-  min-height: 56px;
-  padding:
-    var(--sp-3)
-    clamp(var(--sp-5), 2.8vw, var(--sp-6));
-  border-bottom: 1px solid var(--border);
-}
-
-.demo__title {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  color: var(--text-1);
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-}
-
-.demo__title svg { color: var(--accent-1); }
-
-.demo__body {
-  min-width: 0;
-  padding:
-    clamp(var(--sp-5), 3vw, var(--sp-6))
-    clamp(var(--sp-5), 2.8vw, var(--sp-6));
-}
-
-.demo .dpviz__viewport {
-  width: auto;
-  max-width: 100%;
-  min-width: 0;
-}
-
-.typepage[data-demo-standard='instrument'] .lesson-flow {
-  counter-reset: lesson-instrument;
-}
-
-.typepage[data-demo-standard='instrument'] .demo {
-  --instrument-spine: clamp(42px, 6vw, 72px);
-  counter-increment: lesson-instrument;
-  overflow: clip;
-  border-color: color-mix(in srgb, var(--accent-1) 42%, var(--border-strong));
-  background:
-    radial-gradient(circle at 62% 42%, color-mix(in srgb, var(--accent-1) 13%, transparent), transparent 46%),
-    linear-gradient(90deg, transparent 49.9%, color-mix(in srgb, var(--text-3) 7%, transparent) 50%, transparent 50.1%),
-    linear-gradient(0deg, transparent 49.9%, color-mix(in srgb, var(--text-3) 5%, transparent) 50%, transparent 50.1%);
-  background-color: var(--canvas);
-  background-size: auto, 96px 96px, 96px 96px;
-  box-shadow:
-    inset var(--instrument-spine) 0 color-mix(in srgb, var(--accent-1) 5%, transparent),
-    inset calc(var(--instrument-spine) + 1px) 0 var(--border);
-}
-
-.typepage[data-demo-standard='instrument'] .demo::before {
-  width: min(240px, 42%);
-  height: 3px;
-  box-shadow: 0 0 22px color-mix(in srgb, var(--accent-1) 44%, transparent);
-}
-
-.typepage[data-demo-standard='instrument'] .demo::after {
-  position: absolute;
-  z-index: 2;
-  top: 18px;
-  left: 14px;
-  width: calc(var(--instrument-spine) - 28px);
-  color: var(--accent-1);
-  content: counter(lesson-instrument, decimal-leading-zero);
-  font-family: var(--font-display);
-  font-size: clamp(20px, 3vw, 34px);
-  font-weight: 650;
-  line-height: 1;
-  text-align: center;
-}
-
-.typepage[data-demo-standard='instrument'] .demo__body {
-  position: relative;
-  padding:
-    clamp(var(--sp-8), 5vw, 68px)
-    clamp(var(--sp-5), 3vw, var(--sp-7))
-    clamp(var(--sp-6), 4vw, var(--sp-8))
-    calc(var(--instrument-spine) + clamp(var(--sp-4), 2vw, var(--sp-6)));
-}
-
-.typepage[data-demo-standard='instrument'] .demo__body::before {
-  position: absolute;
-  top: 22px;
-  left: calc(var(--instrument-spine) + clamp(var(--sp-4), 2vw, var(--sp-6)));
-  color: var(--accent-1);
-  content: 'ALGORITHM INSTRUMENT';
-  font-family: var(--font-mono);
-  font-size: 9px;
-  font-weight: 700;
-  letter-spacing: .17em;
-}
-
-.typepage[data-demo-standard='instrument'] .demo__body.demo__body--terminal-rail {
-  padding-bottom: var(--sp-4);
-}
-
 .lesson--instrument-terminal {
-  margin-bottom: 0;
-}
-
-.lesson--instrument-terminal .demo {
   margin-bottom: 0;
 }
 
 .lesson--instrument-terminal + .lesson {
   margin-top: clamp(var(--sp-9), 7vw, 96px);
-}
-
-.typepage[data-demo-standard='instrument'] .demo :is(button, input, select):focus-visible {
-  outline: 2px solid var(--accent-2);
-  outline-offset: 2px;
-}
-
-.typepage[data-demo-standard='instrument'] .demo button {
-  min-width: 44px;
-  min-height: 44px;
-}
-
-.typepage[data-demo-intensity='enhanced'] .demo .dp-cell.is-current,
-.typepage[data-demo-intensity='enhanced'] .demo .dp-cell.is-chosen {
-  filter: drop-shadow(0 0 8px color-mix(in srgb, currentColor 30%, transparent));
-}
-
-.demo .dpviz__panel {
-  min-width: 0;
-  padding-right: 0;
 }
 
 /* ---- 章節收束 ---- */
@@ -1106,39 +958,6 @@
 
   .exercise__hint { font-size: 11.5px; }
 
-  .demo {
-    margin-right: -8px;
-    margin-left: -18px;
-  }
-
-  .demo__bar {
-    padding-right: var(--sp-3);
-    padding-left: var(--sp-3);
-  }
-
-  .demo__body {
-    padding-right: var(--sp-3);
-    padding-left: var(--sp-3);
-  }
-
-  .typepage[data-demo-standard='instrument'] .demo {
-    --instrument-spine: 38px;
-    margin-right: -8px;
-    margin-left: -8px;
-  }
-
-  .typepage[data-demo-standard='instrument'] .demo__body {
-    padding:
-      var(--sp-8)
-      var(--sp-3)
-      var(--sp-6)
-      calc(var(--instrument-spine) + var(--sp-3));
-  }
-
-  .typepage[data-demo-standard='instrument'] .demo__body::before {
-    left: calc(var(--instrument-spine) + var(--sp-3));
-  }
-
   .type-nav {
     grid-template-columns: 1fr;
   }
@@ -1362,25 +1181,8 @@
 
 .typepage[data-part-id='a'] .steps,
 .typepage[data-part-id='a'] .example,
-.typepage[data-part-id='a'] .demo,
 .typepage[data-part-id='a'] .type-nav {
   border-radius: 0;
-}
-
-.typepage[data-part-id='a'] .demo {
-  border: 1px solid var(--border-strong);
-  background:
-    linear-gradient(90deg, color-mix(in srgb, var(--accent-1) 4%, transparent), transparent 40%),
-    var(--surface-1);
-}
-
-.typepage[data-part-id='a'] .demo::before {
-  width: 3px;
-  background: var(--accent-1);
-}
-
-.typepage[data-part-id='a'] .demo__bar {
-  border-bottom-color: var(--border-strong);
 }
 
 .typepage[data-part-id='a'] .demo-control__toolbar,
@@ -1518,26 +1320,6 @@
   }
 }
 
-@container lesson-demo (max-width: 740px) {
-  .demo .dpviz {
-    grid-template-columns: 1fr;
-    grid-template-areas:
-      'table'
-      'legend'
-      'panel'
-      'playback';
-  }
-
-  .demo .dpviz__viewport {
-    border-right: 0;
-  }
-
-  .demo .dpviz__panel {
-    padding: var(--sp-4) 0;
-    border-top: 1px solid var(--border);
-  }
-}
-
 @media (max-width: 820px) {
   .typepage[data-part-id='a'] .typehead__canvas {
     min-height: auto;
@@ -1584,11 +1366,6 @@
   .typepage[data-part-id='a'] .typehead__glyph {
     width: 100%;
     margin-left: 0;
-  }
-
-  .demo__body {
-    padding-right: var(--sp-3);
-    padding-left: var(--sp-3);
   }
 
   .typepage[data-part-id='a'] .figure {

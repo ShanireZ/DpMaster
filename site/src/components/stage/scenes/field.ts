@@ -8,6 +8,7 @@ import { Palette } from './pieces.ts'
 import { nearest, sculptureScene, Swarm } from './sculpture.ts'
 
 const MAX = 36
+const wide = (cells: readonly (readonly number[])[]) => Math.max(...cells.map((row) => row.length))
 
 /** 原始網格：0 是凹下去的洞；當前正方形整塊升起；兩位行者站在同一條反對角線上。 */
 const createFieldScene: SceneFactory<PropSceneProps<'field'>> = (context) => {
@@ -42,24 +43,26 @@ const createFieldScene: SceneFactory<PropSceneProps<'field'>> = (context) => {
 
   function sync(): void {
     if (!prop) return
-    const { cells, holes, square, walkers } = prop
+    const { cells, holes, square, walkers, path } = prop
     const rows = cells.length
-    const cols = cells[0].length
+    const cols = wide(cells)
     const x = (c: number) => c - (cols - 1) / 2
     const z = (r: number) => r - (rows - 1) / 2
     for (let i = 0; i < MAX; i++) {
       const r = Math.floor(i / cols)
       const c = i % cols
-      if (r >= rows) {
+      if (cells[r]?.[c] === undefined) {
         tiles.set(i, 0, 0, 0, 0)
         continue
       }
       const hole = holes && cells[r][c] === 0
       const raised = square !== null && r <= square.bottom && r > square.bottom - square.side && c <= square.right && c > square.right - square.side
+      const trod = path?.some(([row, col]) => row === r && col === c) ?? false
       const stood = walkers?.some(([row, col]) => row === r && col === c) ?? false
-      tiles.set(i, x(c), hole ? -0.32 : raised ? 0.24 : stood ? 0.08 : 0, z(r), 1, raised ? (square!.bottom - r + square!.right - c) * 0.03 : 0)
+      tiles.set(i, x(c), hole ? -0.32 : raised || trod ? 0.24 : stood ? 0.08 : 0, z(r), 1, raised ? (square!.bottom - r + square!.right - c) * 0.03 : 0)
       tint.copy(theme.cellSettled).lerp(theme.accent, theme.dark ? 0.34 : 0.4)
       if (hole) tint.copy(theme.cell).lerp(theme.canvas, 0.5)
+      if (trod) tint.copy(theme.cellSettled).lerp(theme.chosen, 0.62)
       if (raised || stood) tint.copy(theme.cellSettled).lerp(theme.current, 0.62)
       tiles.tint(i, tint)
     }
@@ -83,7 +86,7 @@ const createFieldScene: SceneFactory<PropSceneProps<'field'>> = (context) => {
     group,
     frame() {
       const rows = prop?.cells.length ?? 3
-      const cols = prop?.cells[0].length ?? 3
+      const cols = prop ? wide(prop.cells) : 3
       return { width: Math.hypot(rows, cols) + 0.5, height: rows * 0.78 + 2, y: -0.12 }
     },
     update(next: PropSceneProps<'field'>) {
@@ -98,12 +101,15 @@ const createFieldScene: SceneFactory<PropSceneProps<'field'>> = (context) => {
       collars.step(delta)
       labels.begin()
       if (!prop.holes) {
-        prop.cells.flat().forEach((value, i) => {
-          const at = tiles.where(i)
-          labels.put(labels.atlas.slot(`${value}`), spot.set(at.x, at.y + 0.19, at.z + 0.26), WIDE, TALL, theme.text)
-        })
+        const cols = wide(prop.cells)
+        prop.cells.forEach((row, r) => row.forEach((value, c) => {
+          const at = tiles.where(r * cols + c)
+          // 沒有棋子要讓位時，數字放在磚面正中，也大一些。
+          if (prop!.walkers) labels.put(labels.atlas.slot(`${value}`), spot.set(at.x, at.y + 0.19, at.z + 0.26), WIDE, TALL, theme.text)
+          else labels.put(labels.atlas.slot(`${value}`), spot.set(at.x, at.y + 0.19, at.z), WIDER, TALLER, theme.text)
+        }))
       }
-      if (selected !== null && selected < prop.cells.length * prop.cells[0].length) {
+      if (selected !== null && prop.cells[Math.floor(selected / wide(prop.cells))]?.[selected % wide(prop.cells)] !== undefined) {
         const at = tiles.where(selected)
         labels.put(labels.atlas.slot('#chosen', MARKS.chosen), spot.set(at.x, at.y + 0.2, at.z), EDGE, RISE, theme.text)
       }
@@ -111,8 +117,8 @@ const createFieldScene: SceneFactory<PropSceneProps<'field'>> = (context) => {
       return tilesMove || pawnsMove
     },
     pick(x, y, camera) {
-      const count = (prop?.cells.length ?? 0) * (prop?.cells[0].length ?? 0)
-      return nearest(Array.from({ length: count }, (_, id) => ({ id, at: tiles.where(id) })), 0.6, group, camera, x, y)
+      const cells = prop?.cells ?? []
+      return nearest(cells.flatMap((row, r) => row.map((_, c) => r * wide(cells) + c)).map((id) => ({ id, at: tiles.where(id) })), 0.6, group, camera, x, y)
     },
     paint(next) {
       theme = next
@@ -124,6 +130,8 @@ const createFieldScene: SceneFactory<PropSceneProps<'field'>> = (context) => {
 
 const WIDE = new Vector3(0.27, 0, 0)
 const TALL = new Vector3(0, 0, -0.18)
+const WIDER = new Vector3(0.46, 0, 0)
+const TALLER = new Vector3(0, 0, -0.31)
 const EDGE = new Vector3(0.46, 0, 0)
 const RISE = new Vector3(0, 0, -0.46)
 

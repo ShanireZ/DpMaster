@@ -1,129 +1,58 @@
 import { useMemo, useState } from 'react'
-import { Minus, Plus, X, Sparkles, RefreshCw } from 'lucide-react'
-import DPViz from '../../dp-engine/DPViz'
-import { kadane, kadaneAnswer, minSegViz, minSegAnswer } from './maxsegSolver'
-import '../shared/demo-workbench.css'
+import { StagePair } from '../../stage/StageTable.tsx'
+import { DemoConsole } from '../console/DemoConsole.tsx'
+import type { ConsoleExample } from '../console/DemoConsole.tsx'
+import { ListField } from '../console/fields.tsx'
+import { between, list } from '../console/random.ts'
+import { kadane, kadaneAnswer, minSegAnswer, minSegViz } from './maxsegSolver'
 
-function NumStepper({
-  value,
-  min,
-  max,
-  onChange,
-}: {
-  value: number
-  min: number
-  max: number
-  onChange: (v: number) => void
-}) {
-  return (
-    <div className="stepper__row">
-      <button type="button" onClick={() => onChange(value - 1)} disabled={value <= min} aria-label="减">
-        <Minus size={13} />
-      </button>
-      <span className="stepper__val">{value}</span>
-      <button type="button" onClick={() => onChange(value + 1)} disabled={value >= max} aria-label="加">
-        <Plus size={13} />
-      </button>
-    </div>
-  )
-}
-
-const PRESETS: { label: string; a: number[] }[] = [
-  { label: '跨首尾更优（默认）', a: [2, -1, 2, -1, 2] },
-  { label: '首尾各一大块', a: [8, -4, -3, -4, 8] },
-  { label: '不跨首尾（普通即最优）', a: [-1, 5, 6, -2, -3] },
+const EXAMPLES: ConsoleExample<number[]>[] = [
+  { name: '跨过首尾更好', value: [2, -1, 2, -1, 2] },
+  { name: '首尾各一大块', value: [8, -4, -3, -4, 8] },
+  { name: '不用跨首尾', value: [-1, 5, 6, -2, -3] },
+  { name: '全是正数', value: [3, 1, 4, 2] },
 ]
 
-/**
- * 環形最大子段：普通 Kadane vs 環形（總和 − 最小子段）並排對照。
- * 左：不跨首尾的最大子段和；右：把 max 換成 min 求最小子段，total − minSeg = 繞首尾的最大段。
- * 最終答案 = max(兩者)。當最優段跨越首尾時，右邊的補集技巧勝出。
- */
+/** 環形最大子段：普通做法的最大值，和「整圈減去最小子段」比大小。 */
 export default function MaxSegRingDemo() {
-  const [a, setA] = useState<number[]>([2, -1, 2, -1, 2])
-
-  const normalModel = useMemo(() => kadane(a), [a])
-  const minModel = useMemo(() => minSegViz(a), [a])
-  const normal = useMemo(() => kadaneAnswer(a), [a])
-  const total = useMemo(() => a.reduce((s, x) => s + x, 0), [a])
-  const minSeg = useMemo(() => minSegAnswer(a), [a])
-  // 若全為正，最小子段 = 最小單元素，total−minSeg 會「繞整圈重複計入」；此時環形退化為普通。
-  const allPos = a.every((x) => x > 0)
-  const wrap = allPos ? -Infinity : total - minSeg
-  const ans = Math.max(normal, wrap)
-  const wrapWins = wrap > normal
-
-  const k = a.join('_')
-  const setAt = (i: number, v: number) => setA((arr) => arr.map((x, j) => (j === i ? v : x)))
-  const removeAt = (i: number) => setA((arr) => arr.filter((_, j) => j !== i))
+  const [values, setValues] = useState(EXAMPLES[0].value)
+  const [selected, setSelected] = useState<number | null>(null)
+  const straight = useMemo(() => kadane(values), [values])
+  const least = useMemo(() => minSegViz(values), [values])
+  const normal = kadaneAnswer(values)
+  const total = values.reduce((sum, value) => sum + value, 0)
+  const wrapped = total - minSegAnswer(values)
+  // 最小子段至少要有一個數；全是正數時整圈本身就是答案，不必再繞。
+  const whole = values.every((value) => value > 0)
 
   return (
-    <div>
-      <div className="demo-control__toolbar">
-        <div>
-          <div className="demo-control__group-label">环形数组 a[]（首尾相接 · 可为负数）</div>
-          <div className="demo-control__items">
-            {a.map((v, i) => (
-              <div className="demo-control__item" key={i}>
-                <span className="demo-control__item-i">{i}</span>
-                {a.length > 3 && (
-                  <button type="button" className="demo-control__remove" onClick={() => removeAt(i)} aria-label="删除元素">
-                    <X size={12} />
-                  </button>
-                )}
-                <NumStepper value={v} min={-9} max={14} onChange={(nv) => setAt(i, nv)} />
-              </div>
-            ))}
-            {a.length < 7 && (
-              <button type="button" className="demo-control__add" onClick={() => setA((arr) => [...arr, 1])}>
-                <Plus size={15} /> 加一位
-              </button>
-            )}
-          </div>
-        </div>
-      </div>
-
-      <div className="demo-control__modes">
-        {PRESETS.map((p) => (
-          <button type="button"
-            key={p.label}
-            className={`demo-control__mode ${a.join(',') === p.a.join(',') ? 'on' : ''}`}
-            onClick={() => setA(p.a)}
-          >
-            {p.label}
-          </button>
-        ))}
-      </div>
-
-      <div className="demo-contrast__readout">
-        普通 Kadane <b className="you">{normal}</b> · 环形（total − minSeg = {total} − ({minSeg})）
-        {allPos ? <b className="you"> 不适用</b> : <b className="ok"> {wrap}</b>} · 取较大 → 答案{' '}
-        <b className="ok">{ans}</b>
-        {allPos ? (
-          <>（全为正数：整段就是最优，环形补集会绕整圈重复，退化为普通）</>
-        ) : wrapWins ? (
-          <>
-            （<b className="ok">最优段跨过首尾</b>，补集技巧胜出）
-          </>
+    <DemoConsole
+      label="环形最大子段对照"
+      value={values}
+      onChange={(next) => {
+        setSelected(null)
+        setValues(next)
+      }}
+      examples={EXAMPLES}
+      random={() => list(between(4, 7), () => between(-9, 14))}
+      panel={<ListField label="环形数组 a，首尾相接" values={values} min={-9} max={14} least={3} most={7} selected={selected} onSelect={setSelected} onChange={setValues} create={() => 1} />}
+    >
+      <StagePair
+        sides={[{ title: '不跨首尾：求最大子段', model: straight }, { title: '跨过首尾：求最小子段', model: least }]}
+        selected={selected}
+        onSelect={setSelected}
+      />
+      <p className="demo-console__result">
+        {whole ? (
+          <>全是正数，整圈 <b className="ok">{normal}</b> 就是最大，不必绕。</>
         ) : (
-          <>（最优段不跨首尾，普通 Kadane 已够）</>
+          <>
+            不跨首尾 <b className={normal >= wrapped ? 'ok' : undefined}>{normal}</b>，
+            跨过首尾 {total} − ({total - wrapped}) = <b className={wrapped > normal ? 'ok' : undefined}>{wrapped}</b>，
+            答案 <b className="ok">{Math.max(normal, wrapped)}</b>。
+          </>
         )}
-      </div>
-
-      <div className="demo-contrast__pair">
-        <div>
-          <div className="demo-contrast__side-label you">
-            <Sparkles size={15} /> 普通 Kadane · 不跨首尾的最大子段
-          </div>
-          <DPViz key={`n${k}`} model={normalModel} />
-        </div>
-        <div>
-          <div className="demo-contrast__side-label ok">
-            <RefreshCw size={15} /> 环形补集 · 求最小子段，再 total − minSeg
-          </div>
-          <DPViz key={`m${k}`} model={minModel} />
-        </div>
-      </div>
-    </div>
+      </p>
+    </DemoConsole>
   )
 }

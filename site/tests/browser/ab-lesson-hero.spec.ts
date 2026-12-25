@@ -116,65 +116,62 @@ async function inspectHero(page: Page) {
   })
 }
 
-test('all 37 lesson titles and plates fit at desktop and 390px mobile', async ({ page }) => {
-  // 有立體頁首的課平常不下載圖版；關掉 WebGL，37 張都要能接手。
-  await refuseWebGL(page)
-  test.setTimeout(90_000)
-  const runtimeErrors: string[] = []
-  page.on('console', (message) => {
-    if (message.type() === 'error') runtimeErrors.push(message.text())
-  })
-  page.on('pageerror', (error) => runtimeErrors.push(error.message))
-
-  for (const viewport of viewports) {
+// 有立體頁首的課平常不下載圖版；關掉 WebGL，37 張都要能接手。
+for (const viewport of viewports) for (const [part, slugs] of Object.entries(lessons)) {
+  test(`${part}, ${viewport.width}px: every lesson title and plate fits`, async ({ page }) => {
+    await refuseWebGL(page)
+    test.setTimeout(60_000)
+    const runtimeErrors: string[] = []
+    page.on('console', (message) => {
+      if (message.type() === 'error') runtimeErrors.push(message.text())
+    })
+    page.on('pageerror', (error) => runtimeErrors.push(error.message))
     await page.setViewportSize(viewport)
 
-    for (const [part, slugs] of Object.entries(lessons)) {
-      for (const slug of slugs) {
-        const route = `${part}/${slug} at ${viewport.width}x${viewport.height}`
-        await page.goto(`/part/${part}/${slug}`)
-        await expect(page.locator('.typepage')).toHaveAttribute('data-demo-standard', 'instrument')
-        await expect(page.locator('.typepage')).toHaveAttribute('data-demo-intensity', 'enhanced')
-        await expect(page.locator('.typehead h1')).toBeVisible()
-        await expect(page.locator('.poly-lesson-plate__atlas')).toHaveJSProperty('complete', true)
+    for (const slug of slugs) {
+      const route = `${part}/${slug} at ${viewport.width}x${viewport.height}`
+      await page.goto(`/part/${part}/${slug}`)
+      await expect(page.locator('.typepage')).toHaveAttribute('data-demo-standard', 'instrument')
+      await expect(page.locator('.typepage')).toHaveAttribute('data-demo-intensity', 'enhanced')
+      await expect(page.locator('.typehead h1')).toBeVisible()
+      await expect(page.locator('.poly-lesson-plate__atlas')).toHaveJSProperty('complete', true)
 
-        const hero = await inspectHero(page)
+      const hero = await inspectHero(page)
 
-        expect(hero.title.lineCount, `${route}: title should stay on one line`).toBeLessThanOrEqual(1.05)
-        expect(hero.title.fontSize, `${route}: title should stay readable`).toBeGreaterThanOrEqual(31.5)
-        expect(hero.title.left, `${route}: title should stay inside the copy column`).toBeGreaterThanOrEqual(hero.copy.left - 1)
-        expect(hero.title.right, `${route}: title should stay inside the viewport`).toBeLessThanOrEqual(hero.document.clientWidth + 1)
-        expect(hero.framing.overflow, `${route}: atlas viewport should crop only the other atlas cells`).toBe('hidden')
-        expect(hero.framing.clipPath, `${route}: neighboring atlas cells should be masked`).not.toBe('none')
-        expect(
-          Math.min(...Object.values(hero.framing.inset)),
-          `${route}: illustration content should keep a safe inset`,
-        ).toBeGreaterThanOrEqual(13.5)
-        expect(
-          Math.max(...Object.values(hero.framing.insetBalance)),
-          `${route}: visible content frame should be geometrically centered`,
-        ).toBeLessThanOrEqual(1)
-        expect(
-          Math.min(...Object.values(hero.framing.clipSafety)),
-          `${route}: atlas mask should not cut into the visible content frame`,
-        ).toBeGreaterThanOrEqual(0)
-        expect(hero.framing.dominantOccupancy, `${route}: illustration should use the available frame`).toBeGreaterThanOrEqual(0.87)
-        expect(hero.framing.dominantOccupancy, `${route}: illustration should not crowd the frame`).toBeLessThanOrEqual(0.89)
-        expect(hero.plate.left, `${route}: plate should not be cut off on the left`).toBeGreaterThanOrEqual(-1)
-        expect(hero.plate.right, `${route}: plate should not be cut off on the right`).toBeLessThanOrEqual(hero.document.clientWidth + 1)
-        expect(Math.abs(hero.plate.center - hero.art.center), `${route}: plate should stay centered in its art column`).toBeLessThanOrEqual(2)
-        expect(hero.document.scrollWidth, `${route}: page should not overflow horizontally`).toBeLessThanOrEqual(hero.document.clientWidth + 1)
+      expect(hero.title.lineCount, `${route}: title should stay on one line`).toBeLessThanOrEqual(1.05)
+      expect(hero.title.fontSize, `${route}: title should stay readable`).toBeGreaterThanOrEqual(31.5)
+      expect(hero.title.left, `${route}: title should stay inside the copy column`).toBeGreaterThanOrEqual(hero.copy.left - 1)
+      expect(hero.title.right, `${route}: title should stay inside the viewport`).toBeLessThanOrEqual(hero.document.clientWidth + 1)
+      expect(hero.framing.overflow, `${route}: atlas viewport should crop only the other atlas cells`).toBe('hidden')
+      expect(hero.framing.clipPath, `${route}: neighboring atlas cells should be masked`).not.toBe('none')
+      expect(
+        Math.min(...Object.values(hero.framing.inset)),
+        `${route}: illustration content should keep a safe inset`,
+      ).toBeGreaterThanOrEqual(13.5)
+      expect(
+        Math.max(...Object.values(hero.framing.insetBalance)),
+        `${route}: visible content frame should be geometrically centered`,
+      ).toBeLessThanOrEqual(1)
+      expect(
+        Math.min(...Object.values(hero.framing.clipSafety)),
+        `${route}: atlas mask should not cut into the visible content frame`,
+      ).toBeGreaterThanOrEqual(0)
+      expect(hero.framing.dominantOccupancy, `${route}: illustration should use the available frame`).toBeGreaterThanOrEqual(0.87)
+      expect(hero.framing.dominantOccupancy, `${route}: illustration should not crowd the frame`).toBeLessThanOrEqual(0.89)
+      expect(hero.plate.left, `${route}: plate should not be cut off on the left`).toBeGreaterThanOrEqual(-1)
+      expect(hero.plate.right, `${route}: plate should not be cut off on the right`).toBeLessThanOrEqual(hero.document.clientWidth + 1)
+      expect(Math.abs(hero.plate.center - hero.art.center), `${route}: plate should stay centered in its art column`).toBeLessThanOrEqual(2)
+      expect(hero.document.scrollWidth, `${route}: page should not overflow horizontally`).toBeLessThanOrEqual(hero.document.clientWidth + 1)
 
-        if (viewport.mode === 'desktop') {
-          expect(hero.title.right, `${route}: title should not collide with the illustration`).toBeLessThanOrEqual(hero.art.left + 1)
-          expect(hero.art.left, `${route}: illustration should remain to the right of the copy`).toBeGreaterThanOrEqual(hero.copy.left)
-        } else {
-          expect(hero.art.top, `${route}: illustration should follow the title copy`).toBeGreaterThanOrEqual(hero.copy.bottom - 1)
-          expect(hero.plate.width, `${route}: illustration should remain legible`).toBeGreaterThanOrEqual(340)
-        }
+      if (viewport.mode === 'desktop') {
+        expect(hero.title.right, `${route}: title should not collide with the illustration`).toBeLessThanOrEqual(hero.art.left + 1)
+        expect(hero.art.left, `${route}: illustration should remain to the right of the copy`).toBeGreaterThanOrEqual(hero.copy.left)
+      } else {
+        expect(hero.art.top, `${route}: illustration should follow the title copy`).toBeGreaterThanOrEqual(hero.copy.bottom - 1)
+        expect(hero.plate.width, `${route}: illustration should remain legible`).toBeGreaterThanOrEqual(340)
       }
     }
-  }
 
-  expect(runtimeErrors).toEqual([])
-})
+    expect(runtimeErrors).toEqual([])
+  })
+}

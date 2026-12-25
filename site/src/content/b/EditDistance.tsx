@@ -6,6 +6,7 @@ import CodeBlock from '../../components/ui/CodeBlock'
 import EditDistanceDemo from '../../components/demos/grid/EditDistanceDemo'
 import EditTracebackDemo from '../../components/demos/grid/EditTracebackDemo'
 import { ExampleCard, Field, Exercise } from '../../components/ui/ProblemBits'
+import { Diagram } from '../../components/stage/diagrams/Diagram.tsx'
 import { SetupFigure, TransitionFigure, WeightedFigure } from './EditDistanceArt'
 
 const CODE_P2758 = `
@@ -84,7 +85,7 @@ export default function EditDistance() {
           </p>
         </div>
         <figure className="figure">
-          <SetupFigure />
+          <Diagram id="b/edit/setup" label="删、插、改三种基本编辑操作各一例"><SetupFigure /></Diagram>
           <figcaption className="figure__cap">三种基本操作各一例：删（去一字）、插（补一字）、改（换一字）。每种都记 1 步。</figcaption>
         </figure>
         <div className="prose">
@@ -111,7 +112,7 @@ export default function EditDistance() {
           </p>
         </div>
         <figure className="figure">
-          <TransitionFigure />
+          <Diagram id="b/edit/transition" label="dp[i][j] 从上邻、左邻、左上邻三个来源取最小"><TransitionFigure /></Diagram>
           <figcaption className="figure__cap">
             dp[i][j] 只看三个邻格：上邻（删 A[i]）、左邻（插 B[j]）、左上邻（改 A[i]→B[j]，或字符相同则免费匹配），三条路取最小。
           </figcaption>
@@ -182,11 +183,7 @@ export default function EditDistance() {
 
       <section className="lesson">
         <h2 className="section-title">看它一格一格填出来</h2>
-        <div className="demo">
-          <div className="demo__body">
-            <EditDistanceDemo />
-          </div>
-        </div>
+        <EditDistanceDemo />
       </section>
 
       <section className="lesson">
@@ -197,7 +194,7 @@ export default function EditDistance() {
           </p>
         </div>
         <figure className="figure">
-          <WeightedFigure />
+          <Diagram id="b/edit/weighted" label="普通编辑距离与带权编辑距离的单步代价对比"><WeightedFigure /></Diagram>
           <figcaption className="figure__cap">
             普通版：删 / 插 / 改各记 1。带权版：删 / 插（一个字符对「空位」）记固定代价 k，改（两字符相对）记它们的差异度，如 ASCII 差 |A[i]−B[j]|。
           </figcaption>
@@ -249,11 +246,7 @@ export default function EditDistance() {
             下面这个演示就把回溯<strong>逐步走给你看</strong>：上排是 <M>{'A'}</M> 的字符、下排是 <M>{'B'}</M> 的字符，中间的徽标标出每一位是<strong>保留 / 删 / 插 / 改</strong>。拖动步进条，看 <M>{'A'}</M> 一步步被对齐成 <M>{'B'}</M>——真正花代价的步数，恰好等于上面主演示算出的编辑距离。
           </p>
         </div>
-        <div className="demo">
-          <div className="demo__body">
-            <EditTracebackDemo />
-          </div>
-        </div>
+        <EditTracebackDemo />
         <InfoBox kind="warn" title="回溯的两个坑">
           ① 并列时要<strong>定一个固定优先级</strong>（这里：匹配 / 改 &gt; 删 &gt; 插），否则多条最优路径会让输出飘忽。② 回溯读的是<strong>转移来源</strong>而非单纯比大小——务必让判断顺序和当初填表时「谁被选中」的规则一致，否则会还原出一条并不合法的操作链。
         </InfoBox>

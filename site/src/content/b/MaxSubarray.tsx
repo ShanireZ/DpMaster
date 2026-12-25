@@ -6,6 +6,7 @@ import CodeBlock from '../../components/ui/CodeBlock'
 import MaxSubarrayDemo from '../../components/demos/linear/MaxSubarrayDemo'
 import MaxSegRingDemo from '../../components/demos/linear/MaxSegRingDemo'
 import { ExampleCard, Field, Exercise } from '../../components/ui/ProblemBits'
+import { Diagram } from '../../components/stage/diagrams/Diagram.tsx'
 import { SetupFigure, DecisionFigure, RingFigure } from './MaxSubarrayArt'
 
 const CODE_P1115 = `
@@ -158,7 +159,7 @@ export default function MaxSubarray() {
           </p>
         </div>
         <figure className="figure">
-          <SetupFigure />
+          <Diagram id="b/maxseg/setup" label="一排正负数与其中一段连续子段"><SetupFigure /></Diagram>
           <figcaption className="figure__cap">
             序列 −2, 11, −4, 13, −5, −2：柱高即数值（正上负下）。高亮的连续一段 11,−4,13 之和为 20，是最大子段——中间那个 −4 虽是负数，但为了连起两侧的大正数，值得含进来。
           </figcaption>
@@ -185,7 +186,7 @@ export default function MaxSubarray() {
           </p>
         </div>
         <figure className="figure">
-          <DecisionFigure />
+          <Diagram id="b/maxseg/decision" label="dp[i] 接续前一段或另起一段的决策分叉"><DecisionFigure /></Diagram>
           <figcaption className="figure__cap">
             每个 dp[i] 只有两条路：把 a[i] 接在前一段后面（dp[i−1]+a[i]），或让它自己另起一段（a[i]）。谁大取谁。
           </figcaption>
@@ -257,11 +258,7 @@ export default function MaxSubarray() {
 
       <section className="lesson">
         <h2 className="section-title">看它一格一格长出来</h2>
-        <div className="demo">
-          <div className="demo__body">
-            <MaxSubarrayDemo />
-          </div>
-        </div>
+        <MaxSubarrayDemo />
       </section>
 
       <section className="lesson">
@@ -282,7 +279,7 @@ export default function MaxSubarray() {
           <MB>{'\\text{ans}=\\max\\big(\\text{maxSeg},\\ \\text{total}-\\text{minSeg}\\big)'}</MB>
         </div>
         <figure className="figure">
-          <RingFigure />
+          <Diagram id="b/maxseg/ring" label="环形数列：绕首尾的最优段等于总和减去最小子段"><RingFigure /></Diagram>
           <figcaption className="figure__cap">
             环形 2,−1,2,−1,2：普通 Kadane 全取得 4；但绕过中间的最小子段 −1（total − minSeg = 4 − (−1) = 5）更优——最优段跨过了首尾。
           </figcaption>
@@ -295,11 +292,7 @@ export default function MaxSubarray() {
           <MousePointerClick size={18} />
           下面把两种算法<strong>并排跑给你看</strong>：左边普通 Kadane 求「不跨首尾」的最大段，右边把 <M>{'\\max'}</M> 换成 <M>{'\\min'}</M> 求最小子段、再用 <M>{'\\text{total}-\\text{minSeg}'}</M> 求「绕首尾」的段。改数值看谁胜出。
         </div>
-        <div className="demo">
-          <div className="demo__body">
-            <MaxSegRingDemo />
-          </div>
-        </div>
+        <MaxSegRingDemo />
       </section>
 
       <section className="lesson">

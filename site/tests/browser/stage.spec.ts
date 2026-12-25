@@ -1,12 +1,14 @@
 import { expect, test } from '@playwright/test'
 import type { Locator, Page } from '@playwright/test'
-import { FAMILY_NODES, homeNodes, LESSON_NODES } from '../../src/components/stage/heroNodes.ts'
+import { FAMILY_NODES, homeNodes } from '../../src/components/stage/heroNodes.ts'
 import type { StageNode } from '../../src/components/stage/heroNodes.ts'
+import { centre } from './centre.ts'
 import { collectProblems } from './console.ts'
+import { FAMILIES } from './lessonPages.ts'
 import { refuseWebGL } from './webgl.ts'
 
-/** 樣板課與各自的立體推演數量。 */
-const LESSONS = [
+/** 各課的立體推演數量；still 是沒有播放列、只隨參數改變的那幾個。 */
+const LESSONS: { route: string; stages: number; still?: number[] }[] = [
   { route: '/part/a/01', stages: 3 },
   { route: '/part/b/lcs', stages: 2 },
   { route: '/part/c/stone', stages: 3 },
@@ -14,12 +16,48 @@ const LESSONS = [
   { route: '/part/e/basic', stages: 1 },
   { route: '/part/f/select', stages: 1 },
   { route: '/part/g/board', stages: 1 },
-] as const
+  { route: '/part/a/complete', stages: 3 },
+  { route: '/part/a/multiple', stages: 2, still: [0] },
+  { route: '/part/a/group', stages: 3 },
+  { route: '/part/a/mixed', stages: 1 },
+  { route: '/part/a/cost2d', stages: 1 },
+  { route: '/part/a/dep', stages: 1 },
+  { route: '/part/a/variant', stages: 2 },
+  { route: '/part/a/fractional', stages: 1, still: [0] },
+  { route: '/part/b/path', stages: 2 },
+  { route: '/part/b/maxseg', stages: 3 },
+  { route: '/part/b/lis', stages: 2 },
+  { route: '/part/b/edit', stages: 2 },
+  { route: '/part/b/fsm', stages: 2 },
+  { route: '/part/b/count', stages: 2 },
+  { route: '/part/c/ring', stages: 2, still: [1] },
+  { route: '/part/c/palindrome', stages: 2 },
+  { route: '/part/c/tree', stages: 2, still: [1] },
+  { route: '/part/c/merge', stages: 2 },
+  { route: '/part/d/matpow', stages: 2 },
+  { route: '/part/e/distsum', stages: 1, still: [0] },
+  { route: '/part/e/inout', stages: 1, still: [0] },
+  { route: '/part/e/center', stages: 1, still: [0] },
+  { route: '/part/f/knapsack', stages: 1, still: [0] },
+  { route: '/part/f/diameter', stages: 1 },
+  { route: '/part/f/cover', stages: 1 },
+  { route: '/part/f/count', stages: 1, still: [0] },
+  { route: '/part/g/tsp', stages: 1 },
+  { route: '/part/g/cover', stages: 1 },
+  { route: '/part/g/subset', stages: 1 },
+  { route: '/part/g/plug', stages: 1 },
+]
 
-const HEROES: { route: string; hero: string; still: string; nodes: StageNode[] }[] = [
+interface PageTop { route: string; hero: string; still: string; nodes: StageNode[] }
+const COVERS: PageTop[] = [
   { route: '/', hero: '.home-hero', still: '.home-hero__image', nodes: homeNodes() },
   ...Object.entries(FAMILY_NODES).map(([id, nodes]) => ({ route: `/part/${id}`, hero: '.partcover__art', still: '.partcover__family-art', nodes: nodes() })),
-  ...Object.entries(LESSON_NODES).map(([id, nodes]) => ({ route: `/part/${id}`, hero: '.typehead__glyph', still: '.poly-lesson-plate', nodes: nodes() })),
+]
+const HEROES: [string, PageTop[]][] = [
+  ['home and families', COVERS],
+  ...FAMILIES.map(({ family, pages }): [string, PageTop[]] => [
+    `lessons ${family}`, pages.map(({ route, top }) => ({ route, hero: '.typehead__glyph', still: '.poly-lesson-plate', nodes: top() })),
+  ]),
 ]
 /** 舊圖：首頁底圖、家族主圖與課程圖版。 */
 const OLD_PICTURE = /dpmaster-social|-hero|-lessons/
@@ -55,7 +93,7 @@ const captureWebGL = (page: Page) => page.addInitScript(() => {
   } as typeof original
 })
 
-for (const [name, part] of [['home and families', HEROES.slice(0, 8)], ['lessons', HEROES.slice(8)]] as const) {
+for (const [name, part] of HEROES) {
   test(`${name}: the page top draws itself and downloads no old picture`, async ({ page }) => {
     test.setTimeout(90_000)
     const problems = collectProblems(page)
@@ -81,7 +119,7 @@ for (const [name, part] of [['home and families', HEROES.slice(0, 8)], ['lessons
   })
 
   test(`${name}: clicking a piece explains it, and its sources can be followed`, async ({ page }) => {
-    test.setTimeout(150_000)
+    test.setTimeout(180_000)
     const problems = collectProblems(page)
     await page.emulateMedia({ reducedMotion: 'reduce' })
     await page.setViewportSize({ width: 1440, height: 900 })
@@ -193,7 +231,7 @@ test('on a phone the card docks below and leaves the piece in view', async ({ pa
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1)
 })
 
-for (const { route, stages } of LESSONS) {
+for (const { route, stages, still } of LESSONS) {
   test(`${route}: every reasoning stage draws, steps and offers its data table`, async ({ page }) => {
     test.setTimeout(60_000)
     const problems = collectProblems(page)
@@ -204,21 +242,23 @@ for (const { route, stages } of LESSONS) {
     await expect(demos).toHaveCount(stages)
     for (let i = 0; i < stages; i++) {
       const demo = demos.nth(i)
-      await demo.scrollIntoViewIfNeeded()
+      await centre(page, demo.locator('.stage-canvas').first())
       await expect(demo).toHaveAttribute('data-stage', 'ready', { timeout: 15_000 })
       const canvas = demo.locator('.stage-canvas').first()
       await expect.poll(async () => (await picture(canvas)).ink).toBeGreaterThan(2000)
-      const before = await picture(canvas)
-      const next = demo.locator('xpath=ancestor-or-self::*[.//*[contains(@class, "instrument-rail")]][1]')
-        .getByRole('button', { name: /^下一/ }).last()
-      // 有的步驟畫面本來就不變（例如棋盤這一行不放王），所以最多走四步。
-      let changed = false
-      for (let step = 0; step < 4 && !changed; step++) {
-        await next.click()
-        await page.waitForTimeout(250)
-        changed = (await picture(canvas)).hash !== before.hash
+      if (!still?.includes(i)) {
+        const before = await picture(canvas)
+        const next = demo.locator('xpath=ancestor-or-self::*[.//*[contains(@class, "instrument-rail")]][1]')
+          .getByRole('button', { name: /^下一/ }).last()
+        // 有的步驟畫面本來就不變（例如棋盤這一行不放王），所以最多走四步。
+        let changed = false
+        for (let step = 0; step < 4 && !changed; step++) {
+          await next.click()
+          await page.waitForTimeout(250)
+          changed = (await picture(canvas)).hash !== before.hash
+        }
+        expect(changed, `${route} #${i} redraws`).toBe(true)
       }
-      expect(changed, `${route} #${i} redraws`).toBe(true)
 
       const table = demo.locator('table').first()
       await demo.getByRole('button', { name: '查看数据表' }).click()

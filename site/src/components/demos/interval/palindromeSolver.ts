@@ -1,6 +1,7 @@
 import type { Arrow, CellState, Frame, VizModel } from '../../dp-engine/types.ts'
 import { key } from '../../dp-engine/types.ts'
-import { normalizePalindromeInput } from '../../../algorithms/palindrome/index.ts'
+import type { BarTone, StageProp } from '../../stage/stageTypes.ts'
+import { normalizePalindromeInput, pickPalindrome } from '../../../algorithms/palindrome/index.ts'
 import { recordPalindromeInsertion, recordPalindromeLps } from '../../../algorithms/palindrome/internal.ts'
 
 function settled(table: (number | null)[][]): Record<string, CellState> {
@@ -23,9 +24,15 @@ export function palindromeLps(chars: string[]): VizModel {
   const table = Array.from({ length: n }, () => Array<number | null>(n).fill(null))
   for (let index = 0; index < n; index++) table[index][index] = 1
   const snapshot = () => table.map((row) => row.slice())
+  const row = (tone: (i: number) => BarTone | undefined, links: [number, number][] = []): StageProp => ({
+    kind: 'bars',
+    items: chars.map((char, i) => ({ text: char, high: 0, tone: tone(i) })),
+    links: links.map(([from, to]) => ({ from, to, tone: 'chosen' })),
+  })
   const frames: Frame[] = [{
     values: snapshot(),
     states: settled(table),
+    prop: row(() => undefined),
     caption: '<b>对角线（区间长度 1）</b>：单个字符自成回文，dp[i][i]=1。',
     formula: 'dp[i][i]=1',
   }]
@@ -52,14 +59,23 @@ export function palindromeLps(chars: string[]): VizModel {
       formula = `dp[${event.left}][${event.right}]=\\max(${event.dropLeft},${event.dropRight})=${event.value}`
     }
     states[key(event.left, event.right)] = 'current'
-    frames.push({ values: snapshot(), states, arrows, active: { r: event.left, c: event.right }, caption, formula })
+    const [i, j] = [event.left, event.right]
+    const kept = event.matched ? [i + 1, j - 1] : event.source === 'left' ? [i + 1, j] : [i, j - 1]
+    const prop = row(
+      (k) => (k < i || k > j ? 'ghost' : k >= kept[0] && k <= kept[1] ? 'source' : event.matched ? 'chosen' : 'current'),
+      event.matched ? [[i, j]] : [],
+    )
+    frames.push({ values: snapshot(), states, arrows, active: { r: event.left, c: event.right }, prop, caption, formula })
   }
   const finalStates = settled(table)
   if (n > 0) finalStates[key(0, n - 1)] = 'chosen'
+  const picked = pickPalindrome(chars, run.result.table)
+  const kept = new Set(picked)
   frames.push({
     values: snapshot(),
     states: finalStates,
-    caption: `整串 "${chars.join('')}" 的最长回文子序列长度是 <b>${run.result.length}</b>。`,
+    prop: row((i) => (kept.has(i) ? 'chosen' : 'ghost'), picked.slice(0, picked.length >> 1).map((from, k) => [from, picked[picked.length - 1 - k]])),
+    caption: `整串 "${chars.join('')}" 的最长回文子序列长度是 <b>${run.result.length}</b>，亮起的 <b>${picked.map((i) => chars[i]).join('')}</b> 就是其中一条。`,
     formula: `dp[0][${n - 1}]=${run.result.length}`,
   })
   return {

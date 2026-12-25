@@ -45,6 +45,10 @@ export function dependencyKnapsack(master: Master, acc: Accessory[], W: number):
   const f: (number | null)[][] = [Array<number | null>(W + 1).fill(0), Array<number | null>(W + 1).fill(null)]
   const snap = () => f.map((row) => row.slice())
   const frames: Frame[] = []
+  // 主件是 0 號，附件從 1 號起；一個組合攤開就是主件加上選中的附件。
+  const members = (index: number) => (index < 0 ? [] : [0, ...combos[index].picks.flatMap((take, i) => (take ? [i + 1] : []))])
+  const prop = (taken: number[], considering: number | null, capacity = W): Frame['prop'] =>
+    ({ kind: 'pack', items: [master, ...acc], capacity, taken, considering })
 
   const combosStr = combos.map((c) => `${c.label}(${c.w},${c.v})`).join('，')
 
@@ -56,6 +60,7 @@ export function dependencyKnapsack(master: Master, acc: Accessory[], W: number):
       `<b>第一步：枚举组合</b>。附件必须依主件而选，所以每个合法组合都含主件，再叠加附件的一个子集，` +
       `共 <b>${combos.length}</b> 个：${combosStr}。它们构成<b>同一组</b>，组内至多选一个，问题就归约成了<b>分组背包</b>。`,
     formula: `2^{${acc.length}} = ${combos.length}`,
+    prop: prop([], 0),
   })
 
   // 影格 1：第 0 行地基。
@@ -64,6 +69,7 @@ export function dependencyKnapsack(master: Master, acc: Accessory[], W: number):
     states: settled(f),
     caption: '<b>第二步：分组背包</b>。第 0 行 = 还没处理这一组时，任何容量下最大价值都是 <b>0</b>（地基）。',
     formula: 'f[0][j] = 0',
+    prop: prop([], null),
   })
 
   // 第 1 行：逐格做「這一組組合」的分組轉移。
@@ -96,7 +102,7 @@ export function dependencyKnapsack(master: Master, acc: Accessory[], W: number):
       caption = `容量 <b>${j}</b>：连最便宜的组合都装不下（j 太小），只能不选本组 = <b>${skip}</b>。`
       formula = `f[1][${j}]=f[0][${j}]=${skip}`
     }
-    frames.push({ values: snap(), states, arrows, active: { r: 1, c: j }, caption, formula })
+    frames.push({ values: snap(), states, arrows, active: { r: 1, c: j }, caption, formula, prop: prop(takeWins ? members(takeIdx) : [], null, j) })
   }
 
   const fin = settled(f)
@@ -112,6 +118,7 @@ export function dependencyKnapsack(master: Master, acc: Accessory[], W: number):
     states: fin,
     caption: `答案在 <b>f[1][${W}] = ${run.result.value}</b>，这一组组合、容量 ${W}、至多选一个组合时的最大价值${tail}`,
     formula: `f[1][${W}]=${run.result.value}`,
+    prop: prop(bestCombo?.v === run.result.value ? members(combos.indexOf(bestCombo)) : [], null),
   })
 
   return {

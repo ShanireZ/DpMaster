@@ -1,72 +1,3 @@
-/* 樹形 DP 系列演示的局部樣式（自繪 SVG 有根樹 + 後序逐影格動畫） */
-
-/* —— 工具條：編輯樹的點權 / 結構（重複使用共享 workbench 的 .demo-control__* 骨架，這裡補樹專屬） */
-.td__toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  gap: var(--sp-4) var(--sp-5);
-  margin-bottom: var(--sp-4);
-  padding: var(--sp-4);
-  border-radius: var(--r-2);
-  background: var(--surface-2);
-  border: 1px solid var(--border);
-}
-.td__group-label {
-  font-size: 11px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--text-3);
-  margin-bottom: 8px;
-}
-.td__nodes {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--sp-3);
-}
-.td__node-chip {
-  position: relative;
-  padding: 8px 10px 8px 20px;
-  border-radius: var(--r-2);
-  background: var(--surface-3);
-  border: 1px solid var(--border);
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.td__node-dot {
-  position: absolute;
-  left: -9px;
-  top: 50%;
-  transform: translateY(-50%);
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
-  background: var(--grad-accent);
-  color: var(--text-on-accent);
-  display: grid;
-  place-items: center;
-  font-size: 11px;
-  font-weight: 700;
-  font-family: var(--font-display);
-}
-.td__hint {
-  font-size: 14px;
-  color: var(--text-2);
-  margin-bottom: var(--sp-4);
-  padding: var(--sp-3) var(--sp-4);
-  border-radius: var(--r-2);
-  background: var(--surface-2);
-  border: 1px solid var(--border);
-}
-.td__hint b {
-  font-family: var(--font-mono);
-  font-weight: 700;
-}
-.td__hint .ans {
-  color: var(--viz-chosen);
-}
-
 /* —— 舞臺：SVG 樹 —— */
 .td__stage {
   padding: var(--sp-4) var(--sp-3);
@@ -85,10 +16,6 @@
   transition:
     fill var(--t-fast),
     stroke var(--t-fast);
-}
-
-.td__playback {
-  margin-top: var(--sp-4);
 }
 
 /* —— 逐影格解說面板 —— */
@@ -110,28 +37,6 @@
   font-family: var(--font-mono);
 }
 
-/* —— 圖例 —— */
-.td__legend {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--sp-4);
-  margin-top: var(--sp-3);
-  font-size: 12.5px;
-  color: var(--text-3);
-}
-.td__legend span {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-.td__legend i {
-  width: 14px;
-  height: 14px;
-  border-radius: 5px;
-  border: 2px solid var(--border-strong);
-  display: inline-block;
-}
-
 /* —— 節點上/旁的 dp 值標籤盒（HTML 覆蓋在 SVG 外時用；此處主要在 SVG 內畫） —— */
 .td__readout {
   margin-top: var(--sp-4);
@@ -149,55 +54,4 @@
 }
 .td__readout .ans {
   color: var(--viz-chosen);
-}
-
-/* 樹上揹包：每節點旁的小 dp 表 */
-.tk__tables {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--sp-4);
-  margin-top: var(--sp-4);
-}
-.tk__table {
-  border: 1px solid var(--border);
-  border-radius: var(--r-2);
-  background: var(--surface-2);
-  padding: var(--sp-3);
-  font-family: var(--font-mono);
-  font-size: 12px;
-}
-.tk__table.active {
-  border-color: var(--accent-2);
-  box-shadow: var(--glow-accent);
-}
-.tk__table-cap {
-  font-size: 11px;
-  color: var(--text-3);
-  margin-bottom: 6px;
-  letter-spacing: 0.05em;
-}
-.tk__row {
-  display: flex;
-  gap: 3px;
-}
-.tk__cell {
-  width: 30px;
-  height: 26px;
-  display: grid;
-  place-items: center;
-  border-radius: 5px;
-  background: var(--surface-3);
-  color: var(--text-2);
-  border: 1px solid var(--border);
-}
-.tk__cell.head {
-  background: transparent;
-  border-color: transparent;
-  color: var(--text-3);
-  font-size: 10px;
-}
-.tk__cell.best {
-  background: color-mix(in srgb, var(--viz-chosen) 20%, var(--surface-3));
-  color: var(--text-1);
-  border-color: var(--viz-chosen);
 }

@@ -6,6 +6,7 @@ import InfoBox from '../../components/ui/InfoBox'
 import CodeBlock from '../../components/ui/CodeBlock'
 import KnapsackMixedDemo from '../../components/demos/knapsack/KnapsackMixedDemo'
 import { ExampleCard, Field, Exercise } from '../../components/ui/ProblemBits'
+import { Diagram } from '../../components/stage/diagrams/Diagram.tsx'
 import { MixedSetupFigure, DispatchFigure, MixedTraceFigure } from './KnapsackMixedArt'
 
 const preMono: CSSProperties = {
@@ -139,7 +140,7 @@ export default function KnapsackMixed() {
           </p>
         </div>
         <figure className="figure">
-          <MixedSetupFigure />
+          <Diagram id="a/mixed/setup" label="三件物品分别可取一件、无限件、有限件，进入同一个背包"><MixedSetupFigure /></Diagram>
           <figcaption className="figure__cap">同一个背包，三件物品件数属性不同：物品 1 只有一件（×1）、物品 2 无限（×∞）、物品 3 限 m 件（×m），要在一次 DP 里全部装下。</figcaption>
         </figure>
         <div className="prose">
@@ -168,7 +169,7 @@ export default function KnapsackMixed() {
           </p>
         </div>
         <figure className="figure">
-          <DispatchFigure />
+          <Diagram id="a/mixed/dispatch" label="件数属性到循环方向的分派表，三者落在同一套转移上"><DispatchFigure /></Diagram>
           <figcaption className="figure__cap">分派表：看这件的件数属性，就用对应的转移方式，01 倒序、完全正序、多重先二进制拆包再逐包倒序。三条路最终都写同一格 f[j]。</figcaption>
         </figure>
         <div className="prose">
@@ -251,7 +252,7 @@ export default function KnapsackMixed() {
           </div>
         </div>
         <figure className="figure">
-          <MixedTraceFigure />
+          <Diagram id="a/mixed/trace" label="同一维 f 数组先被 01 件倒序处理，再被完全件正序处理"><MixedTraceFigure /></Diagram>
           <figcaption className="figure__cap">同一条 f 数组的两次快照：上行是 01 件倒序处理后（每格至多含一件），下行再被完全件正序处理，高亮格为被完全件抬升的位置，f[8] 一路涨到 11。</figcaption>
         </figure>
         <div className="pointer-cue">
@@ -262,11 +263,7 @@ export default function KnapsackMixed() {
 
       <section className="lesson">
         <h2 className="section-title">看三类物品落进同一维 f</h2>
-        <div className="demo">
-          <div className="demo__body">
-            <KnapsackMixedDemo />
-          </div>
-        </div>
+        <KnapsackMixedDemo />
       </section>
 
       <section className="lesson">

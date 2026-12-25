@@ -6,6 +6,7 @@ import CodeBlock from '../../components/ui/CodeBlock'
 import MergeIntervalDemo from '../../components/demos/interval/MergeIntervalDemo'
 import TwoFourEightDemo from '../../components/demos/interval/TwoFourEightDemo'
 import { ExampleCard, Field, Exercise } from '../../components/ui/ProblemBits'
+import { Diagram } from '../../components/stage/diagrams/Diagram.tsx'
 import { TakeEndsSetupFigure, ShrinkTransitionFigure, Merge248Figure } from './MergeIntervalArt'
 
 const CODE_P3146 = `
@@ -138,7 +139,7 @@ export default function MergeInterval() {
           </p>
         </div>
         <figure className="figure">
-          <TakeEndsSetupFigure />
+          <Diagram id="c/merge/ends" label="一排数字，只能从两端取走"><TakeEndsSetupFigure /></Diagram>
           <figcaption className="figure__cap">一排数字，每回合只能从最左或最右端拿走一个；剩下的区间从两端逐步收缩。</figcaption>
         </figure>
         <div className="prose">
@@ -162,7 +163,7 @@ export default function MergeInterval() {
           </p>
         </div>
         <figure className="figure">
-          <ShrinkTransitionFigure />
+          <Diagram id="c/merge/shrink" label="两端取数的转移：取左或取右，子区间收缩一格"><ShrinkTransitionFigure /></Diagram>
           <figcaption className="figure__cap">dp[l][r] 只有两条分支：取左端接子问题 dp[l+1][r]、取右端接 dp[l][r-1]；子区间的净胜差是对手视角，故减去。取两者较大。</figcaption>
         </figure>
         <MB>{'dp[l][r]=\\max\\big(a[l]-dp[l+1][r],\\ a[r]-dp[l][r-1]\\big)'}</MB>
@@ -220,11 +221,7 @@ export default function MergeInterval() {
 
       <section className="lesson">
         <h2 className="section-title">看三角表一层一层长出来 · 枚举分界、两段合并</h2>
-        <div className="demo">
-          <div className="demo__body">
-            <MergeIntervalDemo />
-          </div>
-        </div>
+        <MergeIntervalDemo />
       </section>
 
       <section className="lesson">
@@ -235,7 +232,7 @@ export default function MergeInterval() {
           </p>
         </div>
         <figure className="figure">
-          <Merge248Figure />
+          <Diagram id="c/merge/pair" label="248 玩法：相邻相等的两数并成加一"><Merge248Figure /></Diagram>
           <figcaption className="figure__cap">248 的合并规则：相邻且相等的两数并成 +1（两个 2 → 一个 3）；不相等则并不了。要合成更大的数，左右两段必须先各自缩成同一个数。</figcaption>
         </figure>
         <div className="prose">
@@ -259,11 +256,7 @@ export default function MergeInterval() {
             默认 <M>{'a=[1,1,2,2]'}</M>：两个 <M>{'1'}</M> 并成 <M>{'2'}</M>，与原有的 <M>{'2,2'}</M> 里的一个凑成 <M>{'2,2'}</M> 再并成 <M>{'3'}</M>——全盘最大数字是 <strong>3</strong>（落在子区间 <M>{'[1,3]'}</M> 或 <M>{'[3,4]'}</M> 上，而整段 <M>{'[1,4]'}</M> 反而缩不成单值）。改改数值，观察哪些格能合成（非 0）、哪些卡住。
           </p>
         </div>
-        <div className="demo">
-          <div className="demo__body">
-            <TwoFourEightDemo />
-          </div>
-        </div>
+        <TwoFourEightDemo />
         <InfoBox kind="warn" title="易错点：答案未必在右上角">
           两端取数型答案就在右上角 <M>{'dp[1][n]'}</M>；但 248 这类<strong>合成型</strong>，整段常常合成不了单值，右上角是 <M>{'0'}</M>。<strong>务必在填表过程中用一个全局变量记下所有 <M>{'dp[l][r]'}</M> 的最大值</strong>，而不是直接输出 <M>{'dp[1][n]'}</M>。这是初学者在 248 上最常见的翻车点。
         </InfoBox>

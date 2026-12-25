@@ -87,7 +87,7 @@ export function knapsack1D(items: Item[], W: number, mode: Mode1D): VizModel {
   const f: (number | null)[] = Array<number | null>(W + 1).fill(0)
   const packs: number[][] = Array.from({ length: W + 1 }, () => [])
   const prop = (taken: number[], considering: number | null, capacity = W): Frame['prop'] =>
-    ({ kind: 'pack', items, capacity, taken, considering })
+    ({ kind: 'pack', items, capacity, taken, considering, wrong: mode === 'forward' })
   const snap = (): (number | null)[][] => [f.slice()]
   const frames: Frame[] = []
   const forward = mode !== 'reverse'

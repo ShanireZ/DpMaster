@@ -3,8 +3,8 @@ import { solveLcs } from '../../../algorithms/lcs/index.ts'
 import { solveLis } from '../../../algorithms/lis/index.ts'
 import { solveMaxSquare } from '../../../algorithms/max-square/index.ts'
 import { solveStoneMerge } from '../../../algorithms/stone-merge/index.ts'
-import { add, from, node } from '../heroNodes.ts'
-import type { StageNode } from '../heroNodes.ts'
+import { add, from, node, tagged } from '../nodeKit.ts'
+import type { StageNode, Tag } from '../nodeKit.ts'
 
 /**
  * 文章裡每張圖的零件：卡片內容與貼在零件上的字同一份。數值由演算法算出，
@@ -38,9 +38,6 @@ export const DATA = {
   cannon: [[1, 0, 0, 0, 1, 0], [0, 0, 1, 0, 0, 0], [0, 1, 0, 0, 0, 1]],
 } as const
 
-type Tag = NonNullable<StageNode['tag']>
-const tagged = (base: StageNode, text: string, side: Tag['side'] = 'on', tone?: Tag['tone']): StageNode =>
-  ({ ...base, tag: { text, side, ...(tone ? { tone } : {}) } })
 const n = node
 const has = (mask: number, c: number) => ((mask >> c) & 1) === 1
 

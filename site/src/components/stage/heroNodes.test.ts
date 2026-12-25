@@ -5,11 +5,14 @@ import { trail } from './trail.ts'
 import { DIAGRAM_NODES } from './diagrams/diagramNodes.ts'
 import type { StageNode } from './heroNodes.ts'
 
+const LESSON_FILES = import.meta.glob<Record<string, () => StageNode[]>>('./lessons/*/*.nodes.ts', { eager: true, import: 'NODES' })
+
 const SETS: [string, StageNode[]][] = [
   ['home', homeNodes()],
   ...Object.entries(FAMILY_NODES).map(([id, build]): [string, StageNode[]] => [`family ${id}`, build()]),
   ...Object.entries(LESSON_NODES).map(([id, build]): [string, StageNode[]] => [`lesson ${id}`, build()]),
   ...Object.entries(DIAGRAM_NODES).map(([id, build]): [string, StageNode[]] => [`diagram ${id}`, build()]),
+  ...Object.entries(LESSON_FILES).flatMap(([path, sets]) => Object.entries(sets).map(([name, build]): [string, StageNode[]] => [`${path.slice('./lessons/'.length, -'.nodes.ts'.length)}/${name}`, build()])),
 ]
 
 /** 只含數字與 + − × max min 的算式；其他（帶變數名、位元字串）回傳 null。 */
@@ -53,8 +56,8 @@ function evaluate(text: string): number | null {
 }
 
 describe('stage nodes', () => {
-  it('covers fifteen page tops and twenty-three diagrams', () => {
-    expect(SETS).toHaveLength(38)
+  it('covers every page top and diagram', () => {
+    expect(SETS.length).toBe(38 + Object.values(LESSON_FILES).flatMap(Object.keys).length)
     for (const [, nodes] of SETS) expect(nodes.length).toBeGreaterThan(2)
   })
 

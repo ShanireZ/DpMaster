@@ -5,6 +5,7 @@ import CodeBlock from '../../components/ui/CodeBlock'
 import KnapsackVariantDemo from '../../components/demos/knapsack/KnapsackVariantDemo'
 import VariantUndoDemo from '../../components/demos/knapsack/VariantUndoDemo'
 import { ExampleCard, Field, Exercise } from '../../components/ui/ProblemBits'
+import { Diagram } from '../../components/stage/diagrams/Diagram.tsx'
 import { OperatorSwapFigure, CountBuildFigure, UndoFigure } from './KnapsackVariantArt'
 
 const CODE_P1164 = `
@@ -78,7 +79,7 @@ export default function KnapsackVariant() {
           </p>
         </div>
         <figure className="figure">
-          <OperatorSwapFigure />
+          <Diagram id="a/variant/operators" label="容量骨架不变，替换聚合算子得到不同问题"><OperatorSwapFigure /></Diagram>
           <figcaption className="figure__cap">容量骨架原封不动，只换掉中间的聚合算子：max 得最优、+ 得方案数、|| 得可行性，同一套表，三种问题。</figcaption>
         </figure>
         <div className="prose">
@@ -156,7 +157,7 @@ export default function KnapsackVariant() {
           </div>
         </div>
         <figure className="figure">
-          <CountBuildFigure />
+          <Diagram id="a/variant/count" label="方案数如何由两条组合各累加 1 得到"><CountBuildFigure /></Diagram>
           <figcaption className="figure__cap">三件全部做完后 f[0..5]=1,0,1,1,0,2：容量 5 由 {'{2,3}'} 与 {'{5}'} 两条路各累加 1，最终方案数 2。</figcaption>
         </figure>
         <div className="pointer-cue">
@@ -167,11 +168,7 @@ export default function KnapsackVariant() {
 
       <section className="lesson">
         <h2 className="section-title">看方案数一格一格叠出来</h2>
-        <div className="demo">
-          <div className="demo__body">
-            <KnapsackVariantDemo />
-          </div>
-        </div>
+        <KnapsackVariantDemo />
       </section>
 
       <section className="lesson">
@@ -190,7 +187,7 @@ export default function KnapsackVariant() {
           <MB>{'g[j] \\mathrel{-}= g[j-w_k]\\qquad (j:\\,w_k\\to m)'}</MB>
         </div>
         <figure className="figure">
-          <UndoFigure />
+          <Diagram id="a/variant/undo" label="从全集方案数撤销某一物品的贡献"><UndoFigure /></Diagram>
           <figcaption className="figure__cap">先算含全部物品的 g[j]，再对第 k 件逆操作 g[j] −= g[j−w]，得到「缺这件」的方案数。加它倒序、退它正序，方向恰好相反。</figcaption>
         </figure>
         <div className="prose">
@@ -216,11 +213,7 @@ export default function KnapsackVariant() {
           对那件<strong>正序</strong>逐格做 <M>{'g[j]\\mathrel{-}=g[j-w_k]'}</M>，注意方向和加时（倒序）相反。末帧上下两行并排：全集 <M>{'f[j]'}</M> vs 缺那件的 <M>{'g[j]'}</M>。
           留意默认这组：<M>{'w=(2,3,5)'}</M>、<M>{'W=5'}</M> 时全集 <M>{'f[5]=2'}</M>，让 <M>{'w=5'}</M> 那件消失后 <M>{'g[5]'}</M> 退成 <strong>1</strong>（只剩 <M>{'\\{2,3\\}'}</M>），方案数从 2 降到 1，退掉的正是用到它的那条。
         </div>
-        <div className="demo">
-          <div className="demo__body">
-            <VariantUndoDemo />
-          </div>
-        </div>
+        <VariantUndoDemo />
       </section>
 
       <section className="lesson">

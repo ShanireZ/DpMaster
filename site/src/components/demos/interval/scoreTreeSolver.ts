@@ -1,5 +1,6 @@
 import type { Arrow, CellState, Frame, VizModel } from '../../dp-engine/types.ts'
 import { key } from '../../dp-engine/types.ts'
+import type { BarTone, StageProp } from '../../stage/stageTypes.ts'
 import { solveScoreTree, type ScoreTreeResult } from '../../../algorithms/score-tree/index.ts'
 import { recordScoreTree } from '../../../algorithms/score-tree/internal.ts'
 
@@ -25,9 +26,12 @@ export function scoreTree(scores: number[]): VizModel {
   const table = Array.from({ length: n }, () => Array<number | null>(n).fill(null))
   for (let index = 0; index < n; index++) table[index][index] = scores[index]
   const snapshot = () => table.map((row) => row.slice())
+  const row = (tone: (i: number) => BarTone | undefined, note?: (i: number) => string | undefined): StageProp =>
+    ({ kind: 'bars', items: scores.map((score, i) => ({ text: String(score), high: score, tone: tone(i), note: note?.(i) })) })
   const frames: Frame[] = [{
     values: snapshot(),
     states: settled(table),
+    prop: row(() => undefined),
     caption: '<b>对角线（区间长度 1）</b>：单个节点自成一棵子树，dp[i][i]=score[i]；空子树加分约定为 1。',
     formula: 'dp[i][i]=\\mathrm{score}[i]',
   }]
@@ -52,15 +56,21 @@ export function scoreTree(scores: number[]): VizModel {
       states,
       arrows,
       active: { r: event.left, c: event.right },
+      prop: row(
+        (i) => (i < event.left || i > event.right ? 'ghost' : i === event.root ? 'current' : 'chosen'),
+        (i) => (i < event.left || i > event.right ? undefined : i === event.root ? '根' : i < event.root ? '左' : '右'),
+      ),
       caption: `区间 <b>[${event.left + 1},${event.right + 1}]</b> 枚举根：{${candidates.join('，')}}，取最大 <b>${event.value}</b>（根为节点 ${event.root + 1}）。`,
       formula: `dp[${event.left + 1}][${event.right + 1}]=${event.leftValue}\\times${event.rightValue}+${scores[event.root]}=${event.value}`,
     })
   }
   const finalStates = settled(table)
   if (n > 0) finalStates[key(0, n - 1)] = 'chosen'
+  const whole = n > 0 ? run.result.root[0][n - 1] : -1
   frames.push({
     values: snapshot(),
     states: finalStates,
+    prop: row((i) => (i === whole ? 'chosen' : undefined), (i) => (i === whole ? '根' : i < whole ? '左' : '右')),
     caption: `答案在<b>右上角 dp[1][${n}] = ${run.result.ans}</b>；顺着 root 表即可前序还原最优二叉树。`,
     formula: `dp[1][${n}]=${run.result.ans}`,
   })

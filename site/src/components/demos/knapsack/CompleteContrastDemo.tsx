@@ -1,113 +1,80 @@
 import { useMemo, useState } from 'react'
-import { Minus, Plus } from 'lucide-react'
-import DPViz from '../../dp-engine/DPViz'
-import { knapsack1D } from './solvers'
-import type { Item } from './solvers'
-import type { VizModel } from '../../dp-engine/types'
-import './knapsack-demo.css'
+import { StagePair } from '../../stage/StageTable.tsx'
+import type { VizModel } from '../../dp-engine/types.ts'
+import { DemoConsole } from '../console/DemoConsole.tsx'
+import type { ConsoleExample } from '../console/DemoConsole.tsx'
+import { NumberTable, RangeField } from '../console/fields.tsx'
+import { between, list } from '../console/random.ts'
+import { fit } from './fit.ts'
+import { knapsack1D } from './solvers.ts'
+import type { Item } from './solvers.ts'
 
-function Stepper({
-  label,
-  value,
-  min,
-  max,
-  onChange,
-}: {
-  label: string
-  value: number
-  min: number
-  max: number
-  onChange: (v: number) => void
-}) {
-  return (
-    <div>
-      <div className="stepper__lab">{label}</div>
-      <div className="stepper__row">
-        <button type="button" onClick={() => onChange(value - 1)} disabled={value <= min} aria-label={`${label} 减`}>
-          <Minus size={13} />
-        </button>
-        <span className="stepper__val">{value}</span>
-        <button type="button" onClick={() => onChange(value + 1)} disabled={value >= max} aria-label={`${label} 加`}>
-          <Plus size={13} />
-        </button>
-      </div>
-    </div>
-  )
+interface Params {
+  items: Item[]
+  cap: number
 }
 
-const finalCap = (m: VizModel, cap: number): number => {
-  const x = m.frames[m.frames.length - 1].values[0][cap]
-  return x == null ? 0 : x
-}
+const EXAMPLES: ConsoleExample<Params>[] = [
+  { name: '多拿几件更值', value: { items: [{ w: 2, v: 3 }, { w: 3, v: 5 }], cap: 9 } },
+  { name: '轻的反复装', value: { items: [{ w: 1, v: 2 }, { w: 5, v: 9 }], cap: 8 } },
+  { name: '两边一样多', value: { items: [{ w: 3, v: 4 }, { w: 5, v: 7 }], cap: 8 } },
+]
 
-/** 同一組物品：01(逆推，每種至多 1 件) vs 完全(正推，每種可多件)並排，直觀看出完全 ≥ 01。 */
+const random = (): Params => ({
+  items: list(2, () => ({ w: between(1, 4), v: between(1, 12) })),
+  cap: between(6, 12),
+})
+
+const finalValue = (model: VizModel, cap: number) => model.frames.at(-1)!.values[0][cap] ?? 0
+
+/** 同一段代碼只差循環方向：倒推每件至多一次，正推可以一直取。 */
 export default function CompleteContrastDemo() {
-  const [items, setItems] = useState<Item[]>([
-    { w: 2, v: 3 },
-    { w: 3, v: 5 },
-  ])
-  const [cap, setCap] = useState(9)
-
-  const setItem = (i: number, patch: Partial<Item>) =>
-    setItems((a) => a.map((it, k) => (k === i ? { ...it, ...patch } : it)))
-
-  const only01 = useMemo(() => knapsack1D(items, cap, 'reverse'), [items, cap])
-  const full = useMemo(() => knapsack1D(items, cap, 'complete'), [items, cap])
-  const v01 = finalCap(only01, cap)
-  const vFull = finalCap(full, cap)
-  const k = `${cap}-${items.map((it) => `${it.w}.${it.v}`).join('_')}`
+  const [params, setParams] = useState(EXAMPLES[0].value)
+  const [selected, setSelected] = useState<number | null>(null)
+  const { items, cap } = params
+  const [once, many] = useMemo(() => [knapsack1D(items, cap, 'reverse'), knapsack1D(items, cap, 'complete')], [items, cap])
+  const [a, b] = [finalValue(once, cap), finalValue(many, cap)]
 
   return (
-    <div>
-      <div className="demo-contrast__toolbar">
-        <div>
-          <div className="demo-control__group-label">物品（可改重量 / 价值）</div>
-          <div className="demo-contrast__steppers">
-            {items.map((it, i) => (
-              <div className="demo-control__item" key={i}>
-                <span className="demo-control__item-i">{i + 1}</span>
-                <Stepper label="重量 w" value={it.w} min={1} max={cap} onChange={(w) => setItem(i, { w })} />
-                <Stepper label="价值 v" value={it.v} min={1} max={30} onChange={(v) => setItem(i, { v })} />
-              </div>
-            ))}
-          </div>
-        </div>
-        <div>
-          <div className="demo-control__group-label">背包容量</div>
-          <Stepper
-            label="m"
-            value={cap}
-            min={3}
-            max={12}
-            onChange={(c) => {
-              setCap(c)
-              setItems((a) => a.map((it) => (it.w > c ? { ...it, w: c } : it)))
-            }}
+    <DemoConsole
+      label="01 与完全背包对照"
+      value={params}
+      onChange={(next) => {
+        setSelected(null)
+        setParams(next)
+      }}
+      examples={EXAMPLES}
+      random={random}
+      panel={(
+        <>
+          <NumberTable
+            label="两边用同一组物品"
+            unit="物品"
+            columns={[
+              { key: 'w', label: '重量 w', min: 1, max: cap },
+              { key: 'v', label: '价值 v', min: 1, max: 30 },
+            ]}
+            rows={items}
+            selected={selected}
+            onSelect={setSelected}
+            onChange={(next) => setParams({ ...params, items: next })}
           />
-        </div>
-      </div>
-
-      <div className="demo-contrast__readout">
-        01 最优 <b className="you">f[{cap}] = {v01}</b>（每种至多 1 件） · 完全最优 <b className="ok">f[{cap}] = {vFull}</b>
-        {vFull > v01 ? (
-          <>
-            （多拿 <b className="ok">{vFull - v01}</b>，靠反复取用同一种）
-          </>
-        ) : (
-          <>（本例容量下两者相同）</>
-        )}
-      </div>
-
-      <div className="demo-contrast__pair">
-        <div>
-          <div className="demo-contrast__side-label you">01 背包 · 逆推（每种一件）</div>
-          <DPViz key={`o${k}`} model={only01} />
-        </div>
-        <div>
-          <div className="demo-contrast__side-label ok">完全背包 · 正推（每种无限件）</div>
-          <DPViz key={`c${k}`} model={full} />
-        </div>
-      </div>
-    </div>
+          <RangeField label="背包容量 m" value={cap} min={3} max={12} onChange={(next) => setParams({ items: fit(items, next), cap: next })} />
+        </>
+      )}
+    >
+      <StagePair
+        sides={[
+          { title: '逆推 · 01 背包', model: once },
+          { title: '正推 · 完全背包', model: many },
+        ]}
+        selected={selected}
+        onSelect={setSelected}
+      />
+      <p className="demo-console__result">
+        01 背包 <b>f[{cap}] = {a}</b>；完全背包 <b className="ok">f[{cap}] = {b}</b>
+        {b > a ? <>，重复拿同一种物品多得 <b className="ok">{b - a}</b>。</> : '，这组数据里重复拿没有好处，两边一样。'}
+      </p>
+    </DemoConsole>
   )
 }

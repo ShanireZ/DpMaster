@@ -6,6 +6,7 @@ import CodeBlock from '../../components/ui/CodeBlock'
 import KnapsackDemo from '../../components/demos/knapsack/KnapsackDemo'
 import CompleteContrastDemo from '../../components/demos/knapsack/CompleteContrastDemo'
 import { ExampleCard, Field, Exercise } from '../../components/ui/ProblemBits'
+import { Diagram } from '../../components/stage/diagrams/Diagram.tsx'
 import { CompleteSetupFigure, CompleteOptFigure } from './KnapsackArt'
 
 const CODE_P1616 = `
@@ -110,7 +111,7 @@ export default function KnapsackComplete() {
           </p>
         </div>
         <figure className="figure">
-          <CompleteSetupFigure />
+          <Diagram id="a/complete/setup" label="每种物品可无限次取用的完全背包场景"><CompleteSetupFigure /></Diagram>
           <figcaption className="figure__cap">每种物品都带 ×∞：容量 m=9 时，物品 1（w=2,v=3）可拿到 4 件价值 12，物品 2（w=3,v=5）可拿 3 件价值 15，同一种可反复取用。</figcaption>
         </figure>
         <div className="prose">
@@ -150,7 +151,7 @@ export default function KnapsackComplete() {
           <MB>{'f[i][j]=\\max\\big(f[i-1][j],\\ f[i][j-w_i]+v_i\\big)'}</MB>
         </div>
         <figure className="figure">
-          <CompleteOptFigure />
+          <Diagram id="a/complete/reuse" label="01 背包与完全背包转移来源的对比"><CompleteOptFigure /></Diagram>
           <figcaption className="figure__cap">
             唯一的差别在「取」这条转移的来源：01 背包指向<strong>上一行</strong> f[i−1][j−w]（这一种只能用一次）；完全背包指向<strong>本行</strong> f[i][j−w]（这一种刚刚可能已经取过，于是能再取）。正是「同一行回看」把复杂度压回 O(nm)。
           </figcaption>
@@ -207,11 +208,7 @@ export default function KnapsackComplete() {
             <Link to="/part/a/01" style={{ color: 'var(--accent-2)' }}> 「顺推 bug」</Link>是同一个机制，只是这里它是<strong>特性</strong>而非缺陷。
           </p>
         </div>
-        <div className="demo">
-          <div className="demo__body demo__body--terminal-rail">
-            <KnapsackDemo />
-          </div>
-        </div>
+        <KnapsackDemo />
       </section>
 
       <section className="lesson">
@@ -222,11 +219,7 @@ export default function KnapsackComplete() {
             看完全背包如何靠<strong>反复取用同一种</strong>，拿到不低于 01 的价值。
           </p>
         </div>
-        <div className="demo">
-          <div className="demo__body">
-            <CompleteContrastDemo />
-          </div>
-        </div>
+        <CompleteContrastDemo />
       </section>
 
       <section className="lesson">

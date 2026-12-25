@@ -1,6 +1,4 @@
 import { SafeCaption } from '../../dp-engine/SafeCaption'
-import type { StepPlayer } from '../../dp-engine/playback/types'
-import { InstrumentRail, VizStateKey } from '../shared'
 import type { TreeLayout } from './treedpSolver'
 
 // —— 一個節點的視覺描述（由各演示按當前影格算出） ——
@@ -103,36 +101,6 @@ export function TreeCanvas({
         )
       })}
     </svg>
-  )
-}
-
-// —— 逐影格播放控制條（後序動畫共用） ——
-export function StepBar({ player }: { player: StepPlayer }) {
-  return (
-    <InstrumentRail
-      player={player}
-      label="树形 DP 逐帧播放"
-      className="td__playback"
-      secondary={<VizStateKey />}
-    />
-  )
-}
-
-export function Legend({ items }: { items: { color: string; label: string; bg?: boolean }[] }) {
-  return (
-    <div className="td__legend">
-      {items.map((it, i) => (
-        <span key={i}>
-          <i
-            style={{
-              borderColor: it.color,
-              background: it.bg ? it.color : 'transparent',
-            }}
-          />{' '}
-          {it.label}
-        </span>
-      ))}
-    </div>
   )
 }
 

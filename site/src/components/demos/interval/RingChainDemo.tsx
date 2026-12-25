@@ -1,154 +1,83 @@
-import { useState } from 'react'
-import { Scissors } from 'lucide-react'
-import '../shared/demo-workbench.css'
+import { useMemo, useState } from 'react'
+import { solveRingInterval } from '../../../algorithms/ring-interval/index.ts'
+import { StageFigure } from '../../stage/StageFigure.tsx'
+import { DemoConsole } from '../console/DemoConsole.tsx'
+import type { ConsoleExample } from '../console/DemoConsole.tsx'
+import { between } from '../console/random.ts'
+import { RingPanel } from './RingPanel.tsx'
+import { randomRing } from './ringParams.ts'
 
-// 環上固定一組數值；演示“斷環為鏈”的幾何直覺：選一個斷點，環展開成 2n 直鏈，
-// 從斷點起長度 n 的視窗 = 該斷法下要合併的“一整圈”。純 SVG，不走 DPViz。
-const RING = [3, 9, 3, 4]
+interface Params {
+  stones: number[]
+  /** 從這一堆前面剪開，它就是窗口的起點。 */
+  cut: number
+}
 
+const EXAMPLES: ConsoleExample<Params>[] = [
+  { name: '从最省的地方剪开', value: { stones: [3, 9, 3, 4], cut: 1 } },
+  { name: '从头剪开，不够省', value: { stones: [3, 9, 3, 4], cut: 0 } },
+  { name: '剪在两座高山之间', value: { stones: [2, 15, 14, 3], cut: 2 } },
+]
+
+const loadRing = () => import('../../stage/scenes/ring.ts')
+
+/** 選一堆當起點：環從那裡剪開，長鏈上的窗口跟著平移，罩住的永遠是同一圈。 */
 export default function RingChainDemo() {
-  const n = RING.length
-  const [cut, setCut] = useState(1) // 斷點：在第 (cut-1) 堆與第 cut 堆之間剪開，視窗起點 = cut
-  const a2 = [...RING, ...RING]
-
-  // 環佈局
-  const cx = 130
-  const cy = 130
-  const R = 84
-  const pos = (i: number) => {
-    const ang = -Math.PI / 2 + (i * 2 * Math.PI) / n
-    return { x: cx + R * Math.cos(ang), y: cy + R * Math.sin(ang) }
+  const [params, setParams] = useState(EXAMPLES[0].value)
+  const { stones, cut } = params
+  const n = stones.length
+  const { windows, cost } = useMemo(() => solveRingInterval(stones), [stones])
+  const start = (pile: number | null) => {
+    if (pile !== null) setParams({ stones, cut: pile % n })
   }
-  // 剪開處在第 (cut-1) 堆與第 cut 堆的中間角度
-  const cutAng = -Math.PI / 2 + ((cut - 0.5) * 2 * Math.PI) / n
-  const cutPt = { x: cx + (R + 4) * Math.cos(cutAng), y: cy + (R + 4) * Math.sin(cutAng) }
-
-  // 鏈佈局
-  const bw = 42
-  const gap = 6
-  const lx0 = 300
-  const lY = 96
-  // 視窗 = 鏈下標 [cut, cut+n-1]
-  const winStart = cut
-  const winW = n * (bw + gap) - gap
 
   return (
-    <div>
-      <div className="demo-control__toolbar">
-        <div>
-          <div className="demo-control__group-label">选一个断点，看环怎样展开成 2n 直链</div>
-          <div className="demo-control__modes">
-            {Array.from({ length: n }, (_, i) => (
-              <button type="button"
-                key={i}
-                className={`demo-control__mode ${cut === i ? 'on' : ''}`}
-                onClick={() => setCut(i)}
-              >
-                <Scissors size={12} style={{ verticalAlign: '-1px', marginRight: 4 }} />
-                第 {i === 0 ? n - 1 : i - 1}｜{i} 堆之间
-              </button>
-            ))}
-          </div>
-        </div>
-      </div>
-
-      <svg viewBox="0 0 620 260" role="img" aria-label="环从选定断点展开成 2n 长的链">
-        <defs>
-          <marker id="rc-ar" markerWidth="9" markerHeight="9" refX="6" refY="3" orient="auto">
-            <path d="M0,0 L6,3 L0,6 Z" fill="var(--accent-2)" />
-          </marker>
-        </defs>
-
-        {/* 左：環 */}
-        <circle cx={cx} cy={cy} r={R} fill="none" stroke="var(--border-strong)" strokeWidth="1.5" strokeDasharray="4 5" />
-        {RING.map((p, i) => {
-          const { x, y } = pos(i)
-          const isStart = i === cut // 該斷法下的視窗起點堆
-          return (
-            <g key={i}>
-              <circle
-                cx={x}
-                cy={y}
-                r="20"
-                fill={isStart ? 'color-mix(in srgb, var(--viz-chosen) 16%, var(--surface-3))' : 'var(--surface-3)'}
-                stroke={isStart ? 'var(--viz-chosen)' : 'var(--border-strong)'}
-                strokeWidth={isStart ? 2.5 : 1.5}
-              />
-              <text x={x} y={y - 2} textAnchor="middle" fontSize="9.5" fill="var(--text-3)">
-                {i}
-              </text>
-              <text x={x} y={y + 12} textAnchor="middle" fontSize="13" className="mono" fill="var(--accent-1)">
-                {p}
-              </text>
-            </g>
-          )
-        })}
-        {/* 剪刀記號 */}
-        <text x={cutPt.x} y={cutPt.y + 5} textAnchor="middle" fontSize="16" fill="var(--viz-chosen)">
-          ✂
-        </text>
-        <text x={cx} y={cy + 3} textAnchor="middle" fontSize="11.5" fill="var(--text-2)">
-          起点 {cut}
-        </text>
-
-        {/* 展開箭頭 */}
-        <path d="M 232 130 H 288" stroke="var(--accent-2)" strokeWidth="2" markerEnd="url(#rc-ar)" fill="none" />
-        <text x="260" y="120" textAnchor="middle" fontSize="11" fill="var(--accent-1)">
-          展开
-        </text>
-
-        {/* 右：2n 直鏈，從斷點 cut 處“接縫”對齊到視窗起點 */}
-        {a2.map((p, i) => {
-          const x = lx0 + i * (bw + gap)
-          const isCopy = i >= n
-          return (
-            <g key={i} transform={`translate(${x},${lY})`}>
-              <rect
-                width={bw}
-                height="40"
-                rx="9"
-                fill={isCopy ? 'color-mix(in srgb, var(--accent-1) 8%, var(--surface-3))' : 'var(--surface-3)'}
-                stroke={isCopy ? 'var(--accent-2)' : 'var(--border-strong)'}
-                strokeWidth="1.5"
-                strokeDasharray={isCopy ? '4 3' : undefined}
-              />
-              <text x={bw / 2} y="25" textAnchor="middle" fontSize="14" className="mono" fill="var(--text-1)">
-                {p}
-              </text>
-              <text x={bw / 2} y="-6" textAnchor="middle" fontSize="9" className="mono" fill="var(--text-3)">
-                {i}
-              </text>
-            </g>
-          )
-        })}
-
-        {/* 視窗高亮框：鏈下標 [cut, cut+n-1] */}
-        <rect
-          x={lx0 + winStart * (bw + gap) - 4}
-          y={lY - 12}
-          width={winW + 8}
-          height="64"
-          rx="11"
-          fill="none"
-          stroke="var(--viz-chosen)"
-          strokeWidth="2.5"
+    <DemoConsole
+      label="断环为链推演"
+      value={params}
+      onChange={setParams}
+      examples={EXAMPLES}
+      random={() => {
+        const next = randomRing()
+        return { stones: next, cut: between(0, next.length - 1) }
+      }}
+      panel={(
+        <RingPanel
+          label="选一堆当起点"
+          stones={stones}
+          selected={cut}
+          onSelect={start}
+          onChange={(next) => setParams({ stones: next, cut: Math.min(cut, next.length - 1) })}
         />
-        <text
-          x={lx0 + winStart * (bw + gap) + winW / 2}
-          y={lY + 66}
-          textAnchor="middle"
-          fontSize="11.5"
-          fill="var(--viz-chosen)"
-        >
-          窗口 dp[{winStart}][{winStart + n - 1}]：从起点 {cut} 起的一整圈（{n} 堆）
-        </text>
-      </svg>
-
-      <div className="demo-contrast__readout">
-        换个断点，窗口就在 2n 链上<b>整体平移</b>一格，覆盖的仍是环上的<b>同一圈 {n} 堆</b>、只是起止不同。
-        <b>因此环形答案不能只看一个 dp[0][{n - 1}]</b>——要把这 {n} 个平移窗口都试一遍，取最优。链一旦复制成 2n，
-        <b className="ok">任何一种“从哪儿断”都变成链上一个现成的连续区间</b>，环形问题就此化归为已会的链形区间 DP。
-      </div>
-    </div>
+      )}
+    >
+      <StageFigure
+        load={loadRing}
+        props={params}
+        onPick={start}
+        height={420}
+        table={{
+          caption: '每个起点的窗口与代价',
+          head: ['起点', '窗口', '石子', '最小代价'],
+          rows: windows.map((value, i) => [i, `[${i}, ${i + n - 1}]`, stones.map((_, k) => stones[(i + k) % n]).join(' '), value]),
+        }}
+        flat={(
+          <div className="track-flat">
+            <div className="track-flat__row">
+              <span>a2</span>
+              <div>
+                {[...stones, ...stones].map((value, i) => (
+                  <i key={i} data-tone={i >= cut && i < cut + n ? 'chosen' : 'plain'} style={{ width: `${50 / n}%` }}>{value}</i>
+                ))}
+              </div>
+            </div>
+          </div>
+        )}
+      />
+      <p className="demo-console__result">
+        窗口 [{cut}, {cut + n - 1}] 的代价是 <b className={windows[cut] === cost ? 'ok' : 'bad'}>{windows[cut]}</b>
+        {windows[cut] === cost ? '，已经是最省的。' : <>，最省的窗口只要 <b className="ok">{cost}</b>。</>}
+      </p>
+    </DemoConsole>
   )
 }

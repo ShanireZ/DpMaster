@@ -10,6 +10,9 @@ const LOADERS: Record<StageProp['kind'], LoadProp> = {
   beads: () => import('./scenes/beads.ts'),
   piles: () => import('./scenes/piles.ts'),
   field: () => import('./scenes/field.ts'),
+  tracks: () => import('./scenes/tracks.ts'),
+  bars: () => import('./scenes/bars.ts'),
+  map: () => import('./scenes/map.ts'),
 }
 
 /** 表旁的情境道具。它只重述表格與講解已經說過的事，所以對讀屏隱藏。 */

@@ -1,4 +1,5 @@
 import type { VizModel, Frame, CellState, Arrow } from '../../dp-engine/types.ts'
+import { waysProp } from './ways.ts'
 import { key } from '../../dp-engine/types.ts'
 import { recordCountKnapsack } from '../../../algorithms/knapsack-variant/internal.ts'
 import type { CountKnapsackItem } from '../../../algorithms/knapsack-variant/index.ts'
@@ -38,6 +39,12 @@ export function undoKnapsack(items: UndoItem[], W: number, victim: number): VizM
   let gRow: (number | null)[] = Array<number | null>(W + 1).fill(null)
   const snap = (): (number | null)[][] => [fRow.slice(), gRow.slice()]
 
+  // ways[j]：湊出 j 的每一種方案各用了哪些物品，供舞台上的量槽使用。
+  const weights = items.map((item) => item.w)
+  const ways: number[][][] = Array.from({ length: W + 1 }, (_, j) => (j === 0 ? [[]] : []))
+  /** 用到第 k 件的方案：退掉時標成錯誤色。 */
+  const leaving = (way: readonly number[]) => (way.includes(k) ? 'bad' as const : undefined)
+
   const frames: Frame[] = []
 
   // ---------- 第一幕：建全集 f[j]（倒序 += ）----------
@@ -48,6 +55,7 @@ export function undoKnapsack(items: UndoItem[], W: number, victim: number): VizM
       `<b>第一幕 · 先把全部物品都放进去。</b>初值 <b>f[0]=1</b>（空方案），其余 f[j]=0。` +
       `下面按标准计数背包倒序累加，建出<strong>含全部 ${n} 件</strong>的全集方案数 f[j]。`,
     formula: 'f[0]=1,\\ f[j]=0\\ (j>0)',
+    prop: waysProp(ways[W], weights, W),
   })
 
   for (const event of run.events) {
@@ -55,6 +63,7 @@ export function undoKnapsack(items: UndoItem[], W: number, victim: number): VizM
       const { itemIndex: i, weight: w, capacity: j, before: old, add, after: now } = event
       const grew = add > 0
       fRow[j] = now
+      ways[j] = [...ways[j], ...ways[j - w].map((way) => [...way, i])]
 
       const states: Record<string, CellState> = settled(snap())
       const arrows: Arrow[] = [
@@ -69,7 +78,7 @@ export function undoKnapsack(items: UndoItem[], W: number, victim: number): VizM
         `${grew ? '' : '（来源为 0，保持不变）'}。`
       // ★formula 內禁中文，純符號
       const formula = `f[${j}]\\mathrel{+}=f[${j - w}]=${old}+${add}=${now}`
-      frames.push({ values: snap(), states, active: { r: 0, c: j }, arrows, caption, formula })
+      frames.push({ values: snap(), states, active: { r: 0, c: j }, arrows, caption, formula, prop: waysProp(ways[j], weights, j, (_, item) => (item === i ? 'current' : undefined)) })
   }
 
   // 全集建成，作一影格收束（f 行全高亮）。
@@ -83,6 +92,7 @@ export function undoKnapsack(items: UndoItem[], W: number, victim: number): VizM
         `<b>全集就绪：</b>f[0..${W}] 已含全部 ${n} 件物品。特别地 <b>f[${W}]=${f[W]}</b>。` +
         `接下来要让<strong>第 ${k + 1} 件（w=${wk}）消失</strong>，不是重算，而是把它对 f 的贡献「退」出去。`,
       formula: `f[${W}]=${f[W]}`,
+      prop: waysProp(ways[W], weights, W),
     })
   }
 
@@ -101,6 +111,7 @@ export function undoKnapsack(items: UndoItem[], W: number, victim: number): VizM
         `第 ${k + 1} 件（w=${wk}）容量放不进（w &gt; W），它本就没给任何 f[j] 贡献，` +
         `所以「缺它」的方案数 g[j] 与全集 f[j] 完全相同。`,
       formula: `g[j]=f[j]`,
+      prop: waysProp(ways[W], weights, W),
     })
     return pack(frames, W, k)
   }
@@ -120,6 +131,7 @@ export function undoKnapsack(items: UndoItem[], W: number, victim: number): VizM
         `下面对第 <b>${k + 1}</b> 件（w=${wk}）做<strong>逆操作</strong>：加它当初是 f[j] += f[j−w]，退它就是 g[j] −= g[j−w]。` +
         `<strong>方向与加时相反，正序 j:${wk}→${W}</strong>：撤销要用「已退干净」的 g[j−w]，故小下标必须先退。`,
       formula: `g[j]\\gets f[j]`,
+      prop: waysProp(ways[W], weights, W, leaving),
     })
   }
 
@@ -145,7 +157,7 @@ export function undoKnapsack(items: UndoItem[], W: number, victim: number): VizM
       `${changed ? '' : '（要减的量为 0，保持不变）'}。对照上方全集 f[${j}]=<b>${f[j]}</b>。`
     // ★formula 內禁中文，純符號；用 w_k 標明退的是第 k 件
     const formula = `g[${j}]\\mathrel{-}=g[${j - wk}]=${old}-${sub}=${now}`
-    frames.push({ values: snap(), states, active: { r: 1, c: j }, arrows, caption, formula })
+    frames.push({ values: snap(), states, active: { r: 1, c: j }, arrows, caption, formula, prop: waysProp(ways[j], weights, j, leaving) })
   }
 
   // ---------- 末影格：全集 f[j] vs 缺第 k 件 g[j] 逐格對比 ----------
@@ -175,6 +187,7 @@ export function undoKnapsack(items: UndoItem[], W: number, victim: number): VizM
         `<b>退完了。</b>上行是<strong>全集 f[j]</strong>（含第 ${k + 1} 件），下行是<strong>缺第 ${k + 1} 件的 g[j]</strong>。` +
         `${drop} 全程 <b>O(nm)</b>：一次全集 + 一次逆操作，无需为每件重算整张表。`,
       formula: `g[${demoJ}]=${gRow[demoJ]}\\ (\\text{vs }f[${demoJ}]=${f[demoJ]})`,
+      prop: waysProp(ways[demoJ].filter((way) => !way.includes(k)), weights, demoJ),
     })
   }
 

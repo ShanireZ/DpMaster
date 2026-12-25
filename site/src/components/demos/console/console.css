@@ -387,6 +387,7 @@
 
 .demo-numbers {
   width: 100%;
+  table-layout: fixed;
   border-collapse: collapse;
   font-size: 14px;
 }
@@ -418,6 +419,27 @@
   background: color-mix(in srgb, var(--accent-1) 14%, transparent);
 }
 
+.demo-numbers thead th:first-child {
+  width: 2.9em;
+}
+
+.demo-numbers__end {
+  width: 40px;
+}
+
+/* 名字旁還有選項時，數字格讓出一點寬度。 */
+.demo-numbers[data-choice] thead th:first-child {
+  width: 78px;
+}
+
+.demo-numbers[data-choice] :is(th, td) {
+  padding-inline: 2px;
+}
+
+.demo-numbers[data-choice] .demo-number {
+  padding: 0;
+}
+
 .demo-numbers__remove {
   display: grid;
   width: 36px;
@@ -432,6 +454,65 @@
 
 .demo-numbers__remove:disabled {
   opacity: 0.3;
+}
+
+.demo-choice {
+  width: 58px;
+  height: 36px;
+  margin-inline-start: 4px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-1);
+  color: var(--text-1);
+  background: var(--canvas);
+  font-size: 14px;
+}
+
+.demo-combos {
+  width: 100%;
+  margin-block-start: var(--sp-4);
+}
+
+.demo-combos :is(th, td) {
+  padding: 6px 4px;
+}
+
+.demo-combos caption {
+  color: var(--text-2);
+}
+
+.demo-combos [data-state='chosen'] {
+  color: var(--viz-chosen);
+  font-weight: 700;
+}
+
+.demo-combos [data-state='invalid'] {
+  color: var(--viz-invalid);
+}
+
+.demo-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.demo-chips button {
+  min-height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-full);
+  color: var(--text-1);
+  background: var(--canvas);
+  font-size: 14px;
+}
+
+.demo-chips button[aria-pressed='true'] {
+  border-color: var(--accent-1);
+  background: color-mix(in srgb, var(--accent-1) 16%, transparent);
+  font-weight: 650;
+}
+
+.demo-chips button:disabled {
+  opacity: 0.4;
 }
 
 .demo-tiles {
@@ -474,6 +555,38 @@
 .demo-grid {
   display: grid;
   gap: 4px;
+}
+
+.demo-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(48px, 1fr));
+  gap: 6px;
+}
+
+.demo-list > div {
+  border-radius: var(--r-1);
+}
+
+.demo-list > div[data-selected='true'] {
+  box-shadow: 0 0 0 2px var(--accent-1);
+}
+
+.demo-list > button {
+  display: grid;
+  min-height: 40px;
+  place-items: center;
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--r-1);
+  color: var(--text-2);
+}
+
+.demo-list > button:hover {
+  color: var(--text-1);
+}
+
+.demo-grid button[aria-disabled='true'] {
+  color: var(--accent-1);
+  cursor: default;
 }
 
 .demo-grid button {
@@ -543,13 +656,14 @@
 @media (pointer: coarse) {
   .demo-number,
   .demo-tiles :is(input, button),
-  .demo-numbers__remove {
+  .demo-numbers__remove,
+  .demo-list > button {
     height: 44px;
     min-width: 44px;
   }
 }
 
-.parameter-sheet :is(.demo-number, .demo-tiles input, .demo-tiles button, .demo-numbers__remove) {
+.parameter-sheet :is(.demo-number, .demo-choice, .demo-chips button, .demo-tiles input, .demo-tiles button, .demo-list > button, .demo-numbers__remove) {
   height: 44px;
   min-width: 44px;
 }

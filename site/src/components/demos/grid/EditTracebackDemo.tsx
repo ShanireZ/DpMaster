@@ -1,164 +1,85 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
+import { useRestart } from '../../dp-engine/playback/useRestart.ts'
 import { useStepPlayer } from '../../dp-engine/playback/useStepPlayer'
-import { InstrumentRail, VizStateKey } from '../shared'
+import { TrackFigure } from '../../stage/TrackFigure.tsx'
+import { SECOND_STRING } from '../../stage/stageTypes.ts'
+import type { Track, TrackPiece } from '../../stage/stageTypes.ts'
+import { DemoConsole } from '../console/DemoConsole.tsx'
+import type { ConsoleExample } from '../console/DemoConsole.tsx'
+import { InstrumentRail } from '../shared'
 import { editTrace } from './editTrace'
-import type { Op, Step } from './editTrace'
-import '../shared/demo-workbench.css'
-import './edit-traceback.css'
+import type { Op } from './editTrace'
+import { WordPairPanel } from './WordPairPanel.tsx'
+import type { WordPair } from './WordPairPanel.tsx'
+import { randomWords } from './words.ts'
 
-function sanitize(s: string): string {
-  return s
-    .replace(/[^A-Za-z]/g, '')
-    .toLowerCase()
-    .slice(0, 6)
-}
+const EXAMPLES: ConsoleExample<WordPair>[] = [
+  { name: '改一个，删两个', value: { a: 'horse', b: 'ros' } },
+  { name: '头删尾插', value: { a: 'flaw', b: 'lawn' } },
+  { name: '只删不改', value: { a: 'abcde', b: 'ace' } },
+]
+const NAME: Record<Op, string> = { keep: '留', del: '删', ins: '插', sub: '改' }
+const TONE: Record<Op, TrackPiece['tone']> = { keep: 'plain', del: 'bad', ins: 'chosen', sub: 'current' }
 
-const OP_LABEL: Record<Op, string> = { keep: '保留', del: '删', ins: '插', sub: '改' }
-
-/**
- * 編輯距離 · 回溯操作序列（自建輕量視覺化，非 DPViz）。
- * 從 dp[m][n] 回溯出把 A 對齊到 B 的一串操作；A 在上、操作徽標在中、B 在下逐列排開，
- * 步進條控制「已揭示到第幾步」。★不從 opacity:0 起步：未揭示的步用低不透明度靜態弱化，
- * 起點即可見（無頭 / 後台標籤頁不會把內容永久卡隱藏）。
- */
+/** 沿著填表時選的來源走回去，就得到一串實際的操作；三道槽把 A、操作、B 逐格對齊。 */
 export default function EditTracebackDemo() {
-  const [a, setA] = useState('horse')
-  const [b, setB] = useState('ros')
-
-  const { dist, steps } = useMemo(() => editTrace(a || '', b || ''), [a, b])
-  // 步進：0 = 還沒走任何一步；steps.length = 全部揭示。
+  const [words, setWords] = useState(EXAMPLES[0].value)
+  const [selected, setSelected] = useState<number | null>(null)
+  const { dist, steps } = useMemo(() => editTrace(words.a, words.b), [words])
   const player = useStepPlayer(steps.length + 1)
-  const shown = player.index
-  const pause = player.pause
-  const setPlaybackIndex = player.setIndex
+  useRestart(player, words)
+  const done = player.index
 
-  // 換串後把步進拉滿，直接展示最終對齊。
-  useEffect(() => {
-    pause()
-    setPlaybackIndex(steps.length)
-  }, [a, b, pause, setPlaybackIndex, steps.length])
-
-  // 完成實作結果：把 keep/sub 的目標字元、ins 的插入字元拼起來（del 不產出字元），
-  // 只統計已揭示到的步。等於「A 應用前 shown 步操作後的樣子」。
-  const resultChars: string[] = []
-  steps.slice(0, shown).forEach((s: Step) => {
-    if (s.op === 'keep' || s.op === 'sub') resultChars.push(s.b!)
-    else if (s.op === 'ins') resultChars.push(s.b!)
-    // del：不產出
-  })
-
-  const counts = useMemo(() => {
-    let edits = 0
-    steps.forEach((s) => {
-      if (s.op !== 'keep') edits++
+  const rows = useMemo(() => {
+    let [i, j] = [0, 0]
+    const length = Math.max(1, steps.length)
+    const lanes: Record<'a' | 'op' | 'b', TrackPiece[]> = { a: [], op: [], b: [] }
+    steps.forEach(({ op, a, b }, k) => {
+      const shown = k < done
+      const tone = shown ? TONE[op] : 'ghost' as const
+      lanes.a.push({ id: a === undefined ? null : i++, w: 1, text: a ?? '', tone: a === undefined ? 'ghost' : shown && op === 'del' ? 'bad' : 'plain' })
+      lanes.op.push({ id: null, w: 1, text: shown ? NAME[op] : '', tone })
+      lanes.b.push({ id: b === undefined ? null : SECOND_STRING + j++, w: 1, text: shown ? b ?? '' : '', tone: shown && b !== undefined ? tone : 'ghost' })
     })
-    return edits
-  }, [steps])
+    return [
+      { key: 'a', length, label: 'A', pieces: lanes.a },
+      { key: 'op', length, label: '操作', pieces: lanes.op },
+      { key: 'b', length, label: 'B', pieces: lanes.b },
+    ] satisfies Track[]
+  }, [steps, done])
+
+  const made = steps.slice(0, done).map(({ op, b }) => (op === 'del' ? '' : b)).join('')
+  const now = steps[done - 1]
 
   return (
-    <div>
-      <div className="etb__toolbar">
-        <div>
-          <div className="demo-control__group-label">源串 A（改成 B · 仅字母 · ≤6）</div>
-          <input
-            className="ed__input"
-            value={a}
-            maxLength={6}
-            spellCheck={false}
-            onChange={(e) => setA(sanitize(e.target.value))}
-            aria-label="源串 A"
-          />
-        </div>
-        <div>
-          <div className="demo-control__group-label">目标串 B</div>
-          <input
-            className="ed__input"
-            value={b}
-            maxLength={6}
-            spellCheck={false}
-            onChange={(e) => setB(sanitize(e.target.value))}
-            aria-label="目标串 B"
-          />
-        </div>
-        <div>
-          <div className="demo-control__group-label">试几组</div>
-          <div className="ed__presets">
-            {([
-              ['horse', 'ros'],
-              ['flaw', 'lawn'],
-              ['abcde', 'ace'],
-            ] as Array<[string, string]>).map(([pa, pb]) => (
-              <button type="button"
-                key={`${pa}-${pb}`}
-                className={`demo-control__mode${a === pa && b === pb ? ' on' : ''}`}
-                onClick={() => {
-                  setA(pa)
-                  setB(pb)
-                }}
-              >
-                {pa} → {pb}
-              </button>
-            ))}
-          </div>
-        </div>
-      </div>
-
-      {/* 操作序列條：每步一列，A 上 / 徽標中 / B 下 */}
-      <div className="etb__stage">
-        <div className="etb__track">
-          {steps.map((s, idx) => {
-            const revealed = idx < shown
-            const cls =
-              'etb__col' + (idx === shown - 1 ? ' active' : '') + (revealed ? '' : ' future')
-            return (
-              <div className={cls} key={idx}>
-                <div className={`etb__slot${s.a ? '' : ' empty'}`}>{s.a ?? '·'}</div>
-                <div className={`etb__badge ${s.op}`}>
-                  {OP_LABEL[s.op]}
-                  {s.op === 'sub' ? '→' : ''}
-                </div>
-                <div className={`etb__slot${s.b ? '' : ' empty'}`}>{s.b ?? '·'}</div>
-              </div>
-            )
-          })}
-        </div>
-      </div>
-
-      <div className="etb__legend">
-        <span>
-          <i style={{ background: 'var(--surface-1)', border: '1px solid var(--border-strong)' }} /> 保留（字符相同，+0）
-        </span>
-        <span>
-          <i style={{ background: 'var(--viz-current)' }} /> 改（替换一字，+1）
-        </span>
-        <span>
-          <i style={{ background: 'var(--viz-invalid)' }} /> 删（去掉 A 的字，+1）
-        </span>
-        <span>
-          <i style={{ background: 'var(--viz-chosen)' }} /> 插（补上 B 的字，+1）
-        </span>
-      </div>
-
-      <div className="etb__result">
-        <span className="lab">A 应用前 {shown} 步后</span>
-        <span className="str">{resultChars.join('') || '∅'}</span>
-        <span style={{ color: 'var(--text-3)' }}>
-          目标 B = <b style={{ color: 'var(--accent-1)' }}>{b || '∅'}</b>
-        </span>
-      </div>
-
-      <InstrumentRail
-        player={player}
-        label="编辑距离回溯逐帧播放"
-        className="etb__ctl"
-        secondary={<VizStateKey />}
+    <DemoConsole
+      label="编辑操作回溯"
+      value={words}
+      onChange={(next) => {
+        setSelected(null)
+        setWords(next)
+      }}
+      examples={EXAMPLES}
+      random={randomWords}
+      panel={<WordPairPanel value={words} selected={selected} onSelect={setSelected} onChange={setWords} />}
+    >
+      <TrackFigure
+        rows={rows}
+        selected={selected}
+        onPick={setSelected}
+        table={{
+          caption: `把 ${words.a} 变成 ${words.b} 的操作`,
+          head: ['第几步', '操作', 'A 的字', 'B 的字', '代价'],
+          rows: steps.map(({ op, a, b }, k) => [k + 1, NAME[op], a ?? '—', b ?? '—', op === 'keep' ? 0 : 1]),
+        }}
       />
-
-      <div className="etb__delta">
-        把 "<b>{a || '∅'}</b>" 变成 "<b>{b || '∅'}</b>" 的一条最优编辑序列共 <b>{steps.length}</b> 步，其中{' '}
-        <b>{counts}</b> 步是真正花代价的删 / 插 / 改——正好等于编辑距离 <b>{dist}</b>；其余为不花钱的「保留」。
-        逐步走一遍，看 A 如何被一次次操作对齐到 B。
-      </div>
-    </div>
+      <InstrumentRail player={player} label="编辑操作逐帧播放" />
+      <p className="demo-console__result">
+        {now
+          ? <>{NAME[now.op]}{now.op === 'sub' ? ` ${now.a} → ${now.b}` : ` ${now.a ?? now.b}`}，已经得到 <b className="ok">{made || '空串'}</b>。</>
+          : <>从左到右共 {steps.length} 步。</>}
+        {' '}花代价的有 <b className="ok">{dist}</b> 步，正好是编辑距离。
+      </p>
+    </DemoConsole>
   )
 }

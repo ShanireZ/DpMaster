@@ -41,6 +41,17 @@ export function cost2D(items: C2Item[], A: number, B: number, mode: C2Mode = 'va
   const dp: number[][] = Array.from({ length: B + 1 }, () => Array<number>(A + 1).fill(0))
   const snap = (): (number | null)[][] => dp.map((row) => row.slice())
   const frames: Frame[] = []
+  // packs[y][x]：dp[x][y] 這個值實際由哪些物品組成；兩道量槽各記一種費用。
+  const packs: number[][][] = Array.from({ length: B + 1 }, () => Array.from({ length: A + 1 }, () => []))
+  const prop = (taken: number[], x = A, y = B, fresh = -1): Frame['prop'] => ({
+    kind: 'tracks',
+    rows: (['a', 'b'] as const).map((cost) => ({
+      key: cost,
+      length: Math.max(1, cost === 'a' ? x : y),
+      label: cost === 'a' ? `x=${x}` : `y=${y}`,
+      pieces: taken.map((item) => ({ id: item, w: items[item][cost], text: `${items[item][cost]}`, ...(item === fresh && { tone: 'current' as const }) })),
+    })),
+  })
 
   frames.push({
     values: snap(),
@@ -49,22 +60,28 @@ export function cost2D(items: C2Item[], A: number, B: number, mode: C2Mode = 'va
       ? '<b>初始表</b>：一件都不装时，任何 (费用1 x, 费用2 y) 下件数都是 <b>0</b>。行是费用2 y、列是费用1 x。'
       : '<b>初始表</b>：一件都不装时，任何 (费用1 x, 费用2 y) 下最大价值都是 <b>0</b>。行是费用2 y、列是费用1 x。',
     formula: 'dp[x][y] = 0',
+    prop: prop([]),
   })
 
   for (const event of run.events) {
     const { itemIndex: i, item, changed, add } = event
     const { a, b, v } = item
     for (const change of changed) dp[change.y][change.x] = change.to
+    // 來源取自「裝入本件之前」的表，先整批算好再寫回。
+    const grown = changed.map(({ x, y }) => [...packs[y - b][x - a], i])
+    changed.forEach(({ x, y }, k) => { packs[y][x] = grown[k] })
 
     const states = settled(dp)
     const arrows: Arrow[] = []
     let caption: string
     let formula: string
+    let shown = prop(packs[B][A])
 
     if (changed.length > 0) {
       // 代表格：值最大者
       let rep = changed[0]
       for (const c of changed) if (c.to > rep.to || (c.to === rep.to && c.x + c.y > rep.x + rep.y)) rep = c
+      shown = prop(packs[rep.y][rep.x], rep.x, rep.y, i)
       // 所有被改寫格標 current；代表格額外畫來源箭頭。
       for (const c of changed) states[key(c.y, c.x)] = 'current'
       // 代表格的來源：dp[x-a][y-b]（取本件的那條路），畫一條箭頭示意「同時扣兩種費用」。
@@ -86,7 +103,7 @@ export function cost2D(items: C2Item[], A: number, B: number, mode: C2Mode = 'va
       formula = `dp[x][y]\\ \\text{unchanged}`
     }
 
-    frames.push({ values: snap(), states, arrows, active: null, caption, formula })
+    frames.push({ values: snap(), states, arrows, active: null, caption, formula, prop: shown })
   }
 
   const fin = settled(dp)
@@ -98,6 +115,7 @@ export function cost2D(items: C2Item[], A: number, B: number, mode: C2Mode = 'va
       ? `答案在右下角 <b>dp[${A}][${B}] = ${run.result.value}</b>，两种费用分别不超过 A=${A}、B=${B} 时最多能装 <b>${run.result.value}</b> 件（价值恒 1，故最大价值就是最多件数）。`
       : `答案在右下角 <b>dp[${A}][${B}] = ${run.result.value}</b>，两种费用分别不超过 A=${A}、B=${B} 时能取得的最大价值。`,
     formula: `dp[${A}][${B}]=${run.result.value}`,
+    prop: prop(packs[B][A]),
   })
 
   return {

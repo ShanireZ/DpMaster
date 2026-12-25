@@ -24,9 +24,11 @@ export function ringMerge(values: number[], objective: Opt = 'min'): VizModel {
   const snapshot = () => table.map((row) => row.slice())
   const optimum = objective === 'min' ? '最小' : '最大'
   const operator = objective === 'min' ? '\\min' : '\\max'
+  const chain = [...values, ...values]
   const frames: Frame[] = [{
     values: snapshot(),
     states: settled(table),
+    prop: { kind: 'piles', piles: chain, merge: null },
     caption: `<b>断环为链</b>：把 ${n} 堆复制一倍成长度 2n=${size} 的链；对角线 dp[l][l]=0。`,
     formula: 'a2[i]=a[i\\bmod n],\\quad dp[l][l]=0',
   }]
@@ -45,6 +47,7 @@ export function ringMerge(values: number[], objective: Opt = 'min'): VizModel {
       states,
       arrows,
       active: { r: event.left, c: event.right },
+      prop: { kind: 'piles', piles: chain, merge: { left: event.left, split: event.split, right: event.right } },
       caption: `区间 <b>[${event.left},${event.right}]</b>：分割代价取${optimum} ${event.splitValue}，加区间和 ${event.sum} → <b>${event.value}</b>（k=${event.split}）。${event.isWindow ? '这是一个完整环形窗口。' : ''}`,
       formula: `dp[${event.left}][${event.right}]=${operator}_k(dp[l][k]+dp[k+1][r])+${event.sum}=${event.value}`,
     })
@@ -52,9 +55,11 @@ export function ringMerge(values: number[], objective: Opt = 'min'): VizModel {
   const finalStates = settled(table)
   for (let start = 0; start < n; start++) finalStates[key(start, start + n - 1)] = 'source'
   finalStates[key(run.result.start, run.result.start + n - 1)] = 'chosen'
+  const best = run.events.find(({ left, right }) => left === run.result.start && right === left + n - 1)
   frames.push({
     values: snapshot(),
     states: finalStates,
+    prop: { kind: 'piles', piles: chain, merge: best ? { left: best.left, split: best.split, right: best.right } : null },
     caption: `扫描 ${n} 个整圈窗口，取${optimum} → <b>环形答案 = ${run.result.cost}</b>（起点 ${run.result.start}）。`,
     formula: `\\mathrm{ans}=${operator}_{0\\le i<${n}}dp[i][i+${n}-1]=${run.result.cost}`,
   })

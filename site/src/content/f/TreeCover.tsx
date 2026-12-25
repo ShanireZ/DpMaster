@@ -5,6 +5,7 @@ import InfoBox from '../../components/ui/InfoBox'
 import CodeBlock from '../../components/ui/CodeBlock'
 import CoverDemo from '../../components/demos/treedp/CoverDemo'
 import { ExampleCard, Field, Exercise } from '../../components/ui/ProblemBits'
+import { Diagram } from '../../components/stage/diagrams/Diagram.tsx'
 import { ThreeStateFigure, IndepDecisionFigure, PostorderFigure } from './TreeArt'
 
 const CODE_P2458 = `
@@ -148,7 +149,7 @@ export default function TreeCover() {
           </p>
         </div>
         <figure className="figure">
-          <ThreeStateFigure />
+          <Diagram id="f/cover/states" label="支配集的三种状态"><ThreeStateFigure /></Diagram>
           <figcaption className="figure__cap">
             支配集需要<strong>三个</strong>状态：放警卫 / 已被孩子覆盖 / 暂时没人覆盖（等父亲）。
           </figcaption>
@@ -178,7 +179,7 @@ export default function TreeCover() {
           </p>
         </div>
         <figure className="figure">
-          <IndepDecisionFigure />
+          <Diagram id="f/cover/ledger" label="独立集记两格，支配集多记一格「等父亲」"><IndepDecisionFigure /></Diagram>
           <figcaption className="figure__cap">
             与独立集的两态分叉相比，支配集多出的第三态 <M>{'dp[u][2]'}</M> 是「把覆盖延迟给父亲」的记账位。
           </figcaption>
@@ -211,29 +212,25 @@ export default function TreeCover() {
           <div className="step">
             <span className="step__n">3</span>
             <div className="step__b">
-              <b>根 1</b>（造价 5，孩子 2、3、4）。放警卫 <M>{'dp[1][0]=5+\\min(dp[2])+\\min(dp[3])+\\min(dp[4])'}</M>。孩子们的三态最小值分别是 <M>{'2,4,6'}</M>（3、4 是叶子，min 取「等父亲」= 0），所以 <M>{'dp[1][0]=5+2+0+0=7'}</M>。
+              <b>根 1</b>（造价 5，孩子 2、3、4）。放警卫 <M>{'dp[1][0]=5+\\min(dp[2])+\\min(dp[3])+\\min(dp[4])'}</M>。孩子 2 的三态最小值是 <M>{'2'}</M>；3、4 是叶子，取「等父亲」= <M>{'0'}</M>。所以 <M>{'dp[1][0]=5+2+0+0=7'}</M>。
             </div>
           </div>
           <div className="step">
             <span className="step__n">✓</span>
             <div className="step__b">
-              <b>答案</b> = <M>{'\\min(dp[1][0],dp[1][1])'}</M>（根不许「等父亲」）。在这组造价下最省是 <strong>7</strong>：只在根 1 放警卫，它覆盖 2、3、4，而 5 被 2……需再核 5：故实际最优会让 2 也放。演示会给出精确解。
+              <b>答案</b> = <M>{'\\min(dp[1][0],dp[1][1])'}</M>（根不许「等父亲」）。在这组造价下最省是 <strong>7</strong>：根 1 放警卫，看住 2、3、4；叶子 5 离根太远，自己再放一个，造价 <M>{'5+2=7'}</M>。
             </div>
           </div>
         </div>
         <div className="pointer-cue">
           <MousePointerClick size={18} />
-          下面的演示把三状态 <M>{'dp0/dp1/dp2'}</M> 逐点填入，末帧用<strong>颜色区分</strong>放警卫（绿）与被覆盖（青）；改造价看最优布防移动。
+          下面的演示把三状态 <M>{'dp0/dp1/dp2'}</M> 逐点填入，最后一步标出谁<strong>放了警卫</strong>、谁<strong>被看住</strong>；改造价看最优布防移动。
         </div>
       </section>
 
       <section className="lesson">
         <h2 className="section-title">看三状态逐点点亮</h2>
-        <div className="demo">
-          <div className="demo__body">
-            <CoverDemo />
-          </div>
-        </div>
+        <CoverDemo />
       </section>
 
       <section className="lesson">
@@ -252,7 +249,7 @@ export default function TreeCover() {
           </p>
         </div>
         <figure className="figure">
-          <PostorderFigure />
+          <Diagram id="f/cover/colour" label="孩子每种颜色的最优值先备好，父亲挑不冲突的一对"><PostorderFigure /></Diagram>
           <figcaption className="figure__cap">
             染色计数也是后序：孩子每种颜色的最优绿点数先备好，父亲再枚举「与自己不冲突」的颜色组合。
           </figcaption>

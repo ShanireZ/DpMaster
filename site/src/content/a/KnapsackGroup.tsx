@@ -6,6 +6,7 @@ import CodeBlock from '../../components/ui/CodeBlock'
 import KnapsackGroupDemo from '../../components/demos/knapsack/KnapsackGroupDemo'
 import GroupOrderContrastDemo from '../../components/demos/knapsack/GroupOrderContrastDemo'
 import { ExampleCard, Field, Exercise } from '../../components/ui/ProblemBits'
+import { Diagram } from '../../components/stage/diagrams/Diagram.tsx'
 import { GroupSetupFigure, GroupTransitionFigure, GroupLoopOrderFigure } from './KnapsackGroupArt'
 
 const CODE_P1757 = `
@@ -55,7 +56,7 @@ export default function KnapsackGroup() {
           </p>
         </div>
         <figure className="figure">
-          <GroupSetupFigure />
+          <Diagram id="a/group/setup" label="物品被分成若干组，每组至多选一件"><GroupSetupFigure /></Diagram>
           <figcaption className="figure__cap">2 组物品，组内互斥：每组至多取一件，组 1 里 (2,3) 与 (3,4) 只能二选一或都不选。</figcaption>
         </figure>
         <div className="prose">
@@ -80,7 +81,7 @@ export default function KnapsackGroup() {
           </p>
         </div>
         <figure className="figure">
-          <GroupTransitionFigure />
+          <Diagram id="a/group/transition" label="分组背包一格 f[g][j] 的两条转移路径"><GroupTransitionFigure /></Diagram>
           <figcaption className="figure__cap">每格 f[g][j] 有两条路：不选本组，继承上一行；或在组内枚举第 k 件取 max。两条路都只回看上一行，本组至多出一件。</figcaption>
         </figure>
         <div className="prose">
@@ -144,11 +145,7 @@ export default function KnapsackGroup() {
 
       <section className="lesson">
         <h2 className="section-title">看它一格一格长出来</h2>
-        <div className="demo">
-          <div className="demo__body">
-            <KnapsackGroupDemo />
-          </div>
-        </div>
+        <KnapsackGroupDemo />
       </section>
 
       <section className="lesson">
@@ -184,7 +181,7 @@ export default function KnapsackGroup() {
           </p>
         </div>
         <figure className="figure">
-          <GroupLoopOrderFigure />
+          <Diagram id="a/group/order" label="分组背包容量循环放外层与放内层的对照"><GroupLoopOrderFigure /></Diagram>
           <figcaption className="figure__cap">
             左：容量 j 在组内物品之外，组内各件都基于旧值，每组至多选 1 件（正确）。右：容量 j 被塞进组内物品里层，前一件已改 f[j]，同组下一件又叠上去，一组能选出多件，退化成「组内可重复取」（错误）。
           </figcaption>
@@ -242,11 +239,7 @@ export default function KnapsackGroup() {
             单步走到右侧 <M>{'j=5'}</M> 那一格，会看到来源列被标红：那正是「同组两件叠在一起」的瞬间。改改 w / v 或再加一组，看这 <M>{'4'}</M> 与 <M>{'7'}</M> 的差随之变化。
           </p>
         </div>
-        <div className="demo">
-          <div className="demo__body">
-            <GroupOrderContrastDemo />
-          </div>
-        </div>
+        <GroupOrderContrastDemo />
       </section>
 
       <section className="lesson">

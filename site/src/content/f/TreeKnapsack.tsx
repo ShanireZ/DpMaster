@@ -4,6 +4,7 @@ import InfoBox from '../../components/ui/InfoBox'
 import CodeBlock from '../../components/ui/CodeBlock'
 import TreeKnapsackDemo from '../../components/demos/treedp/TreeKnapsackDemo'
 import { ExampleCard, Field, Exercise } from '../../components/ui/ProblemBits'
+import { Diagram } from '../../components/stage/diagrams/Diagram.tsx'
 import { TreeKnapDepFigure, PostorderFigure, VirtualRootFigure } from './TreeArt'
 
 const CODE_P2015 = `
@@ -110,7 +111,7 @@ export default function TreeKnapsack() {
           </p>
         </div>
         <figure className="figure">
-          <PostorderFigure />
+          <Diagram id="f/knapsack/tables" label="每个节点一张小背包表，从下往上并"><PostorderFigure /></Diagram>
           <figcaption className="figure__cap">
             仍是后序：先把每个孩子子树的 <M>{'f[c][\\cdot]'}</M> 整张小表算好，父亲再把孩子们「分组背包」式地并进来。
           </figcaption>
@@ -126,7 +127,7 @@ export default function TreeKnapsack() {
           </p>
         </div>
         <figure className="figure">
-          <TreeKnapDepFigure />
+          <Diagram id="f/knapsack/bridge" label="选孩子的子树，先花一条枝接通它"><TreeKnapDepFigure /></Diagram>
           <figcaption className="figure__cap">
             选孩子 c，先花 1 条容量接通「连 c 的边」；这条边的存在，正是「有依赖背包」的依赖。
           </figcaption>
@@ -178,17 +179,13 @@ export default function TreeKnapsack() {
         </div>
         <div className="pointer-cue">
           <MousePointerClick size={18} />
-          下面的演示画出这棵苹果树，点任意节点看它的<strong>小背包表 <M>{'f[u][j]'}</M></strong>；改边权或保留数 <M>{'Q'}</M>，所有表实时重算。
+          下面的演示画出这棵苹果树，点任意节点看它的<strong>小背包表 <M>{'f[u][j]'}</M></strong>；改每条枝上的苹果或保留几条枝 <M>{'Q'}</M>，所有表实时重算。
         </div>
       </section>
 
       <section className="lesson">
         <h2 className="section-title">每个节点一张小背包表</h2>
-        <div className="demo">
-          <div className="demo__body">
-            <TreeKnapsackDemo />
-          </div>
-        </div>
+        <TreeKnapsackDemo />
       </section>
 
       <section className="lesson">
@@ -204,9 +201,9 @@ export default function TreeKnapsack() {
           </p>
         </div>
         <figure className="figure">
-          <VirtualRootFigure />
+          <Diagram id="f/knapsack/forest" label="三棵树挂到同一个虚根 0 下"><VirtualRootFigure /></Diagram>
           <figcaption className="figure__cap">
-            三棵依赖树各自的根，用<strong>虚根 0</strong> 的虚线边挂起来——森林化为一棵树，树上背包直接套用。
+            三棵依赖树各自的根，用<strong>虚根 0</strong> 的链子挂起来——森林化为一棵树，树上背包直接套用。
           </figcaption>
         </figure>
         <InfoBox kind="warn" title="常见陷阱：虚根的「+1」不能漏">

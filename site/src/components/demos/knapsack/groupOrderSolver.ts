@@ -1,7 +1,8 @@
 import type { VizModel, Frame, CellState, Arrow } from '../../dp-engine/types.ts'
 import { key } from '../../dp-engine/types.ts'
 import { recordGroupKnapsack } from '../../../algorithms/knapsack-group/internal.ts'
-import type { Group } from './groupSolver'
+import { flatIndex } from './groupSolver.ts'
+import type { Group } from './groupSolver.ts'
 
 // 重複使用 groupSolver 的 Group / GItem 類型：Group = GItem[]，GItem = { w, v }
 export type { Group } from './groupSolver'
@@ -26,6 +27,10 @@ export function groupOrderCorrect(groups: Group[], W: number): VizModel {
   const run = recordGroupKnapsack(groups, W, 'rolling-correct')
   const f: (number | null)[] = Array<number | null>(W + 1).fill(0)
   const snap = (): (number | null)[][] => [f.slice()]
+  // packs[j]：f[j] 這個值實際由哪些物品組成，供舞台上的背包使用。
+  const packs: number[][] = Array.from({ length: W + 1 }, () => [])
+  const prop = (taken: number[], considering: number | null, capacity = W): Frame['prop'] =>
+    ({ kind: 'pack', items: groups.flat(), capacity, taken, considering })
   const frames: Frame[] = []
 
   frames.push({
@@ -33,6 +38,7 @@ export function groupOrderCorrect(groups: Group[], W: number): VizModel {
     states: settled(f),
     caption: '初始：容量 0…W 的最大价值都是 <b>0</b>（空背包）。',
     formula: 'f[j]=0',
+    prop: prop([], null),
   })
 
   for (const event of run.events) {
@@ -42,6 +48,8 @@ export function groupOrderCorrect(groups: Group[], W: number): VizModel {
         takeIndex: hit, takeFrom,
       } = event
       f[j] = best
+      const picked = hit < 0 ? null : flatIndex(groups, g - 1, hit)
+      if (picked !== null) packs[j] = [...packs[takeFrom], picked]
 
       const states: Record<string, CellState> = settled(snap()[0])
       const arrows: Arrow[] = []
@@ -66,7 +74,7 @@ export function groupOrderCorrect(groups: Group[], W: number): VizModel {
         caption = `<b>${label(g)}</b> [${itemsStr(items, -1)}] · <b>倒序</b> j=${j}：组内没有件能让 f[${j}] 变大，保持 <b>${oldJ}</b>。`
         formula = `f[${j}]=${oldJ}`
       }
-      frames.push({ values: snap(), states, active: { r: 0, c: j }, arrows, caption, formula })
+      frames.push({ values: snap(), states, active: { r: 0, c: j }, arrows, caption, formula, prop: prop(packs[j], picked, j) })
   }
 
   const fin = settled(f)
@@ -76,6 +84,7 @@ export function groupOrderCorrect(groups: Group[], W: number): VizModel {
     states: fin,
     caption: `正确顺序的答案 <b>f[${W}] = ${run.result.value}</b>：每组至多一件，组内互斥被守住。`,
     formula: `f[${W}]=${run.result.value}`,
+    prop: prop(packs[W], null),
   })
 
   return {
@@ -98,6 +107,10 @@ export function groupOrderWrong(groups: Group[], W: number): VizModel {
   const run = recordGroupKnapsack(groups, W, 'rolling-wrong')
   const f: (number | null)[] = Array<number | null>(W + 1).fill(0)
   const snap = (): (number | null)[][] => [f.slice()]
+  // packs[j]：f[j] 這個值實際由哪些物品組成，供舞台上的背包使用。
+  const packs: number[][] = Array.from({ length: W + 1 }, () => [])
+  const prop = (taken: number[], considering: number | null, capacity = W): Frame['prop'] =>
+    ({ kind: 'pack', items: groups.flat(), capacity, taken, considering })
   const frames: Frame[] = []
 
   frames.push({
@@ -105,6 +118,7 @@ export function groupOrderWrong(groups: Group[], W: number): VizModel {
     states: settled(f),
     caption: '初始：容量 0…W 的最大价值都是 <b>0</b>（空背包）。',
     formula: 'f[j]=0',
+    prop: prop([], null),
   })
 
   for (const event of run.events) {
@@ -115,6 +129,8 @@ export function groupOrderWrong(groups: Group[], W: number): VizModel {
         } = event
         const { w, v } = items[k]
         f[j] = after
+        const flat = flatIndex(groups, g - 1, k)
+        if (changed) packs[j] = [...packs[j - w], flat]
 
         const states: Record<string, CellState> = settled(snap()[0])
         states[key(0, j - w)] = 'source'
@@ -132,7 +148,7 @@ export function groupOrderWrong(groups: Group[], W: number): VizModel {
         }
         const formula = `f[${j}]=\\max(${oldJ},\\ ${cand - v}+${v})=${after}`
 
-        frames.push({ values: snap(), states, active: { r: 0, c: j }, arrows, caption, formula })
+        frames.push({ values: snap(), states, active: { r: 0, c: j }, arrows, caption, formula, prop: prop(packs[j], flat, j) })
   }
 
   const fin = settled(f)
@@ -142,6 +158,7 @@ export function groupOrderWrong(groups: Group[], W: number): VizModel {
     states: fin,
     caption: `错误顺序的答案 <b>f[${W}] = ${run.result.value}</b>：组内多件被重复计入，比正确值偏大。`,
     formula: `f[${W}]=${run.result.value}`,
+    prop: prop(packs[W], null),
   })
 
   return {

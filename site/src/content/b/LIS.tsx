@@ -6,6 +6,7 @@ import CodeBlock from '../../components/ui/CodeBlock'
 import LISDemo from '../../components/demos/lis/LISDemo'
 import LISPatienceDemo from '../../components/demos/lis/LISPatienceDemo'
 import { ExampleCard, Field, Exercise } from '../../components/ui/ProblemBits'
+import { Diagram } from '../../components/stage/diagrams/Diagram.tsx'
 import { SetupFigure, DecisionFigure, PatienceFigure } from './LISArt'
 
 const CODE_B3637 = `
@@ -160,7 +161,7 @@ export default function LIS() {
           </p>
         </div>
         <figure className="figure">
-          <SetupFigure />
+          <Diagram id="b/lis/setup" label="一条序列与其中一条最长上升子序列"><SetupFigure /></Diagram>
           <figcaption className="figure__cap">
             序列 2 1 5 3 6 4 8 9 7：柱高即数值。高亮的 1→3→6→8→9 是一条长度 5 的上升子序列——下标递增、数值也递增。
           </figcaption>
@@ -190,7 +191,7 @@ export default function LIS() {
           </p>
         </div>
         <figure className="figure">
-          <DecisionFigure />
+          <Diagram id="b/lis/decision" label="O(n²) 转移：dp[i] 取左侧可接的 dp 最大值加一"><DecisionFigure /></Diagram>
           <figcaption className="figure__cap">
             算 dp（以 9 结尾）：向左看每个比 9 小的数，谁的 dp 最大就接在谁后面，再 +1。这里 6 的 dp=3 最大，故 dp=3+1=4。
           </figcaption>
@@ -253,11 +254,7 @@ export default function LIS() {
 
       <section className="lesson">
         <h2 className="section-title">看它一格一格长出来</h2>
-        <div className="demo">
-          <div className="demo__body">
-            <LISDemo />
-          </div>
-        </div>
+        <LISDemo />
       </section>
 
       <section className="lesson">
@@ -273,7 +270,7 @@ export default function LIS() {
           </p>
         </div>
         <figure className="figure">
-          <PatienceFigure />
+          <Diagram id="b/lis/patience" label="tails 维护的两种动作：追加与替换"><PatienceFigure /></Diagram>
           <figcaption className="figure__cap">
             两种动作：① 当前数比 tails 末尾大 → 追加到末尾，LIS 长度 +1；② 否则二分找第一个 ≥ 它的位置，替换掉——把那个长度的结尾压得更小。
           </figcaption>
@@ -296,11 +293,7 @@ export default function LIS() {
           <MousePointerClick size={18} />
           下面的动画把耐心排序逐元素放慢：看每个数如何二分命中 <M>{'tails'}</M> 的某一格——追加（末尾长出新格）还是替换（某格数字被压小）。同一个「经典乱序」，最终 <M>{'tails'}</M> 长度依旧是 <strong>5</strong>，和上面 <M>{'O(n^2)'}</M> 的答案完全一致。
         </div>
-        <div className="demo">
-          <div className="demo__body">
-            <LISPatienceDemo />
-          </div>
-        </div>
+        <LISPatienceDemo />
         <InfoBox kind="warn" title="常见陷阱 · 严格上升 vs 不降">
           求<strong>严格</strong>上升子序列，二分用 <M>{'\\texttt{lower\\_bound}'}</M>（第一个 <M>{'\\ge a_i'}</M>，相等也替换）；若改求<strong>不降</strong>（允许相等）子序列，则要换成 <M>{'\\texttt{upper\\_bound}'}</M>（第一个 <M>{'> a_i'}</M>）。
           一字之差，结果就差一截——<Link to="/part/b/lcs" style={{ color: 'var(--accent-2)' }}>下一节 LCS</Link> 里 <strong>P1439 排列 LCS</strong> 正是靠把问题转成 LIS、再用这套二分做到 <M>{'O(n\\log n)'}</M> 的。

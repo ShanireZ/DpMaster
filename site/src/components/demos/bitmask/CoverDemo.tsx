@@ -1,159 +1,55 @@
 import { useMemo, useState } from 'react'
-import { RotateCcw, Minus, Plus } from 'lucide-react'
-import { useStepPlayer } from '../../dp-engine/playback/useStepPlayer'
-import coverHeroArt from '../../../assets/demo-art/bitmask-cover-instrument-v1.avif'
-import { DemoSculptureHero, InstrumentRail, VizStateKey } from '../shared'
-import { solveCover, toBits } from './coverSolver'
+import { StageTable } from '../../stage/StageTable.tsx'
+import { DemoConsole } from '../console/DemoConsole.tsx'
+import { GridField, NumberTable } from '../console/fields.tsx'
+import { COVER_EXAMPLES, ELEMENTS, randomCover } from './bitParams.ts'
+import { coverTable, solveCover, toBits } from './coverSolver'
 import type { Choice } from './coverSolver'
-import '../shared/demo-workbench.css'
-import './bitmask-demo.css'
 
-const N = 4 // 全集：元素 0..3
+const letter = (index: number) => String.fromCharCode(65 + index)
 
-// 初始選擇：三個選擇恰好能拼出全集，也有更省的組合。
-const INIT: Choice[] = [
-  { cover: 0b0011, cost: 2 }, // 覆蓋 0,1
-  { cover: 0b1100, cost: 2 }, // 覆蓋 2,3
-  { cover: 0b1111, cost: 5 }, // 一口氣覆蓋全部（更貴）
-]
-
-// 把 mask 畫成一小排點陣（元素 0..n-1 從左到右）
-function MiniBits({ mask, n, tone }: { mask: number; n: number; tone: 'on' | 'off' | 'full' }) {
-  const bits = toBits(mask, n)
-  const cell = 18
-  const gap = 3
-  const w = n * cell + (n - 1) * gap
-  return (
-    <svg
-      viewBox={`0 0 ${w} ${cell}`}
-      width={w}
-      height={cell}
-      className="bm__minibits"
-      role="img"
-      aria-label={`二进制掩码 ${mask.toString(2).padStart(n, '0')}`}
-    >
-      {bits.map((b, i) => (
-        <rect
-          key={i}
-          x={i * (cell + gap)}
-          y={0}
-          width={cell}
-          height={cell}
-          rx="4"
-          fill={b ? (tone === 'full' ? 'color-mix(in srgb, var(--viz-chosen) 34%, var(--surface-3))' : 'color-mix(in srgb, var(--accent-1) 30%, var(--surface-3))') : 'var(--surface-3)'}
-          stroke={b ? (tone === 'full' ? 'var(--viz-chosen)' : 'var(--accent-2)') : 'var(--border-strong)'}
-          strokeWidth="1.3"
-        />
-      ))}
-    </svg>
-  )
-}
-
+/** 集合覆蓋：每個選擇是一個 mask，按位或把 S 推向全集。 */
 export default function CoverDemo() {
-  const [choices, setChoices] = useState<Choice[]>(INIT)
-
-  const res = useMemo(() => solveCover(N, choices), [choices])
-  const p = useStepPlayer(res.steps.length)
-  const step = res.steps.length ? res.steps[Math.min(p.index, res.steps.length - 1)] : null
-
-  const reset = () => {
-    setChoices(INIT)
-    p.reset()
-  }
-  const toggleCover = (ci: number, el: number) => {
-    setChoices((arr) => arr.map((c, k) => (k === ci ? { ...c, cover: c.cover ^ (1 << el) } : c)))
-    p.reset()
-  }
-  const bumpCost = (ci: number, d: number) => {
-    setChoices((arr) => arr.map((c, k) => (k === ci ? { ...c, cost: Math.max(1, Math.min(15, c.cost + d)) } : c)))
-    p.reset()
-  }
-
-  const full = res.full
-  // 當前影格的 dp 快照；無影格（如全集已被單個選擇覆蓋）時退化為初始態 dp[0]=0
-  const dpNow = step ? step.dp : Array.from({ length: full + 1 }, (_, i) => (i === 0 ? 0 : -1))
+  const [choices, setChoices] = useState<Choice[]>(COVER_EXAMPLES[0].value)
+  const [cell, setCell] = useState<number | null>(null)
+  const { model, result } = useMemo(() => ({ model: coverTable(choices), result: solveCover(ELEMENTS, choices) }), [choices])
 
   return (
-    <div>
-      <DemoSculptureHero family="g" lesson="cover" src={coverHeroArt} />
-      <div className="bm__toolbar bm__toolbar--cover">
-        <div className="demo-control__group-label" style={{ width: '100%' }}>
-          选择（点元素格切换是否覆盖 · 调代价）· 全集 = {'{0,1,2,3}'}
-        </div>
-        <div className="bm__choices">
-          {choices.map((c, ci) => (
-            <div className="bm__choice" key={ci}>
-              <span className="bm__choice-name">选择 {String.fromCharCode(65 + ci)}</span>
-              <div className="bm__choice-cells">
-                {Array.from({ length: N }, (_, el) => {
-                  const on = ((c.cover >> el) & 1) === 1
-                  return (
-                    <button type="button"
-                      key={el}
-                      className={`bm__cover-cell${on ? ' on' : ''}`}
-                      onClick={() => toggleCover(ci, el)}
-                      aria-label={`选择${ci}覆盖元素${el}`}
-                    >
-                      {el}
-                    </button>
-                  )
-                })}
-              </div>
-              <div className="bm__choice-cost">
-                <span>代价</span>
-                <button type="button" onClick={() => bumpCost(ci, -1)} disabled={c.cost <= 1} aria-label="代价减">
-                  <Minus size={11} />
-                </button>
-                <b>{c.cost}</b>
-                <button type="button" onClick={() => bumpCost(ci, 1)} disabled={c.cost >= 15} aria-label="代价加">
-                  <Plus size={11} />
-                </button>
-              </div>
-            </div>
-          ))}
-        </div>
-        <button type="button" className="bm__reset" onClick={reset} aria-label="重置">
-          <RotateCcw size={13} /> 复位
-        </button>
-      </div>
-
-      {/* dp 陣列：dp[S] 覆蓋集合 S 的最小代價 */}
-      <div className="bm__dp-strip">
-        {Array.from({ length: full + 1 }, (_, S) => {
-          const v = dpNow[S]
-          const isFull = S === full
-          const isSrc = step && step.S === S
-          const isDst = step && step.nextS === S
-          return (
-            <div
-              key={S}
-              className={`bm__dp-cell${isFull ? ' full' : ''}${isSrc ? ' src' : ''}${isDst ? ' dst' : ''}`}
-            >
-              <MiniBits mask={S} n={N} tone={isFull ? 'full' : 'on'} />
-              <span className="bm__dp-val">{v < 0 ? '∞' : v}</span>
-            </div>
-          )
-        })}
-      </div>
-
-      {step && (
-        <div className="bm__caption">
-          用<b>选择 {String.fromCharCode(65 + step.choice)}</b>：从已覆盖 <span className="mono">{toBits(step.S, N).slice().reverse().join('')}</span>（代价 {dpNow[step.S] < 0 ? '∞' : dpNow[step.S]}）并入它覆盖的元素 → 变成 <span className="mono">{toBits(step.nextS, N).slice().reverse().join('')}</span>。
-          新代价 = {step.cand}，原 dp[{toBits(step.nextS, N).slice().reverse().join('')}] = {step.before < 0 ? '∞' : step.before} →{' '}
-          {step.took ? <b style={{ color: 'var(--viz-chosen)' }}>更新为 {step.cand}</b> : '不更新'}。
-        </div>
+    <DemoConsole
+      label="集合覆盖推演"
+      value={choices}
+      onChange={setChoices}
+      examples={COVER_EXAMPLES}
+      random={randomCover}
+      panel={(
+        <>
+          <GridField
+            label="每行一个选择 A、B、C，点格子决定它盖不盖元素 3、2、1、0"
+            cells={choices.map(({ cover }) => toBits(cover, ELEMENTS).reverse())}
+            flips
+            selected={cell}
+            onSelect={setCell}
+            onChange={(cells) => setChoices(choices.map(({ cost }, i) => ({ cost, cover: parseInt(cells[i].join(''), 2) })))}
+          />
+          <NumberTable
+            label="每个选择的代价"
+            unit="选择"
+            names={choices.map((_, i) => letter(i))}
+            columns={[{ key: 'cost', label: '代价', min: 1, max: 15 }]}
+            rows={choices.map(({ cost }) => ({ cost }))}
+            selected={cell === null ? null : Math.floor(cell / ELEMENTS)}
+            onSelect={(row) => setCell(row === null ? null : row * ELEMENTS)}
+            onChange={(rows) => setChoices(choices.map(({ cover }, i) => ({ cover, cost: rows[i].cost })))}
+          />
+        </>
       )}
-
-      <InstrumentRail
-        player={p}
-        label="集合覆盖逐帧播放"
-        secondary={<VizStateKey />}
-      />
-
-      <div className="bm__note">
-        终态 <b className="mono">{toBits(full, N).slice().reverse().join('')}</b>（全集）的最小代价 ={' '}
-        <b style={{ color: 'var(--viz-chosen)' }}>{res.ans < 0 ? '无法覆盖' : res.ans}</b>。
-      </div>
-    </div>
+    >
+      <StageTable model={model} />
+      <p className="demo-console__result">
+        {result.ans < 0
+          ? <><b className="bad">盖不满</b>：总有元素没有任何选择管它。</>
+          : <>盖满 4 个元素，最少花 <b className="ok">{result.ans}</b>：用 {result.picks.map(letter).join('、')}。</>}
+      </p>
+    </DemoConsole>
   )
 }

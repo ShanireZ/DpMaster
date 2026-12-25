@@ -1,207 +1,111 @@
-import { useMemo } from 'react'
-import { Check } from 'lucide-react'
-import { useStepPlayer } from '../../dp-engine/playback/useStepPlayer.ts'
-import plugHeroArt from '../../../assets/demo-art/bitmask-plug-instrument-v1.avif'
-import {
-  DemoDetailSwitch,
-  DemoSculptureHero,
-  DemoTableViewport,
-  DemoWorkbench,
-  InstrumentRail,
-  VizStateKey,
-  VizStateMark,
-} from '../shared'
+import { useMemo, useState } from 'react'
+import { solvePlugLoops } from '../../../algorithms/bitmask-plug/index.ts'
+import type { Plug, PlugStep } from '../../../algorithms/bitmask-plug/index.ts'
+import { useRestart } from '../../dp-engine/playback/useRestart.ts'
+import { useStepPlayer } from '../../dp-engine/playback/useStepPlayer'
+import { StageFigure } from '../../stage/StageFigure.tsx'
+import { DemoConsole } from '../console/DemoConsole.tsx'
+import { GridField, RangeField } from '../console/fields.tsx'
+import { resized } from '../console/random.ts'
+import { InstrumentRail } from '../shared'
+import { PLUG_EXAMPLES, randomPlug } from './bitParams.ts'
 import './plug-contour-demo.css'
 
-const FRAMES = [
-  { row: 0, col: 0, plugs: [0, 1, 2, 0, 0], action: '新建一对插头', role: 'source' as const },
-  { row: 0, col: 1, plugs: [0, 0, 1, 2, 0], action: '右移并保持配对', role: 'current' as const },
-  { row: 0, col: 2, plugs: [0, 1, 0, 2, 0], action: '单插头延续', role: 'current' as const },
-  { row: 1, col: 0, plugs: [1, 0, 2, 0, 0], action: '换行并左移两位', role: 'settled' as const },
-  { row: 1, col: 1, plugs: [0, 1, 2, 0, 0], action: '匹配括号并合并', role: 'chosen' as const },
-  { row: 1, col: 2, plugs: [0, 0, 0, 0, 0], action: '最后格合法闭环', role: 'chosen' as const },
-]
+const loadContour = () => import('../../stage/scenes/contour.ts')
 
-const CELLS = Array.from({ length: 12 }, (_, index) => ({
-  row: Math.floor(index / 4),
-  col: index % 4,
-}))
+const LETTER: Record<Plug, string> = { 0: '·', 1: '(', 2: ')' }
+const write = (contour: readonly Plug[]) => contour.map((plug) => LETTER[plug]).join(' ')
 
-function PlugStage({ frameIndex }: { frameIndex: number }) {
-  const frame = FRAMES[frameIndex] ?? FRAMES[0]
-  const cell = 58
-  const x0 = 66
-  const y0 = 42
-  const currentIndex = frame.row * 4 + frame.col
-  const contourY = y0 + (frame.row + 1) * cell
-  const contourX = x0 + (frame.col + 1) * cell
-  const contour = `M${x0} ${contourY}H${contourX}V${contourY + cell}H${x0 + 4 * cell}`
-
-  return (
-    <div className="plug-stage">
-      <svg viewBox="0 0 370 286" role="img" aria-label={`处理第 ${frame.row + 1} 行第 ${frame.col + 1} 列：${frame.action}`}>
-        <defs>
-          <linearGradient id="plug-decided" x1="0" y1="0" x2="1" y2="1">
-            <stop stopColor="var(--g-1)" stopOpacity=".34" />
-            <stop offset="1" stopColor="var(--g-1)" stopOpacity=".06" />
-          </linearGradient>
-        </defs>
-        <g className="plug-stage__grid">
-          {CELLS.map(({ row, col }, index) => {
-            const settled = index < currentIndex
-            const current = index === currentIndex
-            return (
-              <g key={`${row}-${col}`} transform={`translate(${x0 + col * cell} ${y0 + row * cell})`}>
-                <polygon
-                  points={`0,4 ${cell - 8},0 ${cell - 3},${cell - 10} 5,${cell - 4}`}
-                  data-viz-role={current ? 'current' : settled ? 'settled' : 'source'}
-                  fill={settled ? 'url(#plug-decided)' : undefined}
-                />
-                <text x={(cell - 3) / 2} y={cell / 2 + 4}>{row + 1},{col + 1}</text>
-              </g>
-            )
-          })}
-        </g>
-        <path className="plug-stage__contour" d={contour} />
-        <g className="plug-stage__plugs" transform={`translate(${x0} ${contourY})`}>
-          {frame.plugs.map((plug, index) => (
-            <g
-              key={index}
-              transform={`translate(${index * cell} 0)`}
-              data-viz-role={plug === 0 ? 'settled' : index === frame.col + 1 ? frame.role : 'source'}
-            >
-              <polygon points="0,-10 10,0 0,10 -10,0" />
-              <text y="4">{plug === 1 ? '(' : plug === 2 ? ')' : '·'}</text>
-            </g>
-          ))}
-        </g>
-        <g className="plug-stage__cursor" transform={`translate(${x0 + frame.col * cell + cell / 2} ${y0 + frame.row * cell + cell / 2})`}>
-          <path d="M-18-22H18M22-18V18M18 22H-18M-22 18V-18" />
-        </g>
-      </svg>
-      <div
-        className="plug-stage__mobile"
-        role="img"
-        aria-label={`移动端轮廓状态：处理第 ${frame.row + 1} 行第 ${frame.col + 1} 列，${frame.action}`}
-      >
-        <header>
-          <span>scan cell</span>
-          <strong>{frame.row + 1} · {frame.col + 1}</strong>
-          <small>{frame.action}</small>
-        </header>
-        <span className="plug-stage__mobile-rail" aria-hidden="true" />
-        <ol>
-          {frame.plugs.map((plug, index) => {
-            const role = plug === 0 ? 'settled' : index === frame.col + 1 ? frame.role : 'source'
-            return (
-              <li key={index} data-viz-role={role}>
-                <span>{String(index).padStart(2, '0')}</span>
-                <strong>{plug === 1 ? '(' : plug === 2 ? ')' : '·'}</strong>
-                <small>{plug === 0 ? 'empty' : role}</small>
-              </li>
-            )
-          })}
-        </ol>
-      </div>
-      <div className="plug-stage__readout">
-        <span>state</span>
-        <strong>{frame.plugs.join(' ')}</strong>
-        <small>{frame.action}</small>
-      </div>
-    </div>
-  )
+function describe({ action, left, up }: PlugStep): string {
+  switch (action) {
+    case 'blocked': return '障碍，没有线能穿过。'
+    case 'open': return '两边都没有插头，在这里拐弯，新开一对括号。'
+    case 'extend': return `${left ? '左边' : '上边'}有一个插头「${LETTER[(left || up) as Plug]}」，线从这里继续走，括号不变。`
+    case 'merge': return `两边的插头「${LETTER[left]}」「${LETTER[up]}」在这里接上，${left === up ? '剩下的两个线头改成新的一对。' : '两段线连成一段。'}`
+    case 'close': return '最后一格，同一对括号碰头，整条线闭合。'
+  }
 }
 
-function PlugTable({ frameIndex }: { frameIndex: number }) {
-  return (
-    <DemoTableViewport label="插头 DP 轮廓状态转移表">
-      <table className="plug-table">
-        <thead>
-          <tr>
-            <th scope="col">步骤</th>
-            <th scope="col">格子</th>
-            <th scope="col">轮廓状态</th>
-            <th scope="col">转移</th>
-            <th scope="col">角色</th>
-          </tr>
-        </thead>
-        <tbody>
-          {FRAMES.map((frame, index) => (
-            <tr key={frame.action} data-active={index === frameIndex ? 'true' : 'false'}>
-              <th scope="row">{index + 1}</th>
-              <td>{frame.row + 1},{frame.col + 1}</td>
-              <td>{frame.plugs.join(' ')}</td>
-              <td>{frame.action}</td>
-              <td><VizStateMark role={frame.role} /></td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </DemoTableViewport>
-  )
-}
-
+/** 插頭 DP：一格一格推，輪廓線上只記線頭怎麼配對。 */
 export default function PlugContourDemo() {
-  const player = useStepPlayer(FRAMES.length)
-  const frame = FRAMES[player.index] ?? FRAMES[0]
-  const trace = useMemo(
-    () => FRAMES.map((candidate, index) => ({
-      ...candidate,
-      complete: index < player.index,
-      active: index === player.index,
-    })),
-    [player.index],
-  )
+  const [cells, setCells] = useState(PLUG_EXAMPLES[0].value)
+  const [selected, setSelected] = useState<number | null>(null)
+  const rows = cells.length
+  const cols = cells[0].length
+  const result = useMemo(() => solvePlugLoops(cells), [cells])
+  const { steps, count, live } = result
+  const player = useStepPlayer(Math.max(1, steps.length))
+  useRestart(player, result)
+  const index = Math.min(player.index, Math.max(0, steps.length - 1))
+  const step: PlugStep | undefined = steps[index]
+  const stage = useMemo(() => ({ cells, steps, index, selected }), [cells, steps, index, selected])
+  const change = (next: number[][]) => {
+    setSelected(null)
+    setCells(next)
+  }
 
   return (
-    <>
-      <DemoSculptureHero family="g" lesson="plug" src={plugHeroArt} />
-      <DemoWorkbench
-        family="g"
-        title="轮廓线连通性扫描仪"
-        description="逐格推进折线，显式观察括号插头的新建、延续、换行、合并与合法闭环。状态不是二进制背景纹理，而是当前轮廓上的稀疏连接。"
-        activeRole={frame.role}
-        complete={player.index === FRAMES.length - 1}
-        className="plug-contour-demo"
-        status={(
+    <DemoConsole
+      label="插头推演"
+      value={cells}
+      onChange={change}
+      examples={PLUG_EXAMPLES}
+      random={randomPlug}
+      panel={(
+        <>
+          <RangeField label="几行" value={rows} min={2} max={5} onChange={(next) => change(resized(cells, next, cols, () => 1))} />
+          <RangeField label="几列" value={cols} min={2} max={5} onChange={(next) => change(resized(cells, rows, next, () => 1))} />
+          <GridField label="1 要经过，0 是障碍" cells={cells} flips selected={selected} onSelect={setSelected} onChange={setCells} />
+        </>
+      )}
+    >
+      <StageFigure
+        load={loadContour}
+        props={stage}
+        onPick={setSelected}
+        height={420}
+        legend={(
           <>
-            <VizStateMark role={frame.role}>{frame.action}</VizStateMark>
-            <span>{player.index + 1} / {FRAMES.length}</span>
+            <span><i data-role="current" /> 正在处理的格子</span>
+            <span><i data-role="chosen" /> 已经铺好的线</span>
+            <span><i data-role="source" /> 轮廓线上的插头</span>
           </>
         )}
-        visual={<PlugStage frameIndex={player.index} />}
-        rail={(
-          <InstrumentRail
-            player={player}
-            label="插头 DP 轮廓线逐帧播放"
-            secondaryLabel="状态编码"
-            secondary={<VizStateKey />}
-          />
-        )}
-        details={(
-          <DemoDetailSwitch
-            items={[
-              { id: 'states', label: '状态', content: <VizStateKey /> },
-              { id: 'table', label: '表格', content: <PlugTable frameIndex={player.index} /> },
-              {
-                id: 'trace',
-                label: '轨迹',
-                content: (
-                  <ol className="plug-trace">
-                    {trace.map((candidate, index) => (
-                      <li key={candidate.action} data-active={candidate.active ? 'true' : 'false'}>
-                        <span>{String(index + 1).padStart(2, '0')}</span>
-                        <strong>{candidate.action}</strong>
-                        {candidate.complete && <Check size={14} aria-label="已完成" />}
-                      </li>
-                    ))}
-                  </ol>
-                ),
-              },
-            ]}
-          />
+        table={{
+          caption: '每一格处理完之后的轮廓线',
+          head: ['步', '格子', '左插头', '上插头', '轮廓线', '状态数'],
+          rows: steps.map(({ row, col, left, up, contour }, i) => [i + 1, `${row + 1},${col + 1}`, LETTER[left], LETTER[up], write(contour), live[i]]),
+        }}
+        flat={(
+          <div className="plug-flat" role="img" aria-label={step ? `处理第 ${step.row + 1} 行第 ${step.col + 1} 列` : '铺不成回路的网格'}>
+            <svg viewBox={`-0.3 -0.3 ${cols + 0.6} ${rows + 0.6}`}>
+              {cells.flatMap((line, r) => line.map((free, c) => (
+                <rect key={`${r}-${c}`} x={c + 0.04} y={r + 0.04} width={0.92} height={0.92} data-free={free === 1} data-current={step?.row === r && step.col === c} />
+              )))}
+              {steps.slice(0, index + 1).flatMap(({ row, col, left, up, contour }, i) => [
+                left && <path key={`${i}l`} d={`M${col} ${row + 0.5}h.5`} />,
+                up && <path key={`${i}u`} d={`M${col + 0.5} ${row}v.5`} />,
+                contour[col] && <path key={`${i}d`} d={`M${col + 0.5} ${row + 0.5}v.5`} />,
+                contour[col + 1] && <path key={`${i}r`} d={`M${col + 0.5} ${row + 0.5}h.5`} />,
+              ])}
+            </svg>
+            {step && <p>{write(step.contour)}</p>}
+          </div>
         )}
       />
-    </>
+      {step ? (
+        <>
+          <InstrumentRail player={player} label="插头逐格播放" />
+          <p className="demo-console__result">
+            第 {step.row + 1} 行第 {step.col + 1} 列：{describe(step)}轮廓线是 <b>{write(step.contour)}</b>，表里同时有 {live[index]} 个状态。
+          </p>
+          <p className="demo-console__result">
+            一条线走遍所有空格再闭合，共有 <b className="ok">{count}</b> 种铺法；画面是其中一种。
+          </p>
+        </>
+      ) : (
+        <p className="demo-console__result">这张网格<b className="bad">铺不成</b>一条走遍所有空格的回路。改几格障碍再试。</p>
+      )}
+    </DemoConsole>
   )
 }

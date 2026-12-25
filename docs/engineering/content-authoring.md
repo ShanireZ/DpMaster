@@ -44,7 +44,7 @@ Use existing UI components and classes:
 
 * `section.lesson` and `h2.section-title`.
 * `.prose` for readable lesson text.
-* `figure.figure` with SVG illustrations. Lessons with live diagrams wrap the SVG in `Diagram`, which keeps it as the fallback.
+* `figure.figure` with a live `Diagram` around an SVG illustration, which stays as the fallback. The caption, the diagram, and its `label` must state the same numbers.
 * `.steps` and `.step` for hand calculation.
 * `<InfoBox kind="key|warn">`.
 * `<ExampleCard>`, `<Field>`, and `<Exercise>`.
@@ -70,7 +70,7 @@ When adding or changing a type:
 2. Register its metadata and literal lazy import once in `site/src/data/catalog.ts`.
 3. Keep example/exercise metadata as literal props on lesson `ExampleCard` / `Exercise` entries.
 4. Run `pnpm content:generate` to refresh generated `site/src/data/problems.ts`.
-5. Add or update any demo solvers under `site/src/components/demos/<topic>/`.
+5. Add or update any demo solvers under `site/src/components/demos/<topic>/`, and the page top and diagrams under `site/src/components/stage/lessons/<part>/` (see the [visualization engine contract](visualization-engine.md#diagrams)).
 6. Run `pnpm verify` from `site/`.
 
 # Lesson Hero Art

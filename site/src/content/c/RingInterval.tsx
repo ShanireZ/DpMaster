@@ -6,6 +6,7 @@ import CodeBlock from '../../components/ui/CodeBlock'
 import RingIntervalDemo from '../../components/demos/interval/RingIntervalDemo'
 import RingChainDemo from '../../components/demos/interval/RingChainDemo'
 import { ExampleCard, Field, Exercise } from '../../components/ui/ProblemBits'
+import { Diagram } from '../../components/stage/diagrams/Diagram.tsx'
 import { RingSetupFigure, BreakRingFigure, WindowScanFigure } from './RingIntervalArt'
 
 const CODE_P1880 = `
@@ -103,7 +104,7 @@ export default function RingInterval() {
           </p>
         </div>
         <figure className="figure">
-          <RingSetupFigure />
+          <Diagram id="c/ring/setup" label="n 堆石子摆成一个环，首尾相邻"><RingSetupFigure /></Diagram>
           <figcaption className="figure__cap">环形石子：n 堆首尾相接，第 0 堆与第 n-1 堆之间多出一条「链形没有」的相邻边——这正是环与链唯一的差别。</figcaption>
         </figure>
         <div className="prose">
@@ -125,7 +126,7 @@ export default function RingInterval() {
           </p>
         </div>
         <figure className="figure">
-          <BreakRingFigure />
+          <Diagram id="c/ring/unroll" label="把环剪开复制一倍拼成长度 2n 的链"><BreakRingFigure /></Diagram>
           <figcaption className="figure__cap">从任一处剪开环、把 n 堆复制一倍接成 2n 链。环上「从第 1 堆起绕一圈」= 链上连续区间 [1,4]——绕过尾首的相邻，变成了链内相邻。</figcaption>
         </figure>
         <div className="prose">
@@ -187,11 +188,7 @@ export default function RingInterval() {
 
       <section className="lesson">
         <h2 className="section-title">看 2n 链的三角表长出来</h2>
-        <div className="demo">
-          <div className="demo__body">
-            <RingIntervalDemo />
-          </div>
-        </div>
+        <RingIntervalDemo />
       </section>
 
       <section className="lesson">
@@ -202,7 +199,7 @@ export default function RingInterval() {
           </p>
         </div>
         <figure className="figure">
-          <WindowScanFigure />
+          <Diagram id="c/ring/windows" label="在 2n 链上枚举所有长度为 n 的窗口"><WindowScanFigure /></Diagram>
           <figcaption className="figure__cap">2n 链上，n 个长度为 n 的窗口逐行下移（起点 0→n-1）；环形答案 = 这 n 个 dp[i][i+n-1] 的最优。长度超过 n 会重复计堆，非法。</figcaption>
         </figure>
         <div className="prose">
@@ -242,11 +239,7 @@ ans = min over i∈[0,n-1] of dp[i][i+n-1]   // ★扫 n 个整圈窗口取优`}
             上面是「填表」视角；再换个<strong>「展开」视角</strong>把直觉坐实。下面的互动让你<strong>亲手选断点</strong>：环从那里剪开、展成 <M>{'2n'}</M> 直链，对应的长度 <M>{'n'}</M> 窗口随之在链上整体平移。切几个断点，感受「同一圈、不同起止」，以及为何单看一个 <M>{'dp[0][n-1]'}</M> 会漏掉更优解。
           </p>
         </div>
-        <div className="demo">
-          <div className="demo__body">
-            <RingChainDemo />
-          </div>
-        </div>
+        <RingChainDemo />
         <InfoBox kind="warn" title="两个常见坑">
           <strong>其一，长度别超过 <M>{'n'}</M>。</strong>在 <M>{'2n'}</M> 链上若枚举到长度 <M>{'>n'}</M> 的区间，会把某堆石子<strong>数两遍</strong>，答案偏大且无意义——外层 <M>{'len'}</M> 只跑到 <M>{'n'}</M> 即可。
           <br />

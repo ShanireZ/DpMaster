@@ -6,6 +6,7 @@ import CodeBlock from '../../components/ui/CodeBlock'
 import PathTriangleDemo from '../../components/demos/grid/PathTriangleDemo'
 import PathGridCountDemo from '../../components/demos/grid/PathGridCountDemo'
 import { ExampleCard, Field, Exercise } from '../../components/ui/ProblemBits'
+import { Diagram } from '../../components/stage/diagrams/Diagram.tsx'
 import { TrianglePathFigure, TriangleDecisionFigure, GridCountFigure } from './LinearPathArt'
 
 const CODE_P1216 = `
@@ -119,7 +120,7 @@ export default function LinearPath() {
           </p>
         </div>
         <figure className="figure">
-          <TrianglePathFigure />
+          <Diagram id="b/path/setup" label="数字三角形与一条最优下行路径"><TrianglePathFigure /></Diagram>
           <figcaption className="figure__cap">
             数字塔：从顶走到底，每步只能去正下方或右下方。图中高亮的一条路 3→6→8，总和 17——它是最大的吗？
           </figcaption>
@@ -150,7 +151,7 @@ export default function LinearPath() {
           </p>
         </div>
         <figure className="figure">
-          <TriangleDecisionFigure />
+          <Diagram id="b/path/decision" label="数字三角形单格的自底向上转移"><TriangleDecisionFigure /></Diagram>
           <figcaption className="figure__cap">
             每格 f[i][j] 只有两个下方来源：正下方 f[i+1][j] 与右下方 f[i+1][j+1]，取较大的那个，再加上自己这格的数字。
           </figcaption>
@@ -216,11 +217,7 @@ export default function LinearPath() {
 
       <section className="lesson">
         <h2 className="section-title">看它从底往上长出来</h2>
-        <div className="demo">
-          <div className="demo__body">
-            <PathTriangleDemo />
-          </div>
-        </div>
+        <PathTriangleDemo />
       </section>
 
       <section className="lesson">
@@ -245,7 +242,7 @@ export default function LinearPath() {
           </p>
         </div>
         <figure className="figure">
-          <GridCountFigure />
+          <Diagram id="b/path/grid" label="带障碍的网格路径计数表"><GridCountFigure /></Diagram>
           <figcaption className="figure__cap">
             网格计数：每格 = 上方 + 左方。把中间 (2,2) 设成障碍（×，钉成 0）后，它不再向外传数——右下角的总路数从无障碍的 6 被截断成 2。
           </figcaption>
@@ -267,11 +264,7 @@ export default function LinearPath() {
             障碍格会标红并钉成 <M>{'0'}</M>。试着把障碍挪到角落，或一次设两三个，看这个计数怎么随之崩塌或复原。
           </p>
         </div>
-        <div className="demo">
-          <div className="demo__body">
-            <PathGridCountDemo />
-          </div>
-        </div>
+        <PathGridCountDemo />
         <InfoBox kind="warn" title="记牢：非法状态钉成「零元」">
           「障碍清零」不是特例，而是一条通法：在<strong>求最优</strong>的题里，非法状态钉成 <M>{'-\\infty'}</M>（永远选不中）；在<strong>求方案数</strong>的题里，钉成 <M>{'0'}</M>（贡献 0 条路）。
           把不合法的格子设成该问题的「<strong>零元</strong>」，它就会自动被排除在所有转移之外——比在每条转移里写一堆 <M>{'if'}</M> 判断干净得多。

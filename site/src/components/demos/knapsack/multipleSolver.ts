@@ -38,6 +38,10 @@ export function multipleKnapsack(items: MultiItem[], W: number): VizModel {
   const run = recordMultipleKnapsack(items, W)
   const f: (number | null)[] = Array<number | null>(W + 1).fill(0)
   const snap = (): (number | null)[][] => [f.slice()]
+  // held[j]：f[j] 這個值實際由哪些物品組成，供舞台上的背包使用。
+  const held: number[][] = Array.from({ length: W + 1 }, () => [])
+  const prop = (taken: number[], considering: number | null, capacity = W): Frame['prop'] =>
+    ({ kind: 'pack', items: items, capacity, taken, considering })
   const frames: Frame[] = []
 
   const cnts = packCounts(items)
@@ -49,11 +53,13 @@ export function multipleKnapsack(items: MultiItem[], W: number): VizModel {
       `本例把 ${items.length} 种物品拆成 <b>${packs.length}</b> 个打包件` +
       `（朴素需 <b>${cnts.naive}</b> 件、二进制仅 <b>${cnts.binary}</b> 件）。`,
     formula: 'f[j]=0',
+    prop: prop([], null),
   })
 
   for (const event of run.events) {
       const { pack: pk, capacity: j, before: old, candidate: cand, after, better } = event
       f[j] = after
+      if (better) held[j] = [...held[j - pk.w], ...Array<number>(pk.cnt).fill(pk.itemIdx)]
 
       const states: Record<string, CellState> = settled(snap())
       states[key(0, j - pk.w)] = 'source'
@@ -69,7 +75,7 @@ export function multipleKnapsack(items: MultiItem[], W: number): VizModel {
         `（含 <b>${pk.cnt}</b> 件原物 · 等效 w'=${pk.w}, v'=${pk.v}，源自 w=${orig.w},v=${orig.v}）· <b>倒序</b> j=${j}：` +
         `f[${j - pk.w}]+${pk.v} = <b>${cand}</b> ${better ? '&gt;' : '≤'} f[${j}]=<b>${old}</b> → ${better ? `更新为 <b>${cand}</b>` : '不变'}。`
       const formula = `f[${j}]=\\max(f[${j}],\\ f[${j - pk.w}]+${pk.v})=${better ? cand : old}`
-      frames.push({ values: snap(), states, active: { r: 0, c: j }, arrows, caption, formula })
+      frames.push({ values: snap(), states, active: { r: 0, c: j }, arrows, caption, formula, prop: prop(held[j], pk.itemIdx, j) })
   }
 
   const fin = settled(snap())
@@ -79,6 +85,7 @@ export function multipleKnapsack(items: MultiItem[], W: number): VizModel {
     states: fin,
     caption: `答案 <b>f[${W}] = ${run.result.value}</b>：${packs.length} 个打包件全部做完 01 转移后，容量 ${W} 下的最大价值。每种物品的取用件数都不超过它的上限。`,
     formula: `f[${W}]=${run.result.value}`,
+    prop: prop(held[W], null),
   })
 
   return {

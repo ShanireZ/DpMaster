@@ -61,31 +61,12 @@ test('route family art keeps the reclaimed AVIF asset budget', () => {
   assert.doesNotMatch(familySources, /family-art\/[a-z-]+\.webp/)
 })
 
-test('non-backpack demos consume the shared workbench stylesheet', () => {
-  const sharedCss = source('src/components/demos/shared/demo-workbench.css')
-  const knapsackCss = source('src/components/demos/knapsack/knapsack-demo.css')
-  const nonBackpackComponents = componentFiles()
-    .filter((url) => !url.pathname.includes('/demos/knapsack/'))
-
-  assert.equal(nonBackpackComponents.length > 0, true)
-  for (const file of nonBackpackComponents) {
-    const component = readFileSync(file, 'utf8')
-    assert.doesNotMatch(component, /knapsack\/knapsack-demo\.css/, file.pathname)
+test('every demo sits in the shared console, except the parts another demo owns', () => {
+  const demos = componentFiles().filter((file) => file.pathname.endsWith('Demo.tsx'))
+  assert.ok(demos.length > 40)
+  for (const file of demos) {
+    const name = file.pathname.split('/demos/').at(-1)!
+    if (/ZeroOneDemo|ForwardBugDemo|LCSToLISDemo/.test(name)) continue
+    assert.match(readFileSync(file, 'utf8'), /^import .*console\/DemoConsole\.tsx/m, `${name} must use the demo console`)
   }
-  const importers = (pattern: RegExp) => nonBackpackComponents
-    .filter((file) => pattern.test(readFileSync(file, 'utf8')))
-    .map((file) => file.pathname.split('/').at(-1))
-  const workbench = importers(/shared\/demo-workbench\.css/)
-  const consoles = importers(/^import .*console\/DemoConsole\.tsx/m)
-  assert.equal(workbench.length, 25)
-  // 搬到參數台的演示不再載入舊工作檯樣式；兩者不得並存於同一個元件。
-  for (const name of ['LCSDemo.tsx', 'MaxSquareDemo.tsx', 'TwoPathDemo.tsx', 'StoneMergeDemo.tsx', 'StoneMinMaxDemo.tsx']) {
-    assert.ok(consoles.includes(name), `${name} must use the demo console`)
-  }
-  assert.deepEqual(consoles.filter((name) => workbench.includes(name)), [])
-  assert.match(sharedCss, /\.stepper__row/)
-  assert.match(sharedCss, /\.demo-control__toolbar/)
-  assert.match(knapsackCss, /@import '\.\.\/shared\/demo-workbench\.css'/)
-  assert.match(knapsackCss, /\.demo-editor/)
-  assert.doesNotMatch(knapsackCss, /^\.stepper__row/m)
 })

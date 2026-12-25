@@ -6,6 +6,7 @@ import CodeBlock from '../../components/ui/CodeBlock'
 import KnapsackMultipleDemo from '../../components/demos/knapsack/KnapsackMultipleDemo'
 import MultipleSplitDemo from '../../components/demos/knapsack/MultipleSplitDemo'
 import { ExampleCard, Field, Exercise } from '../../components/ui/ProblemBits'
+import { Diagram } from '../../components/stage/diagrams/Diagram.tsx'
 import { MultipleSetupFigure, BinarySplitFigure, NaiveVsBinaryFigure } from './KnapsackMultipleArt'
 
 const CODE_P2347 = `
@@ -139,7 +140,7 @@ export default function KnapsackMultiple() {
           </p>
         </div>
         <figure className="figure">
-          <MultipleSetupFigure />
+          <Diagram id="a/multiple/setup" label="每种物品有限 m 件的多重背包场景"><MultipleSetupFigure /></Diagram>
           <figcaption className="figure__cap">每种物品带 ×m 徽标：物品 1（w=2,v=3）只有 3 件，物品 2（w=3,v=5）只有 2 件，不能像完全背包那样无限取。</figcaption>
         </figure>
         <div className="prose">
@@ -186,18 +187,14 @@ export default function KnapsackMultiple() {
           </p>
         </div>
         <figure className="figure">
-          <BinarySplitFigure />
+          <Diagram id="a/multiple/split" label="件数上限 13 的二进制拆分"><BinarySplitFigure /></Diagram>
           <figcaption className="figure__cap">m=13 拆成 1、2、4、余6 四个打包件，用约 ⌈log⌉ 个包，就表达出「取 0…13 件」的每一种可能。</figcaption>
         </figure>
         <div className="pointer-cue">
           <MousePointerClick size={18} />
-          把上面的静态图变可玩：拖动<strong>件数上限 <M>{'m'}</M></strong>，实时看它拆成哪几个打包件（段宽 ∝ 该包件数），下方 <M>{'0\\dots m'}</M> 覆盖带示意「任选若干包相加恰好凑出每一个件数」，读数条对比<strong>朴素 <M>{'m'}</M> 个 vs 二进制 ⌈log⌉ 个</strong>。试试 <M>{'m=7'}</M>（3 包）、<M>{'m=13'}</M>（4 包）。
+          改<strong>件数上限 <M>{'m'}</M></strong>，看它拆成哪几个打包件；再点中间那排的包，或拖动「要凑出的件数」，看任选几包怎样凑出 <M>{'0\\dots m'}</M> 的每一个件数。试试 <M>{'m=7'}</M>（3 包）、<M>{'m=13'}</M>（4 包）。
         </div>
-        <div className="demo">
-          <div className="demo__body">
-            <MultipleSplitDemo />
-          </div>
-        </div>
+        <MultipleSplitDemo />
         <div className="prose">
           <p>
             <strong>为什么这几个包能凑出 0…<M>{'m_i'}</M> 的任意件数？</strong>先只看 <M>{'1,2,4,\\dots,2^{k-1}'}</M> 这几个 2 的幂，这正是<strong>二进制</strong>：
@@ -211,7 +208,7 @@ export default function KnapsackMultiple() {
           </p>
         </div>
         <figure className="figure">
-          <NaiveVsBinaryFigure />
+          <Diagram id="a/multiple/naive" label="朴素枚举与二进制拆分的转移次数对比"><NaiveVsBinaryFigure /></Diagram>
           <figcaption className="figure__cap">件数上限 7 与 15 两种物品：朴素要做 22 次 01 转移，二进制拆分只需 7 次，m 越大，差距越悬殊。</figcaption>
         </figure>
         <InfoBox kind="key" title="本质 · 拆完就是 01 背包">
@@ -255,17 +252,13 @@ export default function KnapsackMultiple() {
         </div>
         <div className="pointer-cue">
           <MousePointerClick size={18} />
-          下面的演示把每个<strong>打包件</strong>逐格做 01 逆推，读数条实时显示「朴素 Σm vs 二进制 Σlog」的打包数差距。改物品的 <M>{'w,v,m'}</M> 或容量试试。
+          下面的演示把每个<strong>打包件</strong>逐格做 01 逆推，下方比较逐件摊开与二进制拆包各要做几轮。改物品的 <M>{'w,v,m'}</M> 或容量试试。
         </div>
       </section>
 
       <section className="lesson">
         <h2 className="section-title">看它把每个打包件逐格放进去</h2>
-        <div className="demo">
-          <div className="demo__body">
-            <KnapsackMultipleDemo />
-          </div>
-        </div>
+        <KnapsackMultipleDemo />
       </section>
 
       <section className="lesson">

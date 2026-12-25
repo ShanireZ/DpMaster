@@ -19,7 +19,6 @@ async function source(path: string) {
 }
 
 const remainingTransports = [
-  'demos/lis/LISPatienceDemo.tsx',
   'demos/grid/LCSToLISDemo.tsx',
   'demos/interval/PalindromeInsertDemo.tsx',
   'demos/grid/EditTracebackDemo.tsx',
@@ -66,10 +65,9 @@ test('one playback Adapter exposes full and compact controls with keyboard seman
 })
 
 test('the instrument rail is the only Demo-facing Adapter over playback controls', async () => {
-  const [rail, grid, tree] = await Promise.all([
+  const [rail, grid] = await Promise.all([
     component('demos/shared/InstrumentRail.tsx'),
     component('dp-engine/DPViz.tsx'),
-    component('demos/treedp/TreeCanvas.tsx'),
   ])
 
   assert.match(rail, /dp-engine\/playback\/PlaybackControls/)
@@ -79,16 +77,12 @@ test('the instrument rail is the only Demo-facing Adapter over playback controls
   assert.match(grid, /InstrumentRail/)
   assert.doesNotMatch(grid, /PlaybackControls/)
   assert.doesNotMatch(grid, /className="dpctl/)
-  assert.match(tree, /InstrumentRail/)
-  assert.doesNotMatch(tree, /PlaybackControls/)
-  assert.doesNotMatch(tree, /<button/)
 })
 
-test('board, subset, cover, and reroot carriers share the responsive instrument rail', async () => {
+test('board, plug, and reroot carriers share the responsive instrument rail', async () => {
   const paths = [
     'demos/bitmask/BoardDemo.tsx',
-    'demos/bitmask/SubsetEnumDemo.tsx',
-    'demos/bitmask/CoverDemo.tsx',
+    'demos/bitmask/PlugContourDemo.tsx',
     'demos/reroot/RerootTwoPassDemo.tsx',
   ]
   for (const path of paths) {
@@ -159,8 +153,7 @@ test('every playback caller imports the deep hook path', async () => {
     'demos/treedp/DiameterDemo.tsx',
     'demos/treedp/CoverDemo.tsx',
     'demos/bitmask/BoardDemo.tsx',
-    'demos/bitmask/SubsetEnumDemo.tsx',
-    'demos/bitmask/CoverDemo.tsx',
+    'demos/bitmask/PlugContourDemo.tsx',
     'demos/reroot/RerootTwoPassDemo.tsx',
     ...remainingTransports,
   ]

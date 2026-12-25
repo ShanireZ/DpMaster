@@ -5,6 +5,7 @@ import InfoBox from '../../components/ui/InfoBox'
 import CodeBlock from '../../components/ui/CodeBlock'
 import KnapsackFractionalDemo from '../../components/demos/knapsack/KnapsackFractionalDemo'
 import { ExampleCard, Field, Exercise } from '../../components/ui/ProblemBits'
+import { Diagram } from '../../components/stage/diagrams/Diagram.tsx'
 import { DivisibleFigure, GreedyFillFigure, ExchangeFigure } from './KnapsackFractionalArt'
 
 const CODE_P1208 = `
@@ -57,7 +58,7 @@ export default function KnapsackFractional() {
           </p>
         </div>
         <figure className="figure">
-          <DivisibleFigure />
+          <Diagram id="a/fractional/divisible" label="可分割物品：一整袋金粉可以只取一部分"><DivisibleFigure /></Diagram>
           <figcaption className="figure__cap">左：整件物品（01 背包），只能整块拿或留；右：可分割物品，一整袋金粉能只舀出 0.5 袋去填满缝隙。</figcaption>
         </figure>
         <div className="prose">
@@ -80,16 +81,16 @@ export default function KnapsackFractional() {
           </p>
         </div>
         <figure className="figure">
-          <ExchangeFigure />
+          <Diagram id="a/fractional/exchange" label="交换论证：把低性价比那一格换成高性价比，总价值只增不减"><ExchangeFigure /></Diagram>
           <figcaption className="figure__cap">
-            交换论证：换前那条容量条有一格错给了低性价比物品（v/w=1，虚线格），而高性价比物品（v/w=2）尚未填满；把这一格切换成高性价比的，占用不变、总价值从 9 升到 10。任何这样的错配都可被改良，故最优方案里不存在错配。
+            交换论证：换前那条容量条有一格错给了低性价比物品（v/w=1，红色那块），而高性价比物品（v/w=2）尚未填满；把这一格切换成高性价比的，占用不变、总价值从 9 升到 10。任何这样的错配都可被改良，故最优方案里不存在错配。
           </figcaption>
         </figure>
         <div className="prose">
           <p>用 01 背包开头的同一组数据体会一遍：物品 <M>{'(w,v)=(2,3),(3,4),(4,5)'}</M>，容量 <M>{'C=8'}</M>。</p>
         </div>
         <figure className="figure">
-          <GreedyFillFigure />
+          <Diagram id="a/fractional/greedy" label="贪心按单位价值降序装填容量条，最后一件切开填满"><GreedyFillFigure /></Diagram>
           <figcaption className="figure__cap">
             按 v/w=1.5, 1.33, 1.25 降序：先装满 (2,3) 与 (3,4)（占 5 格、价值 7），容量还剩 3 格；最值钱但性价比最低的 (4,5) 装不下整件，切下 3/4（3 格）取价值 3.75。贪心总价值 = 10.75。
           </figcaption>
@@ -149,15 +150,11 @@ export default function KnapsackFractional() {
         <h2 className="section-title">改改看：贪心 vs 整取，两个数一起跳</h2>
         <div className="prose">
           <p>
-            下面把两条路<strong>并排算给你看</strong>：左边是<strong>可分割 → 贪心</strong>（按 <M>{'v/w'}</M> 降序填、最后一件切开），右边是<strong>若整取 → 01-DP 最优</strong>（自写一个小背包）。
-            改物品的 <M>{'w,v'}</M> 或容量 <M>{'C'}</M>，盯住那条容量条：整件段是实心、被切开的尾段是斜纹。多数情况下贪心的数<strong>更大</strong>（切开填满了整取留下的缝隙）；当数据恰好整取就能填满时，两者持平。<strong>贪心永远 <M>{'\\ge'}</M> 整取，绝不会更差。</strong>
+            下面把两条路<strong>前后排给你看</strong>：后面那道量槽是<strong>可分割 → 贪心</strong>（按 <M>{'v/w'}</M> 降序填、最后一件切开），前面那道是<strong>若整取 → 01-DP 最优</strong>。
+            改物品的 <M>{'w,v'}</M> 或容量 <M>{'C'}</M>，盯住量槽的末端：被切开的那一件会换颜色，标出切了几分之几；整取装不满时，末端会空出一段。多数情况下贪心的数<strong>更大</strong>（切开填满了整取留下的缝隙）；当数据恰好整取就能填满时，两者持平。<strong>贪心永远 <M>{'\\ge'}</M> 整取，绝不会更差。</strong>
           </p>
         </div>
-        <div className="demo">
-          <div className="demo__body">
-            <KnapsackFractionalDemo />
-          </div>
-        </div>
+        <KnapsackFractionalDemo />
         <div className="pointer-cue">
           <MousePointerClick size={18} />
           试着把某件的 <M>{'v/w'}</M> 调得很高，看它被排到最前、优先整件装满；再把容量调到刚好卡在半件处，观察尾段如何被切开。

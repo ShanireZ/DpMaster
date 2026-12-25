@@ -1,128 +1,70 @@
-import { useEffect, useMemo, useState } from 'react'
-import { Minus, Plus, X } from 'lucide-react'
-import DPViz from '../../dp-engine/DPViz'
-import { knapsack1D } from './solvers'
-import type { Item } from './solvers'
-import { KnapsackHero } from './KnapsackHero.tsx'
-import './knapsack-demo.css'
+import { useMemo, useState } from 'react'
+import { StageTable } from '../../stage/StageTable.tsx'
+import { DemoConsole } from '../console/DemoConsole.tsx'
+import type { ConsoleExample } from '../console/DemoConsole.tsx'
+import { NumberTable, RangeField } from '../console/fields.tsx'
+import { between, list } from '../console/random.ts'
+import { knapsack1D } from './solvers.ts'
+import type { Item } from './solvers.ts'
 
-function Stepper({
-  label,
-  value,
-  min,
-  max,
-  onChange,
-}: {
-  label: string
-  value: number
-  min: number
-  max: number
-  onChange: (v: number) => void
-}) {
-  const [draft, setDraft] = useState(String(value))
-
-  useEffect(() => {
-    queueMicrotask(() => setDraft(String(value)))
-  }, [value])
-
-  const commit = () => {
-    const parsed = Number(draft)
-    if (!Number.isFinite(parsed)) {
-      setDraft(String(value))
-      return
-    }
-    const next = Math.min(max, Math.max(min, Math.trunc(parsed)))
-    setDraft(String(next))
-    onChange(next)
-  }
-
-  return (
-    <div>
-      <div className="stepper__lab">{label}</div>
-      <div className="stepper__row">
-        <button type="button" onClick={() => onChange(value - 1)} disabled={value <= min} aria-label={`${label} 减`}>
-          <Minus size={13} />
-        </button>
-        <input
-          className="stepper__val"
-          type="number"
-          inputMode="numeric"
-          min={min}
-          max={max}
-          value={draft}
-          aria-label={`${label} 数值`}
-          onChange={(event) => setDraft(event.target.value)}
-          onBlur={commit}
-          onKeyDown={(event) => {
-            if (event.key === 'Enter') event.currentTarget.blur()
-          }}
-        />
-        <button type="button" onClick={() => onChange(value + 1)} disabled={value >= max} aria-label={`${label} 加`}>
-          <Plus size={13} />
-        </button>
-      </div>
-    </div>
-  )
+interface Params {
+  items: Item[]
+  cap: number
 }
 
-/** 完全背包：每種物品可重複取用，容量正序更新。 */
-export default function KnapsackDemo() {
-  const [items, setItems] = useState<Item[]>([
-    { w: 2, v: 3 },
-    { w: 3, v: 5 },
-  ])
-  const [cap, setCap] = useState(9)
-  const model = useMemo(() => knapsack1D(items, cap, 'complete'), [items, cap])
-  const modelKey = `${cap}-${items.map((it) => `${it.w}.${it.v}`).join('_')}`
+const EXAMPLES: ConsoleExample<Params>[] = [
+  { name: '两种物品', value: { items: [{ w: 2, v: 3 }, { w: 3, v: 5 }], cap: 9 } },
+  { name: '同一种一直拿', value: { items: [{ w: 2, v: 5 }, { w: 3, v: 6 }], cap: 8 } },
+  { name: '单价高却不划算', value: { items: [{ w: 4, v: 9 }, { w: 3, v: 6 }], cap: 6 } },
+  { name: '装不满', value: { items: [{ w: 4, v: 7 }, { w: 5, v: 8 }], cap: 7 } },
+]
 
-  const setItem = (i: number, patch: Partial<Item>) =>
-    setItems((arr) => arr.map((it, k) => (k === i ? { ...it, ...patch } : it)))
+const COLUMNS = [
+  { key: 'w', label: '重量 w', min: 1, max: 60 },
+  { key: 'v', label: '价值 v', min: 1, max: 999 },
+] as const
+
+const random = (): Params => ({
+  items: list(between(2, 4), () => ({ w: between(1, 6), v: between(1, 12) })),
+  cap: between(6, 12),
+})
+
+/** 完全揹包：一維陣列由小到大推，同一種物品可以一再裝入。 */
+export default function KnapsackDemo() {
+  const [params, setParams] = useState(EXAMPLES[0].value)
+  const [selected, setSelected] = useState<number | null>(null)
+  const { items, cap } = params
+  const model = useMemo(() => knapsack1D(items, cap, 'complete'), [items, cap])
 
   return (
-    <div className="kd demo-editor" data-knapsack-variant="complete">
-      <KnapsackHero />
-
-      <details className="knapsack-settings" open>
-        <summary>自主设计数值</summary>
-        <div className="knapsack-settings__body">
-          <div className="knapsack-settings__rule">
-            <span>完全背包</span>
-            <strong>每种物品可重复取用 · 容量正序更新</strong>
-          </div>
-          <div className="demo-control__toolbar">
-            <div>
-              <div className="demo-control__group-label">
-                物品种类（每种可重复取用，最多 8 种）
-              </div>
-              <div className="demo-control__items">
-                {items.map((it, i) => (
-                  <div className="demo-control__item" key={i}>
-                    <span className="demo-control__item-i">{i + 1}</span>
-                    {items.length > 1 && (
-                      <button type="button" className="demo-control__remove" onClick={() => setItems((a) => a.filter((_, k) => k !== i))} aria-label="删除物品">
-                        <X size={12} />
-                      </button>
-                    )}
-                    <Stepper label="重量 w" value={it.w} min={1} max={60} onChange={(w) => setItem(i, { w })} />
-                    <Stepper label="价值 v" value={it.v} min={1} max={999} onChange={(v) => setItem(i, { v })} />
-                  </div>
-                ))}
-                {items.length < 8 && (
-                  <button type="button" className="demo-control__add" onClick={() => setItems((a) => [...a, { w: 2, v: 3 }])}>
-                    <Plus size={15} /> 加物品
-                  </button>
-                )}
-              </div>
-            </div>
-            <div>
-              <div className="demo-control__group-label">背包容量（直接输入 1–60）</div>
-              <Stepper label="m" value={cap} min={1} max={60} onChange={setCap} />
-            </div>
-          </div>
-        </div>
-      </details>
-
-      <DPViz key={modelKey} model={model} />
-    </div>
+    <DemoConsole
+      label="完全背包推演"
+      value={params}
+      onChange={(next) => {
+        setSelected(null)
+        setParams(next)
+      }}
+      examples={EXAMPLES}
+      random={random}
+      panel={(
+        <>
+          <NumberTable
+            label="物品（每种无限件）"
+            unit="物品"
+            columns={COLUMNS}
+            rows={items}
+            selected={selected}
+            onSelect={setSelected}
+            onChange={(next) => setParams({ ...params, items: next })}
+            create={() => ({ w: 2, v: 3 })}
+            minRows={1}
+            maxRows={8}
+          />
+          <RangeField label="背包容量 m" value={cap} min={1} max={60} onChange={(next) => setParams({ ...params, cap: next })} />
+        </>
+      )}
+    >
+      <StageTable model={model} selected={selected} onSelect={setSelected} />
+    </DemoConsole>
   )
 }

@@ -4,6 +4,7 @@ import CodeBlock from '../../components/ui/CodeBlock'
 import { ExampleCard, Field, Exercise } from '../../components/ui/ProblemBits'
 import { ContourFigure, BitLattice } from './BitArt'
 import PlugContourDemo from '../../components/demos/bitmask/PlugContourDemo'
+import { Diagram } from '../../components/stage/diagrams/Diagram.tsx'
 
 const CODE_P5056 = `
 #include <iostream>
@@ -107,8 +108,8 @@ export default function BitPlug() {
           </p>
         </div>
         <figure className="figure">
-          <ContourFigure />
-          <figcaption className="figure__cap">轮廓线（青色折线）划开已决区与未决区；线上每条边是否有「插头」、以及插头之间怎么连通，就是要压进状态的信息。</figcaption>
+          <Diagram id="g/plug/contour" label="轮廓线把网格分成已决与未决两区，线头从它上面探出来"><ContourFigure /></Diagram>
+          <figcaption className="figure__cap">轮廓线（铜色折线）划开已决区与未决区；线上每条边是否有「插头」、以及插头之间怎么连通，就是要压进状态的信息。</figcaption>
         </figure>
         <div className="prose">
           <p>
@@ -116,7 +117,7 @@ export default function BitPlug() {
           </p>
         </div>
         <figure className="figure">
-          <BitLattice bits={[1, 0, 2, 0, 1, 2]} showBinary={false} cell={30} />
+          <Diagram id="g/plug/brackets" label="轮廓线状态 1 0 2 0 1 2：括号两两配对"><BitLattice bits={[1, 0, 2, 0, 1, 2]} showBinary={false} cell={30} /></Diagram>
           <figcaption className="figure__cap">括号表示法的一种轮廓线状态（每格取 0/1/2）：1 与 2 配对，标记两个线头同属一条回路——用两位一个插头压进整数。</figcaption>
         </figure>
       </section>

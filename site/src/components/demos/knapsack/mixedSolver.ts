@@ -28,6 +28,10 @@ export function mixedKnapsack(items: MixItem[], W: number): VizModel {
   const units = countMixedUnits(items)
   const f: (number | null)[] = Array<number | null>(W + 1).fill(0)
   const snap = (): (number | null)[][] => [f.slice()]
+  // packs[j]：f[j] 這個值實際由哪些物品組成，供舞台上的背包使用。
+  const packs: number[][] = Array.from({ length: W + 1 }, () => [])
+  const prop = (taken: number[], considering: number | null, capacity = W): Frame['prop'] =>
+    ({ kind: 'pack', items: items, capacity, taken, considering })
   const frames: Frame[] = []
 
   const summary = items
@@ -38,11 +42,13 @@ export function mixedKnapsack(items: MixItem[], W: number): VizModel {
     states: settled(snap()),
     caption: `初始：容量 0…${W} 下最大价值都是 <b>0</b>（空背包）。本例 ${summary}，三类物品即将落到<b>同一维 f[j]</b> 上，各按自己的方式转移。`,
     formula: 'f[j]=0',
+    prop: prop([], null),
   })
 
   for (const event of run.events) {
       const { unit: un, capacity: j, before: old, candidate: cand, after, better } = event
       f[j] = after
+      if (better) packs[j] = [...packs[j - un.w], ...Array<number>(un.count ?? 1).fill(un.itemIndex)]
 
       const states: Record<string, CellState> = settled(snap())
       states[key(0, j - un.w)] = 'source'
@@ -62,7 +68,7 @@ export function mixedKnapsack(items: MixItem[], W: number): VizModel {
         `f[${j - un.w}]+${un.v} = <b>${cand}</b> ${better ? '&gt;' : '≤'} f[${j}]=<b>${old}</b> → ${better ? `更新为 <b>${cand}</b>` : '不变'}。`
       // ★ formula 只含數學，禁中文（KaTeX 無 CJK 字形）。
       const formula = `f[${j}]=\\max(f[${j}],\\ f[${j - un.w}]+${un.v})=${better ? cand : old}`
-      frames.push({ values: snap(), states, active: { r: 0, c: j }, arrows, caption, formula })
+      frames.push({ values: snap(), states, active: { r: 0, c: j }, arrows, caption, formula, prop: prop(packs[j], un.itemIndex, j) })
   }
 
   const fin = settled(snap())
@@ -72,6 +78,7 @@ export function mixedKnapsack(items: MixItem[], W: number): VizModel {
     states: fin,
     caption: `答案 <b>f[${W}] = ${run.result.value}</b>：${units} 个转移单元依次做完，容量 ${W} 下的最大价值。同一维 f[j] 里，01 件至多一次、完全件可反复、多重件不超上限，各自的约束都由“循环方向/拆包”天然保证。`,
     formula: `f[${W}]=${run.result.value}`,
+    prop: prop(packs[W], null),
   })
 
   return {

@@ -6,6 +6,7 @@ import CodeBlock from '../../components/ui/CodeBlock'
 import PalindromeDemo from '../../components/demos/interval/PalindromeDemo'
 import PalindromeInsertDemo from '../../components/demos/interval/PalindromeInsertDemo'
 import { ExampleCard, Field, Exercise } from '../../components/ui/ProblemBits'
+import { Diagram } from '../../components/stage/diagrams/Diagram.tsx'
 import { PalindromeSetupFigure, CollapseFigure, InsertFigure } from './PalindromeArt'
 
 const CODE_P1435 = `
@@ -105,7 +106,7 @@ export default function Palindrome() {
           </p>
         </div>
         <figure className="figure">
-          <PalindromeSetupFigure />
+          <Diagram id="c/palindrome/setup" label="串中最长回文子序列的对称配对"><PalindromeSetupFigure /></Diagram>
           <figcaption className="figure__cap">
             s=character，挑出下标 0 2 3 4 5 的 c a r a c。弧线把对称的字符两两勾出：外层 c↔c、内层 a↔a、中心 r 独坐——这正是回文「从两端向内成对」的结构。
           </figcaption>
@@ -127,7 +128,7 @@ export default function Palindrome() {
           </p>
         </div>
         <figure className="figure">
-          <CollapseFigure />
+          <Diagram id="c/palindrome/collapse" label="回文区间 DP 的两条转移分叉"><CollapseFigure /></Diagram>
           <figcaption className="figure__cap">
             dp[i][j] 只看两端：相等就把这对字符裹在内层最优回文的两侧，长度 = 内层 dp[i+1][j−1] + 2（来源在左下、内缩一圈）；不等则至少丢一端，取 dp[i+1][j]（丢左）与 dp[i][j−1]（丢右）的较大者。
           </figcaption>
@@ -192,11 +193,7 @@ export default function Palindrome() {
 
       <section className="lesson">
         <h2 className="section-title">看三角表一层一层长出来 · 相等收缩、不等取大</h2>
-        <div className="demo">
-          <div className="demo__body">
-            <PalindromeDemo />
-          </div>
-        </div>
+        <PalindromeDemo />
       </section>
 
       <section className="lesson">
@@ -212,9 +209,9 @@ export default function Palindrome() {
           </p>
         </div>
         <figure className="figure">
-          <InsertFigure />
+          <Diagram id="c/palindrome/insert" label="最少插入把串补成回文"><InsertFigure /></Diagram>
           <figcaption className="figure__cap">
-            abcda 不是回文：最长回文子序列 aba（长 3），落单的 c、d 里需补 2 个字符（= 5 − 3），补成 abcdcba。虚线框是新插入的镜像字符。
+            abcda 不是回文：最长回文子序列 aba（长 3），落单的 c、d 里需补 2 个字符（= 5 − 3），补成 abcdcba。换了颜色的两个是新插入的镜像字符。
           </figcaption>
         </figure>
         <div className="prose">
@@ -229,11 +226,7 @@ export default function Palindrome() {
           <MousePointerClick size={18} />
           下面的演示把「最少插入构回文」<strong>逐步跑给你看</strong>：双指针从两端逼近，相等内缩、不等就在较省一侧补一个镜像字符，直到补成回文。核对它的插入次数与上方三角表<strong>同一答案</strong>。
         </div>
-        <div className="demo">
-          <div className="demo__body">
-            <PalindromeInsertDemo />
-          </div>
-        </div>
+        <PalindromeInsertDemo />
         <InfoBox kind="warn" title="别混淆：回文子序列 vs 回文子串">
           本节的 <M>{'dp[i][j]'}</M> 求的是最长回文<strong>子序列</strong>（字符可不相邻，端点相等就 <M>{'+2'}</M>）。另有一类求最长回文<strong>子串</strong>（必须连续），转移与判定都不同：区间 DP 版本记 <M>{'g[i][j]'}</M> = 「<M>{'s[i..j]'}</M> 整段是否回文」，<M>{'g[i][j]=g[i+1][j-1]\\ \\&\\&\\ (s_i=s_j)'}</M>，专业解法还有 <strong>Manacher</strong> 的 <M>{'O(n)'}</M>。两者<strong>状态含义不同、答案不同</strong>，别把「子序列」的 <M>{'+2'}</M> 套到「子串」上。本页只讲子序列一族。
         </InfoBox>

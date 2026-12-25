@@ -1,6 +1,7 @@
 import type { PartId } from '../../data/catalog.ts'
-import type { StageNode } from './heroNodes.ts'
 import type { SceneFactory } from './kit.ts'
+import { lessonTops, loadLessonTop } from './lessons/index.ts'
+import type { StageNode } from './nodeKit.ts'
 import type { HeroProps } from './stageTypes.ts'
 
 /** 立體畫面與它每個節點的來歷一起下載。 */
@@ -33,13 +34,13 @@ const LESSONS = {
 } as const
 type HeroLesson = keyof typeof LESSONS
 
-export const lessonSceneLabel: Partial<Record<string, string>> = LESSONS
+export const lessonSceneLabel: Partial<Record<string, string>> = { ...LESSONS, ...lessonTops }
 
 /** 還沒有立體頁首的課不在這張表裡，頁面就沿用原圖。 */
-export const loadLessonScene: Partial<Record<string, LoadHero>> = Object.fromEntries((Object.keys(LESSONS) as HeroLesson[]).map((id): [string, LoadHero] => [
+export const loadLessonScene: Partial<Record<string, LoadHero>> = { ...loadLessonTop, ...Object.fromEntries((Object.keys(LESSONS) as HeroLesson[]).map((id): [string, LoadHero] => [
   id,
   async () => {
     const [{ LESSON_SCENES }, { LESSON_NODES }] = await Promise.all([import('./scenes/lesson.ts'), import('./heroNodes.ts')])
     return { default: LESSON_SCENES[id], nodes: LESSON_NODES[id]() }
   },
-]))
+])) }

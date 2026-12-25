@@ -1,5 +1,6 @@
 import type { Arrow, CellState, Frame, VizModel } from '../../dp-engine/types.ts'
 import { key } from '../../dp-engine/types.ts'
+import type { StageProp } from '../../stage/stageTypes.ts'
 import { recordGridPathCount, recordTrianglePath } from '../../../algorithms/grid-path/internal.ts'
 
 function settled(values: (number | null)[][]): Record<string, CellState> {
@@ -17,9 +18,21 @@ export function triangle2D(triangle: number[][]): VizModel {
   const size = triangle.length
   const table: (number | null)[][] = Array.from({ length: size }, () => Array<number | null>(size).fill(null))
   const snap = (): (number | null)[][] => table.map((row) => row.slice())
+  const slope = (at: { row: number; column: number } | null, path: [number, number][] = []): StageProp =>
+    ({ kind: 'field', cells: triangle, holes: false, walkers: null, square: at && { bottom: at.row, right: at.column, side: 1 }, path })
+  /** 填完之後從頂點往下，每步走向較大的那個來源。 */
+  const descent = (): [number, number][] => {
+    const path: [number, number][] = [[0, 0]]
+    for (let r = 1, c = 0; r < size; r++) {
+      if (table[r][c + 1]! > table[r][c]!) c++
+      path.push([r, c])
+    }
+    return path
+  }
   const frames: Frame[] = [{
     values: snap(),
     states: {},
+    prop: slope(null),
     caption: '<b>准备</b>：把三角形左对齐，从最底行开始，自底向上填写每格到底部的最大路径和。',
     formula: 'f[i][j] = a[i][j] + \\max(f[i+1][j],\\ f[i+1][j+1])',
   }]
@@ -32,6 +45,7 @@ export function triangle2D(triangle: number[][]): VizModel {
         values: snap(),
         states,
         active: { r: event.row, c: event.column },
+        prop: slope(event),
         caption: `<b>最底行</b>：f[${event.row}][${event.column}] = <b>${event.value}</b>。`,
         formula: `f[${event.row}][${event.column}]=${event.value}`,
       })
@@ -56,6 +70,7 @@ export function triangle2D(triangle: number[][]): VizModel {
       states,
       active: { r: event.row, c: event.column },
       arrows,
+      prop: slope(event),
       caption: `格 f[${event.row}][${event.column}]：本身 ${event.cell}，下方 ${event.down} 与右下 ${event.downRight} 取较大者，得到 <b>${event.value}</b>。`,
       formula: `f[${event.row}][${event.column}]=${event.cell}+\\max(${event.down},\\ ${event.downRight})=${event.value}`,
     })
@@ -67,6 +82,7 @@ export function triangle2D(triangle: number[][]): VizModel {
     states: finalStates,
     caption: `答案落在顶点 <b>f[0][0] = ${run.result.value}</b>。`,
     formula: `f[0][0]=${run.result.value}`,
+    prop: slope(null, descent()),
   })
   return {
     rows: size,
@@ -82,9 +98,13 @@ export function gridCount2D(rows: number, columns: number, blocked: Set<string>)
   const run = recordGridPathCount(rows, columns, blocked)
   const table: (number | null)[][] = Array.from({ length: rows }, () => Array<number | null>(columns).fill(null))
   const snap = (): (number | null)[][] => table.map((row) => row.slice())
+  const cells = Array.from({ length: rows }, (_, r) => Array.from({ length: columns }, (_unused, c) => (blocked.has(`${r + 1},${c + 1}`) ? 0 : 1)))
+  const ground = (at: { row: number; column: number } | null): StageProp =>
+    ({ kind: 'field', cells, holes: true, walkers: null, square: at && { bottom: at.row - 1, right: at.column - 1, side: 1 } })
   const frames: Frame[] = [{
     values: snap(),
     states: {},
+    prop: ground(null),
     caption: '<b>准备</b>：从左上角出发，每步只向右或向下；红格是不能经过的障碍。',
     formula: 'f[i][j] = f[i-1][j] + f[i][j-1]',
   }]
@@ -100,6 +120,7 @@ export function gridCount2D(rows: number, columns: number, blocked: Set<string>)
         values: snap(),
         states,
         active: { r: renderRow, c: renderColumn },
+        prop: ground(null),
         caption: `格 <b>(${event.row},${event.column})</b> 是障碍，方案数强制为 <b>0</b>。`,
         formula: `f[${event.row}][${event.column}]=0\\ (\\text{blocked})`,
       })
@@ -120,7 +141,7 @@ export function gridCount2D(rows: number, columns: number, blocked: Set<string>)
     const formula = event.start
       ? 'f[1][1]=1'
       : `f[${event.row}][${event.column}]=${event.up}+${event.left}=${event.count}`
-    frames.push({ values: snap(), states, active: { r: renderRow, c: renderColumn }, arrows, caption, formula })
+    frames.push({ values: snap(), states, active: { r: renderRow, c: renderColumn }, arrows, caption, formula, prop: ground(event) })
   }
   const finalStates = settled(table)
   for (const cell of blocked) {
@@ -133,6 +154,7 @@ export function gridCount2D(rows: number, columns: number, blocked: Set<string>)
     states: finalStates,
     caption: `<b>终点 f[${rows}][${columns}] = ${run.result.count}</b>。`,
     formula: `f[${rows}][${columns}]=${run.result.count}`,
+    prop: ground({ row: rows, column: columns }),
   })
   return {
     rows,

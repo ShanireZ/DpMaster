@@ -1,134 +1,95 @@
 import { useMemo, useState } from 'react'
-import { Minus, Plus } from 'lucide-react'
-import treeCoverHeroArt from '../../../assets/demo-art/tree-cover-instrument-v1.avif'
-import { DemoSculptureHero } from '../shared'
+import { useRestart } from '../../dp-engine/playback/useRestart.ts'
 import { useStepPlayer } from '../../dp-engine/playback/useStepPlayer'
+import { StageLegend } from '../../stage/StageLegend.tsx'
+import { STEP_SHARE } from '../../stage/stageTypes.ts'
+import { rootedStage } from '../../stage/treeModel.ts'
+import { DemoConsole } from '../console/DemoConsole.tsx'
+import { InstrumentRail } from '../shared'
+import { TreeFigure } from './TreeFigure.tsx'
+import { Panel } from './TreeCanvas'
+import { WeightPanel } from './WeightPanel.tsx'
 import { buildTree, layoutTree, solveDominatingSet } from './treedpSolver'
-import { TreeCanvas, StepBar, Legend, Panel, type NodePaint } from './TreeCanvas'
-import '../shared/demo-workbench.css'
-import './treedp-demo.css'
+import { GUARD_EXAMPLES, randomTree } from './treeParams.ts'
 
-//        1
-//      / |  \
-//     2  3   4
-//        |
-//        5
-const PARENT = [-1, 0, 0, 0, 2]
+/** 求解器用一個很大的數表示「做不到」。 */
+const cost = (value: number) => (value >= 1e9 ? '∞' : String(value))
 
-function CStepper({ i, value, onChange }: { i: number; value: number; onChange: (v: number) => void }) {
-  return (
-    <div className="td__node-chip">
-      <span className="td__node-dot">{i + 1}</span>
-      <div>
-        <div className="stepper__lab">哨点 {i + 1} · 造价</div>
-        <div className="stepper__row">
-          <button type="button" onClick={() => onChange(value - 1)} disabled={value <= 1} aria-label="减">
-            <Minus size={13} />
-          </button>
-          <span className="stepper__val">{value}</span>
-          <button type="button" onClick={() => onChange(value + 1)} disabled={value >= 20} aria-label="加">
-            <Plus size={13} />
-          </button>
-        </div>
-      </div>
-    </div>
-  )
-}
-
-const INF = 1e9
-const fmt = (x: number) => (x >= INF ? '∞' : String(x))
-
+/** 每個點三種局面的最小造價，最後亮出警衛站在哪、看住了誰。 */
 export default function CoverDemo() {
-  const [w, setW] = useState<number[]>([5, 3, 4, 6, 2])
+  const [params, setParams] = useState(GUARD_EXAMPLES[0].value)
+  const [selected, setSelected] = useState<number | null>(null)
+  const { parents, weights } = params
+  const { tree, layout, result } = useMemo(() => {
+    const tree = buildTree([...parents], weights)
+    return { tree, layout: layoutTree(tree), result: solveDominatingSet(tree) }
+  }, [parents, weights])
 
-  const tree = useMemo(() => buildTree(PARENT, w), [w])
-  const layout = useMemo(() => layoutTree(tree), [tree])
-  const res = useMemo(() => solveDominatingSet(tree), [tree])
+  const player = useStepPlayer(result.steps.length + 1)
+  useRestart(player, result)
+  const at = Math.min(player.index, result.steps.length)
+  const done = at === result.steps.length
+  const step = result.steps[Math.min(at, result.steps.length - 1)]
+  const stage = useMemo(() => {
+    const settled = new Set(step.settled)
+    const { guards, d0, d1, d2 } = result
+    return rootedStage(tree, layout, {
+      state: (id) => {
+        if (done) return guards.has(id) ? 'chosen' : 'source'
+        return id === step.u ? 'current' : tree.parent[id] === step.u ? 'source' : settled.has(id) ? 'settled' : 'idle'
+      },
+      lines: (id) => {
+        if (done) return guards.has(id) ? ['警卫', `¥${weights[id]}`] : ['看住']
+        return settled.has(id) ? [`放 ${cost(d0[id])}`, `孩 ${cost(d1[id])}`, `等 ${cost(d2[id])}`] : [`¥${weights[id]}`]
+      },
+      edge: (parent, child) => {
+        if (!done) return parent === step.u ? { flow: [child, parent] } : {}
+        const [a, b] = [guards.has(parent), guards.has(child)]
+        return a === b ? {} : { flow: a ? [parent, child] : [child, parent], chosen: true }
+      },
+    })
+  }, [tree, layout, result, step, done, weights])
 
-  const inputsHash = w.join('_')
-  const p = useStepPlayer(res.steps.length)
-  const step = res.steps[Math.min(p.index, res.steps.length - 1)]
-  const isLastFrame = p.index >= res.steps.length - 1
-  const settledSet = useMemo(() => new Set(step.settled), [step])
-  const justDone = step.u
-
-  const paintNode = (id: number): NodePaint => {
-    const settled = settledSet.has(id)
-    const isCurrent = id === justDone && !isLastFrame
-    const isGuard = isLastFrame && res.guards.has(id)
-    let fill = 'var(--surface-3)'
-    let stroke = 'var(--border-strong)'
-    let textColor = 'var(--text-1)'
-    if (isGuard) {
-      fill = 'color-mix(in srgb, var(--viz-chosen) 30%, var(--surface-3))'
-      stroke = 'var(--viz-chosen)'
-    } else if (isLastFrame) {
-      // 非警衛點：被覆蓋，淡青
-      fill = 'color-mix(in srgb, var(--viz-source) 16%, var(--surface-3))'
-      stroke = 'var(--viz-source)'
-    } else if (isCurrent) {
-      fill = 'var(--grad-accent)'
-      stroke = 'var(--accent-2)'
-      textColor = 'var(--text-on-accent)'
-    } else if (settled) {
-      fill = 'color-mix(in srgb, var(--accent-1) 12%, var(--surface-3))'
-      stroke = 'var(--accent-2)'
-    }
-    const sub = settled
-      ? [`${fmt(res.d0[id])}/${fmt(res.d1[id])}/${fmt(res.d2[id])}`]
-      : [`¥${w[id]}`]
-    return { fill, stroke, strokeWidth: isCurrent ? 2.6 : settled ? 2 : 1.6, textColor, sub, dim: !settled && !isCurrent }
-  }
-
-  const setWeight = (i: number, v: number) => setW((arr) => arr.map((x, k) => (k === i ? v : x)))
-
+  const guards = [...result.guards].sort((a, b) => a - b)
   return (
-    <div>
-      <DemoSculptureHero family="f" lesson="cover" src={treeCoverHeroArt} />
-      <div className="td__toolbar">
-        <div>
-          <div className="td__group-label">改每个哨点的造价，看三状态 dp0/dp1/dp2 重算</div>
-          <div className="td__nodes">
-            {w.map((v, i) => (
-              <CStepper key={i} i={i} value={v} onChange={(nv) => setWeight(i, nv)} />
-            ))}
-          </div>
-        </div>
-      </div>
-
-      <div className="td__hint">
-        节点下方 <b>dp0 / dp1 / dp2</b> 三值 = <b>放警卫</b> / <b>被孩子覆盖</b> / <b>空着等父亲</b> 三种局面的最小造价。
-        根不许停在 dp2（没人能覆盖它），答案 = min(dp0[1], dp1[1]) = <b className="ans">{res.ans}</b>。
-      </div>
-
-      <div className="td__stage">
-        <TreeCanvas
-          key={inputsHash}
-          layout={layout}
-          paintNode={paintNode}
-          ariaLabel="树上最小支配集三状态后序动画"
-        />
-      </div>
-
-      <StepBar player={p} />
-
-      <Legend
-        items={[
-          { color: 'var(--accent-2)', label: '当前处理' },
-          { color: 'var(--viz-chosen)', label: '放了警卫' },
-          { color: 'var(--viz-source)', label: '被覆盖(无警卫)' },
-        ]}
+    <DemoConsole
+      label="最小支配集推演"
+      value={params}
+      onChange={(next) => {
+        setSelected(null)
+        setParams(next)
+      }}
+      examples={GUARD_EXAMPLES}
+      random={() => randomTree(9)}
+      panel={<WeightPanel label="每个点放警卫的造价" column="造价" most={20} value={params} selected={selected} onSelect={setSelected} onChange={setParams} />}
+    >
+      <TreeFigure
+        stage={stage}
+        layout={layout}
+        selected={selected}
+        step={at}
+        stepMs={(640 / player.speed) * STEP_SHARE}
+        onPick={(id) => {
+          setSelected(id)
+          player.pause()
+          player.setIndex(result.steps.findIndex(({ u }) => u === id))
+        }}
+        label="树上最小支配集，三状态后序推演"
+        legend={done
+          ? <StageLegend current={null} source="被警卫看住" chosen="放了警卫" settled={null} />
+          : <StageLegend current="正在结算" source="孩子的值" chosen={null} />}
+        table={{
+          caption: '每个点三种局面的最小造价',
+          head: ['节点', '造价', '放警卫', '孩子看住', '等父亲'],
+          rows: weights.map((weight, id) => [id + 1, weight, ...(step.settled.includes(id) ? [result.d0[id], result.d1[id], result.d2[id]].map(cost) : ['·', '·', '·'])]),
+        }}
       />
-
-      <Panel html={step.caption} />
-
-      {isLastFrame && (
-        <div className="td__readout">
-          最省方案在{' '}
-          <b>{[...res.guards].sort((a, b) => a - b).map((i) => `${i + 1}号`).join('、') || '（空）'}</b>{' '}
-          放警卫，总造价 <b className="ans">{res.ans}</b>。每个点要么自己是警卫，要么与某个警卫相邻——<strong>全被支配</strong>。
-        </div>
-      )}
-    </div>
+      <InstrumentRail player={player} label="支配集逐帧播放" />
+      {done ? (
+        <p className="demo-console__result">
+          根不能等父亲：min({cost(result.d0[0])}, {cost(result.d1[0])}) = <b className="ok">{result.ans}</b>。警卫放在节点 {guards.map((id) => id + 1).join('、')}，造价 {guards.map((id) => weights[id]).join(' + ')} = {result.ans}
+        </p>
+      ) : <Panel html={step.caption} />}
+    </DemoConsole>
   )
 }

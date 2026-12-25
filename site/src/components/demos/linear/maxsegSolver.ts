@@ -1,6 +1,7 @@
 import type { Arrow, CellState, Frame, VizModel } from '../../dp-engine/types.ts'
 import { key } from '../../dp-engine/types.ts'
 import { solveMaxSubarray, solveMinSubarray } from '../../../algorithms/max-subarray/index.ts'
+import type { Bar, BarTone, StageProp } from '../../stage/stageTypes.ts'
 import { recordSubarray, type SubarrayObjective } from '../../../algorithms/max-subarray/internal.ts'
 
 function subarrayModel(values: number[], objective: SubarrayObjective): VizModel {
@@ -16,6 +17,15 @@ function subarrayModel(values: number[], objective: SubarrayObjective): VizModel
     return states
   }
   const maximum = objective === 'max'
+  /** 石樑上的原數列：from..to 是以 to 結尾的那一段。 */
+  const beam = (from: number, to: number, tone: BarTone, now: number | null): StageProp => ({
+    kind: 'bars',
+    items: values.map((value, i): Bar => ({
+      text: `${value}`, high: value, note: `${i}`,
+      ...(i === now ? { tone: 'current' as const } : i >= from && i <= to ? { tone } : {}),
+    })),
+  })
+  let from = 0
   const name = maximum ? 'dp' : 'mn'
   const frames: Frame[] = [{
     values: snap(),
@@ -26,11 +36,13 @@ function subarrayModel(values: number[], objective: SubarrayObjective): VizModel
     formula: maximum
       ? 'dp[i]=\\max(dp[i-1]+a_i,\\ a_i)'
       : 'mn[i]=\\min(mn[i-1]+a_i,\\ a_i)',
+    prop: beam(0, -1, 'source', null),
   }]
 
   for (const event of run.events) {
     const index = event.index
     row[index] = event.sum
+    if (!event.continued) from = index
     const states = settled()
     states[key(0, index)] = 'current'
     states[key(1, index)] = 'current'
@@ -51,7 +63,7 @@ function subarrayModel(values: number[], objective: SubarrayObjective): VizModel
     const formula = index === 0
       ? `${name}[0]=${event.fresh}`
       : `${name}[${index}]=${operation}(${event.continuation},\\ ${event.fresh})=${event.sum}`
-    frames.push({ values: snap(), states, active: { r: 1, c: index }, arrows, caption, formula })
+    frames.push({ values: snap(), states, active: { r: 1, c: index }, arrows, caption, formula, prop: beam(from, index, maximum ? 'chosen' : 'bad', index) })
   }
 
   const finalStates = settled()
@@ -67,6 +79,7 @@ function subarrayModel(values: number[], objective: SubarrayObjective): VizModel
     formula: maximum
       ? `\\text{ans}=\\max_i dp[i]=${run.result.sum}`
       : `\\text{total}-\\min_i mn[i]=${total}-(${run.result.sum})=${total - run.result.sum}`,
+    prop: beam(run.result.start ?? 0, run.result.end ?? -1, maximum ? 'chosen' : 'bad', null),
   })
 
   return {

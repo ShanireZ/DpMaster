@@ -2,6 +2,7 @@ import type { RerootFrame, RerootResult, BuiltTree } from '../demos/reroot/reroo
 import { buildTree as buildRerootTree, layoutTree as layoutReroot } from '../demos/reroot/rerootSolver.ts'
 import type { Edge } from '../demos/reroot/rerootSolver.ts'
 import type { IndepResult, RootedTree, TreeLayout } from '../demos/treedp/treedpSolver.ts'
+import type { TreeNode as ScoreNode } from '../demos/interval/scoreTreeSolver.ts'
 import type { CellState } from '../dp-engine/types.ts'
 import type { TreeStage } from './stageTypes.ts'
 
@@ -59,6 +60,30 @@ export function rerootStage(
   }
 }
 
+interface Look {
+  state: (id: number) => CellState
+  lines: (id: number) => string[]
+  /** 每條邊（父 → 子）上有沒有值在走、往哪走、是不是入選。 */
+  edge?: (parent: number, child: number) => Partial<Pick<TreeStage['edges'][number], 'flow' | 'chosen' | 'tag'>>
+}
+
+const dress = (maxDepth: number, nodes: readonly { id: number; parent: number; x: number; depth: number }[], look: Look): TreeStage => ({
+  maxDepth,
+  nodes: nodes.map(({ id, parent, x, depth }) => ({ id, label: String(id + 1), parent, x, depth, state: look.state(id), root: parent < 0, lines: look.lines(id) })),
+  edges: nodes.flatMap(({ id, parent }) => (parent < 0 ? [] : [{ a: parent, b: id, flow: null, chosen: false, ...look.edge?.(parent, id) }])),
+})
+
+/** 從選中的根拎起來的樹。 */
+export function hangStage(tree: BuiltTree, look: Look): TreeStage {
+  const { nodes, maxDepth } = layoutReroot(tree)
+  return dress(maxDepth, nodes, look)
+}
+
+/** 根固定的樹。 */
+export function rootedStage(tree: RootedTree, layout: TreeLayout, look: Look): TreeStage {
+  return dress(layout.maxDepth, layout.nodes.map((node) => ({ ...node, parent: tree.parent[node.id] })), look)
+}
+
 /** 最大權獨立集一步：孩子的值流向正在結算的父親；最後一步點亮入選者。 */
 export function indepStage(
   tree: RootedTree,
@@ -97,5 +122,27 @@ export function indepStage(
       // 選 u 只能接孩子的「不選」，不選 u 才接得到孩子的最優；兩種都由孩子流向 u。
       return { a, b, flow: parent === step.u ? [child, parent] : null, chosen: false }
     }),
+  }
+}
+
+/** 加分二叉樹：選中的節點、它的整棵子樹，和中序裡同一段格子一起亮。 */
+export function scoreStage(nodes: readonly ScoreNode[], maxDepth: number, selected: number): TreeStage {
+  const { lo, hi } = nodes.find(({ id }) => id === selected + 1)!
+  const inside = (id: number) => id >= lo && id <= hi
+  const parent = new Map(nodes.flatMap(({ id, left, right }) => [left, right].flatMap((child) => (child ? [[child.id, id] as const] : []))))
+  return {
+    maxDepth,
+    order: Array.from({ length: nodes.length }, (_, i) => ({ text: String(i + 1), on: inside(i + 1) })),
+    nodes: nodes.map(({ id, score, subScore, x, depth }) => ({
+      id: id - 1,
+      label: String(id),
+      parent: (parent.get(id) ?? 0) - 1,
+      x,
+      depth,
+      state: id === selected + 1 ? 'current' : inside(id) ? 'chosen' : 'settled',
+      root: !parent.has(id),
+      lines: [`分 ${score}`, `dp ${subScore}`],
+    })),
+    edges: [...parent].map(([child, up]) => ({ a: up - 1, b: child - 1, flow: null, chosen: inside(child) && inside(up) })),
   }
 }
