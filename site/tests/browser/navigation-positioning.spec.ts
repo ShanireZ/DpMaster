@@ -20,10 +20,9 @@ async function expectTargetAligned(page: Page, selector: string): Promise<void> 
   }, { timeout: 4_000 }).toBeLessThanOrEqual(2)
 }
 
-test('lesson outline links align consistently across all seven families', async ({ page }) => {
-  await page.setViewportSize({ width: 1440, height: 900 })
-
-  for (const route of representativeLessons) {
+for (const route of representativeLessons) {
+  test(`${route}: lesson outline links align with the sticky header`, async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 })
     await page.goto(route)
     const links = page.locator('.lesson-outline--desktop a')
     await expect.poll(() => links.count()).toBeGreaterThan(3)
@@ -35,8 +34,8 @@ test('lesson outline links align consistently across all seven families', async 
 
     await expectTargetAligned(page, href ?? '')
     await expect(link).toHaveAttribute('aria-current', 'location')
-  }
-})
+  })
+}
 
 test('lesson outline deep links restore their offset on direct navigation', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 })

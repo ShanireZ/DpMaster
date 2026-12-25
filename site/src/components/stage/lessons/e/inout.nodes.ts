@@ -22,7 +22,8 @@ export function inside(parent: readonly number[], root: number): boolean[] {
 /** 抽出來的子樹、留下的樹，與兩段加起來的距離和。 */
 function split(tags: boolean): StageNode[] {
   const { parent, picked: u } = DATA
-  const { down, up, dist, sz, n } = solve(parent)
+  const { tree, down, up, dist, sz, n } = solve(parent)
+  const steps = (id: number) => tree.depth[id] - tree.depth[u]
   const within = inside(parent, u)
   const above = parent[u]
   const mark = (base: StageNode, text: string, side: 'up' | 'down' | 'left' | 'right' | 'on', tone?: 'source' | 'chosen' | 'accent') => (tags ? tagged(base, text, side, tone) : base)
@@ -32,7 +33,7 @@ function split(tags: boolean): StageNode[] {
       if (id === u) return mark(base, 'u', 'on', 'accent')
       return id === above ? mark(base, '父亲', 'on') : back < 0 && back === above ? base : base
     }),
-    mark(node(`子树内 down[${u + 1}]`, down[u], '第一遍从下往上算好。', [`到子树里 ${sz[u] - 1} 个点的距离加起来是 ${down[u]}`]), `down = ${down[u]}`, 'right', 'source'),
+    mark(node(`子树内 down[${u + 1}]`, down[u], '第一遍从下往上算好。', [`到子树里 ${sz[u] - 1} 个点的距离加起来是 ${down[u]}`], parent.flatMap((_, id) => (within[id] && id !== u ? [from(id, `到节点 ${id + 1}：${steps(id)} 步`)] : []))), `down = ${down[u]}`, 'right', 'source'),
     mark(node(`子树外 up[${u + 1}]`, up[u], '第二遍由父亲传下来：父亲的全部，减去朝自己这边的一份。', [`(${dist[above]} − (${down[u]} + ${sz[u]})) + (${n} − ${sz[u]}) = ${up[u]}`], [from(above, `父亲 ${above + 1} 的距离和 ${dist[above]}`, false)]), `up = ${up[u]}`, 'right', 'chosen'),
     mark(node(`dist[${u + 1}]`, dist[u], '两段叠起来，就是到所有点的距离和。', [`${down[u]} + ${up[u]} = ${dist[u]}`], [from(parent.length, `down = ${down[u]}`), from(parent.length + 1, `up = ${up[u]}`)]), `dist = ${dist[u]}`, 'up', 'accent'),
   ]

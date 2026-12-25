@@ -70,10 +70,10 @@ for (const width of [1440, 390]) {
   })
 }
 
-test('every lesson and every category opens from its own link', async ({ page }) => {
-  test.setTimeout(120_000)
-  await openHome(page)
-  for (const { id, lessons } of PARTS) {
+for (const { id, lessons } of PARTS) {
+  test(`family ${id}: every lesson and the category open from their own links`, async ({ page }) => {
+    test.setTimeout(60_000)
+    await openHome(page)
     const links = scene(page, id).locator('.family-scene__lessons a')
     await expect(links).toHaveCount(lessons.length)
     expect(await links.evaluateAll((all) => all.map((link) => link.getAttribute('href')))).toEqual(lessons)
@@ -89,9 +89,8 @@ test('every lesson and every category opens from its own link', async ({ page })
     await show(page, id, false)
     await scene(page, id).getByRole('link', { name: '从此开始' }).click()
     await expect(page).toHaveURL(new RegExp(`/part/${id}$`))
-    await openHome(page)
-  }
-})
+  })
+}
 
 test('the keyboard walks the lessons and the strip follows the focus', async ({ page }) => {
   await openHome(page)

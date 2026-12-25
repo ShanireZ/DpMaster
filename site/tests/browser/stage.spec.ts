@@ -64,7 +64,7 @@ const OLD_PICTURE = /dpmaster-social|-hero|-lessons/
 
 const DEMO = '.dpviz--stage, .stage-figure'
 
-/** 畫面的指紋：非透明像素數與取樣後的顏色總和。 */
+/** 畫面的指紋：非透明像素數、佔畫布的比例，與取樣後的顏色總和。 */
 const picture = (canvas: Locator) => canvas.evaluate((element: HTMLCanvasElement) => {
   // 讀副本：直接反覆讀舞台的畫布，瀏覽器會對頁面發出讀回效能警告。
   const copy = document.createElement('canvas')
@@ -80,7 +80,7 @@ const picture = (canvas: Locator) => canvas.evaluate((element: HTMLCanvasElement
     ink++
     hash = (Math.imul(hash, 31) + data[i] * 65536 + data[i + 1] * 256 + data[i + 2]) | 0
   }
-  return { ink, hash }
+  return { ink, cover: ink / (copy.width * copy.height), hash }
 })
 
 /** 記下網站建立的 WebGL 畫布，供測試讓它遺失。 */
@@ -143,11 +143,11 @@ for (const [name, part] of HEROES) {
       const canvas = root.locator('.stage-canvas')
       await expect.poll(async () => (await picture(canvas)).ink).toBeGreaterThan(2000)
 
-      // 逐格點過去，直到點中一個有來源的零件。
+      // 逐格點過整張畫面，直到點中一個有來源的零件；它們可能擺在最左或最右。
       const box = (await canvas.boundingBox())!
       let node: StageNode | undefined
       search: for (let row = 0.72; row > 0.2; row -= 0.08) {
-        for (let column = 0.2; column < 0.85; column += 0.06) {
+        for (let column = 0.08; column < 0.96; column += 0.06) {
           await page.mouse.click(box.x + box.width * column, box.y + box.height * row)
           await page.waitForTimeout(40)
           if (await card.count() === 0) continue
@@ -181,16 +181,16 @@ test('only the corner button replays a page top', async ({ page }) => {
   await page.goto('/part/c')
   const canvas = page.locator('.partcover__art .stage-canvas')
   await expect(canvas).toHaveAttribute('data-stage-status', 'ready', { timeout: 15_000 })
-  // 拱一座座搭起來，墨量在播完後不再增加。
+  // 拱一座座搭起來，播完後不再增加。比的是佔畫布的比例：電腦忙時播放中會自動降解析度，像素數跟著變少。
   await page.waitForTimeout(9000)
-  const whole = (await picture(canvas)).ink
+  const whole = (await picture(canvas)).cover
   const box = (await canvas.boundingBox())!
   await page.mouse.click(box.x + 6, box.y + box.height - 6)
   await page.waitForTimeout(700)
-  expect((await picture(canvas)).ink).toBeGreaterThan(whole * 0.9)
+  expect((await picture(canvas)).cover).toBeGreaterThan(whole * 0.9)
   await page.getByRole('button', { name: '重播动画' }).click()
   await page.waitForTimeout(700)
-  expect((await picture(canvas)).ink).toBeLessThan(whole * 0.9)
+  expect((await picture(canvas)).cover).toBeLessThan(whole * 0.9)
 })
 
 test('the pieces of a page top are reachable from the keyboard', async ({ page }) => {
