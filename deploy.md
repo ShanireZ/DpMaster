@@ -10,7 +10,7 @@ The following table is parsed by `scripts/check-toolchain-drift.mts`; update it 
 
 | CLI | Baseline |
 | --- | --- |
-| wrangler | 4.173.1 |
+| wrangler | 4.176.0 |
 
 ```bash
 pnpm install --frozen-lockfile
