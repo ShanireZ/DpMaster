@@ -2,14 +2,24 @@ import { defineConfig, devices } from '@playwright/test'
 
 const baseURL = 'http://127.0.0.1:4173'
 
+// 預設的 headless shell 用 CPU 模擬 WebGL（SwiftShader），立體舞台會占滿所有核心，連 WebKit 開頁都被拖到逾時。
+// 本機 Windows 改用完整 Chromium 加顯示卡；CI 沒有顯示卡，維持 CPU 算圖。
+const gpuChromium = process.env.CI || process.platform !== 'win32' ? {} : {
+  channel: 'chromium',
+  launchOptions: { args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] },
+}
+
 export default defineConfig({
   testDir: './tests/browser',
   forbidOnly: Boolean(process.env.CI),
   reporter: 'line',
+  // 最重的檔案有上百條測試，不拆開就只能在一個 worker 裡排隊。
+  fullyParallel: true,
   workers: process.env.CI ? 1 : 4,
   use: {
     baseURL,
-    trace: 'retain-on-failure',
+    // 保留動作、網路與主控台紀錄；逐步的 DOM 快照和截圖太貴，需要時加 --trace on 重跑單條。
+    trace: { mode: 'retain-on-failure', snapshots: false, screenshots: false },
   },
   webServer: {
     command: 'node scripts/preview.mts --host 127.0.0.1 --port 4173 --strictPort',
@@ -19,7 +29,7 @@ export default defineConfig({
   projects: [
     {
       name: 'chromium',
-      use: { ...devices['Desktop Chrome'] },
+      use: { ...devices['Desktop Chrome'], ...gpuChromium },
     },
     {
       name: 'firefox-smoke',

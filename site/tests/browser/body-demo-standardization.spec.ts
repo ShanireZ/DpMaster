@@ -77,11 +77,12 @@ for (const family of ['a', 'b', 'c', 'd', 'e', 'f', 'g']) {
 
       // 常見的筆電寬度下，參數台仍在舞台旁邊，不收進抽屜。
       await page.setViewportSize({ width: 1280, height: 800 })
-      expect(await instruments.evaluateAll((consoles) => consoles.every((element) => {
+      // 畫面外的段落（content-visibility）改寬度後，Chromium 第一次回報的尺寸可能還是舊的，所以重讀到穩定。
+      await expect.poll(() => instruments.evaluateAll((consoles) => consoles.every((element) => {
         const stage = element.querySelector('.demo-console__stage')!.getBoundingClientRect()
         const panel = element.querySelector('.demo-console__panel')!.getBoundingClientRect()
         return panel.width > 0 && panel.left >= stage.right - 1
-      })), `${route} should keep the parameters beside the stage`).toBe(true)
+      })), { message: `${route} should keep the parameters beside the stage` }).toBe(true)
       await page.setViewportSize({ width: 1440, height: 900 })
     }
   })

@@ -128,12 +128,12 @@ test('the home page paints its title first and downloads no picture', async ({ p
   await expect(page.locator('.home-hero')).toHaveAttribute('data-stage', 'ready', { timeout: 15_000 })
   await page.waitForTimeout(600)
   expect(pictures).toEqual([])
-  const largest = await page.evaluate(() => new Promise<boolean | null>((resolve) => {
+  // 主文字有進場動畫，舞台就緒時不一定畫出來了，所以等它成為最大繪製，而不是等固定時間。
+  await expect.poll(() => page.evaluate(() => new Promise<boolean | null>((resolve) => {
     new PerformanceObserver((list) => {
       const last = list.getEntries().at(-1) as PerformanceEntry & { element: Element | null }
       resolve(last.element?.closest('.home-hero__content') !== null)
     }).observe({ type: 'largest-contentful-paint', buffered: true })
     setTimeout(() => resolve(null), 2000)
-  }))
-  expect(largest).toBe(true)
+  })), { timeout: 10_000 }).toBe(true)
 })

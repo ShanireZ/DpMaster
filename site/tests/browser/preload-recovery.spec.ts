@@ -1,5 +1,8 @@
 import { expect, test } from '@playwright/test'
 
+// route.fetch reuses pooled connections, and the preview server may already have closed an idle one.
+const RESET_RETRIES = 2
+
 for (const [family, heading, homeChunk] of [
   ['c', '区间 DP', 'Home'],
   ['d', '矩阵 DP', 'web-vitals'],
@@ -33,7 +36,7 @@ for (const [family, heading, homeChunk] of [
     if (homeChunk === 'Home') {
       // Let the entry request Home after installing recovery, instead of racing the HTML preload.
       await page.route(new URL('/', baseURL).href, async (route) => {
-        const response = await route.fetch()
+        const response = await route.fetch({ maxRetries: RESET_RETRIES })
         const html = await response.text()
         const body = html.replace(/<link\b[^>]*\bhref="\/assets\/Home-[^"/]+\.js"[^>]*>/gu, '')
         expect(body).not.toBe(html)
@@ -114,7 +117,7 @@ for (const [family, asset, kind] of [
         return route.fulfill({ status: 503, headers: { 'cache-control': 'no-store' } })
       }
       try {
-        const response = await route.fetch({ url: new URL(url.pathname, baseURL).href, maxRedirects: 0 })
+        const response = await route.fetch({ url: new URL(url.pathname, baseURL).href, maxRedirects: 0, maxRetries: RESET_RETRIES })
         return await route.fulfill({ response })
       } catch {
         // The reload cancels requests that still belong to the departing document.
@@ -256,7 +259,7 @@ for (const [family, chunk] of [['c', 'interval'], ['d', 'matrix']] as const) {
         chunkFailures++
         return route.fulfill({ status: 503, headers: { 'cache-control': 'no-store' } })
       }
-      const response = await route.fetch({ url: new URL(url.pathname, baseURL).href, maxRedirects: 0 })
+      const response = await route.fetch({ url: new URL(url.pathname, baseURL).href, maxRedirects: 0, maxRetries: RESET_RETRIES })
       return route.fulfill({ response })
     })
     await page.addInitScript((useFetch) => {
