@@ -106,7 +106,7 @@
   border-top: 1px solid var(--border);
   border-bottom: 1px solid var(--border);
   color: var(--text-3);
-  font-size: 11px;
+  font-size: 12px;
 }
 .dpviz__legend span { display: inline-flex; align-items: center; gap: 6px; }
 .dpviz__legend i { width: 10px; height: 10px; border: 1px solid; }

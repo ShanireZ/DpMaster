@@ -208,17 +208,7 @@ export default function TypePage() {
                 {!hasFamilyArt(part.id) && <span className="typehead__art-code">{part.code}</span>}
               </div>
             </div>
-            {editorial && (
-              <section className="lesson-abstract" aria-labelledby="lesson-abstract-title">
-                <div className="lesson-abstract__summary">
-                  <h2 id="lesson-abstract-title">本课摘要</h2>
-                  <p>{editorial.summary}</p>
-                </div>
-                <ul>
-                  {editorial.outcomes.map((outcome) => <li key={outcome}>{outcome}</li>)}
-                </ul>
-              </section>
-            )}
+            {editorial && <p className="lesson-question">{editorial.question}</p>}
             <details className="lesson-outline lesson-outline--mobile">
               <summary><ListTree size={15} /> 本课目录 · {outline.length} 节</summary>
               <OutlineLinks items={outline} activeId={activeId} />

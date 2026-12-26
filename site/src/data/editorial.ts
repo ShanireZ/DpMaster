@@ -44,7 +44,6 @@ const LESSON_QUESTIONS: Readonly<Record<string, string>> = Object.freeze({
 export interface LessonEditorial {
   summary: string
   question: string
-  outcomes: readonly [string, string, string]
   reviewedBy: string
   reviewStatus: '持续复核'
 }
@@ -53,14 +52,8 @@ export function getLessonEditorial(lesson: Lesson): LessonEditorial {
   const question = LESSON_QUESTIONS[lesson.path]
     ?? `${lesson.type.title}的状态、转移与实现顺序应如何设计`
   return {
-    summary:
-      `${lesson.type.title}课程回答“${question}”。内容以${lesson.type.blurb}为主线，配合逐步推导、可编辑演示、例题与练习形成可复查的学习闭环。`,
-    question,
-    outcomes: [
-      `判断${lesson.type.title}的适用条件与状态边界`,
-      `围绕“${lesson.type.blurb}”推导转移与计算顺序`,
-      '用演示、复杂度分析和配套题目校验实现',
-    ],
+    summary: `${lesson.type.title}（${lesson.type.blurb}）：${question}？`,
+    question: `${question}？`,
     reviewedBy: BRAND.owner,
     reviewStatus: '持续复核',
   }

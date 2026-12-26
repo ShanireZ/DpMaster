@@ -92,7 +92,7 @@
 .typehead h1 {
   max-width: none;
   color: var(--text-1);
-  font-size: clamp(36px, calc(98cqi / var(--title-units)), 70px);
+  font-size: clamp(36px, calc(98cqi / var(--title-units, 11)), 70px);
   letter-spacing: -0.065em;
   line-height: 0.98;
   white-space: nowrap;
@@ -168,76 +168,14 @@
   -webkit-text-stroke: 1px color-mix(in srgb, var(--accent-1) 15%, transparent);
 }
 
-.lesson-abstract {
-  position: relative;
-  display: grid;
-  grid-template-columns: minmax(0, 1.2fr) minmax(300px, 0.8fr);
-  gap: var(--sp-5) clamp(var(--sp-6), 4vw, var(--sp-8));
-  margin-top: 0;
-  padding: clamp(var(--sp-5), 4vw, var(--sp-7)) clamp(var(--sp-4), 3vw, var(--sp-6));
-  border-bottom: 1px solid var(--border-strong);
-  background:
-    linear-gradient(90deg, color-mix(in srgb, var(--accent-1) 5%, transparent), transparent 62%);
-}
-
-.lesson-abstract::before {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 0;
-  width: 3px;
-  background: var(--accent-1);
-  content: '';
-}
-
-.lesson-abstract__summary {
-  display: grid;
-  align-content: start;
-  gap: var(--sp-3);
-}
-
-.lesson-abstract h2 {
-  color: var(--accent-1);
-  font-family: var(--font-body);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.16em;
-}
-
-.lesson-abstract__summary > p {
-  max-width: 49ch;
+.lesson-question {
+  padding: var(--sp-5) 0 var(--sp-5) clamp(var(--sp-4), 3vw, var(--sp-6));
+  border-block: 1px solid var(--border-strong);
+  border-left: 3px solid var(--accent-1);
   color: var(--text-1);
-  font-size: clamp(16px, 1.45vw, 19px);
-  line-height: 1.75;
-}
-
-.lesson-abstract ul {
-  display: grid;
-  align-content: start;
-  gap: 0;
-  padding: 0;
-  border-top: 1px solid var(--border);
-  list-style: none;
-}
-
-.lesson-abstract li {
-  position: relative;
-  padding: 11px 0 11px 24px;
-  border-bottom: 1px solid var(--border);
-  color: var(--text-2);
-  font-size: 12.5px;
-  line-height: 1.55;
-}
-
-.lesson-abstract li::before {
-  position: absolute;
-  top: 17px;
-  left: 4px;
-  width: 6px;
-  height: 6px;
-  border: 1px solid var(--accent-1);
-  transform: rotate(45deg);
-  content: '';
+  font-size: clamp(17px, 1.6vw, 21px);
+  line-height: 1.6;
+  text-wrap: balance;
 }
 
 /* ---- 講解流：開放排版與頁邊註記 ---- */
@@ -265,7 +203,7 @@
   left: 0;
   color: color-mix(in srgb, var(--accent-1) 72%, var(--text-3));
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: 12px;
   letter-spacing: 0.12em;
   content: attr(data-section-index);
   writing-mode: vertical-rl;
@@ -286,7 +224,7 @@
   max-width: 17em;
   margin-bottom: clamp(var(--sp-5), 4vw, var(--sp-7));
   color: var(--text-1);
-  font-size: clamp(30px, 4vw, 48px);
+  font-size: clamp(28px, 3vw, 36px); /* 不超過最長標題的 H1（36px 起） */
   letter-spacing: -0.045em;
   line-height: 1.16;
   scroll-margin-top: calc(var(--topbar-h) + var(--sp-5));
@@ -324,7 +262,7 @@
 .lesson .prose :is(code):not(pre code) {
   padding: 1px 5px;
   border-bottom: 1px solid color-mix(in srgb, var(--accent-1) 45%, var(--border));
-  color: var(--accent-2);
+  color: var(--accent-1);
   background: color-mix(in srgb, var(--accent-1) 5%, transparent);
   font-size: 0.9em;
 }
@@ -465,7 +403,7 @@
   margin-top: 2px;
 }
 
-.infobox h4 {
+.infobox h3 {
   margin-bottom: 5px;
   font-family: var(--font-body);
   font-size: 14px;
@@ -540,7 +478,7 @@
   padding: var(--sp-4);
   border-left: 1px solid var(--border);
   color: var(--text-3);
-  font-size: 11.5px;
+  font-size: 12px;
 }
 
 .example__body {
@@ -565,7 +503,7 @@
 
 .field__k {
   color: var(--text-3);
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.16em;
 }
@@ -594,7 +532,7 @@
 .exercise::before {
   color: color-mix(in srgb, var(--accent-1) 68%, var(--text-3));
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px;
   content: counter(exercise-index, decimal-leading-zero);
 }
 
@@ -624,6 +562,7 @@
 
 .exercise__link {
   display: inline-flex;
+  min-height: 24px;
   align-items: center;
   gap: 6px;
   color: var(--text-3);
@@ -677,7 +616,7 @@
 
 .type-nav .dir {
   color: var(--text-3);
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 0.08em;
 }
 
@@ -702,7 +641,7 @@
   gap: 7px;
   margin-bottom: var(--sp-4);
   color: var(--text-2);
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 750;
   letter-spacing: 0.13em;
 }
@@ -737,7 +676,7 @@
   min-width: 0;
   padding: 8px 7px 8px 10px;
   color: var(--text-3);
-  font-size: 11.5px;
+  font-size: 12px;
   line-height: 1.45;
   overflow-wrap: anywhere;
   transition:
@@ -778,7 +717,7 @@
 
 .lesson-outline__pending {
   color: var(--text-3);
-  font-size: 11.5px;
+  font-size: 12px;
 }
 
 .lesson-outline--mobile { display: none; }
@@ -838,10 +777,6 @@
     opacity: 0.28;
   }
 
-  .lesson-abstract {
-    grid-template-columns: 1fr;
-  }
-
   .steps { grid-template-columns: 1fr; }
   .step:nth-child(odd) { border-right: 0; }
   .step:nth-child(even) { padding-left: 0; }
@@ -893,10 +828,6 @@
     right: -18%;
     width: 72%;
     opacity: 0.2;
-  }
-
-  .lesson-abstract {
-    padding-right: var(--sp-3);
   }
 
   .lesson-outline--mobile ol {
@@ -956,7 +887,7 @@
     gap: var(--sp-2);
   }
 
-  .exercise__hint { font-size: 11.5px; }
+  .exercise__hint { font-size: 12px; }
 
   .type-nav {
     grid-template-columns: 1fr;
@@ -1133,15 +1064,6 @@
 
 .typepage[data-part-id='a'] .typehead__glyph svg {
   overflow: visible;
-}
-
-.typepage[data-part-id='a'] .lesson-abstract {
-  border: 1px solid var(--border-strong);
-  border-right: 0;
-  border-left: 0;
-  background:
-    linear-gradient(90deg, color-mix(in srgb, var(--accent-1) 5%, transparent), transparent 58%),
-    color-mix(in srgb, var(--surface-1) 72%, transparent);
 }
 
 .typepage[data-part-id='a'] .figure {

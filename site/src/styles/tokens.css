@@ -16,7 +16,7 @@
 
   --text-1: #ece7de;
   --text-2: #a7a097;
-  --text-3: #8c8479;
+  --text-3: #968e83;
   --text-on-accent: #221708;
 
   /* ---------- 品牌主色：蜜金（預設強調 / 首頁 / 全域） ---------- */
@@ -27,19 +27,19 @@
      七部分可辨卻是礦物/顏料感而非糖果彩虹——不再橫跨色輪）·A 揹包=蜜金、B 線性=灰青 ---------- */
   --grad-a: linear-gradient(120deg, #e0a24c, #c8863a);
   --grad-b: linear-gradient(120deg, #82ab9f, #5f8b7e);
-  --grad-c: linear-gradient(120deg, #d2896a, #b56a4b);
-  --grad-d: linear-gradient(120deg, #97a06a, #79824e);
-  --grad-e: linear-gradient(120deg, #a693c0, #8672a4);
+  --grad-c: linear-gradient(120deg, #d2896a, #b76e4f);
+  --grad-d: linear-gradient(120deg, #97a06a, #7c8550);
+  --grad-e: linear-gradient(120deg, #a693c0, #8b78a8);
   --grad-f: linear-gradient(120deg, #c9a659, #ab8841);
-  --grad-g: linear-gradient(120deg, #c0899a, #a26b7d);
+  --grad-g: linear-gradient(120deg, #c0899a, #a67283);
 
   --a-1: #e0a24c; --a-2: #c8863a;
   --b-1: #82ab9f; --b-2: #5f8b7e;
-  --c-1: #d2896a; --c-2: #b56a4b;
-  --d-1: #97a06a; --d-2: #79824e;
-  --e-1: #a693c0; --e-2: #8672a4;
+  --c-1: #d2896a; --c-2: #b76e4f;
+  --d-1: #97a06a; --d-2: #7c8550;
+  --e-1: #a693c0; --e-2: #8b78a8;
   --f-1: #c9a659; --f-2: #ab8841;
-  --g-1: #c0899a; --g-2: #a26b7d;
+  --g-1: #c0899a; --g-2: #a67283;
 
   /* 當前活躍強調（預設蜜金；<html data-part> 覆蓋為該部分寶石色） */
   --accent-1: #e6b45c;
@@ -112,7 +112,7 @@
 
   --text-1: #1d1812;
   --text-2: #5a5347;
-  --text-3: #706960;
+  --text-3: #686158;
 
   --viz-cell: #efeae0;
   --viz-cell-2: #e7e0d3;
@@ -126,12 +126,12 @@
      console.css），按最嚴的用途算門檻就是上面那句的 4.5:1；
      深色原值直接落在奶油底上只有 1.75~2.35:1。取法與蜜金一致——只壓明度，
      色相與飽和度不動，狀態語義（珊瑚/青/綠/陶紅）因此保住。 */
-  --viz-current: #a45210;
-  --viz-source: #337280;
-  --viz-chosen: #507331;
-  --viz-invalid: #c63030;
-  --viz-chosen-border: rgba(80, 115, 49, 0.4);
-  --viz-invalid-border: rgba(198, 48, 48, 0.4);
+  --viz-current: #9d4f0f;
+  --viz-source: #306c79;
+  --viz-chosen: #4d6e2f;
+  --viz-invalid: #ba2d2d;
+  --viz-chosen-border: rgba(77, 110, 47, 0.4);
+  --viz-invalid-border: rgba(186, 45, 45, 0.4);
 
   --shadow-2: 0 18px 44px -24px rgba(70, 52, 22, 0.16);
   --shadow-3: 0 36px 90px -30px rgba(70, 52, 22, 0.18);
@@ -140,27 +140,27 @@
   /* 淺色模式：蜜金與七部分色整體加深，保證暖奶油底上文字/描邊的對比（≥4.5:1） */
   --grad-brand: linear-gradient(115deg, #9c6a1a, #7a5210);
   --grad-brand-soft: linear-gradient(115deg, rgba(156, 106, 26, 0.16), rgba(122, 82, 16, 0.1));
-  --accent-1: #8f6015;
+  --accent-1: #885b14;
   --accent-2: #7a5210;
   /* 淺色下強調色已加深→其上文字改暖近白（暗色下仍是暖黑） */
   --text-on-accent: #fbf7ef;
 
   /* 淺色下暖礦七色整體加深，保證暖奶油底上文字/描邊對比（≥4.5:1），身分與深色同族 */
-  --grad-a: linear-gradient(120deg, #9a6716, #785110);
-  --grad-b: linear-gradient(120deg, #37796a, #2b6153);
-  --grad-c: linear-gradient(120deg, #b25a3c, #934428);
-  --grad-d: linear-gradient(120deg, #5f6f34, #4a5828);
+  --grad-a: linear-gradient(120deg, #885b13, #785110);
+  --grad-b: linear-gradient(120deg, #336f61, #2b6153);
+  --grad-c: linear-gradient(120deg, #9b4e34, #934428);
+  --grad-d: linear-gradient(120deg, #5b6b32, #4a5828);
   --grad-e: linear-gradient(120deg, #6f579a, #574278);
-  --grad-f: linear-gradient(120deg, #8a6a1f, #6c5216);
-  --grad-g: linear-gradient(120deg, #9c5069, #7d3e54);
+  --grad-f: linear-gradient(120deg, #7e601c, #6c5216);
+  --grad-g: linear-gradient(120deg, #974d65, #7d3e54);
 
-  --a-1: #9a6716; --a-2: #785110;
-  --b-1: #37796a; --b-2: #2b6153;
-  --c-1: #b25a3c; --c-2: #934428;
-  --d-1: #5f6f34; --d-2: #4a5828;
+  --a-1: #885b13; --a-2: #785110;
+  --b-1: #336f61; --b-2: #2b6153;
+  --c-1: #9b4e34; --c-2: #934428;
+  --d-1: #5b6b32; --d-2: #4a5828;
   --e-1: #6f579a; --e-2: #574278;
-  --f-1: #8a6a1f; --f-2: #6c5216;
-  --g-1: #9c5069; --g-2: #7d3e54;
+  --f-1: #7e601c; --f-2: #6c5216;
+  --g-1: #974d65; --g-2: #7d3e54;
 }
 
 /* 各部分作用域：<body data-part="b"> 切換活躍強調色與漸變 */

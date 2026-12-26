@@ -73,7 +73,7 @@
 .gsm__src {
   margin-top: 6px;
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: 12px;
   color: var(--text-3);
 }
 
@@ -91,7 +91,7 @@
 }
 .gsm__origin-label {
   margin-right: 6px;
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--text-3);

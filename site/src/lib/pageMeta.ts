@@ -200,7 +200,7 @@ export function getPageMeta(
         'article',
         {
           summary: editorial.summary,
-          teaches: editorial.outcomes,
+          teaches: [editorial.question],
           reviewedBy: editorial.reviewedBy,
           reviewStatus: editorial.reviewStatus,
           dateModified: lastModified,

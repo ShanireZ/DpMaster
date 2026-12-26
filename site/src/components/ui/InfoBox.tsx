@@ -16,7 +16,7 @@ export default function InfoBox({
         {kind === 'warn' ? <TriangleAlert size={18} /> : <Lightbulb size={18} />}
       </span>
       <div>
-        <h4>{title}</h4>
+        <h3>{title}</h3>
         <p>{children}</p>
       </div>
     </div>

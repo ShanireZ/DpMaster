@@ -72,7 +72,8 @@
 .playback__progress input[type='range'] {
   flex: 1;
   min-width: 80px;
-  accent-color: var(--accent-2);
+  /* 較深的 accent-2 會讓瀏覽器把軌道換成白色。 */
+  accent-color: var(--accent-1);
 }
 
 .playback__count {

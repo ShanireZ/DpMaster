@@ -77,7 +77,7 @@
 .glis__pos {
   margin-top: 5px;
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: 12px;
   color: var(--text-3);
 }
 
@@ -93,7 +93,7 @@
   place-items: center;
   border-radius: var(--r-full);
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   color: var(--text-on-accent);
   background: var(--grad-accent);
@@ -122,7 +122,7 @@
 }
 .glis__chain-label {
   margin-right: 6px;
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--text-3);

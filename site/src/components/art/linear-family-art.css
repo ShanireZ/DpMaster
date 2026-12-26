@@ -14,7 +14,7 @@
 .linear-plate text {
   fill: var(--text-2);
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .linear-hero--image {
@@ -358,12 +358,12 @@
 
 .linear-art__index {
   fill: var(--text-3) !important;
-  font-size: 9.5px !important;
+  font-size: 12px !important;
 }
 
 .linear-art__caption {
   fill: var(--accent-1) !important;
-  font-size: 10px !important;
+  font-size: 12px !important;
   letter-spacing: 0.16em;
 }
 
@@ -417,7 +417,7 @@
 .linear-plate__label {
   fill: var(--text-3) !important;
   font-family: var(--font-body) !important;
-  font-size: 11px !important;
+  font-size: 12px !important;
 }
 
 .linear-plate__formula {
@@ -468,7 +468,7 @@
 }
 
 .linear-plate--edit .linear-plate__edit-labels text:not(.linear-plate__label, .linear-plate__formula, .linear-plate__operation) {
-  font-size: 10.5px;
+  font-size: 12px;
 }
 
 .linear-plate__rail,
@@ -524,7 +524,7 @@
 
 .linear-plate__state-node text {
   fill: var(--text-1);
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .linear-plate__state-node.is-source rect {
@@ -604,7 +604,7 @@
 .linear-plate__invalid-label {
   fill: var(--viz-invalid) !important;
   font-family: var(--font-body) !important;
-  font-size: 10px !important;
+  font-size: 12px !important;
 }
 
 .linear-plate__operator circle {

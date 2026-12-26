@@ -44,7 +44,9 @@ export default function MethodPage() {
           </span>
           DP大师 · 总纲
         </span>
-        <h1>动态规划 · 通用方法论</h1>
+        <div className="typehead__titleline">
+          <h1>通用方法论</h1>
+        </div>
         <p className="typehead__blurb">
           先把框架立起来，再进七大家族——学会用一张逐格填写的表，装下指数级的搜索。
         </p>

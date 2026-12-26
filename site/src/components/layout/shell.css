@@ -110,7 +110,7 @@
   margin-top: 2px;
   color: var(--text-3);
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 0.04em;
 }
 
@@ -205,7 +205,7 @@
   border-radius: 8px;
   color: var(--text-3);
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: -0.04em;
   opacity: 0;
@@ -241,7 +241,7 @@ a.nav-type.active::before { opacity: 1; transform: scaleY(1); }
   white-space: nowrap;
 }
 .nav-type__tag {
-  margin-left: auto; font-size: 10px; color: var(--text-3);
+  margin-left: auto; font-size: 12px; color: var(--text-3);
   border: 1px solid var(--border); border-radius: 4px; padding: 0 5px;
 }
 .nav-type__label,
@@ -259,7 +259,7 @@ a.nav-type.active::before { opacity: 1; transform: scaleY(1); }
   margin-top: auto;
   padding: var(--sp-5) var(--sp-3) var(--sp-3);
   color: var(--text-3);
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.4;
   text-align: center;
   overflow-wrap: anywhere;
@@ -276,7 +276,7 @@ a.nav-type.active::before { opacity: 1; transform: scaleY(1); }
 .sidebar-footer__motto { color: var(--text-2); }
 .sidebar-footer__copyright {
   font-family: var(--font-display);
-  font-size: 9px;
+  font-size: 12px;
   letter-spacing: -0.02em;
   /* 兩行短文案，均分斷行比預設的貪心斷行整齊。 */
   text-wrap: balance;
