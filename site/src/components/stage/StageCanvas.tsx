@@ -12,6 +12,7 @@ export interface StageCanvasProps<P> {
   status: StageStatus
   onStatus: (status: StageStatus) => void
   onPick?: (id: number) => void
+  onHover?: (id: number | null) => void
   onMiss?: () => void
   onDraw?: () => void
   /** 查詢目標在畫布上的位置；畫面還沒就緒時回傳 null。 */
@@ -58,6 +59,7 @@ export function StageCanvas<P>({
   status,
   onStatus,
   onPick,
+  onHover,
   onMiss,
   onDraw,
   ref,
@@ -69,12 +71,12 @@ export function StageCanvas<P>({
 }: StageCanvasProps<P>) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const handleRef = useRef<StageHandle<P> | null>(null)
-  const latest = useRef({ props, onStatus, onPick, onMiss, onDraw })
+  const latest = useRef({ props, onStatus, onPick, onHover, onMiss, onDraw })
 
   useEffect(() => {
-    latest.current = { props, onStatus, onPick, onMiss, onDraw }
+    latest.current = { props, onStatus, onPick, onHover, onMiss, onDraw }
     handleRef.current?.update(props)
-  }, [props, onStatus, onPick, onMiss, onDraw])
+  }, [props, onStatus, onPick, onHover, onMiss, onDraw])
 
   useImperativeHandle(ref, () => ({
     spot(id) {
@@ -111,6 +113,7 @@ export function StageCanvas<P>({
           onReady: () => latest.current.onStatus('ready'),
           onLost: () => latest.current.onStatus('failed'),
           onPick: (id) => latest.current.onPick?.(id),
+          onHover: (id) => latest.current.onHover?.(id),
           onMiss: () => latest.current.onMiss?.(),
           onDraw: () => latest.current.onDraw?.(),
         })

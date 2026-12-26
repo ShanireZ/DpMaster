@@ -6,6 +6,8 @@ import type { LoadHero } from './heroScenes.ts'
 import { NodeCard } from './NodeCard.tsx'
 import type { NodeCardHandle } from './NodeCard.tsx'
 import { NodeList } from './NodeList.tsx'
+import { NodeTags } from './NodeTags.tsx'
+import type { NodeTagsHandle } from './NodeTags.tsx'
 import { StageCanvas } from './StageCanvas.tsx'
 import type { StageSpots } from './StageCanvas.tsx'
 import type { HeroProps, StageStatus } from './stageTypes.ts'
@@ -24,11 +26,13 @@ export function useHeroStage(load: LoadHero, { target, turns = false, eager = tr
   const [status, setStatus] = useState<StageStatus>('pending')
   const [nodes, setNodes] = useState<StageNode[]>([])
   const [selected, setSelected] = useState<number | null>(null)
+  const [hovered, setHovered] = useState<number | null>(null)
   const [byKeyboard, setByKeyboard] = useState(false)
   const [explored, setExplored] = useState(false)
   const [replay, setReplay] = useState(0)
   const spots = useRef<StageSpots>(null)
   const card = useRef<NodeCardHandle>(null)
+  const tags = useRef<NodeTagsHandle>(null)
   const listRef = useRef<HTMLUListElement>(null)
 
   const loadScene = useCallback(async () => {
@@ -55,6 +59,7 @@ export function useHeroStage(load: LoadHero, { target, turns = false, eager = tr
   const trace = useCallback((id: number) => pick(id, true), [pick])
   const onPick = useCallback((id: number) => pick(id), [pick])
   const onDraw = useCallback(() => {
+    tags.current?.place()
     card.current?.place()
     onFrame?.()
   }, [onFrame])
@@ -66,6 +71,7 @@ export function useHeroStage(load: LoadHero, { target, turns = false, eager = tr
       status={status}
       onStatus={setStatus}
       onPick={onPick}
+      onHover={setHovered}
       onMiss={close}
       onDraw={onDraw}
       ref={spots}
@@ -76,6 +82,7 @@ export function useHeroStage(load: LoadHero, { target, turns = false, eager = tr
   )
   const tools = status === 'ready' && nodes.length > 0 && (
     <>
+      <NodeTags nodes={nodes} hovered={hovered} selected={selected} spots={spots} ref={tags} />
       <div className="stage-tools">
         {!explored && <span>点节点看来源</span>}
         <button
@@ -95,6 +102,7 @@ export function useHeroStage(load: LoadHero, { target, turns = false, eager = tr
           nodes={nodes}
           id={selected}
           spots={spots}
+          tags={tags}
           focus={byKeyboard}
           onSelect={trace}
           onClose={close}

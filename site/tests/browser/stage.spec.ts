@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test'
 import type { Locator, Page } from '@playwright/test'
 import { FAMILY_NODES, homeNodes } from '../../src/components/stage/heroNodes.ts'
 import type { StageNode } from '../../src/components/stage/heroNodes.ts'
+import { cardFormulas, nodeLabel } from '../../src/components/stage/nodeKit.ts'
 import { centre } from './centre.ts'
 import { collectProblems } from './console.ts'
 import { FAMILIES } from './lessonPages.ts'
@@ -130,7 +131,7 @@ for (const [name, part] of HEROES) {
       const node = nodes.find((candidate) => candidate.name === shown)!
       expect(node, `${shown} is a node of this page`).toBeDefined()
       if (node.value !== undefined) await expect(card.locator('.node-card__value')).toHaveText(node.value)
-      await expect(card.locator('.node-card__formulas code')).toHaveText(node.formulas)
+      await expect(card.locator('.node-card__formulas code')).toHaveText(cardFormulas(node))
       await expect(card.locator('.node-card__sources button')).toHaveText(node.sources.map((source) => source.note))
       return node
     }
@@ -214,6 +215,51 @@ test('the pieces of a page top are reachable from the keyboard', async ({ page }
   await page.keyboard.press('Escape')
   await expect(traced).toHaveCount(0)
   await expect(last).toBeFocused()
+})
+
+test('pointing at a piece names it, and choosing it labels its sources clear of the card', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto('/part/c')
+  const root = page.locator('.partcover__art')
+  const tags = root.locator('.node-tag')
+  const canvas = root.locator('.stage-canvas')
+  await expect(page.getByRole('list', { name: '图中的节点' })).toBeAttached({ timeout: 15_000 })
+  await expect(tags).toHaveCount(0)
+
+  const nodes = FAMILY_NODES.c()
+  const box = (await canvas.boundingBox())!
+  let picked: StageNode | undefined
+  search: for (let row = 0.3; row < 0.8; row += 0.06) {
+    for (let column = 0.1; column < 0.95; column += 0.05) {
+      await page.mouse.move(box.x + box.width * column, box.y + box.height * row)
+      await page.waitForTimeout(40)
+      if (await tags.count() === 0) continue
+      const label = await tags.first().innerText()
+      picked = nodes.find((node) => nodeLabel(node) === label)
+      expect(picked, `${label} is a node of this page`).toBeDefined()
+      if (picked!.sources.length > 1) break search
+    }
+  }
+  expect(picked!.sources.length).toBeGreaterThan(1)
+  await page.mouse.down()
+  await page.mouse.up()
+  const card = page.locator('.node-card')
+  await expect(card).toBeVisible()
+  const expected = [picked!, ...picked!.sources.map(({ id }) => nodes[id])].map(nodeLabel).toSorted()
+  await expect.poll(async () => (await tags.allInnerTexts()).toSorted()).toEqual(expected)
+  const over = await card.evaluate((element) => {
+    const a = element.getBoundingClientRect()
+    return [...document.querySelectorAll('.node-tag')].filter((tag) => {
+      const b = tag.getBoundingClientRect()
+      return a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom
+    }).length
+  })
+  expect(over).toBe(0)
+
+  await page.keyboard.press('Escape')
+  await page.mouse.move(2, 2)
+  await expect(tags).toHaveCount(0)
 })
 
 test('on a phone the card docks below and leaves the piece in view', async ({ page }) => {

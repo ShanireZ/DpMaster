@@ -37,3 +37,16 @@ export const range = (count: number, start = 0) => Array.from({ length: count },
 export type Tag = NonNullable<StageNode['tag']>
 export const tagged = (base: StageNode, text: string, side: Tag['side'] = 'on', tone?: Tag['tone']): StageNode =>
   ({ ...base, tag: { text, side, ...(tone ? { tone } : {}) } })
+
+/** 貼在零件旁的短標籤。 */
+export const nodeLabel = ({ name, value }: StageNode) => (value === undefined ? name : `${name} = ${value}`)
+
+const CALCULATES = /[+\-−×÷*/·(<>≤≥^]/
+
+/** 卡片已經寫了名稱、數值與來源；只把這些再抄一遍的算式不重複列出，真的在計算的才留。 */
+export const cardFormulas = ({ value, formulas, sources }: StageNode) => formulas.filter((formula) => {
+  if (sources.some(({ note }) => note === formula)) return false
+  const parts = formula.replace(/^= /, '').split(' = ')
+  if (parts.at(-1) !== value || parts.some((part) => CALCULATES.test(part))) return true
+  return parts.slice(1, -1).some((part) => !sources.some(({ note }) => note.includes(part)))
+})

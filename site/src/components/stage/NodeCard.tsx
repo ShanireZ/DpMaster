@@ -4,6 +4,8 @@ import { createPortal } from 'react-dom'
 import { Link } from 'react-router-dom'
 import { ArrowUpRight, X } from 'lucide-react'
 import type { StageNode } from './heroNodes.ts'
+import type { NodeTagsHandle } from './NodeTags.tsx'
+import { cardFormulas } from './nodeKit.ts'
 import { placeCard } from './placeCard.ts'
 import type { StageSpots } from './StageCanvas.tsx'
 
@@ -17,10 +19,12 @@ export interface NodeCardHandle {
  * 節點旁的小卡。掛在 body 上：頁首的外框會裁切，橫向軌道又帶位移，放在裡面會被切掉。
  * 窄螢幕上改為貼齊視窗下緣，不遮住畫面；位置全由樣式表決定。
  */
-export function NodeCard({ nodes, id, spots, focus, onSelect, onClose, ref }: {
+export function NodeCard({ nodes, id, spots, tags, focus, onSelect, onClose, ref }: {
   nodes: readonly StageNode[]
   id: number
   spots: RefObject<StageSpots | null>
+  /** 節點與來源旁的標籤，和節點一樣不能蓋住。 */
+  tags: RefObject<NodeTagsHandle | null>
   /** 由鍵盤開啟時把焦點帶進來。 */
   focus: boolean
   onSelect: (id: number) => void
@@ -30,6 +34,7 @@ export function NodeCard({ nodes, id, spots, focus, onSelect, onClose, ref }: {
   const cardRef = useRef<HTMLElement>(null)
   const nameId = useId()
   const node = nodes[id]
+  const formulas = cardFormulas(node)
 
   useLayoutEffect(() => {
     const card = cardRef.current!
@@ -54,7 +59,7 @@ export function NodeCard({ nodes, id, spots, focus, onSelect, onClose, ref }: {
         const linked = new Set(node.sources.map((source) => source.id))
         const spot = placeCard({
           node: at,
-          linked: [...linked].flatMap((source) => spots.current!.spot(source) ?? []),
+          linked: [...[...linked].flatMap((source) => spots.current!.spot(source) ?? []), ...(tags.current?.boxes() ?? [])],
           others: nodes.flatMap((_, other) => (other === id || linked.has(other) ? [] : spots.current!.spot(other) ?? [])),
           card: { width: card.offsetWidth, height: card.offsetHeight },
           stage: box,
@@ -86,7 +91,7 @@ export function NodeCard({ nodes, id, spots, focus, onSelect, onClose, ref }: {
       window.removeEventListener('scroll', follow)
       window.removeEventListener('resize', resize)
     }
-  }, [id, node, nodes, onClose, ref, spots])
+  }, [id, node, nodes, onClose, ref, spots, tags])
 
   useEffect(() => {
     if (focus) cardRef.current?.focus({ preventScroll: true })
@@ -110,9 +115,9 @@ export function NodeCard({ nodes, id, spots, focus, onSelect, onClose, ref }: {
         </button>
       </header>
       <p className="node-card__meaning">{node.meaning}</p>
-      {node.formulas.length > 0 && (
+      {formulas.length > 0 && (
         <div className="node-card__formulas">
-          {node.formulas.map((formula) => <code key={formula}>{formula}</code>)}
+          {formulas.map((formula) => <code key={formula}>{formula}</code>)}
         </div>
       )}
       {node.sources.length > 0 && (

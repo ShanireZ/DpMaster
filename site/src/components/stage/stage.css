@@ -251,6 +251,35 @@
   background: var(--surface-3);
 }
 
+/* ---------- 貼著零件的名稱與數值 ---------- */
+.node-tags {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  pointer-events: none;
+}
+
+.node-tag {
+  position: absolute;
+  top: 0;
+  left: 0;
+  padding: 1px 7px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-1);
+  background: var(--surface-1);
+  color: var(--text-1);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+.node-tag[data-role='self'] { border-color: var(--viz-current); }
+.node-tag[data-role='chosen'] { border-color: var(--viz-chosen); }
+.node-tag[data-role='source'] { border: 1px dashed var(--viz-source); }
+.node-tag[data-shown='false'] { opacity: 0; }
+
 /* ---------- 節點旁的小卡 ---------- */
 .node-card {
   position: absolute;
@@ -258,9 +287,9 @@
   left: 0;
   z-index: 30;
   display: grid;
-  width: min(330px, calc(100vw - 24px));
-  gap: var(--sp-3);
-  padding: var(--sp-4);
+  width: min(290px, calc(100vw - 24px));
+  gap: var(--sp-2);
+  padding: var(--sp-3) var(--sp-4);
   border: 1px solid var(--border-strong);
   border-radius: var(--r-2);
   background: var(--surface-1);
@@ -300,7 +329,7 @@
 }
 
 .node-card__name {
-  font-family: var(--font-display);
+  font-family: var(--font-mono);
   font-size: 15px;
   font-weight: 600;
 }

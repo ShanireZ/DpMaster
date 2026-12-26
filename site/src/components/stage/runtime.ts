@@ -22,6 +22,8 @@ export interface StageOptions<P> {
   onReady(): void
   onLost(): void
   onPick?(id: number): void
+  /** 滑鼠指到的零件換了；離開時為 null。 */
+  onHover?(id: number | null): void
   /** 點在空白處。 */
   onMiss?(): void
   /** 每次重畫之後：貼著零件的網頁文字在這裡跟上。 */
@@ -341,6 +343,7 @@ function wirePointer<P>(options: StageOptions<P>, scene: StageScene<P>, stage: S
     if (id === hovered) return
     hovered = id
     scene.hover?.(id)
+    options.onHover?.(id)
     target.style.cursor = id === null ? '' : 'pointer'
     stage.invalidate()
   }

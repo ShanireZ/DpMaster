@@ -31,6 +31,7 @@ The home hero, all seven family heroes, and all 37 lesson page tops are Three.js
 - The page starts without the original picture and the scene builds itself from an empty stage. The picture is downloaded only when WebGL is unavailable or the context is lost.
 - A scene shows the family's own state, transition, or boundary, and its pose depends only on progress from 0 to 1. Replay, reduced motion, and screenshots therefore share one end state.
 - Every selectable piece is a `StageNode` with values taken from the solvers, listed in [heroNodes.ts](../../site/src/components/stage/heroNodes.ts) or the lesson's `<slug>.nodes.ts`. Selecting one lights its sources and opens a card beside it; following a source selects that piece. Only the corner button replays.
+- At rest the picture carries no text. Pointing at a piece names it with its value; selecting it labels the piece and its sources ([NodeTags.tsx](../../site/src/components/stage/NodeTags.tsx)). The card stays clear of those labels and leaves out formulas that only repeat the value or a source.
 - Horizontal drag turns; vertical gestures and the wheel stay with the page. Reduced motion shows the finished pose and holds it still.
 - Scenes contain no lesson titles, formulas, or explanations. A lesson scene carries the same accessible description as the plate it replaces.
 
