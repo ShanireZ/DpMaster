@@ -72,11 +72,6 @@ const TRUSTED_RUNTIME_PACKAGES = new Set([
   'react-dom',
   'react-dom/static',
   'react-router-dom',
-  'shiki/core',
-  'shiki/engine/javascript',
-  'shiki/langs/cpp.mjs',
-  'shiki/themes/github-dark.mjs',
-  'shiki/themes/github-light.mjs',
 ])
 const TRUSTED_RUNTIME_PACKAGE_NAMES = new Set(
   [...TRUSTED_RUNTIME_PACKAGES].map((specifier) => (

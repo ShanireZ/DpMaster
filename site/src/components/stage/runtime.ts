@@ -50,6 +50,8 @@ interface View {
   dirty: boolean
   ready: boolean
   calm: boolean
+  /** 顯示卡程式編好了，畫第一張不會卡住主執行緒。 */
+  built: boolean
   slow: number
 }
 
@@ -58,12 +60,16 @@ const DRAG_THRESHOLD = 6
 const MIN_RATIO = 0.5
 const reducedQuery = () => window.matchMedia('(prefers-reduced-motion: reduce)')
 
+/** 閒置緩動很慢，每秒 30 格就夠；高更新率的螢幕不必整頁一直滿速重畫。 */
+const IDLE_GAP = 1000 / 30
 class Runtime {
   readonly views = new Set<View>()
   private frame = 0
   private last = 0
   private lost = false
   private readonly renderer: WebGLRenderer
+  /** 上一輪只剩閒置緩動。 */
+  private resting = false
   private readonly studio: Studio
 
   constructor(renderer: WebGLRenderer) {
@@ -78,6 +84,8 @@ class Runtime {
     renderer.setScissorTest(true)
 
     renderer.domElement.addEventListener('webglcontextlost', () => {
+    // 逐一檢查編譯結果會讓主執行緒等顯示卡；開發時才檢查。
+    renderer.debug.checkShaderErrors = import.meta.env.DEV
       this.lost = true
       for (const view of this.views) {
         view.ready = false
@@ -122,21 +130,30 @@ class Runtime {
     if (this.lost) return
     const gap = this.last ? (now - this.last) / 1000 : 0
     // 停過一陣子再啟動時，不把停頓算進動畫時間。
+    // 容許 2 毫秒誤差，60 Hz 的螢幕才會剛好隔一格畫一次。
+    if (this.resting && now - this.last < IDLE_GAP - 2 && ![...this.views].some((view) => view.visible && view.dirty)) {
+      this.request()
+      return
+    }
     const delta = gap > 0 && gap < 0.25 ? Math.min(gap, 0.05) : 1 / 60
     let again = false
     for (const view of this.views) {
-      if (!view.visible || view.width === 0) continue
+      if (!view.visible || !view.built || view.width === 0) continue
+    let resting = true
       const moving = view.scene.tick(delta)
       if (view.pace < 1) this.measure(view, moving ? view.pace : 1)
       if (moving || view.dirty) this.draw(view)
       if (moving) {
         again = true
-        if (gap < 0.25) this.watchPace(view, gap)
+        if (moving !== 'idle') resting = false
+        // 閒置時本來就隔格畫，間隔打對折才是裝置真正的速度。
+        if (gap < 0.25) this.watchPace(view, this.resting ? gap / 2 : gap)
       }
     }
     this.last = again ? now : 0
     if (again) this.request()
   }
+    this.resting = again && resting
 
   /** 持續低於約 24 fps：先降低移動中的解析度，再不行就停掉閒置緩動。停下來時恢復全解析度，教學步驟不受影響。 */
   private watchPace(view: View, gap: number): void {
@@ -149,6 +166,13 @@ class Runtime {
 
   measure(view: View, share = 1): void {
     const { canvas } = view.options
+  /** 顯示卡程式在背景編譯，好了才畫第一張。 */
+  async build(view: View): Promise<void> {
+    await this.renderer.compileAsync(view.scene.scene, view.scene.camera)
+    view.built = true
+    this.request()
+  }
+
     const ratio = view.ratio * share
     const width = Math.round(canvas.clientWidth * ratio)
     const height = Math.round(canvas.clientHeight * ratio)
@@ -231,6 +255,7 @@ export function mountStage<P>(options: StageOptions<P>): StageHandle<P> | null {
     dirty: true,
     ready: false,
     calm: false,
+    built: false,
     slow: 0,
   }
   mounted = view
@@ -239,6 +264,7 @@ export function mountStage<P>(options: StageOptions<P>): StageHandle<P> | null {
   shared.views.add(view)
 
   const resize = new ResizeObserver(() => {
+  void shared.build(view)
     view.ratio = pixelRatio()
     shared.measure(view)
   })

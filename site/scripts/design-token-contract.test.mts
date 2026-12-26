@@ -33,8 +33,6 @@ const SET_OUTSIDE_CSS = new Map([
   ['--stage-cell', 'components/stage/StageTable.tsx inline style'],
   ['--stage-width', 'components/stage/StageTable.tsx inline style'],
   ['--stage-height', 'components/stage/StageTable.tsx and StageFigure.tsx inline styles'],
-  ['--shiki-dark', 'shiki dual-theme output, driven by src/lib/highlighter.ts'],
-  ['--shiki-light', 'shiki dual-theme output, driven by src/lib/highlighter.ts'],
 ])
 
 // Dark-only colours that light mode deliberately reuses. Empty on purpose: every
@@ -188,13 +186,14 @@ const TEXT_ROLES: Record<string, TextRole> = {
   '--viz-invalid': {},
   '--text-on-accent': { on: ['--accent-1', '--accent-2'] },
   '--text-3': {},
+  '--code-keyword': {},
+  '--code-call': {},
+  '--code-literal': {},
   '--family-color': { setBy: 'pages/*.tsx inline style, per DP family' },
   '--material-color': { setBy: 'components/art inline style' },
   '--specimen-family': { setBy: 'specimen pages inline style' },
   '--state-color': { setBy: "demo-standard.css [data-viz-role] blocks" },
   '--workbench-family': { setBy: 'demo workbench inline style' },
-  '--shiki-dark': { setBy: 'shiki dual-theme output' },
-  '--shiki-light': { setBy: 'shiki dual-theme output' },
 }
 // Zero, and it should stay that way. --viz-settled used to sit here at 2.16:1;
 // it was fixed by usage, not by colour — it no longer sets `color:` at all, and

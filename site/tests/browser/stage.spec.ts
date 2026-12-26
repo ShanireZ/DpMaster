@@ -471,3 +471,22 @@ test('enlarging the page redraws the stage at the new sharpness', async ({ page,
   await session.send('Emulation.setDeviceMetricsOverride', { width: 800, height: 450, deviceScaleFactor: 2, mobile: false })
   await expect.poll(sharpness).toBe(2)
 })
+
+test('a resting page top redraws at no more than 30 frames a second', async ({ page }) => {
+  await page.goto('/part/a/01')
+  const canvas = page.locator('.stage-hero canvas')
+  await expect(canvas).toHaveAttribute('data-stage-status', 'ready', { timeout: 20_000 })
+  // 開場動畫照常全速；播完之後才算閒置。
+  await expect.poll(() => canvas.evaluate(async (element: HTMLCanvasElement) => {
+    const context = element.getContext('2d')!
+    const copy = context.drawImage
+    let frames = 0
+    context.drawImage = function (...args: unknown[]) {
+      frames++
+      return Reflect.apply(copy, this, args)
+    }
+    await new Promise((resolve) => setTimeout(resolve, 1000))
+    context.drawImage = copy
+    return frames > 5 && frames <= 32
+  }), { timeout: 20_000 }).toBe(true)
+})

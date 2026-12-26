@@ -47,7 +47,6 @@ Key dependencies actively used by current source:
 * Vite 8 and TypeScript 7.
 * React Router 7.
 * KaTeX for formula rendering.
-* Shiki for C++ highlighting.
 * Lucide React for icons.
 * Motion for shell and component interaction, plus lazily loaded GSAP for the home-page sequence.
 * Three.js for lazily loaded demo stages and live heroes.
@@ -137,7 +136,7 @@ The production-preview browser gate runs against the `dist` build through the cu
 
 Every playback transport uses the typed `useStepPlayer` contract and the shared `PlaybackControls` Adapter. Reset, previous, play/pause, next, progress, speed, keyboard shortcuts, and polite status semantics are common; carriers select only the full or compact visual variant.
 
-Playback caption carriers render through `SafeCaption`. It converts only `b`, `strong`, `code`, `br`, and approved single-class `span` elements into React nodes; unsupported, attributed, scripted, or malformed markup remains inert text. A recursive architecture guard scans all JavaScript and TypeScript under `site/src` and permits raw HTML sinks only at the exact existing KaTeX and Shiki Adapter counts in `Math.tsx` and `CodeBlock.tsx`; playback carriers have no raw sink.
+Playback caption carriers render through `SafeCaption`. It converts only `b`, `strong`, `code`, `br`, and approved single-class `span` elements into React nodes; unsupported, attributed, scripted, or malformed markup remains inert text. A recursive architecture guard scans all JavaScript and TypeScript under `site/src` and permits raw HTML sinks only at the exact existing KaTeX and code-highlighting counts in `Math.tsx` and `CodeBlock.tsx`; playback carriers have no raw sink.
 
 # Game Runtime
 
@@ -155,7 +154,7 @@ Formula rendering goes through `site/src/components/ui/Math.tsx`, which calls `k
 
 Formula content must not include Chinese inside TeX strings. Put Chinese labels in adjacent HTML.
 
-Shiki is lazy-loaded via `site/src/lib/highlighter.ts` with only C++ and two GitHub themes. Do not replace it with a broad eager highlighter import.
+C++ samples are coloured by `site/src/lib/cppHighlight.ts`, one regular expression that also runs while prerendering, so pages arrive already coloured and download no grammar. Do not add a highlighting library.
 
 # Commands
 

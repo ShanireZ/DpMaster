@@ -95,8 +95,8 @@ export interface StageScene<P> {
   camera: Camera
   update(props: P): void
   resize(width: number, height: number): void
-  /** 推進動畫；回傳 true 表示還在動，需要下一影格。 */
-  tick(delta: number): boolean
+  /** 推進動畫；true 表示還在動，需要下一影格；'idle' 表示只剩閒置緩動，慢一點畫也看不出來。 */
+  tick(delta: number): boolean | 'idle'
   paint(theme: StageTheme): void
   dispose(): void
   /** 畫面座標（-1..1）下的可點目標編號。 */

@@ -27,7 +27,7 @@
 .codeblock__title {
   color: var(--text-3);
   font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: 12px;
   letter-spacing: 0.08em;
 }
 .codeblock__actions { margin-left: auto; display: flex; gap: 8px; }
@@ -39,31 +39,23 @@
   border: 0;
   border-left: 1px solid var(--border);
   color: var(--text-2);
-  font-size: 11px;
+  font-size: 12px;
   transition: color var(--t-fast);
 }
 .cb-btn:hover { color: var(--accent-2); }
 
-.codeblock__code { margin: 0; overflow-x: auto; }
-.codeblock__code .shiki,
-.codeblock__code.codeblock__fallback {
+.codeblock__code {
   margin: 0;
   padding: var(--sp-5);
+  overflow-x: auto;
+  color: var(--text-1);
   font-family: var(--font-mono);
   font-size: 13px;
   line-height: 1.78;
-  background: transparent !important;
   tab-size: 4;
 }
-.codeblock__fallback code { color: var(--text-2); white-space: pre; }
-
-/* Shiki 雙主題：跟隨 [data-theme] 切換 */
-.codeblock__code .shiki,
-.codeblock__code .shiki span {
-  color: var(--shiki-dark);
-  background-color: transparent;
-}
-[data-theme='light'] .codeblock__code .shiki,
-[data-theme='light'] .codeblock__code .shiki span {
-  color: var(--shiki-light);
-}
+.codeblock__code code { white-space: pre; }
+.tok-kw, .tok-pre { color: var(--code-keyword); }
+.tok-fn { color: var(--code-call); }
+.tok-num, .tok-str { color: var(--code-literal); }
+.tok-com { color: var(--text-3); }

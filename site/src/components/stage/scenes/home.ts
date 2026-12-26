@@ -279,7 +279,7 @@ const createHomeScene: SceneFactory<HeroProps> = (context) => {
         rod.material = source.chosen ? winner : other
         rod.place(at.copy(spots[source.from]).setY(spots[source.from].y + 0.42), size.copy(spots[shownAt!]).setY(spots[shownAt!].y + 0.56))
       })
-      return moving || context.idle()
+      return moving || (context.idle() && 'idle')
     },
     paint(next) {
       theme = next

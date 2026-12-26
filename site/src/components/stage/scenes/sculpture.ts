@@ -186,7 +186,8 @@ export function sculptureScene<P>(
         if (room) aim()
       }
       const moving = sculpture.pose(context.reduced() ? 1e3 : delta, clock)
-      return moving || (idle && !held) || turned !== goal
+      if (moving || turned !== goal) return true
+      return idle && !held && 'idle'
     },
     paint(theme) {
       rig.paint(theme)

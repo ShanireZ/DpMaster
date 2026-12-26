@@ -1804,7 +1804,6 @@ snapshots:
   assert.ok(homePackages.has('react'))
   assert.equal(homePackages.has('gsap'), false)
   assert.equal(homePackages.has('katex'), false)
-  assert.equal(homePackages.has('shiki'), false)
 })
 
 test('switch discriminants resolve outside the switch lexical scope', () => {

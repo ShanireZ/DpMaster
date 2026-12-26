@@ -57,10 +57,16 @@
   --viz-cell: #171310;
   --viz-cell-2: #201b17;
 
+  /* ---------- 程式碼上色 ---------- */
+  --code-keyword: #e79a8c;
+  --code-call: #c3a6e0;
+  --code-literal: #8fc1d4;
+
   /* ---------- 字體 ---------- */
   --font-display: 'Space Grotesk', 'Noto Sans SC', ui-sans-serif, system-ui, sans-serif;
   --font-body: 'Noto Sans SC', 'Microsoft YaHei', ui-sans-serif, system-ui, sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, 'Cascadia Code', 'Consolas', monospace;
+  --font-mono: 'JetBrains Mono', ui-monospace, 'Cascadia Code', 'Consolas',
+    'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', monospace; /* 中文字先給黑體，否則 Windows 會退到點陣宋體 */
 
   /* ---------- 間距刻度 ---------- */
   --sp-1: 4px;  --sp-2: 8px;  --sp-3: 12px; --sp-4: 16px;
@@ -111,6 +117,10 @@
   --viz-cell: #efeae0;
   --viz-cell-2: #e7e0d3;
   --viz-settled: #a79e90;
+
+  --code-keyword: #a8402f;
+  --code-call: #6b4a9c;
+  --code-literal: #1f6480;
 
   /* 四個狀態色同樣要加深。它們既做 fill/stroke 也做 color（bitmask-demo.css、
      console.css），按最嚴的用途算門檻就是上面那句的 4.5:1；
