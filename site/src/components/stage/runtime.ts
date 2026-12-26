@@ -166,9 +166,11 @@ class Runtime {
     else view.calm = true
   }
 
-  /** 顯示卡程式在背景編譯，好了才畫第一張。 */
+  /** 顯示卡程式在背景編譯，好了才畫第一張。做不到背景編譯的環境（沒有顯示卡）等也沒用，直接畫。 */
   async build(view: View): Promise<void> {
-    await this.renderer.compileAsync(view.scene.scene, view.scene.camera)
+    if (this.renderer.extensions.has('KHR_parallel_shader_compile')) {
+      await this.renderer.compileAsync(view.scene.scene, view.scene.camera)
+    }
     view.built = true
     this.request()
   }

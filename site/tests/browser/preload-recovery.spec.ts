@@ -3,6 +3,9 @@ import { expect, test } from '@playwright/test'
 // route.fetch reuses pooled connections, and the preview server may already have closed an idle one.
 const RESET_RETRIES = 2
 
+// A page may still be loading chunks when its test is done; let go of them, or the run fails outside any test.
+test.afterEach(({ page }) => page.unrouteAll({ behavior: 'ignoreErrors' }))
+
 for (const [family, heading, homeChunk] of [
   ['c', '区间 DP', 'Home'],
   ['d', '矩阵 DP', 'web-vitals'],
@@ -86,9 +89,10 @@ for (const [family, asset, kind] of [
     const path = `/part/${family}`
     const origin = 'https://dp.round1.cc'
     const failing = new RegExp(`^/assets/${asset}$`, 'u')
-    // Every response passes through route.fetch, which slows WebKit's home hydration well past its usual 15 s.
+    // Every response passes through route.fetch, which slows WebKit's home hydration well past its usual 15 s,
+    // and the fixture may hold the reload for 3 s, so 5 s is too tight for the other engines in a parallel run.
     test.slow(browserName === 'webkit')
-    const startupTimeout = browserName === 'webkit' ? 45_000 : 5_000
+    const startupTimeout = browserName === 'webkit' ? 45_000 : 15_000
     const clientErrors: { metadata: Record<string, unknown> }[] = []
     const { promise: report, resolve: reported } = Promise.withResolvers<void>()
     let reloads = 0

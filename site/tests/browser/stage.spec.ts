@@ -451,6 +451,19 @@ test('a lost graphics context falls back and comes back', async ({ page }) => {
   await expect.poll(async () => (await picture(hero.locator('.stage-canvas'))).ink).toBeGreaterThan(2000)
 })
 
+test('without background shader compilation the stage still draws and stays quiet', async ({ page }) => {
+  const problems = collectProblems(page)
+  await page.addInitScript(() => {
+    const original = WebGL2RenderingContext.prototype.getExtension
+    WebGL2RenderingContext.prototype.getExtension = function (this: WebGL2RenderingContext, name: string) {
+      return name === 'KHR_parallel_shader_compile' ? null : Reflect.apply(original, this, [name])
+    } as typeof original
+  })
+  await page.goto('/part/d')
+  await expect(page.locator('.partcover__art')).toHaveAttribute('data-stage', 'ready', { timeout: 15_000 })
+  expect(problems).toEqual([])
+})
+
 test('leaving before three.js arrives, then returning, raises nothing', async ({ page }) => {
   const problems = collectProblems(page)
   await page.route(/\/assets\/.*(runtime|kit|three|family|lesson).*\.js$/, async (route) => {
