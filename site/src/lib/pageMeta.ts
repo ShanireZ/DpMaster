@@ -28,6 +28,11 @@ export interface PageMeta {
   reviewStatus?: string
 }
 
+/** 中文名之外的英文名；譯文裡兩個名字可能相同，相同就沒有第二個名字。 */
+export function secondName(name: string, subtitle: string): string | undefined {
+  return subtitle === name ? undefined : subtitle
+}
+
 const HOME_DESCRIPTION =
   'DP大师面向算法学习者，用精讲、逐帧可视化、题目索引和小游戏讲清状态定义、转移顺序与模型迁移。'
 
@@ -108,7 +113,7 @@ export function getPageMeta(
     return meta(
       site,
       '/',
-      `${BRAND.name} · ${BRAND.subtitle}`,
+      `${BRAND.name} · ${secondName(BRAND.name, BRAND.subtitle) ?? '动态规划'}`,
       HOME_DESCRIPTION,
       'home',
       [{ name: '首页', path: '/' }],

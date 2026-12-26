@@ -82,6 +82,12 @@ export function expectedHtmlCount() {
 const LOCALIZED_PUBLIC_PATHS = LOCALES.flatMap((locale) => (
   PUBLIC_PATHS.map((path) => localizedPath(path, locale.prefix))))
 
+/** 兩個不同的中文詞可能譯成同一個詞，標題就會重複自己。 */
+export function repeatedTitlePart(title: string): string | undefined {
+  const parts = title.split(' · ')
+  return parts.find((part, index) => parts.indexOf(part) !== index)
+}
+
 /** 漏譯的句子在建置時會擋下；這裡再從讀者看到的頁面確認一次，連屬性和 head 都算。 */
 export function untranslatedText(document: Document, localeId: string): string[] {
   if (localeId === SOURCE_LOCALE) return []
@@ -193,6 +199,8 @@ export function checkMarkdownRepresentations({
       if (Buffer.byteLength(markdown) >= Buffer.byteLength(html) / 2) {
         errors.push(`Markdown representation is not compact enough: ${relativeMarkdown}`)
       }
+      const doubled = repeatedTitlePart(document.title)
+      if (doubled) errors.push(`${pathname} repeats "${doubled}" in its title`)
       for (const text of untranslatedText(document, locale.id)) errors.push(`${pathname} is not fully translated: ${text}`)
     }
   }

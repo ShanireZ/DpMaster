@@ -1,6 +1,7 @@
 import { BRAND } from '../config/site.ts'
 import { LOCALE, siteUrl } from '../i18n/locale.ts'
 import type { SiteConfig } from '../config/site.ts'
+import { secondName } from './pageMeta.ts'
 import type { PageMeta } from './pageMeta.ts'
 import { getPart } from '../data/catalog.ts'
 import { LOCALES, localizedPath, SOURCE_LOCALE } from '../i18n/locales.ts'
@@ -49,7 +50,7 @@ export function structuredDataForPage(page: PageMeta, site: SiteConfig): object 
       '@type': 'WebSite',
       '@id': websiteId,
       name: BRAND.name,
-      alternateName: BRAND.subtitle,
+      alternateName: secondName(BRAND.name, BRAND.subtitle),
       url: homeUrl,
       description: `${BRAND.name}用精讲、逐帧可视化、题目索引和小游戏讲清动态规划。`,
       inLanguage: LOCALE.lang,
