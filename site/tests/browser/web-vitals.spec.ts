@@ -15,7 +15,6 @@ import { expect, test, type Page } from '@playwright/test'
 interface ShiftRecord {
   value: number
   at: number
-  spacers: number
   scrollY: number
   sources: string[]
 }
@@ -50,7 +49,6 @@ async function trackLayoutShift(page: Page) {
         w.__dpShifts!.push({
           value: shift.value,
           at: Math.round(shift.startTime),
-          spacers: document.querySelectorAll('.pin-spacer').length,
           scrollY: Math.round(window.scrollY),
           sources: (shift.sources ?? []).map((s) => describe(s.node)),
         })
@@ -81,8 +79,8 @@ test('the home page stays below the CLS "good" threshold while the atlas pins', 
   await trackLayoutShift(page)
   await expect(page.locator('.home-hero')).toBeVisible()
 
-  // 滾到狀態圖譜附近，觸發 GSAP ScrollTrigger 的 pin —— pin-spacer 是 JS 之後
-  // 才插進 DOM 的，歷史上就是在這一步把下方內容整體頂開。
+  // 滾到狀態圖譜附近，讓它釘住 —— 撐開橫移距離的跑道高度由 JS 設定，
+  // 歷史上就是在這一步（當時是 GSAP 的 pin-spacer）把下方內容整體頂開。
   await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }))
   for (let step = 0; step < 12; step += 1) {
     await page.evaluate(() => window.scrollBy({ top: window.innerHeight * 0.8, behavior: 'instant' }))

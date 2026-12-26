@@ -92,6 +92,20 @@ for (const { id, lessons } of PARTS) {
   })
 }
 
+test('the browser itself holds the strip still while the page scrolls', async ({ page }) => {
+  await openHome(page)
+  await show(page, 'b', false)
+  // 捲動後、任何腳本來得及修正之前就讀位置：靠 JS 拉回來的釘法在這裡會露出偏移。
+  const drift = await page.evaluate(() => {
+    const atlas = document.querySelector<HTMLElement>('.state-atlas')!
+    return [240, 240, -360].map((top) => {
+      window.scrollBy({ top, behavior: 'instant' })
+      return Math.abs(Math.round(atlas.getBoundingClientRect().top))
+    })
+  })
+  expect(drift).toEqual([0, 0, 0])
+})
+
 test('the keyboard walks the lessons and the strip follows the focus', async ({ page }) => {
   await openHome(page)
   await show(page, 'b', false)

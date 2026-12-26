@@ -1,7 +1,7 @@
 // 由 scripts/generate-seo.mts 從原始碼時間證據生成，請勿手改。
 export const ROUTE_CONTENT_DIGEST_VERSION = 20
 export const ROUTE_LAST_MODIFIED: Readonly<Record<string, string>> = Object.freeze({
-  "/": "2026-12-25T03:26:07.622Z",
+  "/": "2026-12-26T02:01:52.811Z",
   "/part/a": "2026-12-25T03:26:07.622Z",
   "/part/b": "2026-12-25T03:26:07.622Z",
   "/part/c": "2026-12-25T03:26:07.622Z",
@@ -50,7 +50,7 @@ export const ROUTE_LAST_MODIFIED: Readonly<Record<string, string>> = Object.free
   "/problems": "2026-12-25T03:12:46.719Z"
 })
 export const ROUTE_CONTENT_DIGESTS: Readonly<Record<string, string>> = Object.freeze({
-  "/": "f7ff96142b6763f194f603a281d1f82c4f169268461798b2514d263640cb0ed9",
+  "/": "a4c1d4955a4546be384b50077f5dab3108812baac865ff9b853f7e9459013636",
   "/part/a": "4d3324c6e4e484f2e315f555abba6fdc1a0ad3d0cc55ab2ece4931708e5a5fa4",
   "/part/b": "c317cd8ca2a5d1ede13157c8fe32b948d230e331ab5c9d12bd15d3d053e7a5f1",
   "/part/c": "41c7906e5e1d186467b4705f9d24846d62af34eeb08655e840820ccf695b3c4e",

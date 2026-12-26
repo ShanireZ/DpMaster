@@ -82,49 +82,51 @@ export function StateAtlas({ motion }: { motion: RefObject<AtlasMotion | null> }
   }
 
   return (
-    <section
-      className="state-atlas"
-      aria-labelledby="state-atlas-title"
-      aria-describedby="state-atlas-instructions"
-    >
-      <div className="state-atlas__track">
-        <div className="state-atlas__intro">
-          <h2 id="state-atlas-title">
-            七种
-            <span>状态空间</span>
-          </h2>
-          <p>
-            {lessonTotal} 门课程沿七个 DP 家族展开，从状态含义进入，沿转移路径抵达答案。
-          </p>
-          <span className="state-atlas__gesture" id="state-atlas-instructions">
-            <MoveHorizontal size={16} aria-hidden="true" />
-            滚动或左右拖动浏览
-          </span>
+    <div className="state-atlas-runway">
+      <section
+        className="state-atlas"
+        aria-labelledby="state-atlas-title"
+        aria-describedby="state-atlas-instructions"
+      >
+        <div className="state-atlas__track">
+          <div className="state-atlas__intro">
+            <h2 id="state-atlas-title">
+              七种
+              <span>状态空间</span>
+            </h2>
+            <p>
+              {lessonTotal} 门课程沿七个 DP 家族展开，从状态含义进入，沿转移路径抵达答案。
+            </p>
+            <span className="state-atlas__gesture" id="state-atlas-instructions">
+              <MoveHorizontal size={16} aria-hidden="true" />
+              滚动或左右拖动浏览
+            </span>
+          </div>
+
+          <ol ref={listRef} className="family-scenes" onFocus={follow}>
+            {PARTS.map((part) => <FamilyScene key={part.id} part={part} />)}
+          </ol>
         </div>
 
-        <ol ref={listRef} className="family-scenes" onFocus={follow}>
-          {PARTS.map((part) => <FamilyScene key={part.id} part={part} />)}
-        </ol>
-      </div>
-
-      <nav className="family-index" aria-label="七个家族">
-        <ol>
-          {PARTS.map((part) => (
-            <li key={part.id} data-part={part.id}>
-              <a
-                href={`#family-${part.id}`}
-                draggable={false}
-                aria-label={`${part.code}：${part.title}`}
-                aria-current={current === part.id ? 'true' : undefined}
-                onClick={(event) => jump(event, part.id)}
-              >
-                <b>{part.code}</b>
-                <span>{part.title}</span>
-              </a>
-            </li>
-          ))}
-        </ol>
-      </nav>
-    </section>
+        <nav className="family-index" aria-label="七个家族">
+          <ol>
+            {PARTS.map((part) => (
+              <li key={part.id} data-part={part.id}>
+                <a
+                  href={`#family-${part.id}`}
+                  draggable={false}
+                  aria-label={`${part.code}：${part.title}`}
+                  aria-current={current === part.id ? 'true' : undefined}
+                  onClick={(event) => jump(event, part.id)}
+                >
+                  <b>{part.code}</b>
+                  <span>{part.title}</span>
+                </a>
+              </li>
+            ))}
+          </ol>
+        </nav>
+      </section>
+    </div>
   )
 }

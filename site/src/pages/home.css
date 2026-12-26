@@ -499,6 +499,11 @@
     display: inline-flex;
   }
 
+  .home--gsap .state-atlas-runway {
+    --atlas-distance: 0px;
+    height: calc(100dvh + var(--atlas-distance));
+  }
+
   .state-atlas {
     height: 100dvh;
     overflow-x: auto;
@@ -507,6 +512,8 @@
   }
 
   .home--gsap .state-atlas {
+    position: sticky;
+    top: 0;
     overflow: hidden;
   }
 

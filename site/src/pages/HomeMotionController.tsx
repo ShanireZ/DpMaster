@@ -85,26 +85,24 @@ export default function HomeMotionController({ rootRef, atlasRef }: HomeMotionCo
             if (desktop) {
               const atlas = root.querySelector<HTMLElement>('.state-atlas')
               const track = root.querySelector<HTMLElement>('.state-atlas__track')
-              if (!atlas || !track) return
+              const runway = root.querySelector<HTMLElement>('.state-atlas-runway')
+              if (!atlas || !track || !runway) return
 
               const distance = () => Math.max(0, track.scrollWidth - atlas.clientWidth)
+              // 跑道比一屏多出整段橫移距離；ScrollTrigger 每次重算起訖點之前要先更新。
+              const layRunway = () => runway.style.setProperty('--atlas-distance', `${distance()}px`)
+              layRunway()
+              ScrollTrigger.addEventListener('refreshInit', layRunway)
               const horizontalTween = gsap.to(track, {
                 x: () => -distance(),
                 ease: 'none',
                 scrollTrigger: {
-                  trigger: atlas,
+                  // ★ 釘住由 CSS sticky 負責（home.css），這裡不能用 pin。
+                  // 滾輪捲動在瀏覽器的合成執行緒，JS 晚一影格才把版面拉回來，整區會上下跳；
+                  // pin 改用 fixed 又會被帶 transform 的祖先破壞包含塊，曾貢獻 CLS 0.46。
+                  trigger: runway,
                   start: 'top top',
                   end: () => `+=${distance()}`,
-                  pin: true,
-                  // ★ 必須是 transform，不能讓 ScrollTrigger 自己選 fixed。
-                  // 這一處曾貢獻 CLS 0.46（線上與本機實測一致）：pin 用
-                  // position: fixed 接管時，祖先 .route-stage 帶 transform 會
-                  // 破壞 fixed 的包含塊，接管那一影格整塊跳一下。改走 transform
-                  // 之後實測降到 0.00001。
-                  // 排除過但無效的猜測：anticipatePin（數值一字不差）、
-                  // spacer 插入時機（偏移發生時 spacer 早已存在）、
-                  // topbar--atlas 類切換（只改顏色，無佈局屬性）。
-                  pinType: 'transform',
                   scrub: true,
                   invalidateOnRefresh: true,
                   onEnter: showAtlasTopbar,
@@ -219,6 +217,8 @@ export default function HomeMotionController({ rootRef, atlasRef }: HomeMotionCo
               return () => {
                 endDrag()
                 atlasRef.current = null
+                ScrollTrigger.removeEventListener('refreshInit', layRunway)
+                runway.style.removeProperty('--atlas-distance')
                 atlas.classList.remove('state-atlas--draggable', 'state-atlas--dragging')
                 atlas.removeEventListener('pointerdown', onPointerDown)
                 atlas.removeEventListener('pointermove', onPointerMove)
