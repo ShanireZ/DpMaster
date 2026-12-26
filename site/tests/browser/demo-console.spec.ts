@@ -321,6 +321,18 @@ test('the feedback button steps aside while the playback bar is under it', async
   await expect(page.getByRole('dialog', { name: '问题反馈' })).toBeVisible()
 })
 
+test('the feedback button leaves the text alone while reading down a phone', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/part/a/01')
+  const feedback = page.getByRole('button', { name: '反馈问题或建议' })
+  const paragraph = page.locator('.lesson .prose p').first()
+  await expect(feedback).toHaveAttribute('data-aside', 'false')
+  await paragraph.evaluate((text) => text.scrollIntoView({ block: 'end', behavior: 'instant' }))
+  await expect(feedback).toHaveAttribute('data-aside', 'true')
+  await page.evaluate(() => window.scrollBy({ top: -60, behavior: 'instant' }))
+  await expect(feedback).toHaveAttribute('data-aside', 'false')
+})
+
 test('leaving the demo puts the parameter sheet away', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   const demo = await consoleAt(page, '/part/a/01', 0)

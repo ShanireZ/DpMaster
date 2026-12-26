@@ -4,17 +4,28 @@ import type { RefObject } from 'react'
 /** 會停在畫面右下角、又需要點得到的東西：推演的播放列與立體圖的重播鍵。 */
 const CONTROLS = '.instrument-rail, .stage-tools'
 
-/** 懸浮鈕底下正好是操作鍵時回傳 true，讓它先讓開。 */
+/** 課文占滿寬度的窄螢幕：按鈕一定壓在字上。 */
+const NARROW = '(max-width: 760px)'
+
+/** 懸浮鈕底下正好是操作鍵，或窄螢幕上正往下讀時回傳 true，讓它先讓開；往回捲就回來。 */
 export function useStepAside(button: RefObject<HTMLElement | null>): boolean {
   const [aside, setAside] = useState(false)
 
   useEffect(() => {
     let frame = 0
+    let last = window.scrollY
+    let reading = false
     const look = () => {
       frame = 0
       const own = button.current?.getBoundingClientRect()
       if (!own) return
-      setAside([...document.querySelectorAll(CONTROLS)].some((control) => {
+      const moved = window.scrollY - last
+      // 手指抖動的幾像素不算換方向。
+      if (Math.abs(moved) > 6) {
+        reading = moved > 0
+        last = window.scrollY
+      }
+      setAside((reading && window.matchMedia(NARROW).matches) || [...document.querySelectorAll(CONTROLS)].some((control) => {
         const box = control.getBoundingClientRect()
         return box.width > 0 && box.left < own.right && box.right > own.left && box.top < own.bottom && box.bottom > own.top
       }))

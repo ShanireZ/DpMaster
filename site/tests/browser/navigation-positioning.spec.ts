@@ -82,3 +82,49 @@ test('cross-page navigation resets scroll immediately instead of animating from 
   await expect(page).toHaveURL('/part/a/complete')
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBeLessThanOrEqual(1)
 })
+
+// 落點在章節內文裡：沒有任何標題經過閱讀線，目錄仍要跟上。
+test('the outline follows a jump into the middle of a section', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto('/part/g/board')
+  const links = page.locator('.lesson-outline--desktop a')
+  await expect.poll(() => links.count()).toBeGreaterThan(5)
+  await expect(links.first()).toHaveAttribute('aria-current', 'location')
+
+  for (const index of [5, 1, 4]) {
+    const href = await links.nth(index).getAttribute('href')
+    await page.locator(href!).evaluate((heading) => {
+      window.scrollTo({ top: heading.getBoundingClientRect().top + window.scrollY + 300, behavior: 'instant' })
+    })
+    await expect(links.nth(index)).toHaveAttribute('aria-current', 'location')
+  }
+})
+
+test('phone: long lesson titles keep the breadcrumb on one line', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/part/d/matpow')
+  const links = page.locator('.crumbs a')
+  await expect(links).toHaveCount(2)
+  for (const link of await links.all()) {
+    expect(await link.evaluate((element) => {
+      const range = document.createRange()
+      range.selectNodeContents(element)
+      return range.getClientRects().length
+    })).toBe(1)
+  }
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390)
+})
+
+for (const width of [320, 390, 760]) {
+  test(`home at ${width}px: the stage tools stay clear of the copy`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 })
+    await page.goto('/')
+    const tools = page.locator('.home-hero > .stage-tools')
+    await expect(tools).toBeVisible({ timeout: 20_000 })
+    const [a, b, bar] = await Promise.all([
+      tools.boundingBox(), page.locator('.home-hero__content').boundingBox(), page.locator('.topbar').boundingBox(),
+    ])
+    expect(a!.y + a!.height).toBeLessThanOrEqual(b!.y)
+    expect(a!.y).toBeGreaterThanOrEqual(bar!.y + bar!.height)
+  })
+}

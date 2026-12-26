@@ -352,8 +352,9 @@ a.nav-type.active::before { opacity: 1; transform: scaleY(1); }
     background var(--t-med);
 }
 .crumbs { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text-3); min-width: 0; }
+.crumbs a { flex: none; padding-block: 6px; white-space: nowrap; }
 .crumbs a:hover { color: var(--text-1); }
-.crumbs .sep { opacity: 0.5; }
+.crumbs .sep { flex: none; opacity: 0.5; }
 .crumbs .cur { color: var(--text-1); font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .topbar__spacer { flex: 1; }
 

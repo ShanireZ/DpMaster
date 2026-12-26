@@ -140,9 +140,10 @@ export default function TypePage() {
           )
           if (current) setActiveId(current.id)
         },
-        { rootMargin: '-15% 0px -70% 0px' },
+        // 盯著整節而不是標題：一次跳過好幾節時，沒有標題會經過閱讀線。
+        { rootMargin: '-30% 0px -70% 0px' },
       )
-      headings.forEach((heading) => sectionObserver?.observe(heading))
+      headings.forEach((heading) => sectionObserver?.observe(heading.closest('.lesson') ?? heading))
       return headings.length > 0
     }
 
