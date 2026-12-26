@@ -1,0 +1,15 @@
+{
+  "最长回文子序列 <1>c a r a c</1>，长度 5": "Längste palindromische Teilfolge <1>c a r a c</1>, Länge 5",
+  "子串 s[i..j]": "Teilstring s[i..j]",
+  "两端相同": "Enden gleich",
+  "两端不同": "Enden verschieden",
+  "把这一对放在内层外面": "Paar außen um das Innere legen",
+  "至少丢一端，取较大的": "ein Ende weg, das Größere zählt",
+  "来源在左下方": "Quelle links unten",
+  "来源在正下方和左方": "Quellen: darunter und links",
+  "写入 dp[i][j]": "dp[i][j] eintragen",
+  "原串 <1>abcda</1> 不是回文": "<1>abcda</1> ist kein Palindrom",
+  "插入 5 − 3 = 2 个": "5 − 3 = 2 einfügen",
+  "补成回文 <1>abcdcba</1>": "Jetzt ein Palindrom: <1>abcdcba</1>",
+  "↑ 新插入": "↑ eingefügt"
+}

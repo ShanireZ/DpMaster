@@ -39,7 +39,7 @@ function top(): StageNode[] {
     const up = tree.parent[id]
     const w = DATA.length[id]
     return node(
-      `在 ${id + 1} 村集合`, value, `${id + 1} 村住 ${DATA.people[id]} 人。${id === bestNode ? '总路程最短，就在这里集合。' : ''}`,
+      `在 ${id + 1} 村集合`, value, id === bestNode ? `${id + 1} 村住 ${DATA.people[id]} 人。总路程最短，就在这里集合。` : `${id + 1} 村住 ${DATA.people[id]} 人。`,
       up < 0 ? [reach(id).map((far, i) => `${DATA.people[i]}×${far}`).join(' + ') + ` = ${value}`] : [`${dist[up]} + ${w} × (${totalW} − 2 × ${sz[id]}) = ${value}`],
       up < 0 ? [] : [from(up, `从 ${up + 1} 村挪过来，走长 ${w} 的路`)],
     )

@@ -1,0 +1,12 @@
+{
+  "<b>第 0 行</b>：一件物品都不考虑时，任何容量下最大价值都是 <b>0</b>。": "<b>Fila 0</b>: sin considerar ningún objeto, el valor máximo es <b>0</b> con cualquier capacidad.",
+  "物品 <b>{{0}}</b>（w={{1}}, v={{2}}）· 容量 <b>{{3}}</b>：不取 = f[{{4}}][{{5}}] = <b>{{6}}</b>；取 = f[{{7}}][{{8}}]+{{9}} = <b>{{10}}</b> → 取较大者 <b>{{11}}</b>。": "Objeto <b>{{0}}</b> (w={{1}}, v={{2}}) · capacidad <b>{{3}}</b>: no tomar = f[{{4}}][{{5}}] = <b>{{6}}</b>; tomar = f[{{7}}][{{8}}]+{{9}} = <b>{{10}}</b> → queda el mayor, <b>{{11}}</b>.",
+  "物品 <b>{{0}}</b>（w={{1}}）· 容量 <b>{{2}}</b>：装不下（{{3}} &lt; {{4}}），只能不取 = <b>{{5}}</b>。": "Objeto <b>{{0}}</b> (w={{1}}) · capacidad <b>{{2}}</b>: no cabe ({{3}} &lt; {{4}}), así que no se toma = <b>{{5}}</b>.",
+  "答案在右下角 <b>f[{{0}}][{{1}}] = {{2}}</b>，考虑全部 {{3}} 件、容量 {{4}} 时的最大价值。": "La respuesta está en la esquina inferior derecha: <b>f[{{0}}][{{1}}] = {{2}}</b>, el valor máximo con todos los objetos ({{3}}) y capacidad {{4}}.",
+  "物品 <b>{{0}}</b>（w={{1}}, v={{2}}），<b>正推</b>到 j={{3}}。": "Objeto <b>{{0}}</b> (w={{1}}, v={{2}}), <b>de menor a mayor</b>, ahora en j={{3}}.",
+  "物品 <b>{{0}}</b>（w={{1}}, v={{2}}），<b>逆推</b>到 j={{3}}。": "Objeto <b>{{0}}</b> (w={{1}}, v={{2}}), <b>de mayor a menor</b>, ahora en j={{3}}.",
+  " <span class=\"bad\">f[{{0}}] 本轮已被物品 {{1}} 更新过，所以物品 {{2}} 被<b>重复计入</b>。这就是 01 背包不能正推的原因。</span>": " <span class=\"bad\">El objeto {{1}} ya actualizó f[{{0}}] en esta pasada, así que el objeto {{2}} <b>se cuenta dos veces</b>. Por eso la mochila 0/1 no se puede recorrer de menor a mayor.</span>",
+  "正推得到 <b>f[{{0}}] = {{1}}</b>。如果它比逆推的结果大，就是有物品被重复取了。": "De menor a mayor sale <b>f[{{0}}] = {{1}}</b>. Si es más que de mayor a menor, es que algún objeto se tomó más de una vez.",
+  "完全背包答案 <b>f[{{0}}] = {{1}}</b>：正推让同一种物品可以取多次。": "Respuesta de la mochila ilimitada: <b>f[{{0}}] = {{1}}</b>. Ir de menor a mayor permite tomar el mismo objeto varias veces.",
+  "逆推答案 <b>f[{{0}}] = {{1}}</b>：每件至多取一次。": "Respuesta de mayor a menor: <b>f[{{0}}] = {{1}}</b>. Cada objeto se toma una vez como máximo."
+}

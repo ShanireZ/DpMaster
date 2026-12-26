@@ -34,7 +34,7 @@ export function fsmPickTable(values: number[]): VizModel {
   const frames: Frame[] = [{
     values: snap(),
     states: settled(table),
-    caption: '<b>哨兵起点</b>：尚未考虑元素时，「不选」与「选」两状态的最优值都是 0。',
+    caption: '<b>起点</b>：还没有考虑任何数，两个状态都填 0。',
     formula: 'dp[0][0]=dp[0][1]=0',
     prop: picked(values, table, 0, 0, null),
   }]
@@ -57,7 +57,7 @@ export function fsmPickTable(values: number[]): VizModel {
         active: { r: 0, c: position },
         prop: picked(values, table, position, 0, null),
         arrows,
-        caption: `位置 <b>${position}</b> · 不选：上一列两状态 ${event.previousSkip} 与 ${event.previousPick} 取较大者 <b>${event.skip}</b>。`,
+        caption: `位置 <b>${position}</b>，不选：上一个位置的两个状态 ${event.previousSkip} 与 ${event.previousPick} 取较大者 <b>${event.skip}</b>。`,
         formula: `dp[${position}][0]=\\max(${event.previousSkip},${event.previousPick})=${event.skip}`,
       })
     }
@@ -74,7 +74,7 @@ export function fsmPickTable(values: number[]): VizModel {
         active: { r: 1, c: position },
         prop: picked(values, table, position, 1, position - 1),
         arrows,
-        caption: `位置 <b>${position}</b> · 选：只能从前一位置的「不选」转来，加上 ${event.value} 得 <b>${event.pick}</b>。`,
+        caption: `位置 <b>${position}</b>，选：只能从上一个位置的「不选」转来，加上 ${event.value} 得 <b>${event.pick}</b>。`,
         formula: `dp[${position}][1]=${event.previousSkip}+${event.value}=${event.pick}`,
       })
     }
@@ -85,7 +85,7 @@ export function fsmPickTable(values: number[]): VizModel {
   frames.push({
     values: snap(),
     states: finalStates,
-    caption: `末列两状态取较大者，答案是 <b>${run.result.value}</b>。`,
+    caption: `最后一个位置的两个状态取较大者，答案是 <b>${run.result.value}</b>。`,
     formula: `\\text{ans}=\\max(dp[${values.length}][0],dp[${values.length}][1])=${run.result.value}`,
     prop: picked(values, table, values.length, run.result.finalState, null),
   })
@@ -169,7 +169,7 @@ export function stockTable(prices: number[], cooldown: boolean): VizModel {
         ...(wasHold === null ? [] : [{ from: { r: 1, c: i }, to: { r: 0, c: day }, kind: sold ? 'chosen' as const : 'source' as const }]),
       ],
       prop: market(day, 0),
-      caption: `第 <b>${day}</b> 天（价 <b>${price}</b>）· 空仓：不动是 ${wasCash}，卖出是 ${show(wasHold)} + ${price}，取较大 → <b>${cash}</b>。`,
+      caption: `第 <b>${day}</b> 天，股价 <b>${price}</b>，空仓：不动是 ${wasCash}，卖出是 ${show(wasHold)} + ${price}，取较大者 <b>${cash}</b>。`,
       formula: `cash_{${day}}=\\max(${wasCash},\\ ${wasHold === null ? '-\\infty' : wasHold}+${price})=${cash}`,
     })
     const hold = table[1][day]!
@@ -186,7 +186,9 @@ export function stockTable(prices: number[], cooldown: boolean): VizModel {
         { from: { r: 0, c: purse }, to: { r: 1, c: day }, kind: bought ? 'chosen' : 'source' },
       ],
       prop: market(day, 1),
-      caption: `第 <b>${day}</b> 天 · 持有：不动是 ${show(wasHold)}，买入是${cooldown && day > 1 ? '<b>前天</b>的' : ''}空仓 ${table[0][purse]} − ${price}，取较大 → <b>${hold}</b>。${cooldown && day > 1 ? '昨天刚卖出的钱今天还不能用。' : ''}`,
+      caption: cooldown && day > 1
+        ? `第 <b>${day}</b> 天，持有：不动是 ${show(wasHold)}；昨天若卖出，今天还不能买，所以买入要用<b>前天</b>的空仓，是 ${table[0][purse]} − ${price}。取较大者 <b>${hold}</b>。`
+        : `第 <b>${day}</b> 天，持有：不动是 ${show(wasHold)}，用昨天的空仓买入是 ${table[0][purse]} − ${price}，取较大者 <b>${hold}</b>。`,
       formula: `hold_{${day}}=\\max(${wasHold === null ? '-\\infty' : wasHold},\\ ${table[0][purse]}-${price})=${hold}`,
     })
   })
@@ -196,7 +198,7 @@ export function stockTable(prices: number[], cooldown: boolean): VizModel {
     values: table.map((row) => row.slice()),
     states,
     prop: market(prices.length, 0),
-    caption: `最后手里不该还留着股票，答案取<b>空仓</b>：<b>${profit}</b>。`,
+    caption: `最后手里还留着股票只会少赚，所以答案取<b>空仓</b>的 <b>${profit}</b>。`,
     formula: `\\text{ans}=cash_{${prices.length}}=${profit}`,
   })
   return {

@@ -1,0 +1,19 @@
+{
+  "逐帧播放控制": "Controles de reproducción",
+  "播放中": "En marcha",
+  "已暂停": "En pausa",
+  "{{0}}，第 {{1}} 步，共 {{2}} 步，{{3}} 倍速": "{{0}}, paso {{1}} de {{2}}, velocidad {{3}}×",
+  "重置": "Reiniciar",
+  "重置（Home）": "Reiniciar (tecla Inicio)",
+  "上一步": "Paso anterior",
+  "上一步（←）": "Paso anterior (←)",
+  "暂停": "Pausar",
+  "播放": "Reproducir",
+  "{{0}}（空格）": "{{0}} (espacio)",
+  "下一步": "Paso siguiente",
+  "下一步（→）": "Paso siguiente (→)",
+  "进度": "Progreso",
+  "第 {{0}} 步，共 {{1}} 步": "Paso {{0}} de {{1}}",
+  "速度": "Velocidad",
+  "速度 {{0}} 倍": "Velocidad {{0}}×"
+}

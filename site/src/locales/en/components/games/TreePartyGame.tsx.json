@@ -1,0 +1,21 @@
+{
+  "小公司": "Small company",
+  "中型公司": "Medium company",
+  "大集团": "Large group",
+  "点员工把他请来舞会，凑最大欢乐值，但不能同时请一对直接上下级。完成后核对最优值。": "Click employees to invite them to the party and collect as much happiness as you can. You can't invite someone together with their direct boss. When you're done, check against the best value.",
+  "冲突！有直接上下级同时被选中（高亮成红色），先取消其中一个。": "Conflict! Someone and their direct boss are both invited (highlighted in red). Uninvite one of them first.",
+  "正确！你找到了一组欢乐值为 {{0}} 的最优邀请方案。": "Correct! You found a best guest list, with a happiness of {{0}}.",
+  "正确！你找到了另一组欢乐值同为 {{0}} 的最优邀请方案，不必和星标方案相同。": "Correct! You found a different best guest list, also with a happiness of {{0}}. It doesn't have to match the starred one.",
+  "最优欢乐值是 {{0}}，你现在 {{1}}，还差 {{2}}。星标方案只是参考最优解之一。": "The best happiness is {{0}}. You have {{1}}, so you're {{2}} short. The starred list is just one of the best solutions.",
+  "<1/> 舞会邀请": "<1/> Party Invitations",
+  "点员工组队，别请一对直接上下级": "Click employees to build a guest list with no direct boss-employee pair",
+  "公司树，点员工加入舞会独立集": "Company tree. Click an employee to add them to the party's independent set",
+  "<1/> 已邀请": "<1/> Invited",
+  "<1/> 上下级冲突": "<1/> Boss conflict",
+  "<1/> 参考最优请法之一": "<1/> One of the best guest lists",
+  "当前欢乐值": "Current happiness",
+  "当前欢乐值（有冲突）": "Current happiness (with conflicts)",
+  "总是先请欢乐值最高的人，不一定最优：放弃一位上司，可能换来好几个下属到场。": "Always inviting the happiest person first isn't always best: giving up one boss may let several of their employees come.",
+  "星标只展示参考最优解之一。系统按上下级约束和欢乐总值判定。": "The stars show just one of the best solutions. Your answer is judged by the boss rule and the total happiness.",
+  "<1/> 换公司": "<1/> New company"
+}

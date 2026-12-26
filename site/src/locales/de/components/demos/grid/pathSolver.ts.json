@@ -1,0 +1,13 @@
+{
+  "<b>准备</b>：把三角形左对齐，从最底行开始，自底向上填写每格到底部的最大路径和。": "<b>Vorbereitung</b>: Schieb das Dreieck linksbündig. Dann trägst du von der untersten Zeile nach oben für jedes Feld die größte Wegsumme bis ganz nach unten ein.",
+  "<b>最底行</b>：没有下一步，f[{{0}}][{{1}}] 就是自己的数字 <b>{{2}}</b>。": "<b>Unterste Zeile</b>: Weiter geht es hier nicht, f[{{0}}][{{1}}] ist also einfach die eigene Zahl <b>{{2}}</b>.",
+  "算 f[{{0}}][{{1}}]：自己是 {{2}}，正下方 {{3}} 与右下方 {{4}} 取较大者，合起来是 <b>{{5}}</b>。": "f[{{0}}][{{1}}] berechnen: Die eigene Zahl ist {{2}}. Dazu kommt der größere Wert von {{3}} (direkt darunter) und {{4}} (rechts darunter), zusammen <b>{{5}}</b>.",
+  "答案在塔顶：<b>f[1][1] = {{0}}</b>。": "Die Antwort steht an der Spitze: <b>f[1][1] = {{0}}</b>.",
+  "第{{0}}行": "Zeile {{0}}",
+  "<b>准备</b>：从左上角出发，每步只向右或向下；红格是不能经过的障碍。": "<b>Vorbereitung</b>: Start ist links oben, jeder Schritt geht nach rechts oder nach unten. Rote Felder sind Hindernisse, dort kommst du nicht durch.",
+  "格 <b>({{0}},{{1}})</b> 是障碍，走不到，路数是 <b>0</b>。": "Feld <b>({{0}},{{1}})</b> ist ein Hindernis und nicht erreichbar, also <b>0</b> Wege.",
+  "f[{{0}}][{{1}}]=0\\ (\\text{障碍})": "f[{{0}}][{{1}}]=0\\ (\\text{Hindernis})",
+  "<b>起点 (1,1)</b>：站着不动算 1 条路。": "<b>Start (1,1)</b>: Stehen bleiben zählt als 1 Weg.",
+  "格 <b>({{0}},{{1}})</b>：上方 {{2}} 条 + 左方 {{3}} 条 = <b>{{4}}</b> 条。": "Feld <b>({{0}},{{1}})</b>: {{2}} von oben + {{3}} von links = <b>{{4}}</b> {{4#Weg|Wege}}.",
+  "到达终点的路数是 <b>f[{{0}}][{{1}}] = {{2}}</b>。": "Die Anzahl der Wege zum Ziel ist <b>f[{{0}}][{{1}}] = {{2}}</b>."
+}

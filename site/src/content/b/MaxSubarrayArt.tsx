@@ -1,10 +1,10 @@
 // 最大子段和講解用的插圖（on-brand SVG，隨強調色變色）。★不用外部圖片、不做 opacity:0 起步動畫。
 
 // 引入圖：一排帶正負的數（柱高=數值，正上負下），高亮一段「連續」的子段並標註其和。
-// 例子 a = [-2, 11, -4, 13, -5, -2]，最優子段 = 11,-4,13（下標 1..3），和 = 20。
+// 例子 a = [-2, 11, -4, 13, -5, -2]，最優子段 = 11,-4,13（第 2 到第 4 個），和 = 20。
 export function SetupFigure() {
   const a = [-2, 11, -4, 13, -5, -2]
-  const pick = new Set([1, 2, 3]) // 連續子段的下標區間
+  const pick = new Set([1, 2, 3]) // 連續子段在陣列裡的位置，0 起算
   const x0 = 40
   const dx = 92
   const bw = 60
@@ -25,9 +25,9 @@ export function SetupFigure() {
       </text>
       {/* 高亮子段的底框 + 括注 */}
       <rect
-        x={x0 - 8}
+        x={x0 + dx - 8}
         y="20"
-        width={3 * dx + 16}
+        width={2 * dx + bw + 16}
         height="150"
         rx="12"
         fill="color-mix(in srgb, var(--accent-1) 8%, transparent)"
@@ -62,14 +62,14 @@ export function SetupFigure() {
               {v}
             </text>
             <text x={bw / 2} y="200" textAnchor="middle" fontSize="10.5" className="mono" fill="var(--text-3)">
-              {i}
+              {i + 1}
             </text>
           </g>
         )
       })}
       {/* 結論括注 */}
-      <path d={`M ${cx(0)} 30 H ${cx(3)}`} stroke="var(--accent-2)" strokeWidth="2" markerEnd="url(#ms-br)" fill="none" />
-      <text x={(cx(0) + cx(3)) / 2} y="16" textAnchor="middle" fontSize="12.5" fill="var(--accent-1)">
+      <path d={`M ${cx(1)} 30 H ${cx(3)}`} stroke="var(--accent-2)" strokeWidth="2" markerEnd="url(#ms-br)" fill="none" />
+      <text x={(cx(1) + cx(3)) / 2} y="16" textAnchor="middle" fontSize="12.5" fill="var(--accent-1)">
         连续一段：11 + (−4) + 13 = 20（最大）
       </text>
     </svg>
@@ -132,7 +132,7 @@ export function DecisionFigure() {
           strokeWidth="1.5"
         />
         <text x="124" y="32" textAnchor="middle" fontSize="14" className="mono" fill="var(--text-1)">
-          取较大者 = max(两者)
+          取较大的一个
         </text>
       </g>
     </svg>
@@ -147,7 +147,7 @@ export function RingFigure() {
   const cx0 = 168
   const cy0 = 130
   const R = 96
-  // 被「挖掉」的最小子段（這裡取下標 3 的 −1，僅示意其一）；其餘組成繞首尾的最優段。
+  // 被「挖掉」的最小子段（這裡取第 4 個數 −1，兩個 −1 一樣小）；其餘組成繞首尾的最優段。
   const holeIdx = 3
   const angle = (i: number) => (-90 + (360 / n) * i) * (Math.PI / 180)
   const px = (i: number) => cx0 + R * Math.cos(angle(i))

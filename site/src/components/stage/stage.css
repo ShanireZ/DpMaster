@@ -185,6 +185,9 @@
 }
 
 .stage-tools span {
+  padding: 2px 8px;
+  border-radius: var(--r-1);
+  background: color-mix(in srgb, var(--canvas) 76%, transparent); /* 各語言長短不同，可能疊在圖上 */
   pointer-events: none;
 }
 

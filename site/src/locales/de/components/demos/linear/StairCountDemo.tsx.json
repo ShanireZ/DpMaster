@@ -1,0 +1,8 @@
+{
+  "五级台阶": "Fünf Stufen",
+  "两级，最小的一步": "Zwei Stufen, der kleinste Fall",
+  "十二级，越长越快": "Zwölf Stufen, es wächst immer schneller",
+  "数楼梯推演": "Demo: Treppensteigen zählen",
+  "台阶数 n": "Anzahl Stufen n",
+  "走到第 {{0}} 级共有 <1>{{1}}</1> 种走法。": "Bis Stufe {{0}} gibt es <1>{{1}}</1> {{1#Möglichkeit|Möglichkeiten}}."
+}

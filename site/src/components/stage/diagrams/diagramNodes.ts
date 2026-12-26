@@ -80,7 +80,7 @@ function forwardBug(): StageNode[] {
   const { reverse, forward } = bugRows()
   return [
     ...columns.map((j, i) => tagged(n(`逆推 f[${j}]`, reverse[i], i === 0 ? '容量 0，什么都装不下。' : `从大容量往小推，读到的 f[${columns[i - 1]}] 还是装它之前的旧值 0。`, i === 0 ? [] : [`f[${j}] = 0 + ${v} = ${reverse[i]}`]), String(reverse[i]))),
-    ...columns.map((j, i) => tagged(n(`正推 f[${j}]`, forward[i], i === 0 ? '容量 0，什么都装不下。' : `读到的 f[${columns[i - 1]}] 这一轮刚更新过，同一件物品又装了一次，共 ${i} 次。`, i === 0 ? [] : [`f[${j}] = f[${columns[i - 1]}] + ${v} = ${forward[i]}`], i === 0 ? [] : [from(4 + i - 1, `f[${columns[i - 1]}] = ${forward[i - 1]}，本轮新值`)]), String(forward[i]), 'on', i > 1 ? 'invalid' : undefined)),
+    ...columns.map((j, i) => tagged(n(`正推 f[${j}]`, forward[i], i === 0 ? '容量 0，什么都装不下。' : i === 1 ? `读到的 f[0] 是空背包，装进第 1 次。` : `读到的 f[${columns[i - 1]}] 这一轮刚更新过，同一件物品又装了一次，共 ${i} 次。`, i === 0 ? [] : [`f[${j}] = f[${columns[i - 1]}] + ${v} = ${forward[i]}`], i === 0 ? [] : [from(4 + i - 1, i === 1 ? 'f[0] = 0，空背包' : `f[${columns[i - 1]}] = ${forward[i - 1]}，本轮新值`)]), String(forward[i]), 'on', i > 1 ? 'invalid' : undefined)),
     tagged(n('逆推', '正确', '每一格只装这件物品一次。'), '逆推 ✓', 'up', 'chosen'),
     tagged(n('正推', '错误', `一路 +${v}，同一件被装了 ${columns.length - 1} 次。`), '正推 ✗', 'up', 'invalid'),
   ]
@@ -148,7 +148,9 @@ function permToLis(): StageNode[] {
   const { indices, lengths, previous } = rising()
   return DATA.permutation.map((value, i) => {
     const k = indices.indexOf(i)
-    return tagged(n(`B[${i + 1}] = ${value}`, `位置 ${value}`, `${value} 在 A 里排第 ${value} 个，柱子就有 ${value} 层。${k < 0 ? '' : '它在这条最长上升子序列里。'}`, [
+    return tagged(n(`B[${i + 1}] = ${value}`, `位置 ${value}`, k < 0
+      ? `${value} 在 A 里排第 ${value} 个，柱子就有 ${value} 层。`
+      : `${value} 在 A 里排第 ${value} 个，柱子就有 ${value} 层。它在这条最长上升子序列里。`, [
       `以它结尾的最长上升长度 = ${lengths[i]}`,
     ], previous[i] < 0 ? [] : [from(previous[i], `前一根更矮的柱子：${DATA.permutation[previous[i]]}`)]), String(value), 'up', k < 0 ? undefined : 'chosen')
   })
@@ -160,8 +162,8 @@ function mergeSetup(): StageNode[] {
   const { values, merge } = DATA.piles
   const pair = [values[merge], values[merge + 1]]
   return [
-    ...values.map((value, i) => tagged(n(`第 ${i} 堆`, value, i === merge || i === merge + 1 ? '这一步要和旁边那堆合并。' : '这一步不动。只有相邻的两堆才能合并。'), String(value), 'down')),
-    tagged(n('合并后', add(pair), `第 ${merge}、${merge + 1} 堆并成一堆，代价是两堆之和。`, [`${add(pair)} = ${pair[0] + pair[1]}`], pair.map((value, k) => from(merge + k, `第 ${merge + k} 堆：${value}`))), `${pair.join('+')}=${pair[0] + pair[1]}`, 'up', 'accent'),
+    ...values.map((value, i) => tagged(n(`第 ${i + 1} 堆`, value, i === merge || i === merge + 1 ? '这一步要和旁边那堆合并。' : '这一步不动。只有相邻的两堆才能合并。'), String(value), 'down')),
+    tagged(n('合并后', add(pair), `第 ${merge + 1}、${merge + 2} 堆并成一堆，代价是两堆之和。`, [`${add(pair)} = ${pair[0] + pair[1]}`], pair.map((value, k) => from(merge + k, `第 ${merge + k + 1} 堆：${value}`))), `${pair.join('+')}=${pair[0] + pair[1]}`, 'up', 'accent'),
   ]
 }
 
@@ -248,7 +250,7 @@ function brute(): StageNode[] {
   return [
     ...[1, 2, 3].map((root) => tagged(n(`以 ${root} 为根`, 'O(n)', '把整棵树从头遍历一遍，只得到一个点的答案。'), `根 ${root}`, 'down')),
     tagged(n('共 n 遍', 'O(n²)', '同样的树被走了 n 遍，绝大部分是重复的。', ['n × O(n) = O(n²)'], [from(0, '第 1 遍'), from(1, '第 2 遍'), from(2, '第 3 遍')]), 'n 遍 · O(n²)', 'up', 'invalid'),
-    ...[1, 2, 3].flatMap((root) => [1, 2, 3].map((id) => tagged(n(`节点 ${id}`, id === root ? '根' : undefined, `以 ${root} 为根的这一遍里，它${id === root ? '挂在最上面' : '又被走了一次'}。`), String(id), 'on', id === root ? 'accent' : undefined))),
+    ...[1, 2, 3].flatMap((root) => [1, 2, 3].map((id) => tagged(n(`节点 ${id}`, id === root ? '根' : undefined, id === root ? `以 ${root} 为根的这一遍，从它出发。` : `以 ${root} 为根的这一遍里，它又被走了一次。`), String(id), 'on', id === root ? 'accent' : undefined))),
   ]
 }
 
@@ -277,7 +279,7 @@ function coefficient(): StageNode[] {
   return [
     tagged(n('v 的子树', `sz[v] = ${size}`, '根走到 v，这些点各近 1 步。', [`−sz[v] = −${size}`]), 'sz[v] 个点 −1', 'down', 'source'),
     tagged(n('其余的点', `n − sz[v] = ${total - size}`, '根离开 u，这些点各远 1 步。', [`+(n − sz[v]) = +${total - size}`]), 'n−sz[v] 个点 +1', 'down', 'accent'),
-    tagged(n('根 u → v', `+${total - 2 * size}`, '两边合起来就是答案的变化量。', ['ans[v] − ans[u] = n − 2·sz[v]', `= ${total} − 2 × ${size} = ${total - 2 * size}`], [
+    tagged(n('根 u → v', `+${total - 2 * size}`, '两边合起来就是答案的变化量。', ['f[v] − f[u] = n − 2·sz[v]', `= ${total} − 2 × ${size} = ${total - 2 * size}`], [
       from(0, `近了 ${size} 步`), from(1, `远了 ${total - size} 步`),
     ]), '根 u→v', 'up', 'chosen'),
   ]
@@ -297,12 +299,12 @@ function postorder(): StageNode[] {
 function indepDecision(): StageNode[] {
   const kid = (name: string, state: string, meaning: string, tone?: Tag['tone']) => tagged(n(name, state, meaning), state, 'down', tone)
   return [
-    tagged(n('dp[u][0]', 'u 不选', 'u 没占位，每个孩子选不选都行，各取较大的。', ['dp[u][0] = Σ max(dp[c][0], dp[c][1])'], [from(1, '孩子自由'), from(2, '孩子自由')]), 'u 不选', 'up'),
+    tagged(n('f[u][0]', 'u 不选', 'u 没占位，每个孩子选不选都行，各取较大的。', ['f[u][0] = Σ max(f[c][0], f[c][1])'], [from(1, '孩子自由'), from(2, '孩子自由')]), 'u 不选', 'up'),
     kid('孩子 c₁', 'max', '选和不选都算过，取较大的。', 'source'),
     kid('孩子 c₂', 'max', '选和不选都算过，取较大的。', 'source'),
-    tagged(n('dp[u][1]', 'u 选', 'u 占了位，相邻的孩子一个都不能选。', ['dp[u][1] = w + Σ dp[c][0]'], [from(4, '只能不选'), from(5, '只能不选')]), 'u 选 +w', 'up', 'chosen'),
-    kid('孩子 c₁', 'dp[c][0]', 'u 已经选了，它只能不选。', 'invalid'),
-    kid('孩子 c₂', 'dp[c][0]', 'u 已经选了，它只能不选。', 'invalid'),
+    tagged(n('f[u][1]', 'u 选', 'u 占了位，相邻的孩子一个都不能选。', ['f[u][1] = w + Σ f[c][0]'], [from(4, '只能不选'), from(5, '只能不选')]), 'u 选 +w', 'up', 'chosen'),
+    kid('孩子 c₁', 'f[c][0]', 'u 已经选了，它只能不选。', 'invalid'),
+    kid('孩子 c₂', 'f[c][0]', 'u 已经选了，它只能不选。', 'invalid'),
   ]
 }
 
@@ -324,12 +326,12 @@ function coverContrast(): StageNode[] {
 function rowToMask(): StageNode[] {
   const size = 5
   return [
-    ...Array.from({ length: size }, (_, c) => tagged(n(`第 ${c + 1} 列`, has(DATA.row, c) ? '放了王' : '空', `对应二进制的第 ${c + 1} 位。`), `列${c + 1}`, 'up', has(DATA.row, c) ? 'accent' : undefined)),
+    ...Array.from({ length: size }, (_, c) => tagged(n(`第 ${c + 1} 列`, has(DATA.row, c) ? '放了王' : '空', `对应二进制的第 ${c} 位，位从 0 数起。`), `列${c + 1}`, 'up', has(DATA.row, c) ? 'accent' : undefined)),
     ...Array.from({ length: size }, (_, k) => {
       const c = size - 1 - k
-      return tagged(n(`第 ${c + 1} 位`, has(DATA.row, c) ? 1 : 0, `最低位写在最右边，所以次序和棋盘左右相反。这一位值 ${1 << c}。`, [], [from(c, `第 ${c + 1} 列${has(DATA.row, c) ? '放了王' : '空着'}`, has(DATA.row, c))]), has(DATA.row, c) ? '1' : '0', 'on', has(DATA.row, c) ? 'accent' : undefined)
+      return tagged(n(`第 ${c} 位`, has(DATA.row, c) ? 1 : 0, `第 0 位写在最右边，所以次序和棋盘左右相反。这一位值 ${1 << c}。`, [], [from(c, `第 ${c + 1} 列${has(DATA.row, c) ? '放了王' : '空着'}`, has(DATA.row, c))]), has(DATA.row, c) ? '1' : '0', 'on', has(DATA.row, c) ? 'accent' : undefined)
     }),
-    tagged(n('mask', DATA.row, '一整行的摆法压成一个整数。', [`${DATA.row.toString(2).padStart(size, '0')}₂ = ${Array.from({ length: size }, (_, c) => size - 1 - c).filter((c) => has(DATA.row, c)).map((c) => 1 << c).join(' + ')} = ${DATA.row}`], Array.from({ length: size }, (_, c) => c).filter((c) => has(DATA.row, c)).map((c) => from(size + size - 1 - c, `第 ${c + 1} 位 = 1`))), `mask = ${DATA.row}`, 'right', 'chosen'),
+    tagged(n('mask', DATA.row, '一整行的摆法压成一个整数。', [`${DATA.row.toString(2).padStart(size, '0')}₂ = ${Array.from({ length: size }, (_, c) => size - 1 - c).filter((c) => has(DATA.row, c)).map((c) => 1 << c).join(' + ')} = ${DATA.row}`], Array.from({ length: size }, (_, c) => c).filter((c) => has(DATA.row, c)).map((c) => from(size + size - 1 - c, `第 ${c} 位 = 1`))), `mask = ${DATA.row}`, 'right', 'chosen'),
   ]
 }
 
@@ -359,7 +361,7 @@ function cannon(): StageNode[] {
       const hits = [0, 1].filter((up) => r === 2 && DATA.cannon[up][c] === 1)
       return n(`${['i−2', 'i−1', 'i'][r]} 行第 ${c + 1} 列`, bit ? '炮兵' : '空', r < 2 ? (bit ? '往下能打到两行，新行的这一列不能放。' : '空格。') : hits.length > 0 ? '在前两行炮兵的射程里，不能放。' : bit ? '前两行这一列都空着，可以放。' : '这一列安全，但和旁边的炮兵隔不到三列。', [], hits.map((up) => from(up * wide + c, `${['i−2', 'i−1'][up]} 行的炮兵`)))
     })),
-    ...['i−2', 'i−1', 'i'].map((text, r) => tagged(n(`${text} 行`, undefined, r < 2 ? '这一行的 mask 必须留在状态里。' : '要同时避开前两行。', r < 2 ? [] : ['dp[i][前一行][本行]']), text, 'left', r < 2 ? undefined : 'accent')),
+    ...['i−2', 'i−1', 'i'].map((text, r) => tagged(n(`${text} 行`, undefined, r < 2 ? '这一行的 mask 必须留在状态里。' : '要同时避开前两行。', r < 2 ? [] : ['f[i][本行][前一行]']), text, 'left', r < 2 ? undefined : 'accent')),
   ]
 }
 

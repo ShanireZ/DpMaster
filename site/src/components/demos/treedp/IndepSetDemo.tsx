@@ -83,7 +83,7 @@ export default function IndepSetDemo() {
       fill = 'color-mix(in srgb, var(--viz-chosen) 26%, var(--surface-3))'
       stroke = 'var(--viz-chosen)'
     } else if (isCurrent) {
-      fill = 'var(--grad-accent)'
+      fill = 'var(--accent-1)'
       stroke = 'var(--accent-2)'
       textColor = 'var(--text-on-accent)'
     } else if (settled) {
@@ -143,7 +143,7 @@ export default function IndepSetDemo() {
         )}
         table={{
           caption: '每个节点在这一步的状态',
-          head: ['节点', '欢乐值 w', 'dp[u][0]', 'dp[u][1]', '入选'],
+          head: ['节点', '欢乐值 w', 'f[u][0]', 'f[u][1]', '入选'],
           rows: w.map((weight, id) => [
             NAMES[id],
             weight,
@@ -167,7 +167,7 @@ export default function IndepSetDemo() {
               .map((i) => `${i + 1}号(${LABELS[i]})`)
               .join('、')}
           </b>
-          ，欢乐值合计 <b className="ans">{res.ans}</b>。注意<strong>没有任何一对直接上下级同时入选</strong>——这正是独立集约束。
+          ，欢乐值合计 <b className="ans">{res.ans}</b>。选中的人里<strong>没有任何一对直接上下级</strong>。
         </div>
       )}
     </DemoConsole>

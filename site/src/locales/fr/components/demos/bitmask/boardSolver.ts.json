@@ -1,0 +1,6 @@
+{
+  "目标：在 {{0}}×{{1}} 的棋盘上放 <b>{{2}}</b> 个互不攻击的王，逐行决定摆法。": "But : placer <b>{{2}}</b> {{2#roi|rois}} sans conflit sur un échiquier {{0}}×{{1}}, en fixant une ligne à la fois.",
+  "第 <b>{{0}}</b> 行空着，mask = 0。": "Ligne <b>{{0}}</b> : on la laisse vide, mask = 0.",
+  "第 <b>{{0}}</b> 行在第 {{1}} 列放王，mask = {{2}}（第 1 列写在最右边）。它和上一行不冲突，已放 <b>{{3}}</b> 个。": "Ligne <b>{{0}}</b> : des rois en colonne {{1}}, mask = {{2}} (la colonne 1 est écrite tout à droite). Pas de conflit avec la ligne du dessus. Rois déjà placés : <b>{{3}}</b>.",
+  "<b>{{0}}</b> 个王全部放好，互不攻击。这是其中一种合法布局。": "<b>{{0}}</b> {{0#roi placé|rois placés}}, sans conflit. C'est l'une des dispositions valides."
+}

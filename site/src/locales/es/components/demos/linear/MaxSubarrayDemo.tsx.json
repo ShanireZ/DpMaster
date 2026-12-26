@@ -1,0 +1,8 @@
+{
+  "负数夹在中间": "Un negativo en medio",
+  "断开又重来": "Cortar y empezar de nuevo",
+  "最大子段和推演": "Demo de la suma máxima de un subarreglo",
+  "数组 a，可以是负数": "Arreglo a, admite negativos",
+  "最大子段和 <1>{{0}}</1>，全是负数时就是最大的那一个。": "La suma máxima de un subarreglo es <1>{{0}}</1>. Si todos son negativos, es simplemente el mayor de ellos.",
+  "最大子段和 <1>{{0}}</1>，也就是 dp 整行里最大的数。": "La suma máxima de un subarreglo es <1>{{0}}</1>, el número más grande de toda la fila dp."
+}

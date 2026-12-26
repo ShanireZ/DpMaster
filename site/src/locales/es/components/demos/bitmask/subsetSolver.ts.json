@@ -1,0 +1,8 @@
+{
+  "母集 S": "Conjunto S",
+  "按位与": "AND bit a bit",
+  "<b>第一个</b>子集就是 S 自己：{{0}}。": "El <b>primer</b> subconjunto es el propio S: {{0}}.",
+  "{{0}} 减 1 得 {{1}}，再与 S={{2}} 按位与，落到 <b>{{3}}</b>。": "{{0}} menos 1 da {{1}}. Con el AND bit a bit con S={{2}} se llega a <b>{{3}}</b>.",
+  "第{{0}}个": "#{{0}}",
+  "位{{0}}": "Bit {{0}}"
+}

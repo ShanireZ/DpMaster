@@ -1,0 +1,13 @@
+{
+  "<b>对角线</b>：只剩一个数时只能拿走它，净胜差 dp[l][l]=a[l]。": "<b>Diagonal</b>: with one number left you can only take it, so the margin is dp[l][l]=a[l].",
+  "区间 <b>[{{0}},{{1}}]</b>：取左端净胜 {{2}}，取右端净胜 {{3}}。取左端，得 <b>{{4}}</b>。": "Interval <b>[{{0}},{{1}}]</b>: taking the left end gives a margin of {{2}}, taking the right end gives {{3}}. Take the left end for <b>{{4}}</b>.",
+  "区间 <b>[{{0}},{{1}}]</b>：取左端净胜 {{2}}，取右端净胜 {{3}}。取右端，得 <b>{{4}}</b>。": "Interval <b>[{{0}},{{1}}]</b>: taking the left end gives a margin of {{2}}, taking the right end gives {{3}}. Take the right end for <b>{{4}}</b>.",
+  "先手": "1st",
+  "后手": "2nd",
+  "先手的最大净胜差是 <b>{{0}}</b>。所有数的总和是 {{1}}，所以先手得 <b>{{2}}</b> 分。": "The first player's largest margin is <b>{{0}}</b>. All the numbers add up to {{1}}, so the first player scores <b>{{2}}</b>.",
+  "<b>对角线</b>：单个数本身就是一个数，dp[l][l]=a[l]。后面用 0 表示这段区间合不成一个数。": "<b>Diagonal</b>: a single number is already one number, so dp[l][l]=a[l]. From here on, 0 means the interval can't be merged into one number.",
+  "区间 <b>[{{0}},{{1}}]</b> 在 k={{2}} 处分开，两侧都能合成 {{3}}，再并一次得 <b>{{4}}</b>。": "Split interval <b>[{{0}},{{1}}]</b> at k={{2}}. Both sides can become {{3}}, and one more merge gives <b>{{4}}</b>.",
+  "区间 <b>[{{0}},{{1}}]</b> 合不成一个数，记 <b>0</b>。各个分割点两侧的值是 {{2}}，没有一对相等且大于 0。": "Interval <b>[{{0}},{{1}}]</b> can't be merged into one number, so record <b>0</b>. The values on the two sides of each split point are {{2}}, and no pair is equal and greater than 0.",
+  "所有区间里最大的值是 <b>{{0}}</b>，这就是能得到的最大的数。": "The largest value over all intervals is <b>{{0}}</b>, and that's the largest number you can get.",
+  "\\text{答案}=\\max_{l\\le r}dp[l][r]={{0}}": "\\text{answer}=\\max_{l\\le r}dp[l][r]={{0}}"
+}

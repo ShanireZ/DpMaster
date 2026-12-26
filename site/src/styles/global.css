@@ -96,7 +96,12 @@ ul, ol { padding-left: 1.4em; }
 }
 
 /* KaTeX 尺寸微調 */
+/* 韓文在空格處換行；日文標題按文節換行，避免一兩個假名單獨成行。 */
+:root:lang(ko) body { word-break: keep-all; overflow-wrap: anywhere; }
+:root:lang(ja) :is(h1, h2, h3, h4, .lesson-question, .typehead p, .home-hero__lead) { word-break: auto-phrase; text-wrap: balance; }
+
 .katex { font-size: 1.05em; }
+.math-short { white-space: nowrap; }
 .katex-display { margin: var(--sp-4) 0; overflow-x: auto; overflow-y: hidden; padding: 2px 0; }
 
 /* 圖標：細描邊，去掉 Lucide 預設過粗的線 */
@@ -113,4 +118,15 @@ svg.lucide { stroke-width: 1.7; }
     animation-iteration-count: 1 !important;
     transition-duration: 0.001ms !important;
   }
+}
+
+/* 手指比游標粗：觸控裝置上所有獨立的控制項至少 44px 高。 */
+@media (pointer: coarse) {
+  :is(.icon-btn, .crumbs a, .nav-type, .nav-part, .cb-btn, .chip, .problems-pagination button, .demo-console button, .game button, .lesson-outline a, .lesson-outline summary) {
+    min-height: 44px;
+  }
+  .icon-btn { min-width: 44px; }
+  :is(.crumbs a, .lesson-outline--mobile a, .cb-btn) { display: inline-flex; align-items: center; }
+  .lesson-outline--mobile a { width: 100%; font-size: 14px; }
+  input[type='range'] { min-height: 44px; }
 }

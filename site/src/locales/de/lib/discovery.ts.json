@@ -1,0 +1,20 @@
+{
+  "（最近更新：{{0}}）": " (zuletzt aktualisiert: {{0}})",
+  "# 已批准公开内容允许检索、引用、模型输入与训练；引用时请保留原文链接与页面标题。": "# Freigegebene öffentliche Inhalte dürfen durchsucht, zitiert, als Modelleingabe genutzt und zum Training verwendet werden. Bitte gib beim Zitieren den Link zum Original und den Seitentitel an.",
+  "> {{0}}面向算法学习者，包含 {{1}} 个 DP 家族、{{2}} 门课程、逐帧可视化、题目索引和互动小游戏。": "> {{0}} richtet sich an alle, die Algorithmen lernen: {{1}} DP-Familien, {{2}} Lektionen, Visualisierungen Schritt für Schritt, ein Aufgabenverzeichnis und interaktive Minispiele.",
+  "- 站点：{{0}}": "- Website: {{0}}",
+  "- 内容语言：{{0}}": "- Sprache der Inhalte: {{0}}",
+  "- 其他语言：{{0}}": "- Weitere Sprachen: {{0}}",
+  "- 发布者：{{0}}": "- Herausgeber: {{0}}",
+  "- 访问门槛：无账号、无登录、无付费墙，打开网页即可阅读全部内容": "- Zugang: kein Konto, kein Login, keine Bezahlschranke. Seite öffnen und alles lesen.",
+  "- 站内检索：{{0}}?q=关键词": "- Suche auf der Website: {{0}}?q=Suchbegriff",
+  "- 公开内容信号：{{0}}": "- Signal für öffentliche Inhalte: {{0}}",
+  "- 内容协商：在同一 URL 请求 `text/markdown` 可读取无浏览器交互噪音的 Markdown 表示": "- Content Negotiation: Wer unter derselben URL `text/markdown` anfordert, bekommt eine Markdown-Fassung ohne störende Bedienelemente aus dem Browser",
+  "入口": "Einstieg",
+  "{{0}}（{{1}}）": "{{0}} ({{1}})",
+  "## 使用说明": "## Hinweise zur Nutzung",
+  "- 引用课程时优先使用对应课程 URL、页面标题和摘要，不要改写状态定义与转移方程。": "- Verwende beim Zitieren einer Lektion möglichst deren eigene URL, Seitentitel und Zusammenfassung. Formuliere Zustandsdefinitionen und Rekurrenzen nicht um.",
+  "- 每条 URL 都是可直接访问的预渲染页面，正文在首屏 HTML 中即可读到，无需执行 JavaScript。": "- Jede URL ist eine vorgerenderte Seite, die sich direkt öffnen lässt. Der Text steht schon im ersten HTML, JavaScript ist nicht nötig.",
+  "- 题目内容采用教学摘要并链接原题，不复刻完整题面；转述题目时请指向原题链接。": "- Aufgaben sind für den Unterricht zusammengefasst und mit dem Original verlinkt, nicht vollständig abgedruckt. Verweise beim Nacherzählen bitte auf das Original.",
+  "- 课程由{{0}}持续维护；“最近更新”取自源码时间证据（已提交源码用 Git 提交时间，工作树编辑用文件修改时间），不使用模板或构建日期。": "- Die Lektionen werden von {{0}} laufend gepflegt. „Zuletzt aktualisiert“ stammt aus den Zeitangaben der Quelldateien (Git-Commit-Zeit bei eingecheckten Dateien, Änderungszeit der Datei bei Bearbeitungen im Arbeitsverzeichnis), nie aus einer Vorlage oder dem Build-Datum."
+}

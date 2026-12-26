@@ -32,8 +32,11 @@ export default function MaxSubarrayDemo() {
     >
       <StageTable model={model} selected={selected} onSelect={setSelected} />
       <p className="demo-console__result">
-        最大子段和 <b className="ok">{kadaneAnswer(values)}</b>
-        {values.every((value) => value < 0) ? '，全是负数时就是最大的那一个。' : '，也就是 dp 整行里最大的数。'}
+        {values.every((value) => value < 0) ? (
+          <>最大子段和 <b className="ok">{kadaneAnswer(values)}</b>，全是负数时就是最大的那一个。</>
+        ) : (
+          <>最大子段和 <b className="ok">{kadaneAnswer(values)}</b>，也就是 dp 整行里最大的数。</>
+        )}
       </p>
     </DemoConsole>
   )

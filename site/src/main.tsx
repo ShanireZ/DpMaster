@@ -25,6 +25,7 @@ import {
   refreshRouteModulePreloads,
 } from './app/preloadRecovery.ts'
 import { getLesson } from './data/catalog.ts'
+import { splitLocalePath } from './i18n/locales.ts'
 import type { StaticLessonContents } from './app/StaticLessonContent.ts'
 import { loadFamilyArtForPath } from './components/art/familyArtRegistry.ts'
 import { PageLoadError } from './components/layout/ErrorBoundary.tsx'
@@ -44,7 +45,7 @@ async function loadInitialLessonContents(pathname: string): Promise<StaticLesson
 }
 
 if (container.hasChildNodes()) {
-  const path = window.location.pathname
+  const { path } = splitLocalePath(window.location.pathname)
   const initialModules = await Promise.all([
     loadInitialRouteViews(path),
     loadInitialLessonContents(path),

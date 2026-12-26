@@ -146,6 +146,9 @@
     min-width: 0;
     flex: 1 1 100px;
   }
+
+  /* 拼音文字的例子名稱較長，獨佔一行才看得完整。 */
+  :root:not(:lang(zh), :lang(ja)) .demo-console__bar select { flex-basis: 100%; }
 }
 
 /* 結論與講解都是同一欄文字，不再各包一個框。 */

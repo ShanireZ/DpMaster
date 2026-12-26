@@ -35,6 +35,7 @@
     "worker.js",
     "baseline-targets.ts",
     "woff2-fonts.ts",
+    "i18n/**/*.ts",
     "vitest.config.ts"
   ]
 }

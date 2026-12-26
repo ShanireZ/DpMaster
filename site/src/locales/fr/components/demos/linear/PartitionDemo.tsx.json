@@ -1,0 +1,8 @@
+{
+  "拆分 5": "Décomposer 5",
+  "拆分 3，能一眼数完": "Décomposer 3, facile à compter",
+  "拆分 8": "Décomposer 8",
+  "整数划分推演": "Démo : partitions d'un entier",
+  "要拆的数 N": "Nombre à décomposer N",
+  "把 {{0}} 拆成几个正整数，不管顺序，共有 <1>{{1}}</1> 种拆法。": "Il y a <1>{{1}}</1> {{1#façon|façons}} d'écrire {{0}} comme somme d'entiers strictement positifs, sans tenir compte de l'ordre."
+}

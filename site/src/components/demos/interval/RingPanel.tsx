@@ -12,7 +12,7 @@ export function RingPanel({ label, stones, selected, onSelect, onChange }: {
     <NumberTable
       label={label}
       unit="堆"
-      names={stones.map((_, i) => String(i))}
+      names={stones.map((_, i) => String(i + 1))}
       columns={[{ key: 'a', label: '石子数 a', min: 1, max: 20 }]}
       rows={stones.map((a) => ({ a }))}
       selected={selected}

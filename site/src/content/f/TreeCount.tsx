@@ -11,34 +11,14 @@ import { JointWeightFigure, PostorderFigure, BracketTreeFigure } from './TreeArt
 const CODE_P1351 = `
 #include <iostream>
 #include <vector>
+#include <algorithm>
 using namespace std;
+typedef long long ll;
 
 const int N = 200005;
-const long long MOD = 10007;
+const ll MOD = 10007;
 vector<int> g[N];
-long long w[N];
-long long sumAns, maxAns;
-
-void dfs(int u, int fa)
-{
-    long long s1 = 0, s2 = 0;         // 邻居权和、平方和
-    long long mx1 = 0, mx2 = 0;       // 最大、次大邻居权
-
-    for (int v : g[u])                // ★邻居 = 所有相连点（父 + 孩子）
-    {
-        s1 = (s1 + w[v]) % MOD;
-        s2 = (s2 + w[v] * w[v]) % MOD;
-        if (w[v] > mx1) { mx2 = mx1; mx1 = w[v]; }
-        else if (w[v] > mx2) mx2 = w[v];
-    }
-
-    // 以 u 为中间点的所有距离 2 有序点对：乘积和 = (Σw)² − Σw²
-    sumAns = (sumAns + (s1 * s1 - s2) % MOD + MOD) % MOD;
-    maxAns = max(maxAns, mx1 * mx2);  // 最大乘积 = 最大 × 次大
-
-    for (int v : g[u])
-        if (v != fa) dfs(v, u);
-}
+ll w[N];
 
 int main()
 {
@@ -54,69 +34,82 @@ int main()
     for (int i = 1; i <= n; i++)
         cin >> w[i];
 
-    dfs(1, 0);
+    ll sumAns = 0, maxAns = 0;
+    for (int m = 1; m <= n; m++)          // 枚举中间点
+    {
+        ll s1 = 0, s2 = 0;                // 邻居的权和、平方和
+        ll mx1 = 0, mx2 = 0;              // 最大、次大的邻居权
+        for (int v : g[m])
+        {
+            s1 += w[v];
+            s2 += w[v] * w[v];
+            if (w[v] > mx1)
+            {
+                mx2 = mx1;
+                mx1 = w[v];
+            }
+            else if (w[v] > mx2)
+            {
+                mx2 = w[v];
+            }
+        }
+        // ★以 m 为中点的有序点对：和的平方 - 平方和（先算准，再取模）
+        sumAns = (sumAns + (s1 * s1 - s2) % MOD) % MOD;
+        maxAns = max(maxAns, mx1 * mx2);  // 最大值不取模
+    }
     cout << maxAns << " " << sumAns << endl;
     return 0;
 }`
 
 const CODE_P5658 = `
 #include <iostream>
-#include <vector>
 #include <string>
+#include <vector>
 using namespace std;
+typedef long long ll;
 
 const int N = 500005;
 vector<int> g[N];
-string s;                     // 每个点上是 '(' 或 ')'
-long long f[N];               // f[u]：以 u 结尾、向上到根方向的合法括号子串数
-long long ans;
-int stk[N], top;              // 用栈匹配括号（栈存节点编号）
-int match[N];                 // match[u]：与 u 配对的那个 '(' 的父亲上一位
-
-void dfs(int u, int fa)
-{
-    int saved = -1;           // 记录本层对栈的修改，回溯时撤销
-    if (s[u - 1] == '(')      // '(' 入栈
-    {
-        stk[++top] = u;
-        // f[u] 继承父亲：新的 '(' 自身不能结尾合法串
-        f[u] = f[fa];
-    }
-    else                      // ')' 尝试与栈顶配对
-    {
-        if (top > 0)
-        {
-            int p = stk[top--]; // 弹出配对的 '('
-            saved = p;
-            // p 的父亲那条链上的 f + 本次新增的 1 个（p..u 这一对）
-            f[u] = f[/*p 的父亲*/ fa] + 1;   // 示意：真实实现用 match 链递推
-        }
-        else
-            f[u] = 0;
-    }
-
-    ans += f[u];              // ★累加：每个点贡献「以它结尾的合法子串数」
-
-    for (int v : g[u])
-        if (v != fa) dfs(v, u);
-
-    if (s[u - 1] == '(') top--;          // 撤销入栈
-    else if (saved != -1) stk[++top] = saved;  // 撤销出栈
-}
+int fa[N];
+int lst[N];                   // lst[u]：根到 u 的串里，最靠后的未匹配 '('，没有则为 0
+ll f[N];                      // f[u]：以 u 结尾的合法子串数
+ll k[N];                      // k[u]：根到 u 的串里合法子串的总数
 
 int main()
 {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+
     int n;
+    string s;
     cin >> n >> s;
     for (int i = 2; i <= n; i++)
     {
-        int fa;
-        cin >> fa;
-        g[fa].push_back(i);
+        cin >> fa[i];
+        g[fa[i]].push_back(i);
     }
 
-    top = 0;
-    dfs(1, 0);
+    ll ans = 0;
+    vector<int> order = {1};              // BFS 序：父亲先于孩子，也不会爆栈
+    for (int i = 0; i < n; i++)
+    {
+        int u = order[i];
+        int m = lst[fa[u]];               // 走到 u 之前的栈顶
+        if (s[u - 1] == '(')
+        {
+            lst[u] = u;                   // 左括号入栈，f[u] = 0
+        }
+        else if (m != 0)
+        {
+            f[u] = f[fa[m]] + 1;          // ★与 m 配对，再接上 m 前面的合法子串
+            lst[u] = lst[fa[m]];          // 弹出 m，栈回到 m 入栈之前
+        }
+        // 右括号配不上：f[u] = 0，lst[u] = 0，都是初值
+
+        k[u] = k[fa[u]] + f[u];
+        ans ^= u * k[u];                  // 本题输出所有 u * k[u] 的异或和
+        for (int v : g[u]) order.push_back(v);
+    }
     cout << ans << endl;
     return 0;
 }`
@@ -125,52 +118,53 @@ export default function TreeCount() {
   return (
     <>
       <section className="lesson">
-        <h2 className="section-title">从「求最优」转向「数东西」</h2>
+        <h2 className="section-title">从「求最优」转向「数个数」</h2>
         <div className="prose">
           <p>
-            前几类都在求<strong>极值</strong>（最大权、最小造价、最长链）。这一类换一副眼镜：<strong>统计</strong>——
-            数满足某种条件的<strong>点对 / 路径 / 子串</strong>有多少、或它们的某个量之和是多少。转移里 <M>{'\\max'}</M> 常换成<strong>求和 <M>{'+'}</M></strong> 或<strong>乘法</strong>。
+            前几课求的是最大权、最小造价、最长链。这一课要<strong>数</strong>：满足条件的点对、选法或子串有多少个，或者它们的某个量加起来是多少。
           </p>
           <p>
-            先看一类清爽的：<strong>距离恰为 2 的点对</strong>统计。给树上每点一个权，要求<strong>所有距离为 2 的点对，其权乘积之和</strong>（以及最大乘积）。
-            直接两两枚举点对是 <M>{'O(n^2)'}</M>，<M>{'n=2\\times10^5'}</M> 不可行。关键观察一句话解决：
+            求最值时，同一个方案看两遍没有关系；计数时，<strong>每个对象必须恰好数一次</strong>。所以第一步总是给每个对象找一个<strong>唯一的代表</strong>，再按代表分类。
           </p>
           <p>
-            <strong>两点距离为 2，当且仅当它们有一个公共邻居</strong>（那个邻居是路径的中间点）。于是不枚举点对，改<strong>枚举中间点</strong> <M>{'m'}</M>——m 的任意两个邻居就构成一个距离 2 点对。
+            先看<strong>距离恰为 2 的点对</strong>：树上每点有权，求所有这样的点对的权乘积之和，以及最大的乘积。两两枚举是 <M>{'O(n^2)'}</M>，<M>{'n=2\\times10^5'}</M> 时太慢。
+          </p>
+          <p>
+            两点距离为 2，说明它们之间恰好隔着一个点。树上两点间只有一条路径，所以这个<strong>中间点是唯一的</strong>。
+            反过来，任何点 <M>{'m'}</M> 的两个不同邻居，距离都是 2。于是改为<strong>枚举中间点</strong>，不重不漏。
           </p>
         </div>
         <figure className="figure">
           <Diagram id="f/count/pairs" label="距离为 2 的点对有一个公共中间点"><JointWeightFigure /></Diagram>
           <figcaption className="figure__cap">
-            距离 2 的点对 <M>{'(a,b)'}</M> 必经一个中间点 <M>{'m'}</M>；枚举 m，它的邻居两两配对即所有此类点对。
+            距离为 2 的点对 <M>{'(a,b)'}</M> 只有一个中间点 <M>{'m'}</M>。枚举 m，把它的邻居两两配对，就得到所有这样的点对。
           </figcaption>
         </figure>
       </section>
 
       <section className="lesson">
-        <h2 className="section-title">O(度) 一次算完一个中间点</h2>
+        <h2 className="section-title">一个中间点，只扫一遍邻居</h2>
         <div className="prose">
           <p>
-            固定中间点 <M>{'m'}</M>，设它的邻居权为 <M>{'x_1,x_2,\\dots,x_k'}</M>。所有<strong>有序</strong>点对的乘积之和是：
+            设 <M>{'m'}</M> 的邻居权为 <M>{'x_1,x_2,\\dots,x_k'}</M>。把 <M>{'(x_1+\\cdots+x_k)^2'}</M> 展开，会得到所有的 <M>{'x_ix_j'}</M>，去掉 <M>{'i=j'}</M> 的项，剩下的就是<strong>有序</strong>点对的乘积之和：
           </p>
           <MB>{'\\sum_{i\\ne j} x_i x_j=\\Big(\\sum_i x_i\\Big)^2-\\sum_i x_i^2'}</MB>
           <p>
-            这是一个恒等式：<strong>「和的平方」减去「平方和」</strong>，恰好去掉了 <M>{'i=j'}</M> 的对角项，剩下的正是所有 <M>{'i\\ne j'}</M> 的交叉乘积。
-            只需扫一遍 m 的邻居累加 <M>{'\\sum x'}</M> 与 <M>{'\\sum x^2'}</M>，<M>{'O(\\deg m)'}</M> 就得到以 m 为中点的乘积和；
-            所有中间点加起来，总和是 <M>{'\\sum_m \\deg m=O(n)'}</M>。
+            「有序」是指 <M>{'(a,b)'}</M> 与 <M>{'(b,a)'}</M> 各算一次。若题目只要无序点对，再除以 2。
+            最大乘积更简单：权为正数时，就是邻居中<strong>最大与次大</strong>的乘积。
           </p>
           <p>
-            最大乘积同理：维护 m 邻居里的<strong>最大与次大</strong>两个权，<M>{'x_{(1)}\\cdot x_{(2)}'}</M> 即以 m 为中点的最大乘积；全局取最大。
+            每个中间点花的时间与它的邻居数成正比。所有点的邻居数加起来是 <M>{'2(n-1)'}</M>，所以总共 <M>{'O(n)'}</M>。
           </p>
         </div>
         <figure className="figure">
           <Diagram id="f/count/around" label="m 的邻居是父亲加上所有孩子"><PostorderFigure /></Diagram>
           <figcaption className="figure__cap">
-            在树上，m 的邻居 = <strong>父亲 + 所有孩子</strong>；一遍 DFS 到每个点时就地统计，无需额外遍历。
+            在有根树上，m 的邻居是<strong>父亲加上所有孩子</strong>，不要漏掉父亲。用邻接表就不必区分。
           </figcaption>
         </figure>
         <InfoBox kind="key" title="本质">
-          距离统计的通用招数是<strong>换枚举对象</strong>：不枚举「点对」而枚举「中间点 / 路径拐点」，把 <M>{'O(n^2)'}</M> 的两两配对，压成每个点 <M>{'O(\\deg)'}</M> 的局部统计。配合<strong>「和的平方 − 平方和」</strong>这类恒等式，一次算完一个中心的全部贡献。这是树上「数点对」的核心思维。
+          数点对时，不枚举点对，而枚举它们<strong>唯一的代表</strong>，例如中间点或路径的最高点，再用一个式子一次算出这个代表的全部贡献。
         </InfoBox>
       </section>
 
@@ -178,78 +172,99 @@ export default function TreeCount() {
         <h2 className="section-title">跟着算一遍</h2>
         <div className="prose">
           <p>
-            小树：根 <M>{'1'}</M> 带 <M>{'2,3,4'}</M>；<M>{'1'}</M> 的孩子 <M>{'2'}</M> 又带 <M>{'5,6'}</M>。权 <M>{'w=[5,3,2,4,6,1]'}</M>。逐个中间点统计：
+            小树：根 <M>{'1'}</M> 带 <M>{'2,3,4'}</M>；<M>{'2'}</M> 又带 <M>{'5,6'}</M>。权 <M>{'w=[5,3,2,4,6,1]'}</M>。逐个中间点统计：
           </p>
         </div>
         <div className="steps">
           <div className="step">
             <span className="step__n">1</span>
             <div className="step__b">
-              <b>中间点 1</b>（邻居 2、3、4，权 3、2、4）。<M>{'\\sum x=9,\\ \\sum x^2=9+4+16=29'}</M>。乘积和 <M>{'=9^2-29=81-29=52'}</M>。
+              <b>中间点 1</b>（邻居 2、3、4，权 3、2、4）。和为 <M>{'9'}</M>，平方和为 <M>{'9+4+16=29'}</M>，乘积和 <M>{'9^2-29=52'}</M>。
             </div>
           </div>
           <div className="step">
             <span className="step__n">2</span>
             <div className="step__b">
-              <b>中间点 2</b>（邻居 1、5、6，权 5、6、1）。<M>{'\\sum x=12,\\ \\sum x^2=25+36+1=62'}</M>。乘积和 <M>{'=144-62=82'}</M>。
+              <b>中间点 2</b>（邻居 1、5、6，权 5、6、1）。和为 <M>{'12'}</M>，平方和为 <M>{'25+36+1=62'}</M>，乘积和 <M>{'144-62=82'}</M>。
             </div>
           </div>
           <div className="step">
             <span className="step__n">3</span>
             <div className="step__b">
-              <b>中间点 3、4、5、6</b> 都是叶子，只有 1 个邻居，凑不出点对，贡献 0。
+              <b>点 3、4、5、6</b> 只有一个邻居，凑不出点对，贡献为 0。
             </div>
           </div>
           <div className="step">
             <span className="step__n">✓</span>
             <div className="step__b">
-              <b>总乘积和</b> <M>{'52+82=134'}</M>；<b>最大乘积</b>出现在中间点 2 的「5×6=30」。全程一遍 DFS。
+              <b>总和</b> <M>{'52+82=134'}</M>；<b>最大乘积</b>是中间点 2 的 <M>{'5\\times6=30'}</M>，来自点 1 与点 5。
             </div>
           </div>
         </div>
         <div className="pointer-cue">
           <MousePointerClick size={18} />
-          下面的演示让你<strong>点选中间点</strong>，高亮它的邻居并列出所有距离 2 点对与乘积和；改点权实时重算。
+          在下面的演示中<strong>点选中间点</strong>，它的邻居会高亮，并列出所有距离为 2 的点对与乘积和。点权可以修改。
         </div>
       </section>
 
       <section className="lesson">
-        <h2 className="section-title">点选中间点，看点对怎么冒出来</h2>
+        <h2 className="section-title">点选中间点，看它连出哪些点对</h2>
         <JointWeightDemo />
       </section>
 
       <section className="lesson">
-        <h2 className="section-title">沿根链递推：括号树的 O(1) 计数</h2>
+        <h2 className="section-title">数选法：乘法、加法与取模</h2>
         <div className="prose">
           <p>
-            另一支是<strong>沿「根到点」的链递推方案计数</strong>。括号树：每个节点写着一个 <M>{'('}</M> 或 <M>{')'}</M>，
-            从根到某点的路径拼成一个括号串。要数出<strong>所有节点</strong>对应的根链里，<strong>合法括号子串</strong>的总数。
+            把「最大独立集」改成「独立集有多少个」（空集也算）。状态不变，<M>{'g[u][0/1]'}</M> 表示 u 不选或选时，子树里的选法数：
+          </p>
+          <MB>{'g[u][0]=\\prod_{c}\\big(g[c][0]+g[c][1]\\big),\\qquad g[u][1]=\\prod_{c}g[c][0]'}</MB>
+          <p>
+            一个孩子的几种情况互不重叠，用<strong>加法</strong>；不同孩子各选各的，用<strong>乘法</strong>。叶子的两个值都是 1，答案是根的两个值之和。
+            方案数增长很快，题目通常要求对 <M>{'p'}</M> 取模，每次乘法后立刻取模，中间用 <M>{'\\text{long long}'}</M>。
           </p>
           <p>
-            暴力对每个点重扫根链是 <M>{'O(n^2)'}</M>。妙处在于：设 <M>{'f[u]'}</M> = 「<strong>以 u 这个字符结尾</strong>的合法括号子串数」，
-            它能从<strong>父亲 O(1) 递推</strong>——若 <M>{'u'}</M> 是 <M>{')'}</M> 且能与链上某个 <M>{'('}</M> 配对（设那个 <M>{'('}</M> 的前一位是 <M>{'p'}</M>），则
+            以链 <M>{'1-2-3'}</M> 为例。以 1 为根，三个点依次是 <M>{'g[3]=(1,1)'}</M>、<M>{'g[2]=(2,1)'}</M>、<M>{'g[1]=(3,2)'}</M>，共 5 个；
+            以 2 为根，<M>{'g[2]=(2\\times2,\\,1\\times1)=(4,1)'}</M>，也是 5 个。
           </p>
-          <MB>{'f[u]=f[p]+1'}</MB>
           <p>
-            读作：以 u 结尾的合法子串 = 「以 p 结尾的合法子串」全部各自向右接上这对括号，<strong>再加</strong>「刚配好的这一对」本身。
-            用一个<strong>栈</strong>沿 DFS 维护未匹配的 <M>{'('}</M>，进入子树时压栈 / 匹配，<strong>回溯时撤销</strong>。答案 = <M>{'\\sum_u f[u]'}</M>。
+            <strong>什么时候与根有关？</strong>「独立集」的定义里没有根，所以<strong>选哪个点当根，总数都一样</strong>，只需固定一个根算一遍。
+            再如数非空的连通点集：每个点集有唯一的最高点，令 <M>{'h[u]=\\prod_c(1+h[c])'}</M> 为最高点是 u 的个数，总数是 <M>{'\\sum_u h[u]'}</M>。
+            其中 <M>{'1+h[c]'}</M> 的 1 表示不要孩子 c 那一支。链 <M>{'1-2-3'}</M> 以 1 为根，<M>{'h[3]=1,\\ h[2]=2,\\ h[1]=3'}</M>，共 6 个，与直接列举一致。
+          </p>
+          <p>
+            如果问的是「<strong>对每个 u</strong>，包含 u 的连通点集有几个」，答案随 u 而变，就要换根。
+            换根时不要用除法去掉一个孩子，因为 <M>{'1+h[c]'}</M> 可能恰好是 <M>{'p'}</M> 的倍数，没有逆元。改用前缀与后缀乘积，见 <Link to="/part/e/inout" style={{ color: 'var(--accent-2)' }}>E 部分·子树内外合并</Link>。
+          </p>
+        </div>
+      </section>
+
+      <section className="lesson">
+        <h2 className="section-title">沿根链递推：括号树</h2>
+        <div className="prose">
+          <p>
+            还有一类计数从<strong>父亲推向孩子</strong>。树上每个点写着 <M>{'('}</M> 或 <M>{')'}</M>，从根走到 u 得到一个括号串。对每个 u，求这个串里有多少个<strong>合法括号子串</strong>。
+          </p>
+          <p>
+            按子串的<strong>最后一个字符</strong>分类。设 <M>{'f[u]'}</M> 是以 u 结尾的合法子串数。
+            u 是左括号，或者是配不上的右括号时，<M>{'f[u]=0'}</M>。u 是右括号并与左括号 <M>{'m'}</M> 配对时，设 <M>{'p'}</M> 是 <M>{'m'}</M> 的父亲：
+          </p>
+          <MB>{'f[u]=f[p]+1,\\qquad k[u]=k[\\mathrm{fa}[u]]+f[u]'}</MB>
+          <p>
+            理由是：以 u 结尾的合法子串一定包含从 <M>{'m'}</M> 到 <M>{'u'}</M> 这一段。前面要么什么都没有，这是 1 个；要么再接一个以 <M>{'p'}</M> 结尾的合法子串，有 <M>{'f[p]'}</M> 个。
+            <M>{'k[u]'}</M> 是根到 u 的总数，等于父亲的总数加上新增的 <M>{'f[u]'}</M> 个。
           </p>
         </div>
         <figure className="figure">
           <Diagram id="f/count/bracket" label="沿根链往下，右括号配对后由前一位递推 f"><BracketTreeFigure /></Diagram>
           <figcaption className="figure__cap">
-            根链「(())」：每位的 <M>{'f'}</M> 由父亲 <M>{'O(1)'}</M> 递推，后两位结尾各有 1 个合法子串（<M>{'()'}</M> 与 <M>{'(())'}</M>），整条链合计 2 个。
+            根链「(())」：<M>{'f'}</M> 依次为 <M>{'0,0,1,1'}</M>。后两位各结尾 1 个合法子串，即 <M>{'()'}</M> 与 <M>{'(())'}</M>，合计 2 个。
           </figcaption>
         </figure>
-        <InfoBox kind="warn" title="常见陷阱：DFS 上的栈必须回溯撤销">
-          括号树是在<strong>树</strong>上而非一条链上递推——从一个子树退回父亲、再进入<strong>另一个</strong>子树时，前一支压入栈的 <M>{'('}</M> 必须<strong>弹出还原</strong>，否则会串味。标准写法是「进入时记下本层对栈的修改，<strong>递归返回后原样撤销</strong>」（可回滚栈）。另外 <M>{'f[u]'}</M> 与答案都可能超 int，用 <M>{'\\texttt{long long}'}</M>。
+        <InfoBox kind="warn" title="易错点：不同分支不能共用同一个栈">
+          在一条链上，用栈就能找到配对的左括号。在树上，走完一支再走另一支时，栈必须恢复成分叉处的样子。
+          可以在递归返回时撤销修改；也可以像下面的代码那样，让每个点记住自己的栈顶 <M>{'\\mathrm{lst}[u]'}</M>。弹出 <M>{'m'}</M> 之后，新的栈顶就是 <M>{'\\mathrm{lst}[p]'}</M>，不需要撤销，也不需要递归。
         </InfoBox>
-        <div className="prose">
-          <p>
-            这两支——<strong>枚举中间点做距离统计</strong>与<strong>沿根链 O(1) 递推计数</strong>——覆盖了树上「数东西」的两大范式：
-            前者靠「换枚举对象 + 恒等式」摊平代价，后者靠「父到子的增量递推」避免重扫。它们和 <Link to="/part/f/cover" style={{ color: 'var(--accent-2)' }}>覆盖 / 染色</Link> 里的方案计数一脉相承，只是把极值算子换成了求和 / 乘法。
-          </p>
-        </div>
       </section>
 
       <section className="lesson">
@@ -257,16 +272,13 @@ export default function TreeCount() {
 
         <ExampleCard pid="P1351" name="[NOIP2014] 联合权值" src="NOIP 2014 提高组" diff="普及+/提高">
           <Field k="题意">
-            无根树每点有权 <M>{'w_i'}</M>。距离恰为 2 的<strong>有序</strong>点对 <M>{'(u,v)'}</M> 的「联合权值」= <M>{'w_u\\cdot w_v'}</M>。求所有联合权值的<strong>最大值</strong>与<strong>之和</strong>（对 10007 取模）。
+            无根树每点有权 <M>{'w_i'}</M>。距离恰为 2 的<strong>有序</strong>点对 <M>{'(u,v)'}</M> 产生联合权值 <M>{'w_u\\cdot w_v'}</M>。求其中的<strong>最大值</strong>，以及<strong>总和</strong>对 10007 取模的结果。
           </Field>
           <Field k="对应关系">
-            距离 2 ⇔ 有公共中间点。枚举中间点 m，其邻居两两配对；乘积和用 <M>{'(\\sum w)^2-\\sum w^2'}</M>，最大乘积用「最大 × 次大」。
-          </Field>
-          <Field k="为什么选它">
-            用<strong>最小的状态</strong>把「距离统计」讲透的 NOIP 真题——不需要复杂 DP 数组，只需一个恒等式 + 一遍 DFS，是距离统计入门的最佳载体。
+            枚举中间点 m。乘积和用 <M>{'(\\sum w)^2-\\sum w^2'}</M>，最大乘积用最大与次大的邻居。最大值不取模，只有总和取模。
           </Field>
           <Field k="转移 · 复杂度">
-            每个中间点 <M>{'O(\\deg)'}</M>，总 <M>{'O(n)'}</M>。
+            不需要 DP 数组，也不需要选根，直接循环每个点的邻接表，时间、空间都是 <M>{'O(n)'}</M>。
           </Field>
           <Field k="参考代码（枚举中间点）">
             <CodeBlock code={CODE_P1351} luogu="P1351" />
@@ -275,15 +287,16 @@ export default function TreeCount() {
 
         <ExampleCard pid="P5658" name="[CSP-S2019] 括号树" src="CSP-S 2019" diff="提高+/省选-">
           <Field k="题意">
-            <M>{'n'}</M> 个节点的树，每点标 <M>{'('}</M> 或 <M>{')'}</M>。对每个点 <M>{'u'}</M>，数根到 u 的字符串里<strong>合法括号子串</strong>的个数 <M>{'k_u'}</M>，输出所有 <M>{'k_u'}</M>（题目要求异或和形式）。
+            <M>{'n'}</M> 个点的树，1 号是根，每点标 <M>{'('}</M> 或 <M>{')'}</M>。设 <M>{'k_u'}</M> 是根到 u 的串里合法括号子串的个数，输出所有 <M>{'u\\cdot k_u'}</M> 的<strong>异或和</strong>。
           </Field>
           <Field k="为什么选它">
-            「父到子 <M>{'O(1)'}</M> 递推方案计数」的<strong>漂亮范例</strong>，CSP 真题热度高。<M>{'f[u]=f[p]+1'}</M> 的递推 + DFS 上可回滚栈，把 <M>{'O(n^2)'}</M> 降到 <M>{'O(n)'}</M>。
+            信息从父亲传给孩子，与前面自底向上的合并方向相反，同时要处理好分叉处的栈。
           </Field>
           <Field k="转移 · 复杂度">
-            <M>{'f[u]=f[p]+1'}</M>（u 为 <M>{')'}</M> 且成功匹配时，<M>{'p'}</M> 是与之配对的 <M>{'('}</M> 的前驱），累加得答案；<M>{'O(n)'}</M>。
+            按 BFS 序处理，父亲先于孩子，每个点 <M>{'O(1)'}</M>，总共 <M>{'O(n)'}</M>。
+            <M>{'n=5\\times10^5'}</M> 时，<M>{'k_u'}</M> 与 <M>{'u\\cdot k_u'}</M> 都会超出 <M>{'\\text{int}'}</M>，要用 <M>{'\\text{long long}'}</M>。
           </Field>
-          <Field k="参考代码（DFS + 可回滚栈，主干示意）">
+          <Field k="参考代码（BFS 序 + 记住栈顶）">
             <CodeBlock code={CODE_P5658} luogu="P5658" />
           </Field>
         </ExampleCard>
@@ -291,9 +304,9 @@ export default function TreeCount() {
 
       <section className="lesson exercises">
         <h2 className="section-title">练习</h2>
-        <Exercise pid="P2585" name="[ZJOI2006] 三色二叉树（计数向）" hint="把「求绿点极值」改成「数合法染色方案」：内层枚举 (a,b) 合法颜色对时，方案数相乘、对颜色求和。同树同约束，算子从 max 换成累乘累加。" />
-        <Exercise pid="P1131" name="[ZJOI2007] 时态同步" hint="统计/合并型：f[u] = u 子树内到叶子的最长链，每条子边补齐到最长的增量累加。是「沿子树统计路径长度」的练习。" />
-        <Exercise pid="P1352" name="没有上司的舞会（回顾）" hint="回到选点：把它当计数思维的对照——同样一遍 DFS 合并子树，只是聚合的是「最大权」而非「计数」。对比体会算子之别。" />
+        <Exercise pid="P2585" name="[ZJOI2006] 三色二叉树（计数向）" hint="把求绿点的最值改成数合法染色的方案：两个孩子的方案数相乘，再对合法的颜色组合相加。只有一个孩子时，只枚举这个孩子的颜色。" />
+        <Exercise pid="P1131" name="[ZJOI2007] 时态同步" hint="累加型：f[u] 是 u 到子树叶子的最长距离，每条孩子边补到与最长的一样长，把所有差值加进答案，结果要用 long long。" />
+        <Exercise pid="P1352" name="没有上司的舞会（回顾）" hint="原题求最大快乐值。写完后改成数「合法的邀请方案有多少种」，对照看 max 与加法、加法与乘法怎样互换。" />
       </section>
 
     </>

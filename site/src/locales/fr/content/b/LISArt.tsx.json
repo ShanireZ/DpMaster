@@ -1,0 +1,10 @@
+{
+  "下标 i →": "indice i →",
+  "高亮：一条长度 5 的上升子序列": "En surbrillance : une sous-suite croissante de longueur 5",
+  "算 dp（a=9）：向左看每个更矮的数，取它们 dp 的最大值，再 +1": "dp pour a=9 : à gauche, le plus grand dp parmi les nombres plus petits, puis +1",
+  "当前数": "nombre courant",
+  "比末尾大 → 追加，长度 +1": "Plus grand que le dernier → ajout, longueur +1",
+  "二分命中 → 替换，长度不变": "Dichotomie → remplacement, même longueur",
+  "① 追加（x 比 tails 末尾大）": "① Ajout (x dépasse le dernier de tails)",
+  "② 替换（二分找第一个 ≥ x）": "② Remplacement (dichotomie : premier ≥ x)"
+}

@@ -80,10 +80,10 @@ export default function MatrixBuildDemo() {
       <InstrumentRail player={player} label="逐项推进播放" />
       <p className="demo-console__result">
         第 {row + 1} 行：<b>{term(row)} = {sum(matrix[row])}</b>。
-        {row === 0 ? '这一行放递推系数，真正做加法。' : '旧状态里现成的一项，原样往下移一格。'}
+        {row === 0 ? '这一行放递推系数，真正做加法。' : '这是旧状态里现成的一项，原样往下移一格。'}
       </p>
       <p className="demo-console__result">
-        前 {order} 项都是 1，推进到 x = {x}：a[{x}] = <b className="ok">{states[at + 1][0]}</b>。演示把状态竖着写、放在矩阵右边；正文把状态横着写，矩阵转置，结果相同。
+        前 {order} 项都是 1，推进到 x = {x}：a[{x}] = <b className="ok">{states[at + 1][0]}</b>。状态竖着写，放在矩阵右边。
       </p>
     </DemoConsole>
   )

@@ -42,7 +42,7 @@ function top(): StageNode[] {
       from(id(r, c - 1), `插 ${target[c - 1]}：${t[r][c - 1]} + 1`, costs[1] === value),
       from(id(r - 1, c - 1), same ? `${source[r - 1]} 相同，免费：${t[r - 1][c - 1]}` : `${source[r - 1]} 改成 ${target[c - 1]}：${t[r - 1][c - 1]} + 1`, costs[2] === value),
     ]
-    return node(name, value, `把 ${source.slice(0, r)} 变成 ${target.slice(0, c)} 最少要几步。`, [`${name} = min(删, 插, ${same ? '相同' : '改'})`, `= min(${costs.join(', ')}) = ${value}`], sources)
+    return node(name, value, `这个数是把 ${source.slice(0, r)} 变成 ${target.slice(0, c)} 最少要的步数。`, [same ? `${name} = min(删, 插, 相同)` : `${name} = min(删, 插, 改)`, `= min(${costs.join(', ')}) = ${value}`], sources)
   }))
 }
 
@@ -52,8 +52,12 @@ function setup(): StageNode[] {
       const hit = i === mark
       return tagged(node(`${word} 的第 ${i + 1} 个字`, letter, hit ? kind === 'del' ? '这个字被删掉。' : `这个字换成 ${put}。` : '保持原样。'), letter, 'on', hit ? kind === 'del' ? 'invalid' : 'accent' : undefined)
     })
-    const how = kind === 'del' ? `去掉 ${word[mark]}` : kind === 'ins' ? `补上 ${put}` : `${word[mark]} 换成 ${put}`
-    return [...letters, tagged(node(name, 1, `${how}，${word} 变成 ${result}，记 1 步。`, [`${word} → ${result}，代价 1`]), kind === 'del' ? `删 ${word[mark]}` : `${name} ${put}`, 'right', kind === 'del' ? 'invalid' : kind === 'ins' ? 'chosen' : 'accent')]
+    const how = kind === 'del'
+      ? `去掉 ${word[mark]}，${word} 变成 ${result}，记 1 步。`
+      : kind === 'ins'
+        ? `补上 ${put}，${word} 变成 ${result}，记 1 步。`
+        : `${word[mark]} 换成 ${put}，${word} 变成 ${result}，记 1 步。`
+    return [...letters, tagged(node(name, 1, how, [`${word} → ${result}，代价 1`]), kind === 'del' ? `删 ${word[mark]}` : `${name} ${put}`, 'right', kind === 'del' ? 'invalid' : kind === 'ins' ? 'chosen' : 'accent')]
   })
 }
 
@@ -62,7 +66,7 @@ function transition(): StageNode[] {
     tagged(node('左上 dp[i−1][j−1]', undefined, '两个末位对在一起：相同就免费，不同就改一个字。', ['相同：dp[i−1][j−1]', '不同：dp[i−1][j−1] + 1']), '改 +1，同 +0', 'up', 'source'),
     tagged(node('上 dp[i−1][j]', undefined, '删掉 A[i]，剩下的已经能变成 B 的前 j 个。', ['dp[i−1][j] + 1']), '删 +1', 'up', 'invalid'),
     tagged(node('左 dp[i][j−1]', undefined, 'A 的前 i 个先变成 B 的前 j−1 个，再插入 B[j]。', ['dp[i][j−1] + 1']), '插 +1', 'down', 'chosen'),
-    tagged(node('dp[i][j]', undefined, 'A 的前 i 个字变成 B 的前 j 个字，最少几步。', ['dp[i][j] = min(上 + 1, 左 + 1, 左上 + (相同 ? 0 : 1))'], [from(0, '改一个字，或相同免费'), from(1, '删掉 A[i]'), from(2, '插入 B[j]')]), '取最小', 'down', 'accent'),
+    tagged(node('dp[i][j]', undefined, 'A 的前 i 个字变成 B 的前 j 个字，最少要的步数。', ['dp[i][j] = min(上 + 1, 左 + 1, 左上 + (相同 ? 0 : 1))'], [from(0, '改一个字，或相同免费'), from(1, '删掉 A[i]'), from(2, '插入 B[j]')]), '取最小', 'down', 'accent'),
   ]
 }
 

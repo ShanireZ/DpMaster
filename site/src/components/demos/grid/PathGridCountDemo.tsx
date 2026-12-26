@@ -58,8 +58,13 @@ export default function PathGridCountDemo() {
     >
       <StageTable model={model} selected={selected} onSelect={setSelected} />
       <p className="demo-console__result">
-        从起点到终点有 <b className={left === 0 ? 'bad' : 'ok'}>{left}</b> 条路
-        {left < all ? <>，石头挡掉了 <b className="bad">{all - left}</b> 条。</> : '，没有一条被挡住。'}
+        {left === 0 ? (
+          <>从起点到终点<b className="bad">无路可走</b>，原来的 <b className="bad">{all}</b> 条路都被石头挡住了。</>
+        ) : left < all ? (
+          <>从起点到终点有 <b className="ok">{left}</b> 条路，石头挡掉了 <b className="bad">{all - left}</b> 条。</>
+        ) : (
+          <>从起点到终点有 <b className="ok">{left}</b> 条路，没有一条被挡住。</>
+        )}
       </p>
     </DemoConsole>
   )

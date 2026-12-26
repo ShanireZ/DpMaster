@@ -6,8 +6,11 @@ function render(tex: string, displayMode: boolean): string {
   return katex.renderToString(tex, { displayMode, throwOnError: false, strict: false, output: 'htmlAndMathml' })
 }
 
+/** 短公式不從中間折行；`i−1` 拆成兩行很難讀。長的仍可在運算符號後面折。 */
+const SHORT = 24
+
 export const M = ({ children }: { children: string }) => (
-  <span dangerouslySetInnerHTML={{ __html: render(children, false) }} />
+  <span className={children.length <= SHORT ? 'math-short' : undefined} dangerouslySetInnerHTML={{ __html: render(children, false) }} />
 )
 
 export const MB = ({ children }: { children: string }) => (

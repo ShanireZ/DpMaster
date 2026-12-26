@@ -1,0 +1,9 @@
+{
+  "DP 状态表；使用方向键或滚动查看完整表格": "DP state table. Use the arrow keys or scroll to see all of it",
+  "DP 状态表横向位置": "Horizontal position in the DP state table",
+  "<1/> 当前计算": "<1/> Being computed",
+  "<1/> 依赖来源": "<1/> Source",
+  "<1/> 被选转移": "<1/> Chosen transition",
+  "<1/> 已确定": "<1/> Final",
+  "DP 表格逐帧播放": "Step through the DP table"
+}

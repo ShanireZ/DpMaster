@@ -1,0 +1,15 @@
+{
+  "多拿几件更值": "Mehrere Stücke bringen mehr",
+  "轻的反复装": "Das Leichte immer wieder",
+  "两边一样多": "Beide Seiten gleich",
+  "01 与完全背包对照": "0/1 und unbeschränkter Rucksack im Vergleich",
+  "两边用同一组物品": "Beide Seiten mit denselben Gegenständen",
+  "物品": "Gegenstand",
+  "重量 w": "Gewicht w",
+  "价值 v": "Wert v",
+  "背包容量 m": "Kapazität m",
+  "逆推 · 01 背包": "Absteigend · 0/1-Rucksack",
+  "正推 · 完全背包": "Aufsteigend · unbeschränkter Rucksack",
+  "01 背包 <1>f[{{0}}] = {{1}}</1>；完全背包 <2>f[{{2}}] = {{3}}</2>，重复取同一种物品多得 <3>{{4}}</3>。": "0/1-Rucksack: <1>f[{{0}}] = {{1}}</1>. Unbeschränkter Rucksack: <2>f[{{2}}] = {{3}}</2>. Denselben Gegenstand mehrfach zu nehmen bringt <3>{{4}}</3> mehr.",
+  "01 背包 <1>f[{{0}}] = {{1}}</1>；完全背包 <2>f[{{2}}] = {{3}}</2>。这组数据里重复取没有好处，两边一样。": "0/1-Rucksack: <1>f[{{0}}] = {{1}}</1>. Unbeschränkter Rucksack: <2>f[{{2}}] = {{3}}</2>. Bei diesen Daten bringt mehrfaches Nehmen nichts, beide Seiten sind gleich."
+}

@@ -1,0 +1,8 @@
+{
+  "三种操作都可能": "Les trois opérations possibles",
+  "只差一个字": "Une seule lettre de différence",
+  "两串一样": "Deux chaînes identiques",
+  "头删尾插": "Supprimer au début, insérer à la fin",
+  "编辑距离推演": "Démo : distance d'édition",
+  "把 {{0}} 变成 {{1}}，最少 <1>{{2}}</1> 步。": "Pour transformer {{0}} en {{1}}, il faut au moins <1>{{2}}</1> {{2#étape|étapes}}."
+}

@@ -1,0 +1,21 @@
+{
+  "代价 {{0}}": "Coût {{0}}",
+  "盖住元素 {{0}}。": "Couvre {{0}}.",
+  "元素 {{0}}": "Élément {{0}}",
+  "盖住了": "Couvert",
+  "由选择 {{0}} 盖住。": "Couvert par le choix {{0}}.",
+  "拼起来的 A、B 比一次全包的 C 便宜。": "A et B ensemble coûtent moins cher que C, qui couvre tout à lui seul.",
+  "A 代价 {{0}}": "A : coût {{0}}",
+  "B 代价 {{0}}": "B : coût {{0}}",
+  "C 代价 {{0}}": "C : coût {{0}}",
+  "同一位上只要有一个 1，结果就是 1。": "Dès qu'un des deux bits vaut 1, le résultat vaut 1.",
+  "半路": "À mi-chemin",
+  "dp[0] = 0，什么都没盖。": "dp[0] = 0 : rien n'est couvert.",
+  "五位全是 1，盖满了。答案就读这一格。": "Tous les bits valent 1 : tout est couvert. La réponse se lit dans cette case.",
+  "还差几位没盖到。": "Il reste quelques bits à couvrir.",
+  "选择 A 盖得到。": "Le choix A le couvre.",
+  "选择 A 管不到。": "Le choix A ne le couvre pas.",
+  "位 {{0}}：{{1}}": "Bit {{0}} : {{1}}",
+  "它盖到哪些元素，就把哪几位写成 1。": "Chaque élément qu'il couvre met son bit à 1.",
+  "选择 A，代价 {{0}}": "Choix A, coût {{0}}"
+}

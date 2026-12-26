@@ -1,0 +1,20 @@
+{
+  "依次点相邻的两堆，把它们合成一堆，代价是两堆之和。合到只剩一堆，看总代价能不能达到最小。": "Klick zwei benachbarte Haufen an, um sie zusammenzulegen. Das kostet die Summe der beiden Haufen. Mach weiter, bis nur noch einer übrig ist, und schau, ob du die kleinsten Gesamtkosten erreichst.",
+  "已选中左起第 {{0}} 堆，有 {{1}} 颗石子。再点它旁边的一堆就会合并。": "Haufen {{0}} von links ist gewählt, er hat {{1}} {{1#Stein|Steine}}. Klick auf einen Haufen direkt daneben, um beide zusammenzulegen.",
+  "你的总代价是 {{0}}，已经达到最小。总代价相同的其他合并顺序也同样正确。": "Deine Gesamtkosten sind {{0}}, kleiner geht es nicht. Andere Reihenfolgen mit denselben Gesamtkosten sind genauso richtig.",
+  "最小总代价是 {{0}}，你的是 {{1}}，多了 {{2}}。换一种合并顺序再试试。": "Die kleinsten Gesamtkosten sind {{0}}, deine sind {{1}}, das sind {{2}} zu viel. Versuch eine andere Reihenfolge.",
+  "还没有合并完，剩 {{0}} 堆。最小总代价是 {{1}}。": "Du bist noch nicht fertig, es {{0#ist|sind}} noch {{0}} Haufen übrig. Die kleinsten Gesamtkosten sind {{1}}.",
+  "已经合成一堆，你的总代价是 {{0}}。可以核对它是不是最小。": "Alles liegt auf einem Haufen, deine Gesamtkosten sind {{0}}. Du kannst jetzt prüfen, ob das das Minimum ist.",
+  "<1/> 合并石子": "<1/> Steine zusammenlegen",
+  "自己选合并顺序，让总代价最小": "Wähl die Reihenfolge selbst und halte die Gesamtkosten möglichst klein",
+  "已经合成一堆": "Alles auf einem Haufen",
+  "还剩 {{0}} 堆石子，点相邻的两堆合并": "Noch {{0}} Haufen. Klick zwei benachbarte an, um sie zusammenzulegen",
+  "由 {{0}} 堆合成": "Aus {{0}} Haufen",
+  "原始石子": "Steine am Anfang",
+  "原始": "Anfang",
+  "已累计代价": "Kosten bisher",
+  "贪心<1>{{0}}</1>": "Greedy <1>{{0}}</1>",
+  "贪心每次合并和最小的相邻两堆，这一组石子它没有得到最小总代价。": "Greedy legt immer das benachbarte Paar mit der kleinsten Summe zusammen. Bei diesen Steinen kommt es damit nicht auf die kleinsten Gesamtkosten.",
+  "贪心每次合并和最小的相邻两堆，这一组石子它恰好得到了最小总代价，但换一组就不一定。": "Greedy legt immer das benachbarte Paar mit der kleinsten Summe zusammen. Bei diesen Steinen kommt es zufällig auf die kleinsten Gesamtkosten, bei anderen vielleicht nicht.",
+  "<1/> 撤销一步": "<1/> Schritt zurück"
+}

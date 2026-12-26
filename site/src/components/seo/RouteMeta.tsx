@@ -1,8 +1,9 @@
 import { useEffect, useMemo } from 'react'
 import { useLocation } from 'react-router-dom'
 import { BRAND, SITE } from '../../config/site.ts'
+import { LOCALE, siteUrl } from '../../i18n/locale.ts'
 import { getPageMeta } from '../../lib/pageMeta.ts'
-import { structuredDataForPage } from '../../lib/seoHead.ts'
+import { languageAlternates, structuredDataForPage } from '../../lib/seoHead.ts'
 
 function upsertMeta(attribute: 'name' | 'property', key: string, content: string): void {
   let element = document.head.querySelector<HTMLMetaElement>(`meta[${attribute}="${key}"]`)
@@ -24,6 +25,17 @@ function syncCanonical(href: string | null): void {
   element.rel = 'canonical'
   element.href = href
   if (!existing) document.head.append(element)
+}
+
+function syncAlternates(alternates: ReadonlyArray<{ hreflang: string; href: string }>): void {
+  document.head.querySelectorAll('link[rel="alternate"][hreflang]').forEach((element) => element.remove())
+  for (const { hreflang, href } of alternates) {
+    const element = document.createElement('link')
+    element.rel = 'alternate'
+    element.hreflang = hreflang
+    element.href = href
+    document.head.append(element)
+  }
 }
 
 function syncStructuredData(value: object): void {
@@ -48,12 +60,13 @@ export function RouteMeta() {
     upsertMeta('name', 'abstract', page.summary)
     upsertMeta('name', 'robots', page.indexable ? 'index,follow' : 'noindex,nofollow')
     syncCanonical(page.canonical)
+    syncAlternates(page.canonical ? languageAlternates(page.path, site.origin) : [])
     upsertMeta('property', 'og:title', page.title)
     upsertMeta('property', 'og:description', page.description)
-    upsertMeta('property', 'og:url', page.canonical ?? `${site.origin}${page.path}`)
+    upsertMeta('property', 'og:url', page.canonical ?? siteUrl(site.origin, page.path))
     upsertMeta('property', 'og:type', page.ogType)
     upsertMeta('property', 'og:site_name', BRAND.name)
-    upsertMeta('property', 'og:locale', 'zh_CN')
+    upsertMeta('property', 'og:locale', LOCALE.ogLocale)
     upsertMeta('property', 'og:image', `${site.origin}/og/dpmaster-social.jpg`)
     upsertMeta('property', 'og:image:width', '1200')
     upsertMeta('property', 'og:image:height', '630')

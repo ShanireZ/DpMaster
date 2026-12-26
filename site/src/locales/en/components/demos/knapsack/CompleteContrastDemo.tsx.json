@@ -1,0 +1,15 @@
+{
+  "多拿几件更值": "Extra copies pay off",
+  "轻的反复装": "Light item packed again and again",
+  "两边一样多": "Same on both sides",
+  "01 与完全背包对照": "0/1 vs. unbounded knapsack",
+  "两边用同一组物品": "Both sides use the same items",
+  "物品": "Item",
+  "重量 w": "Weight w",
+  "价值 v": "Value v",
+  "背包容量 m": "Knapsack capacity m",
+  "逆推 · 01 背包": "Backward · 0/1 knapsack",
+  "正推 · 完全背包": "Forward · unbounded knapsack",
+  "01 背包 <1>f[{{0}}] = {{1}}</1>；完全背包 <2>f[{{2}}] = {{3}}</2>，重复取同一种物品多得 <3>{{4}}</3>。": "0/1 knapsack <1>f[{{0}}] = {{1}}</1>, unbounded knapsack <2>f[{{2}}] = {{3}}</2>. Taking the same item more than once gains <3>{{4}}</3>.",
+  "01 背包 <1>f[{{0}}] = {{1}}</1>；完全背包 <2>f[{{2}}] = {{3}}</2>。这组数据里重复取没有好处，两边一样。": "0/1 knapsack <1>f[{{0}}] = {{1}}</1>, unbounded knapsack <2>f[{{2}}] = {{3}}</2>. With this data, taking repeats doesn't help, so both sides agree."
+}

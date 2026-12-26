@@ -1,0 +1,19 @@
+{
+  "分叉树": "Arbre ramifié",
+  "一条链": "Une chaîne",
+  "星形": "Étoile",
+  "扫帚": "Balai",
+  "换根 DP 推演": "Démo : DP par changement de racine",
+  "这棵树要走多少步": "Nombre de pas pour cet arbre",
+  "每点各跑一遍 BFS，$O(n^2)$": "Un BFS par nœud, $O(n^2)$",
+  "换根两遍 DFS，$O(n)$": "Changement de racine, deux DFS, $O(n)$",
+  "正在处理": "En cours",
+  "值从这里来": "La valeur vient d'ici",
+  "换根经过": "Passage de la racine",
+  "已求出": "Calculé",
+  "换根 DP 两遍扫描：第一遍自底向上求子树大小，第二遍顺边换根": "Deux parcours de la DP par changement de racine : le premier calcule la taille des sous-arbres de bas en haut, le second déplace la racine le long des arêtes",
+  "每个节点在这一步的状态": "État de chaque nœud à cette étape",
+  "目前的父亲": "Parent actuel",
+  "距离和 f": "Somme des distances f",
+  "换根 DP 两遍扫描逐帧播放": "Lecture pas à pas des deux parcours"
+}

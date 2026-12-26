@@ -1,0 +1,5 @@
+{
+  "环形石子合并推演": "Demo de fusión de piedras circular",
+  "环上的石子，首尾相邻": "Piedras en círculo: el primer montón y el último son vecinos",
+  "从第 {{0}} 堆起绕一圈最省，代价 <1>{{1}}</1>；如果只当成一排来算，代价是 <2>{{2}}</2>。": "Lo más barato es dar la vuelta desde el montón {{0}}, con costo <1>{{1}}</1>. Si solo se tratan como una fila, el costo es <2>{{2}}</2>."
+}

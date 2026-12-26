@@ -10,41 +10,36 @@ import { Diagram } from '../../components/stage/diagrams/Diagram.tsx'
 import { TakeEndsSetupFigure, ShrinkTransitionFigure, Merge248Figure } from './MergeIntervalArt'
 
 const CODE_P3146 = `
-#include <iostream>
 #include <algorithm>
+#include <iostream>
 using namespace std;
 
-int n, a[300];
-int dp[300][300];               // dp[l][r]：区间 [l,r] 能合成的单一数字（0 = 不可合成）
+int dp[300][300];               // dp[l][r]：区间 [l,r] 能合成的那个数，0 表示合不成一个数
 
 int main()
 {
+    int n;
     cin >> n;
-    for (int i = 1; i <= n; i++)
-    {
-        cin >> a[i];
-        dp[i][i] = a[i];        // 单个数自成一块
-    }
-
     int ans = 0;
     for (int i = 1; i <= n; i++)
     {
-        ans = max(ans, a[i]);
+        cin >> dp[i][i];        // 单个数本身就是一个数
+        ans = max(ans, dp[i][i]);
     }
 
-    for (int len = 2; len <= n; len++)          // ★外层枚举区间长度，由短到长
+    for (int len = 2; len <= n; len++)          // 外层枚举区间长度，由短到长
     {
         for (int l = 1; l + len - 1 <= n; l++)
         {
             int r = l + len - 1;
-            for (int k = l; k <= r - 1; k++)    // 枚举分割点：两段要合成同一个数
+            for (int k = l; k <= r - 1; k++)    // 两段都能合成，而且合成同一个数
             {
-                if (dp[l][k] && dp[l][k] == dp[k + 1][r])
+                if (dp[l][k] > 0 && dp[l][k] == dp[k + 1][r])
                 {
-                    dp[l][r] = max(dp[l][r], dp[l][k] + 1);
+                    dp[l][r] = dp[l][k] + 1;
                 }
             }
-            ans = max(ans, dp[l][r]);           // 答案是全盘所有区间里的最大数字
+            ans = max(ans, dp[l][r]);           // 答案是所有区间里的最大值
         }
     }
 
@@ -54,27 +49,22 @@ int main()
 // TAG: 区间DP 合并 248`
 
 const CODE_P1436 = `
-#include <iostream>
+#include <algorithm>
 #include <cstring>
+#include <iostream>
 using namespace std;
 
 const int INF = 0x3f3f3f3f;
-int n;
-int s[9][9];                    // 二维前缀和：s[i][j] = 左上角 (1,1) 到 (i,j) 的总和
-int f[16][9][9][9][9];          // f[k][x1][y1][x2][y2]：把该矩形切成 k 块的最小平方和
+int s[9][9];                    // 二维前缀和：左上角 (1,1) 到 (i,j) 的总分
+int f[16][9][9][9][9];          // f[k][x1][y1][x2][y2]：把该矩形切成 k 块的最小平方和，-1 表示还没算
 
-// 矩形 (x1,y1)-(x2,y2) 的总分
-int sum(int x1, int y1, int x2, int y2)
+// 矩形 (x1,y1)-(x2,y2) 总分的平方
+int sq(int x1, int y1, int x2, int y2)
 {
-    return s[x2][y2] - s[x1 - 1][y2] - s[x2][y1 - 1] + s[x1 - 1][y1 - 1];
-}
-
-int sq(int v)
-{
+    int v = s[x2][y2] - s[x1 - 1][y2] - s[x2][y1 - 1] + s[x1 - 1][y1 - 1];
     return v * v;
 }
 
-// 记忆化：把矩形切成 k 块，返回最小的「各块得分平方和」
 int dfs(int k, int x1, int y1, int x2, int y2)
 {
     int &cur = f[k][x1][y1][x2][y2];
@@ -84,28 +74,25 @@ int dfs(int k, int x1, int y1, int x2, int y2)
     }
     if (k == 1)                                 // 不再切，整块贡献一份平方
     {
-        return cur = sq(sum(x1, y1, x2, y2));
+        return cur = sq(x1, y1, x2, y2);
     }
-    cur = INF;
-    for (int x = x1; x <= x2 - 1; x++)          // 横切：上 k1 块 + 下 k-k1 块
+    cur = INF;                                  // 切不出 k 块时保持 INF
+    for (int x = x1; x < x2; x++)               // 横切：一块定下来，另一块继续切成 k-1 块
     {
-        for (int k1 = 1; k1 <= k - 1; k1++)
-        {
-            cur = min(cur, dfs(k1, x1, y1, x, y2) + dfs(k - k1, x + 1, y1, x2, y2));
-        }
+        cur = min(cur, sq(x1, y1, x, y2) + dfs(k - 1, x + 1, y1, x2, y2));
+        cur = min(cur, dfs(k - 1, x1, y1, x, y2) + sq(x + 1, y1, x2, y2));
     }
-    for (int y = y1; y <= y2 - 1; y++)          // 竖切：左 k1 块 + 右 k-k1 块
+    for (int y = y1; y < y2; y++)               // 竖切：同理
     {
-        for (int k1 = 1; k1 <= k - 1; k1++)
-        {
-            cur = min(cur, dfs(k1, x1, y1, x2, y) + dfs(k - k1, x1, y + 1, x2, y2));
-        }
+        cur = min(cur, sq(x1, y1, x2, y) + dfs(k - 1, x1, y + 1, x2, y2));
+        cur = min(cur, dfs(k - 1, x1, y1, x2, y) + sq(x1, y + 1, x2, y2));
     }
     return cur;
 }
 
 int main()
 {
+    int n;
     cin >> n;
     for (int i = 1; i <= 8; i++)
     {
@@ -117,10 +104,7 @@ int main()
     }
 
     memset(f, -1, sizeof(f));
-    int tot = sum(1, 1, 8, 8);
-    // 最小方差 ⇔ 最小平方和：σ² = (Σxᵢ²)/n − x̄²，均值固定，只需最小化 Σxᵢ²
-    double variance = (double)dfs(n, 1, 1, 8, 8) / n - (double)tot / n * tot / n;
-    printf("%.3lf\\n", variance);
+    cout << dfs(n, 1, 1, 8, 8) << endl;
     return 0;
 }
 // TAG: 区间DP 二维 记忆化 棋盘分割`
@@ -132,51 +116,66 @@ export default function MergeInterval() {
         <h2 className="section-title">从两端取数：另一种拆区间的方式</h2>
         <div className="prose">
           <p>
-            石子合并里，我们靠<strong>枚举中间的分割点</strong>把区间拆成两半。但区间 DP 还有一类同样常见的场景：操作只发生在<strong>区间的两端</strong>——从两头拿、把两头删、比较两头。它们拆区间的方式不是「从中间断」，而是<strong>从两端收缩</strong>。
+            石子合并靠<strong>枚举中间的分割点</strong>，把区间拆成两半。另一类题的操作只发生在<strong>区间的两端</strong>：拿走最左或最右的一个，区间就短一格。
           </p>
           <p>
-            看一个具体博弈：桌上一排 <strong>4</strong> 个数 <M>{'a=[3,\\ 9,\\ 1,\\ 2]'}</M>，两名玩家<strong>轮流</strong>行动，每回合只能从<strong>最左</strong>或<strong>最右</strong>端拿走一个数，拿到的数计入自己得分。两人都想让<strong>自己得分尽量高</strong>。先手最多能领先对手多少分？
+            桌上有一排 <strong>4</strong> 个数 <M>{'a=[3,\\ 9,\\ 1,\\ 2]'}</M>，两名玩家<strong>轮流</strong>行动，每回合从<strong>最左</strong>或<strong>最右</strong>端拿走一个数，计入自己的得分。两人都想让自己的总分尽量高，而且都不出错。先手最多能领先对手多少分？
           </p>
         </div>
         <figure className="figure">
           <Diagram id="c/merge/ends" label="一排数字，只能从两端取走"><TakeEndsSetupFigure /></Diagram>
-          <figcaption className="figure__cap">一排数字，每回合只能从最左或最右端拿走一个；剩下的区间从两端逐步收缩。</figcaption>
+          <figcaption className="figure__cap">每回合只能从最左或最右端拿走一个数，剩下的始终是一段连续区间。</figcaption>
         </figure>
         <div className="prose">
           <p>
-            第一反应也许是<strong>贪心</strong>：每步拿两端里更大的那个。可这并不总对——此刻贪一个大的，可能把对手放进下一步更肥的位置。因为<strong>拿走一端后，剩下的又是一个连续区间，对手同样会最优应对</strong>，牵一发而动全身。这与石子合并的困境同源：<strong>局部最优不等于全局最优</strong>，得把「剩下那段对手能拿多少」也算进来。
+            先试<strong>贪心</strong>：每次拿两端中较大的。先手拿 3，剩下 <M>{'[9,1,2]'}</M>，对手拿走 9；先手再拿 2，对手拿 1。先手 5 分，对手 10 分，反而<strong>落后 5 分</strong>。
+            如果先手第一步拿右端的 2，剩下 <M>{'[3,9,1]'}</M>，对手不管拿 3 还是 1，都会把 9 露出来。先手最后得 11 分，对手 4 分，<strong>领先 7 分</strong>。
           </p>
           <p>
-            关键观察：无论怎么拿，<strong>当前面对的永远是一段连续区间 <M>{'[l,r]'}</M></strong>；一次行动只会把它变成<strong>去掉左端的 <M>{'[l{+}1,r]'}</M></strong> 或<strong>去掉右端的 <M>{'[l,r{-}1]'}</M></strong>——长度恰好少 1。区间结构再次浮现，这正是区间 DP 的入口，只不过转移从「枚举分割点」换成了「选哪一端」。
+            所以每一步都要考虑「剩下的那段，对手能拿多少」。好在剩下的总是连续区间 <M>{'[l+1,r]'}</M> 或 <M>{'[l,r-1]'}</M>，仍然可以用区间作状态。
           </p>
         </div>
       </section>
 
       <section className="lesson">
-        <h2 className="section-title">状态与转移：站在对手的肩膀上</h2>
+        <h2 className="section-title">状态与转移：用净胜差表示双方都最优</h2>
         <div className="prose">
           <p>
-            <strong>定状态。</strong>设 <M>{'dp[l][r]'}</M> 表示：当轮到某位玩家、面对区间 <M>{'[l,r]'}</M> 时，他能取得的<strong>「自己所得 − 对手所得」的最大净胜差</strong>。用「净胜差」而非「绝对得分」，是这一类博弈 DP 的点睛之笔——它让<strong>双方都最优</strong>这件事变得可递推。
+            <strong>状态。</strong>设 <M>{'dp[l][r]'}</M> 表示：只剩区间 <M>{'[l,r]'}</M>、双方都采取最优策略时，<strong>现在要行动的人</strong>在这一段里的得分减去另一人的得分，简称<strong>净胜差</strong>。不管轮到谁，用的都是同一张表。
           </p>
           <p>
-            他有两种选择。若<strong>拿走左端 <M>{'a[l]'}</M></strong>：这一分先进自己账户，随后<strong>对手</strong>面对子区间 <M>{'[l{+}1,r]'}</M>，对手在那段的最大净胜差正是 <M>{'dp[l{+}1][r]'}</M>——但那是<strong>站在对手视角</strong>的领先，换回<strong>我方视角要取负号</strong>。于是这一步我方净胜差 <M>{'=a[l]-dp[l{+}1][r]'}</M>。拿右端同理。
+            <strong>为什么记差值？</strong>区间里的数总和固定，自己多拿一分，对方就少拿一分。所以「让自己得分最高」和「让净胜差最大」是同一个目标，对手也按同样的方式选择。
+          </p>
+          <p>
+            <strong>转移。</strong>拿走左端，得到 <M>{'a[l]'}</M> 分，接着轮到对手面对 <M>{'[l+1,r]'}</M>。对手在那一段净胜 <M>{'dp[l+1][r]'}</M>，对我来说就是<strong>净负</strong>这么多，所以我的净胜差是 <M>{'a[l]-dp[l+1][r]'}</M>。拿右端同理。
           </p>
         </div>
         <figure className="figure">
           <Diagram id="c/merge/shrink" label="两端取数的转移：取左或取右，子区间收缩一格"><ShrinkTransitionFigure /></Diagram>
-          <figcaption className="figure__cap">dp[l][r] 只有两条分支：取左端接子问题 dp[l+1][r]、取右端接 dp[l][r-1]；子区间的净胜差是对手视角，故减去。取两者较大。</figcaption>
+          <figcaption className="figure__cap">dp[l][r] 只有两种选择：取左端后对手面对 [l+1, r]，取右端后对手面对 [l, r-1]。子区间的净胜差属于对手，所以要减去，最后取较大的。</figcaption>
         </figure>
-        <MB>{'dp[l][r]=\\max\\big(a[l]-dp[l+1][r],\\ a[r]-dp[l][r-1]\\big)'}</MB>
+        <MB>{'dp[l][r]=\\max\\big(a[l]-dp[l+1][r],\\ a[r]-dp[l][r-1]\\big)\\qquad(l<r)'}</MB>
         <div className="prose">
           <p>
-            边界：<M>{'dp[l][l]=a[l]'}</M>（只剩一个数，先手别无选择直接拿走，净胜差就是它）。答案：<M>{'dp[1][n]'}</M> 即先手在整排上的最大净胜差；若还想还原<strong>先手实际得分</strong>，用总和 <M>{'S'}</M> 反推 <M>{'\\tfrac{S+dp[1][n]}{2}'}</M>。
+            边界是 <M>{'dp[l][l]=a[l]'}</M>：只剩一个数，拿走它。答案是 <M>{'dp[1][n]'}</M>。设总和为 <M>{'S'}</M>，先手得分加后手得分等于 <M>{'S'}</M>，相减等于 <M>{'dp[1][n]'}</M>，所以<strong>先手得分</strong>是 <M>{'\\tfrac{S+dp[1][n]}{2}'}</M>。
           </p>
           <p>
-            同样地，<M>{'dp[l][r]'}</M> 依赖的两个子区间 <M>{'[l{+}1,r]'}</M> 与 <M>{'[l,r{-}1]'}</M> 长度都<strong>比它短 1</strong>。所以递推仍<strong>不能</strong>按 <M>{'l'}</M> 或 <M>{'r'}</M> 顺序走，必须<strong>按区间长度由短到长</strong>——这是区间 DP 雷打不动的填表顺序。
+            <strong>正确性。</strong>每回合恰好有「取左」「取右」两种走法，没有遗漏。对长度归纳：如果更短的区间都算对了，对手在剩下那段的最优净胜就是已知的，两种走法的结果都准确，取较大者就是最优。
+          </p>
+          <p>
+            <strong>顺序与复杂度。</strong><M>{'dp[l][r]'}</M> 只用到短一格的两个区间，按长度从短到长算即可；让 <M>{'l'}</M> 从大到小、<M>{'r'}</M> 从小到大也可以。
+            一共 <M>{'O(n^2)'}</M> 个状态，每个只比较两次，<strong>时间 <M>{'O(n^2)'}</M></strong>，<M>{'n'}</M> 可以到几千。只求分数时，长度 <M>{'\\mathrm{len}'}</M> 只依赖长度 <M>{'\\mathrm{len}-1'}</M>，空间可以压到 <M>{'O(n)'}</M>。
+          </p>
+          <p>
+            要知道<strong>怎么拿</strong>，从 <M>{'[1,n]'}</M> 开始看哪一端取到了最大值，拿走它，再到剩下的区间里重复。
           </p>
         </div>
-        <InfoBox kind="key" title="本质">
-          区间 DP 的两副面孔：石子合并<strong>从中间枚举分割点</strong>（一分为二，追加区间和），两端取数 / 删除类<strong>从两端收缩</strong>（每次砍掉一端，规模减一）。共同点是<strong>状态都是连续区间 <M>{'[l,r]'}</M>、都按长度递推</strong>。博弈型再叠一层技巧：<strong>用「净胜差」定义状态，子问题的领先在换手时取负</strong>，一个 <M>{'\\max'}</M> 就把「双方都最优」编码进了转移。
+        <InfoBox kind="key" title="两类拆法">
+          <strong>枚举分割点：</strong>最后一步把两段合起来，每个状态试 <M>{'O(n)'}</M> 个位置，总共 <M>{'O(n^3)'}</M>。
+          <br />
+          <strong>收缩两端：</strong>每一步只动一端，每个状态试 <M>{'O(1)'}</M> 种选择，总共 <M>{'O(n^2)'}</M>。
+          <br />
+          先看一次操作会把区间变成什么样，再决定用哪一种。
         </InfoBox>
       </section>
 
@@ -184,119 +183,146 @@ export default function MergeInterval() {
         <h2 className="section-title">跟着算一遍</h2>
         <div className="prose">
           <p>
-            用开头的例子（<M>{'a=[3,9,1,2]'}</M>，下标 <M>{'1..4'}</M>）走完整张三角表，重点盯住<strong>长度由短到长</strong>、以及「减去子区间」这一步：
+            <M>{'a=[3,9,1,2]'}</M>，下标 <M>{'1..4'}</M>，按长度由短到长计算：
           </p>
         </div>
         <div className="steps">
           <div className="step">
-            <span className="step__n">0</span>
-            <div className="step__b">
-              <b>对角线（长度 1）。</b> <M>{'dp[l][l]=a[l]'}</M>：<M>{'dp[1][1]=3,\\ dp[2][2]=9,\\ dp[3][3]=1,\\ dp[4][4]=2'}</M>。
-            </div>
-          </div>
-          <div className="step">
             <span className="step__n">1</span>
             <div className="step__b">
-              <b>长度 2</b>：<M>{'dp[1][2]=\\max(3-9,\\ 9-3)=6'}</M>；<M>{'dp[2][3]=\\max(9-1,\\ 1-9)=8'}</M>；<M>{'dp[3][4]=\\max(1-2,\\ 2-1)=1'}</M>。都取「先拿大的一端」，符合直觉。
+              <b>长度 1。</b><M>{'dp[1][1]=3,\\ dp[2][2]=9,\\ dp[3][3]=1,\\ dp[4][4]=2'}</M>。
             </div>
           </div>
           <div className="step">
             <span className="step__n">2</span>
             <div className="step__b">
-              <b>长度 3</b>：<M>{'dp[1][3]=\\max(a_1-dp[2][3],\\ a_3-dp[1][2])=\\max(3-8,\\ 1-6)=-5'}</M>（这段先手<strong>反而落后</strong>）；<M>{'dp[2][4]=\\max(9-1,\\ 2-8)=8'}</M>。
+              <b>长度 2。</b><M>{'dp[1][2]=\\max(3-9,\\ 9-3)=6'}</M>；<M>{'dp[2][3]=\\max(9-1,\\ 1-9)=8'}</M>；<M>{'dp[3][4]=\\max(1-2,\\ 2-1)=1'}</M>。只剩两个数时，拿大的一定更好。
             </div>
           </div>
           <div className="step">
             <span className="step__n">3</span>
             <div className="step__b">
-              <b>长度 4</b>，整段 <M>{'[1,4]'}</M>：<M>{'\\max(a_1-dp[2][4],\\ a_4-dp[1][3])=\\max(3-8,\\ 2-(-5))=\\max(-5,7)=7'}</M>。先手取<strong>右端 2</strong>、把烫手的 <M>{'[1,3]'}</M> 丢给对手，净胜 <M>{'7'}</M>——总和 15，先手得 11、后手得 4。
+              <b>长度 3。</b><M>{'dp[1][3]=\\max(3-dp[2][3],\\ 1-dp[1][2])=\\max(3-8,\\ 1-6)=-5'}</M>，负数表示轮到行动的人反而落后。<M>{'dp[2][4]=\\max(9-1,\\ 2-8)=8'}</M>。
+            </div>
+          </div>
+          <div className="step">
+            <span className="step__n">4</span>
+            <div className="step__b">
+              <b>长度 4。</b><M>{'dp[1][4]=\\max(3-dp[2][4],\\ 2-dp[1][3])=\\max(3-8,\\ 2-(-5))=7'}</M>。先手取<strong>右端的 2</strong>，把落后 5 分的 <M>{'[1,3]'}</M> 留给对手。总和 15，先手得 <M>{'(15+7)/2=11'}</M>，后手得 4。
             </div>
           </div>
         </div>
         <div className="pointer-cue">
           <MousePointerClick size={18} />
-          下面的演示把三角表<strong>按长度一层层填满</strong>，每格高亮它选中的是「取左」还是「取右」、以及收缩后的那个子区间。改改数值，看先手的最优选择如何反转。
+          下面的演示按长度填满三角表，每一格标出取左还是取右，以及剩下的子区间。改动数值，看先手的第一步会怎样变。
         </div>
       </section>
 
       <section className="lesson">
-        <h2 className="section-title">看三角表一层一层长出来 · 枚举分界、两段合并</h2>
+        <h2 className="section-title">看三角表填满：每一格选左还是选右</h2>
         <MergeIntervalDemo />
       </section>
 
       <section className="lesson">
-        <h2 className="section-title">深化：相邻相等合并（248）与升维到二维</h2>
+        <h2 className="section-title">合并相等的邻居：248</h2>
         <div className="prose">
           <p>
-            两端收缩是这一类的「入门形态」。把操作换成<strong>合并相邻元素并产生新值</strong>，就得到更有趣的一支——趣味十足的 <strong>248</strong>（脱胎自 2048）：一排数字，<strong>相邻两个相等</strong>的可以并成一个「值 + 1」的数，不断合并，问最终能得到的<strong>最大数字</strong>。
+            再看一种合并。一排正整数，<strong>相邻且相等</strong>的两个 <M>{'v'}</M> 可以并成一个 <M>{'v+1'}</M>，次数不限。问能得到的<strong>最大的数</strong>是多少。它来自游戏 2048，题名叫 248。
           </p>
         </div>
         <figure className="figure">
           <Diagram id="c/merge/pair" label="248 玩法：相邻相等的两数并成加一"><Merge248Figure /></Diagram>
-          <figcaption className="figure__cap">248 的合并规则：相邻且相等的两数并成 +1（两个 2 → 一个 3）；不相等则并不了。要合成更大的数，左右两段必须先各自缩成同一个数。</figcaption>
+          <figcaption className="figure__cap">相邻且相等的两个 2 并成一个 3；1 与 3 不相等，不能再并。要合出更大的数，左右两段必须先各自合成同一个数。</figcaption>
         </figure>
         <div className="prose">
           <p>
-            它的状态回到<strong>枚举分割点</strong>，但含义变了：设 <M>{'dp[l][r]'}</M> = 区间 <M>{'[l,r]'}</M> 若能反复合并<strong>缩成单个数字</strong>，则那个数字的值，否则记 <M>{'0'}</M>（不可合成）。一段能缩成 <M>{'v{+}1'}</M>，<strong>当且仅当</strong>存在分割点 <M>{'k'}</M>，使左段 <M>{'[l,k]'}</M> 与右段 <M>{'[k{+}1,r]'}</M> <strong>都能缩成同一个数 <M>{'v'}</M></strong>：
-          </p>
-          <MB>{'dp[l][r]=\\max_{l\\le k<r,\\ dp[l][k]=dp[k+1][r]>0}\\big(dp[l][k]+1\\big)'}</MB>
-          <p>
-            全盘答案是<strong>所有区间里最大的那个 <M>{'dp[l][r]'}</M></strong>——注意<strong>不一定是整段 <M>{'dp[1][n]'}</M></strong>，因为整排未必能缩成单值，但某个子段可以。这正是 248 计分「看棋盘上最大的数」的由来。下一节的演示会把这张「能否合成」的三角表画出来。
+            <strong>不是每段区间都能合成一个数，</strong>所以状态要能表示「不可达」。设 <M>{'dp[l][r]'}</M> 为区间 <M>{'[l,r]'}</M> <strong>恰好合成一个数</strong>时那个数的值，合不成则记 <M>{'0'}</M>。原数都是正整数，<M>{'0'}</M> 不会与真实的值混淆。
           </p>
           <p>
-            <strong>再往上一维。</strong> 一维的「合并连续区间」升到二维，就是<strong>棋盘分割</strong>（例题 P1436）：把 <M>{'8\\times8'}</M> 棋盘沿横 / 竖线递归切成若干矩形。状态从一维的 <M>{'dp[l][r]'}</M> 膨胀成<strong>一个矩形的四个坐标 <M>{'dp[k][x_1][y_1][x_2][y_2]'}</M></strong>，转移枚举「切在哪条横 / 竖线」——本质仍是<strong>枚举最后一次分割、把大区域拆成两块子区域</strong>。这条「一维合并 → 二维分割」的线，正好把区间 DP 平滑地接到 <Link to="/part/d/grid" style={{ color: 'var(--accent-2)' }}>D 部分 · 网格 / 矩阵上的 DP</Link>。
+            <strong>这个值是唯一的。</strong>把每个数 <M>{'v'}</M> 看成重量 <M>{'2^v'}</M>，合并时 <M>{'2^v+2^v=2^{v+1}'}</M>，总重量不变。所以 <M>{'[l,r]'}</M> 如果能合成一个数 <M>{'v'}</M>，必有 <M>{'2^v=\\sum_{i=l}^{r}2^{a_i}'}</M>，合并顺序不影响它。每个区间只存一个数就够了。
+          </p>
+          <p>
+            <strong>转移。</strong>长度大于 1 的区间合成一个数，最后一次合并的两个数一定<strong>相等</strong>，并且分别来自 <M>{'[l,k]'}</M> 和 <M>{'[k+1,r]'}</M>。反过来，只要某个 <M>{'k'}</M> 两侧能合成同一个数，再并一次就行：
+          </p>
+          <MB>{'dp[l][r]=\\begin{cases}dp[l][k]+1 & \\text{存在 }k\\text{ 使 }dp[l][k]=dp[k+1][r]>0\\\\ 0 & \\text{没有这样的 }k\\end{cases}'}</MB>
+          <p>
+            由唯一性，满足条件的 <M>{'k'}</M> 不管有几个，算出的值都一样，找到一个就可以停。
+          </p>
+          <p>
+            <strong>答案是所有 <M>{'dp[l][r]'}</M> 的最大值。</strong>操作结束后，场上每个数都来自一段连续区间，它的值就是那段区间的 <M>{'dp'}</M> 值；而任何一段能合成的区间，也可以单独把它合好、其余不动。时间 <M>{'O(n^3)'}</M>，空间 <M>{'O(n^2)'}</M>。
           </p>
         </div>
       </section>
 
       <section className="lesson">
-        <h2 className="section-title">看 248 怎样把相邻相等的合并起来</h2>
+        <h2 className="section-title">看哪些区间能合成一个数</h2>
         <div className="prose">
           <p>
-            默认 <M>{'a=[1,1,2,2]'}</M>：两个 <M>{'1'}</M> 并成 <M>{'2'}</M>，与原有的 <M>{'2,2'}</M> 里的一个凑成 <M>{'2,2'}</M> 再并成 <M>{'3'}</M>——全盘最大数字是 <strong>3</strong>（落在子区间 <M>{'[1,3]'}</M> 或 <M>{'[3,4]'}</M> 上，而整段 <M>{'[1,4]'}</M> 反而缩不成单值）。改改数值，观察哪些格能合成（非 0）、哪些卡住。
+            默认 <M>{'a=[1,1,2,2]'}</M>。<M>{'[1,2]'}</M> 合成 2，再与第 3 个数 2 合成 3，所以 <M>{'dp[1][3]=3'}</M>；<M>{'[3,4]'}</M> 也合成 3。
+            整段的重量是 <M>{'2+2+4+4=12'}</M>，不是 2 的幂，所以 <M>{'dp[1][4]=0'}</M>。答案是 <strong>3</strong>。
           </p>
         </div>
         <TwoFourEightDemo />
-        <InfoBox kind="warn" title="易错点：答案未必在右上角">
-          两端取数型答案就在右上角 <M>{'dp[1][n]'}</M>；但 248 这类<strong>合成型</strong>，整段常常合成不了单值，右上角是 <M>{'0'}</M>。<strong>务必在填表过程中用一个全局变量记下所有 <M>{'dp[l][r]'}</M> 的最大值</strong>，而不是直接输出 <M>{'dp[1][n]'}</M>。这是初学者在 248 上最常见的翻车点。
+        <InfoBox kind="warn" title="易错点：答案不一定在右上角">
+          两端取数要拿完整排，答案在 <M>{'dp[1][n]'}</M>。248 不要求整排合成一个数，直接输出 <M>{'dp[1][n]'}</M> 常常得到 0。填表时要用一个变量记录所有区间的最大值，长度为 1 的区间也要算进去。
         </InfoBox>
+      </section>
+
+      <section className="lesson">
+        <h2 className="section-title">升到二维：切棋盘</h2>
+        <div className="prose">
+          <p>
+            一维区间由两个端点确定，二维<strong>矩形</strong>由四个坐标确定。如果操作是「沿一条直线把矩形切成两块」，状态就写成 <M>{'f[x_1][y_1][x_2][y_2]'}</M>，转移枚举<strong>第一刀切在哪里</strong>，两块都是更小的矩形。
+          </p>
+          <p>
+            按面积从小到大循环不好写，常用<strong>记忆化搜索</strong>：递归计算，算过的状态直接返回。因为子矩形总是更小，递归一定会结束，每个状态也只算一次。
+            下面的例题 P1436 就是这样做的。D 部分的 <Link to="/part/d/grid" style={{ color: 'var(--accent-2)' }}>网格 / 矩阵上的 DP</Link> 会继续讨论以格子为状态的问题。
+          </p>
+        </div>
       </section>
 
       <section className="lesson">
         <h2 className="section-title">例题</h2>
 
-        <ExampleCard pid="P3146" name="[USACO16OPEN] 248 G" src="USACO2016(原生P)" diff="普及+/提高">
+        <ExampleCard pid="P3146" name="[USACO16OPEN] 248 G" src="USACO2016" diff="普及+/提高">
           <Field k="题意">
-            一排 <M>{'n'}</M> 个数（<M>{'2\\le a_i\\le 40'}</M>）。每次可把<strong>相邻且相等</strong>的两个数并成一个「值 + 1」的数。求经过若干次合并后，能得到的<strong>最大的那个数</strong>。
+            一排 <M>{'n'}</M> 个数（<M>{'2\\le n\\le248'}</M>，<M>{'1\\le a_i\\le 40'}</M>）。每次可把<strong>相邻且相等</strong>的两个数并成一个比原来大 1 的数。求能得到的<strong>最大的数</strong>。
           </Field>
           <Field k="对应关系">
-            合并类区间 DP 的旗舰：<M>{'dp[l][r]'}</M> = 区间能缩成的单一值（<M>{'0'}</M> 不可），枚举分割点要求<strong>左右两段合成同一个数</strong>，方能再并一级。本页深化节 + 第二演示就是它的内核。
+            <M>{'dp[l][r]'}</M> 是区间合成的那个数，<M>{'0'}</M> 表示合不成。枚举分割点时要同时检查两件事：两段都能合成，而且合成的数相等。漏掉「大于 0」的检查，会把两个不可达的 0 并成 1。
           </Field>
-          <Field k="为什么选它">
-            2048 玩法的区间 DP 化身，趣味性极强、重交互演示天然契合。更重要的是它训练一个反直觉点：<strong>答案不是 <M>{'dp[1][n]'}</M>，而是全表最大值</strong>——把「区间 DP 的答案一定在整段」的思维定式打破。
+          <Field k="答案有多大">
+            由重量不变，<M>{'2^v\\le248\\times2^{40}<2^{48}'}</M>，所以答案不超过 47，<M>{'\\texttt{int}'}</M> 足够。
           </Field>
-          <Field k="转移 · 复杂度">
-            <M>{'dp[l][r]=\\max_{k}(dp[l][k]+1)'}</M>（当 <M>{'dp[l][k]=dp[k+1][r]>0'}</M>）；外层长度、内层左端点、最内分割点，<M>{'O(n^3)'}</M>，<M>{'n\\le 248'}</M> 绰绰有余。
+          <Field k="复杂度">
+            时间 <M>{'O(n^3)'}</M>，<M>{'n=248'}</M> 时约 <M>{'2.5\\times10^6'}</M> 次比较；空间 <M>{'O(n^2)'}</M>。
           </Field>
-          <Field k="参考代码（合成三角表 · 全表取最大）">
+          <Field k="参考代码（取所有区间的最大值）">
             <CodeBlock code={CODE_P3146} luogu="P3146" />
           </Field>
         </ExampleCard>
 
         <ExampleCard pid="P1436" name="棋盘分割" src="NOI1999" diff="提高+/省选-">
           <Field k="题意">
-            <M>{'8\\times8'}</M> 棋盘，每格有分值。沿<strong>横线或竖线</strong>把棋盘切开、留一块、对另一块继续切，共切 <M>{'n-1'}</M> 刀得 <M>{'n'}</M> 块矩形。设各块总分为 <M>{'x_i'}</M>、均值 <M>{'\\bar x'}</M>，求最小的<strong>方差</strong> <M>{'\\sigma^2=\\tfrac1n\\sum(x_i-\\bar x)^2'}</M>。
+            <M>{'8\\times8'}</M> 棋盘的每格有分值。每次沿格线把当前矩形切成两块，<strong>留下一块，只对另一块继续切</strong>。切 <M>{'n-1'}</M> 刀得到 <M>{'n'}</M> 块矩形。设各块总分为 <M>{'x_1,\\ldots,x_n'}</M>，求 <M>{'\\sum x_i^2'}</M> 的最小值。
           </Field>
-          <Field k="对应关系（升维）">
-            把一维「合并 / 分割连续区间」<strong>升到二维</strong>：状态由 <M>{'dp[l][r]'}</M> 膨胀成矩形四坐标 <M>{'f[k][x_1][y_1][x_2][y_2]'}</M> = 该矩形切成 <M>{'k'}</M> 块的最小平方和；转移枚举切在哪条横 / 竖线，仍是<strong>枚举最后一次分割</strong>。
+          <Field k="状态">
+            <M>{'f[k][R]'}</M> 表示把矩形 <M>{'R'}</M> 切成 <M>{'k'}</M> 块的最小平方和，<M>{'R'}</M> 由四个坐标确定。<M>{'f[1][R]'}</M> 就是 <M>{'R'}</M> 总分的平方；切不出 <M>{'k'}</M> 块时为 <M>{'\\infty'}</M>。
           </Field>
-          <Field k="为什么选它 · 衔接 D 部分">
-            均值固定时<strong>最小方差 ⇔ 最小 <M>{'\\sum x_i^2'}</M></strong>，先把目标化简，是本题第一关。二维前缀和 <M>{'O(1)'}</M> 取矩形和、<strong>记忆化搜索</strong>而非循环填表，都是从一维区间 DP 向<strong>网格 / 矩阵 DP</strong> 过渡的钥匙——正好承上启下接到 D 部分。
+          <Field k="转移">
+            第一刀把 <M>{'R'}</M> 切成 <M>{'R_1'}</M> 与 <M>{'R_2'}</M>，其中一块定下来，另一块要切成 <M>{'k-1'}</M> 块。记 <M>{'S(R)'}</M> 为矩形总分：
+            <M>{'f[k][R]=\\min\\big(S(R_1)^2+f[k-1][R_2],\\ f[k-1][R_1]+S(R_2)^2\\big)'}</M>，对每一条横线和竖线取最小。
           </Field>
-          <Field k="转移 · 复杂度">
-            <M>{'f[k][R]=\\min\\big(f[k_1][R_1]+f[k-k_1][R_2]\\big)'}</M>（<M>{'R_1,R_2'}</M> 是 <M>{'R'}</M> 被某条横 / 竖线切出的两个子矩形），枚举切线与 <M>{'k_1'}</M>；状态 <M>{'O(n\\cdot 8^4)'}</M>、每态枚举 <M>{'O(8\\cdot n)'}</M>，<M>{'n\\le 15'}</M> 轻松通过。
+          <Field k="容易写错的地方">
+            不能把 <M>{'k'}</M> 任意分给两块。例如先切成左右两半，再把两半各切一刀，得到四块，就违反了「只对另一块继续切」，会算出偏小的答案。
           </Field>
-          <Field k="参考代码（二维前缀和 · 记忆化分割）">
+          <Field k="与方差的关系">
+            有的版本要求方差最小。平均值 <M>{'\\bar x'}</M> 固定，等于全盘总分除以 <M>{'n'}</M>，而 <M>{'\\tfrac1n\\sum(x_i-\\bar x)^2=\\tfrac1n\\sum x_i^2-\\bar x^2'}</M>，所以两个目标的最优切法相同，只是输出不同。
+          </Field>
+          <Field k="复杂度">
+            <M>{'8\\times8'}</M> 棋盘有 <M>{'36^2=1296'}</M> 个矩形，每个状态至多 14 条切线、每条 2 种留法。<M>{'n<15'}</M> 时总共不到 <M>{'6\\times10^5'}</M> 次计算。矩形总分用二维前缀和 <M>{'O(1)'}</M> 取得。
+          </Field>
+          <Field k="参考代码（二维前缀和与记忆化搜索）">
             <CodeBlock code={CODE_P1436} luogu="P1436" />
           </Field>
         </ExampleCard>
@@ -307,23 +333,23 @@ export default function MergeInterval() {
         <Exercise
           pid="P2858"
           name="[USACO06FEB] Treats for the Cows G/S 奶牛零食"
-          hint="两端取数区间 DP 的直接应用：每天只能从零食序列最左或最右端取一个，第 t 天取出的价值要乘以天数 t。设 dp[l][r] 为取完区间 [l,r] 能得的最大加权总和，剩余天数 = 已取个数决定权重；从两端收缩、按长度递推。"
+          hint="每天从两端取一个，第 t 天取出的价值乘以 t。设 dp[l][r] 为区间 [l,r] 还没取时，从现在到取完的最大收入。此时已经取走 n-(r-l+1) 个，所以今天是第 t = n-(r-l) 天，天数由区间长度决定，不用另开一维。取左得 a[l]×t + dp[l+1][r]，取右同理。这里没有对手，用加号。"
         />
         <Exercise
           pid="P2426"
           name="删数"
-          hint="删除区间合并代价：dp[l][r] 表示删空区间 [l,r] 的最大收益。既可单个删（价值 a[i]），也可把两端 a[l]、a[r] 一起删得 (a[l]+a[r]+距离)，中间那段先删空。枚举分割点 / 端点配对，按长度递推。"
+          hint="每次从左端或右端删去连续的一段：删一个数得到它本身，删第 i 到第 k 个数得到两端之差的绝对值乘以个数。设 dp[l][r] 为删完区间 [l,r] 的最大得分，要么一次删完整段，要么枚举 k，取 dp[l][k] + dp[k+1][r]。"
         />
         <Exercise
           pid="P2196"
           name="[NOIP1996 提高组] 挖地雷"
-          hint="选取 / 路径变形（DAG 上区间不必连续）：地窖间单向连通，dp[i] = 以第 i 个地窖结尾的最大地雷数，转移取所有能到 i 的前驱最优值再加 a[i]；记录前驱以回溯输出路径。是区间 / 选取型 DP 的温和入门。"
+          hint="这题不是区间 DP，放在这里作对比：能走到哪里由通道决定，不要求连续。通道只从编号小的通向编号大的，设 dp[i] 为以第 i 个地窖结尾的最多地雷数，等于能走到 i 的 dp[j] 的最大值加 a[i]，没有前驱就是 a[i]。记下前驱，最后倒推出路线。"
         />
       </section>
 
       <div className="pointer-cue">
         <Gamepad2 size={18} />
-        想亲手体验「合并顺序如何改变结局」？到 <Link to="/part/c" style={{ color: 'var(--accent-1)', fontWeight: 600 }}>C 部分页</Link>的互动里试着自己决定每一步的取 / 并，再对照 DP 给出的最优。
+        想亲手体验操作顺序怎样影响结果？到 <Link to="/part/c" style={{ color: 'var(--accent-1)', fontWeight: 600 }}>C 部分页</Link>的互动里自己合并一次，再与 DP 给出的最优代价比较。
       </div>
 
     </>

@@ -16,7 +16,7 @@ interface Params {
 const EXAMPLES: ConsoleExample<Params>[] = [
   { name: '从最省的地方剪开', value: { stones: [3, 9, 3, 4], cut: 1 } },
   { name: '从头剪开，不够省', value: { stones: [3, 9, 3, 4], cut: 0 } },
-  { name: '剪在两座高山之间', value: { stones: [2, 15, 14, 3], cut: 2 } },
+  { name: '剪在两个大堆之间', value: { stones: [2, 15, 14, 3], cut: 2 } },
 ]
 
 const loadRing = () => import('../../stage/scenes/ring.ts')
@@ -59,7 +59,7 @@ export default function RingChainDemo() {
         table={{
           caption: '每个起点的窗口与代价',
           head: ['起点', '窗口', '石子', '最小代价'],
-          rows: windows.map((value, i) => [i, `[${i}, ${i + n - 1}]`, stones.map((_, k) => stones[(i + k) % n]).join(' '), value]),
+          rows: windows.map((value, i) => [i + 1, `[${i + 1}, ${i + n}]`, stones.map((_, k) => stones[(i + k) % n]).join(' '), value]),
         }}
         flat={(
           <div className="track-flat">
@@ -75,8 +75,9 @@ export default function RingChainDemo() {
         )}
       />
       <p className="demo-console__result">
-        窗口 [{cut}, {cut + n - 1}] 的代价是 <b className={windows[cut] === cost ? 'ok' : 'bad'}>{windows[cut]}</b>
-        {windows[cut] === cost ? '，已经是最省的。' : <>，最省的窗口只要 <b className="ok">{cost}</b>。</>}
+        {windows[cut] === cost
+          ? <>窗口 [{cut + 1}, {cut + n}] 的最小代价是 <b className="ok">{cost}</b>，没有别的窗口比它更省。</>
+          : <>窗口 [{cut + 1}, {cut + n}] 的最小代价是 <b className="bad">{windows[cut]}</b>，而最省的窗口只要 <b className="ok">{cost}</b>。</>}
       </p>
     </DemoConsole>
   )

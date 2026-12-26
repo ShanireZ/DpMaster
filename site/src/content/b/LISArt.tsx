@@ -3,7 +3,7 @@
 // 引入圖：一條序列排成刻度條，高亮其中一條上升子序列（1→3→6→8→9）。
 export function SetupFigure() {
   const a = [2, 1, 5, 3, 6, 4, 8, 9, 7]
-  // 被選中的上升子序列下標（1,3,6,8,9 → 值在下標 1,3,4,6,7）
+  // 被選中的上升子序列 1,3,6,8,9 在陣列裡的位置（0 起算；圖上標的下標從 1 數起）
   const pick = new Set([1, 3, 4, 6, 7])
   const x0 = 26
   const dx = 64
@@ -51,7 +51,7 @@ export function SetupFigure() {
               {v}
             </text>
             <text x={bw / 2} y="176" textAnchor="middle" fontSize="10.5" className="mono" fill="var(--text-3)">
-              {i}
+              {i + 1}
             </text>
           </g>
         )
@@ -59,7 +59,7 @@ export function SetupFigure() {
       <text x="26" y="194" fontSize="11.5" fill="var(--text-3)">
         下标 i →
       </text>
-      <text x="470" y="194" fontSize="11.5" fill="var(--accent-1)">
+      <text x="600" y="194" textAnchor="end" fontSize="11.5" fill="var(--accent-1)">
         高亮：一条长度 5 的上升子序列
       </text>
     </svg>
@@ -68,7 +68,7 @@ export function SetupFigure() {
 
 // O(n²) 轉移圖解：dp[i] = 1 + max over j<i, a[j]<a[i] of dp[j]。
 export function DecisionFigure() {
-  // 展示 a = ...,3,6,4,8,... 裡算 dp(8) 的來源：左邊所有更矮的 dp 取最大。
+  // 展示左邊是 3、6、4 時算以 9 結尾的 dp：左邊所有更矮的數裡取 dp 最大的。
   const cells = [
     { lab: 'a=3', dp: 2, ok: true },
     { lab: 'a=6', dp: 3, ok: true },
@@ -174,7 +174,7 @@ export function PatienceFigure() {
         </text>
         {/* 當前元素 */}
         <g transform="translate(0,30)">
-          <rect width="46" height="34" rx="9" fill="var(--grad-accent)" />
+          <rect width="46" height="34" rx="9" fill="var(--accent-1)" />
           <text x="23" y="23" textAnchor="middle" fontSize="15" className="mono" fill="var(--text-on-accent)">
             {x}
           </text>

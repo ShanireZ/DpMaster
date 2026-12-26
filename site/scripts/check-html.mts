@@ -6,11 +6,15 @@
 //    Cloudflare 代理會自動注入，手動再來一份就是重複統計。
 
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
+import { execFile } from 'node:child_process'
 import { extname, join, relative, resolve } from 'node:path'
+import { promisify } from 'node:util'
 import { JSDOM } from 'jsdom'
 import { markdownAssetRelativePath } from '../src/lib/publicWebContract.ts'
 import { PRERENDER_PATHS, PUBLIC_PATHS } from '../src/lib/publicRoutes.ts'
-import { renderMarkdownRepresentation } from './markdown-representation.mts'
+import { leftoverSource } from '../i18n/messages.ts'
+import { getLocale, LOCALES, localizedPath, SOURCE_LOCALE, splitLocalePath } from '../src/i18n/locales.ts'
+import { originalPageLink, renderMarkdownRepresentation } from './markdown-representation.mts'
 
 const MANUAL_BEACON_MARKERS = Object.freeze([
   '<!-- Cloudflare Web Analytics -->',
@@ -67,16 +71,45 @@ function markdownLinkTargets(markdown: string): string[] {
     .map((match) => match[1])
 }
 
-export function expectedHtmlCount(paths = PRERENDER_PATHS) {
-  // 首頁只有 index.html，其餘每條路由兩份，再加一個 404.html。
-  return 1 + (paths.length - 1) * 2 + 1
+export function expectedHtmlCount() {
+  // 每條路由兩份 HTML，只有網站根目錄的首頁是一份；每種語言再加一個 404.html；內部評審頁只有來源語言。
+  return LOCALES.reduce((sum, locale) => {
+    const paths = locale.id === SOURCE_LOCALE ? PRERENDER_PATHS : PUBLIC_PATHS
+    return sum + paths.length * 2 + 1
+  }, -1)
+}
+
+const LOCALIZED_PUBLIC_PATHS = LOCALES.flatMap((locale) => (
+  PUBLIC_PATHS.map((path) => localizedPath(path, locale.prefix))))
+
+/** 漏譯的句子在建置時會擋下；這裡再從讀者看到的頁面確認一次，連屬性和 head 都算。 */
+export function untranslatedText(document: Document, localeId: string): string[] {
+  if (localeId === SOURCE_LOCALE) return []
+  const pattern = leftoverSource(localeId)
+  // 語言選單以各語言自己的名稱列出，帶著自己的 lang。
+  for (const element of document.querySelectorAll('.language [lang]')) element.remove()
+  const found = new Set<string>()
+  const add = (text: string | null) => {
+    if (text && pattern.test(text)) found.add(text.replace(/\s+/g, ' ').trim().slice(0, 80))
+  }
+  const visit = (node: Node) => {
+    if (node.nodeType === 3) add(node.textContent)
+    if (node.nodeType === 1) {
+      for (const name of ['aria-label', 'alt', 'title', 'placeholder', 'content']) add((node as Element).getAttribute(name))
+    }
+    node.childNodes.forEach(visit)
+  }
+  visit(document.documentElement)
+  return [...found]
 }
 
 export function checkMarkdownRepresentations({
   dir = resolve('dist'),
-  paths = PUBLIC_PATHS,
+  paths = LOCALIZED_PUBLIC_PATHS,
+  /** 逐頁細查的範圍；檔案有無一律對照整份 paths。 */
+  inspect = paths,
   origin = 'https://dp.round1.cc',
-} = {}) {
+}: { dir?: string; paths?: string[]; inspect?: string[]; origin?: string } = {}) {
   const representationRoot = join(dir, '_representations', 'markdown')
   const actual = filesUnder(representationRoot, '.md')
     .map((path) => relative(dir, path).replaceAll('\\', '/'))
@@ -94,7 +127,7 @@ export function checkMarkdownRepresentations({
     errors.push(`Markdown representation is unexpected: ${path}`)
   }
 
-  for (const pathname of paths) {
+  for (const pathname of inspect) {
     const relativeMarkdown = markdownAssetRelativePath(pathname)
     if (!actualSet.has(relativeMarkdown)) continue
     const markdownPath = join(dir, relativeMarkdown)
@@ -112,9 +145,6 @@ export function checkMarkdownRepresentations({
     }
     if (/\/_representations\/markdown\//i.test(markdown)) {
       errors.push(`Markdown representation leaks an internal representation path: ${relativeMarkdown}`)
-    }
-    if (!markdown.includes(`[在原页面查看完整互动内容](${canonical})`)) {
-      errors.push(`Markdown representation lacks its canonical interactive-content link: ${relativeMarkdown}`)
     }
     for (const target of markdownLinkTargets(markdown)) {
       let url
@@ -144,6 +174,13 @@ export function checkMarkdownRepresentations({
     } else {
       const html = readFileSync(htmlPath, 'utf8')
       const document = new JSDOM(html).window.document
+      if (!markdown.includes(originalPageLink(document, canonical))) {
+        errors.push(`Markdown representation lacks its canonical interactive-content link: ${relativeMarkdown}`)
+      }
+      const { locale } = splitLocalePath(pathname)
+      if (document.documentElement.lang && document.documentElement.lang !== locale.lang) {
+        errors.push(`${pathname} is marked as ${document.documentElement.lang}, not ${locale.lang}`)
+      }
       const summary = document.querySelector('meta[name="abstract"]')?.getAttribute('content') ?? ''
       const expected = renderMarkdownRepresentation({ html, canonical, summary })
       const repeated = renderMarkdownRepresentation({ html, canonical, summary })
@@ -156,6 +193,7 @@ export function checkMarkdownRepresentations({
       if (Buffer.byteLength(markdown) >= Buffer.byteLength(html) / 2) {
         errors.push(`Markdown representation is not compact enough: ${relativeMarkdown}`)
       }
+      for (const text of untranslatedText(document, locale.id)) errors.push(`${pathname} is not fully translated: ${text}`)
     }
   }
 
@@ -165,7 +203,7 @@ export function checkMarkdownRepresentations({
 export function checkBuildHtml({ dir = resolve('dist') } = {}) {
   const htmlFiles = htmlFilesUnder(dir)
   const expected = expectedHtmlCount()
-  const markdown = checkMarkdownRepresentations({ dir })
+  const markdown = checkMarkdownRepresentations({ dir, inspect: [] })
   const errors = [...markdown.errors]
 
   if (htmlFiles.length !== expected) {
@@ -188,9 +226,36 @@ export function checkBuildHtml({ dir = resolve('dist') } = {}) {
   }
 }
 
-function main() {
+const LOCALE_FLAG = '--locale'
+
+/** 逐頁檢查要開上千份 jsdom 文件，同一個處理程序會用光記憶體；一種語言一個，四個一起跑。 */
+async function inspectLocales(): Promise<string[]> {
+  const queue = LOCALES.map(({ id }) => id)
+  const errors: string[] = []
+  await Promise.all(Array.from({ length: 4 }, async () => {
+    for (let id = queue.shift(); id; id = queue.shift()) {
+      const { stdout } = await promisify(execFile)(process.execPath, [import.meta.filename, LOCALE_FLAG, id], { maxBuffer: 64 * 1024 * 1024 })
+      errors.push(...JSON.parse(stdout) as string[])
+    }
+  }))
+  return errors
+}
+
+async function main() {
+  const flag = process.argv.indexOf(LOCALE_FLAG)
+  if (flag > 0) {
+    const { id, prefix } = getLocale(process.argv[flag + 1])
+    const inspect = PUBLIC_PATHS.map((path) => localizedPath(path, prefix))
+    const { errors } = checkMarkdownRepresentations({ inspect })
+    // 檔案缺漏由主程序報一次就好。
+    const own = errors.filter((error) => !/^Markdown representation is (missing|unexpected):/.test(error))
+    console.log(JSON.stringify(own.map((error) => `${id}: ${error}`)))
+    return
+  }
+
   const result = checkBuildHtml()
-  if (!result.ok) {
+  result.errors.push(...await inspectLocales())
+  if (result.errors.length > 0) {
     for (const error of result.errors) console.error(`[html] ${error}`)
     process.exitCode = 1
     return
@@ -200,4 +265,4 @@ function main() {
   )
 }
 
-if (resolve(process.argv[1] ?? '') === import.meta.filename) main()
+if (resolve(process.argv[1] ?? '') === import.meta.filename) await main()

@@ -1,0 +1,16 @@
+{
+  "每步只能走向": "Each step goes",
+  "正下方或右下方": "down or down-right",
+  "高亮路 3→6→8 = 17（最大）": "Highlighted path 3→6→8 = 17 (largest)",
+  "当前 · 第 i 行第 j 列": "current · row i, column j",
+  "正下方": "directly below",
+  "右下方": "below right",
+  "同列往下走一步": "one step down, same column",
+  "斜着往右下走一步": "one step diagonally down right",
+  "a[i][j] + max(两个下方)": "a[i][j] + max(the two below)",
+  "列{{0}}": "col {{0}}",
+  "行{{0}}": "row {{0}}",
+  "每格 =": "each cell =",
+  "上方 + 左方": "above + left",
+  "障碍格清零": "blocked cells are 0"
+}

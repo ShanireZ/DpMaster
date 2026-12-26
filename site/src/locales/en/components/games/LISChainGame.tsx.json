@@ -1,0 +1,22 @@
+{
+  "从左到右依次点数字，接出一条尽量长的严格上升子序列（后一个要比前一个大），再核对最长长度。": "Click numbers from left to right to build the longest strictly increasing subsequence you can (each number larger than the one before), then check it against the maximum length.",
+  "正确！你接出了一条长度为 {{0}} 的最长上升子序列。": "Correct! You built a longest increasing subsequence of length {{0}}.",
+  "正确！你接出了另一条长度同为 {{0}} 的最长上升子序列，不必和星标方案相同。": "Correct! You built a different longest increasing subsequence, also of length {{0}}. It doesn't have to match the starred one.",
+  "最长长度是 {{0}}，你接出了 {{1}}，还差 {{2}}。星标标出的是其中一条最长链。": "The maximum length is {{0}}. Yours has {{1}}, so you're {{2}} short. The stars mark one of the longest chains.",
+  "最长长度是 {{0}}。星标标出的是其中一条最长链。": "The maximum length is {{0}}. The stars mark one of the longest chains.",
+  "已接 {{0}} 个：{{1}}。还能往后接更大的数吗？": "{{0}} {{0#number|numbers}} so far: {{1}}. Can you add a larger one further right?",
+  "<1/> LIS 接龙": "<1/> LIS Chain",
+  "亲手接出一条最长上升子序列，看能不能追平 DP": "Build a longest increasing subsequence by hand and see if you can match DP",
+  "数列（按原序点击接龙 · 点已选的可回退到该处）": "Sequence (click in order to build the chain · click a picked number to go back to it)",
+  "你的链": "Your chain",
+  "当前链长度": "Current chain length",
+  "你 <1>{{0}}</1>": "You <1>{{0}}</1>",
+  "DP 最长 <1>{{0}}</1>": "DP longest <1>{{0}}</1>",
+  "「能接就接」常常得不到最长的一条。此刻接哪个，取决于后面还剩什么，所以要用 DP。": "Adding every number you can often misses the longest chain. Which number to add now depends on what's left, and that's why you need DP.",
+  "星标标出的是其中一条最长链。只要按原次序严格递增、长度相同，你的答案就算对。": "The stars mark one of the longest chains. Your answer counts as long as it's strictly increasing in the original order and has the same length.",
+  "<1/> 重接": "<1/> Start over",
+  "<1/> 核对最长长度": "<1/> Check the maximum length",
+  "<1/> 换一批": "<1/> New numbers",
+  "已玩 {{0}} 局 · 追平 DP {{1}} 次 · 种子 {{2}}": "{{0}} {{0#round|rounds}} played · matched DP {{1}} {{1#time|times}} · seed {{2}}",
+  "重放此种子": "Replay this seed"
+}

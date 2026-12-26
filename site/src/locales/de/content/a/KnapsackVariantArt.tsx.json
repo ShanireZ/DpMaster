@@ -1,0 +1,17 @@
+{
+  "最优价值": "Bester Wert",
+  "方案数": "Anzahl",
+  "可行 / 否": "Ja / nein",
+  "结构不变": "Gleiches Gerüst",
+  "枚举物品 · 逐容量": "Jedes i · jedes j",
+  "换 ⊕": "⊕ neu",
+  "贡献 1 种": "Trägt 1 bei",
+  "先考虑全部物品": "Erst alle Gegenstände",
+  "去掉第 k 件": "Ohne Nr. k",
+  "撤销（正推，j 从 w 到 W）": "Entfernen (aufsteigend, j von w bis W)",
+  "没有第 k 件时的方案数": "Anzahl ohne Nr. k",
+  "加入：": "Dazu:",
+  "逆推 W→w": "Absteigend W→w",
+  "去掉：": "Weg:",
+  "正推 w→W": "Aufsteigend w→W"
+}

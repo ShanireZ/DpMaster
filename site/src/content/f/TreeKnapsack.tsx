@@ -14,22 +14,30 @@ const CODE_P2015 = `
 using namespace std;
 
 const int N = 105;
-struct E { int to, w; };
-vector<E> g[N];               // 邻接表带边权（苹果数）
-int f[N][N];                  // f[u][j]：u 子树里保留 j 条边的最大苹果数
-int sz[N];                    // sz[u]：u 子树内的边数（dp 第二维上界）
+struct E
+{
+    int to, w;
+};
+vector<E> g[N];               // 带边权（苹果数）的邻接表
+int f[N][N];                  // f[u][j]：u 子树里恰好保留 j 条边的最大苹果数
+int sz[N];                    // sz[u]：u 子树里已经并入的边数
 int Q;
 
 void dfs(int u, int fa)
 {
     for (E e : g[u])
     {
-        if (e.to == fa) continue;
-        dfs(e.to, u);
-        sz[u] += sz[e.to] + 1;          // 加上「连孩子的边」和孩子子树里的边
-        for (int j = min(sz[u], Q); j >= 1; j--)      // ★分组背包：容量倒序
-            for (int t = 1; t <= sz[e.to] + 1 && t <= j; t++) // 给这个孩子分 t 条边
-                f[u][j] = max(f[u][j], f[u][j - t] + f[e.to][t - 1] + e.w);
+        int v = e.to;
+        if (v == fa) continue;
+        dfs(v, u);
+        int most = sz[v] + 1;                        // 这一组最多：连边 + v 子树里的边
+        for (int j = min(sz[u] + most, Q); j >= 1; j--)          // ★容量倒序
+        {
+            // 给 v 分 t 条，其余 j-t 条不能超过之前已有的 sz[u] 条
+            for (int t = max(1, j - sz[u]); t <= min(j, most); t++)
+                f[u][j] = max(f[u][j], f[u][j - t] + f[v][t - 1] + e.w);
+        }
+        sz[u] += most;
     }
 }
 
@@ -42,7 +50,7 @@ int main()
         int a, b, w;
         cin >> a >> b >> w;
         g[a].push_back({b, w});
-        g[b].push_back({a, w});         // 无向，dfs 里用 fa 挡回边
+        g[b].push_back({a, w});
     }
 
     dfs(1, 0);
@@ -59,18 +67,24 @@ using namespace std;
 const int N = 305;
 vector<int> g[N];             // g[u]：以 u 为先修课的那些课
 int s[N];                     // s[i]：第 i 门课的学分
-int f[N][N];                  // f[u][j]：在 u 子树里选 j 门课的最大学分
+int f[N][N];                  // f[u][j]：在 u 子树里选 j 门（必含 u）的最大学分
+int sz[N];                    // sz[u]：u 子树里已经并入的点数
 int m;
 
 void dfs(int u)
 {
-    f[u][1] = s[u];           // 选了 u 子树里的课，必先选 u 自己（占 1 门）
+    sz[u] = 1;
+    f[u][1] = s[u];           // 要选 u 子树里的课，必须先选 u
     for (int v : g[u])
     {
         dfs(v);
-        for (int j = m + 1; j >= 2; j--)        // ★+1：0 号虚根也算一门，容量留够
-            for (int k = 1; k <= j - 1; k++)    // 给孩子 v 这一组分 k 门
+        for (int j = min(m + 1, sz[u] + sz[v]); j >= 2; j--)     // ★容量倒序
+        {
+            // 给 v 分 k 门；u 至少留 1 门给自己，所以 k 不超过 j-1
+            for (int k = max(1, j - sz[u]); k <= min(sz[v], j - 1); k++)
                 f[u][j] = max(f[u][j], f[u][j - k] + f[v][k]);
+        }
+        sz[u] += sz[v];
     }
 }
 
@@ -82,11 +96,11 @@ int main()
     {
         int fa;
         cin >> fa >> s[i];
-        g[fa].push_back(i);   // fa == 0 表示无先修课，挂到虚根 0 下
+        g[fa].push_back(i);   // fa 为 0 表示没有先修课，直接挂到虚根 0 下
     }
 
-    dfs(0);                   // ★森林接一个虚根 0，问题化为一棵树
-    cout << f[0][m + 1] << endl;   // 选 m 门真课 + 虚根 1 门 = m+1
+    dfs(0);
+    cout << f[0][m + 1] << endl;   // m 门真课，加上虚根占的 1 个名额
     return 0;
 }`
 
@@ -97,50 +111,56 @@ export default function TreeKnapsack() {
         <h2 className="section-title">当「选子必先选父」遇上容量限制</h2>
         <div className="prose">
           <p>
-            上一类的 <M>{'f[u][0/1]'}</M> 只问「选不选」。但很多问题还带一个<strong>预算</strong>：一棵长满苹果的树，
-            只能<strong>保留 <M>{'Q'}</M> 条树枝</strong>，且——<strong>要留一条枝，它上面那截主干必须先留住</strong>（否则这条枝就从树上掉了）。
-            在预算 <M>{'Q'}</M> 下让保留的苹果最多，这是<strong>树上背包</strong>。
+            上一课只问每个点选不选。很多问题还带一个<strong>预算</strong>：一棵苹果树，每条树枝上有若干苹果，
+            只能<strong>保留 <M>{'Q'}</M> 条树枝</strong>。而且要留一条枝，从树根通向它的每一条枝都必须留下，否则它就掉下来了。问最多能保留多少苹果？
           </p>
           <p>
-            「容量受限的取舍」正是背包的本行，但这里多了一层<strong>依赖</strong>：孩子想被选中，得先为「连接它的那条边」付出一份容量。
-            于是每个点的状态要带上<strong>容量维</strong>：
+            预算有限、有取有舍，这是背包；「留下面的枝必须先留上面的枝」是<strong>依赖</strong>。两者合起来叫<strong>树上背包</strong>。
           </p>
-          <MB>{'f[u][j]:\\ u\\ \\text{;}\\ j\\ '}</MB>
           <p>
-            读作 <M>{'f[u][j]'}</M> = 在 u 的子树里<strong>恰好保留 j 条边</strong>时的最大苹果数。答案在 <M>{'f[root][Q]'}</M>。
+            状态要在节点之外再加一维容量：<M>{'f[u][j]'}</M> 表示在 <M>{'u'}</M> 的子树里<strong>恰好保留 <M>{'j'}</M> 条边</strong>、
+            且这些边都与 <M>{'u'}</M> 连通时的最大苹果数。<M>{'f[u][0]=0'}</M>，答案是 <M>{'f[root][Q]'}</M>。
           </p>
         </div>
         <figure className="figure">
           <Diagram id="f/knapsack/tables" label="每个节点一张小背包表，从下往上并"><PostorderFigure /></Diagram>
           <figcaption className="figure__cap">
-            仍是后序：先把每个孩子子树的 <M>{'f[c][\\cdot]'}</M> 整张小表算好，父亲再把孩子们「分组背包」式地并进来。
+            仍按后序：先算好每个孩子的整张表 <M>{'f[c][\\cdot]'}</M>，父亲再把孩子一个一个并进来。
           </figcaption>
         </figure>
       </section>
 
       <section className="lesson">
-        <h2 className="section-title">把孩子当成一「组」物品</h2>
+        <h2 className="section-title">把每个孩子当成一「组」物品</h2>
         <div className="prose">
           <p>
-            怎么合并？关键一步：<strong>把每个孩子子树看成分组背包里的一「组」</strong>。给孩子 <M>{'c'}</M> 分配 <M>{'t'}</M> 条边（<M>{'t\\ge1'}</M>），
-            意味着——先用掉 <strong>1 条</strong>去接通「u 到 c 的边」（拿到它的边权），再把剩下 <M>{'t-1'}</M> 条留给 c 的子树内部去最优，即 <M>{'f[c][t-1]'}</M>。
+            合并的办法是<strong>把每个孩子看成分组背包里的一「组」</strong>：给孩子 <M>{'c'}</M> 分 <M>{'t'}</M> 条边，<M>{'t'}</M> 取不同的值，就是组里不同的物品，每组至多选一件。
+          </p>
+          <p>
+            给孩子 <M>{'c'}</M> 分到 <M>{'t\\ge1'}</M> 条边时，第 <strong>1 条</strong>必须用来接通「u 到 c 的边」，得到边权 <M>{'w_{u,c}'}</M>；
+            剩下 <M>{'t-1'}</M> 条留在 c 的子树内部，最优值是 <M>{'f[c][t-1]'}</M>。
           </p>
         </div>
         <figure className="figure">
           <Diagram id="f/knapsack/bridge" label="选孩子的子树，先花一条枝接通它"><TreeKnapDepFigure /></Diagram>
           <figcaption className="figure__cap">
-            选孩子 c，先花 1 条容量接通「连 c 的边」；这条边的存在，正是「有依赖背包」的依赖。
+            想用孩子 c 子树里的任何一条枝，都要先花 1 条容量接通它。依赖就体现在这一条上。
           </figcaption>
         </figure>
         <div className="prose">
-          <p>于是父亲对每个孩子做一次分组背包合并（<M>{'j'}</M> 倒序，避免一组被算两次）：</p>
-          <MB>{'f[u][j]=\\max_{1\\le t\\le j}\\Big(f[u][j-t]+\\big(w_{u,c}+f[c][t-1]\\big)\\Big)'}</MB>
+          <p>父亲逐个并入孩子，<M>{'j'}</M> 从大到小更新：</p>
+          <MB>{'f[u][j]=\\max\\Big(f[u][j],\\ \\max_{1\\le t\\le j}\\big(f[u][j-t]+w_{u,c}+f[c][t-1]\\big)\\Big)'}</MB>
           <p>
-            这里 <M>{'w_{u,c}'}</M> 是 u 到孩子 c 的边权。注意 <M>{'t'}</M> 从 1 起步——<strong>要碰孩子子树里任何一条边，就必须先付这条连边</strong>，这就是依赖被自然编码进转移的方式。
+            括号里第一项表示一条也不分给 c。<M>{'j'}</M> 从大到小，右边的 <M>{'f[u][j-t]'}</M> 就还是<strong>并入 c 之前</strong>的旧值，同一个孩子不会被取两次。
+          </p>
+          <p>
+            <strong>为什么正确。</strong>一种保留方案在 u 处被唯一地拆开：每个孩子分到多少条边是确定的。各孩子的子树互不相干，所以在条数固定时，每棵子树各取最优，总和就最优。
+            <M>{'t'}</M> 取遍所有可能，方案没有遗漏；<M>{'t'}</M> 从 1 起步，也不会出现「没接通就用了下面的枝」的非法方案。
           </p>
         </div>
         <InfoBox kind="key" title="本质">
-          树上背包 = <strong>子树维背包 + 依赖</strong>。「选子必选连父的边」不是额外判断，而是把 <M>{'t'}</M> 的下界设成 1、并把边权算进那一步——依赖就<strong>免费</strong>融进了分组背包的转移里。复杂度是每个点 <M>{'O(sz_u^2)'}</M>，全树合起来 <M>{'O(n^2)'}</M>（经典的「树上背包是平方」结论）。
+          树上背包 = 每个节点一次<strong>分组背包</strong>，每个孩子是一组，组内的物品是「分给它多少容量」。
+          依赖不用额外判断，它已经写进了 <M>{'t\\ge1'}</M> 时必付的那条连边。
         </InfoBox>
       </section>
 
@@ -148,38 +168,44 @@ export default function TreeKnapsack() {
         <h2 className="section-title">跟着算一遍</h2>
         <div className="prose">
           <p>
-            小树：根 <M>{'1'}</M>，两个孩子 <M>{'2'}</M>（连边苹果 2）、<M>{'3'}</M>（连边苹果 5）；<M>{'2'}</M> 再带两片叶 <M>{'4'}</M>（连边 3）、<M>{'5'}</M>（连边 4）。保留 <M>{'Q=3'}</M> 条边：
+            根 <M>{'1'}</M> 有两个孩子 <M>{'2'}</M>（连边 2 个苹果）、<M>{'3'}</M>（连边 5 个）；<M>{'2'}</M> 再带两片叶 <M>{'4'}</M>（连边 3 个）、<M>{'5'}</M>（连边 4 个）。保留 <M>{'Q=3'}</M> 条边：
           </p>
         </div>
         <div className="steps">
           <div className="step">
             <span className="step__n">1</span>
             <div className="step__b">
-              <b>叶子 4、5、3</b> 子树内没有边：<M>{'f[\\cdot][0]=0'}</M>，更高列不存在（<M>{'sz=0'}</M>）。
+              <b>叶子 4、5、3</b> 的子树里没有边，表里只有一格：<M>{'f[\\cdot][0]=0'}</M>。
             </div>
           </div>
           <div className="step">
             <span className="step__n">2</span>
             <div className="step__b">
-              <b>节点 2</b>（孩子 4、5，连边 3、4）。并入 4：<M>{'f[2][1]=w_{2,4}+f[4][0]=3'}</M>。再并入 5：<M>{'f[2][1]=\\max(3,\\,4)=4'}</M>，<M>{'f[2][2]=w_{2,4}+w_{2,5}=3+4=7'}</M>。得 <M>{'f[2]=[0,4,7]'}</M>。
+              <b>节点 2。</b>并入 4：<M>{'f[2][1]=3+f[4][0]=3'}</M>。再并入 5：<M>{'f[2][2]=f[2][1]+4+f[5][0]=7'}</M>，<M>{'f[2][1]=\\max(3,\\,4)=4'}</M>。得 <M>{'f[2]=[0,4,7]'}</M>。
             </div>
           </div>
           <div className="step">
             <span className="step__n">3</span>
             <div className="step__b">
-              <b>根 1</b>（孩子 2、3，连边 2、5）。并入 2：给它 <M>{'t'}</M> 条 → <M>{'w_{1,2}+f[2][t-1]'}</M>，得 <M>{'f[1][1..3]=[2,6,9]'}</M>。再并入 3（<M>{'sz=0'}</M>，只能给 1 条 <M>{'w_{1,3}=5'}</M>）：<M>{'f[1][3]=\\max(9,\\ f[1][2]+5)=\\max(9,6+5)=11'}</M>。
+              <b>根 1 并入 2。</b>分给它 <M>{'t'}</M> 条，得 <M>{'2+f[2][t-1]'}</M>，所以 <M>{'f[1]=[0,2,6,9]'}</M>。
+            </div>
+          </div>
+          <div className="step">
+            <span className="step__n">4</span>
+            <div className="step__b">
+              <b>根 1 并入 3。</b>孩子 3 是叶子，只能给 1 条，得 5。<M>{'f[1][3]=\\max(9,\\,6+5)=11'}</M>，<M>{'f[1][2]=\\max(6,\\,2+5)=7'}</M>，<M>{'f[1][1]=\\max(2,\\,5)=5'}</M>。
             </div>
           </div>
           <div className="step">
             <span className="step__n">✓</span>
             <div className="step__b">
-              <b>答案</b> <M>{'f[1][3]=11'}</M>——留「1-3」这条边（5）＋「1-2」「2-5」两条（2+4），共 3 条边、苹果 11。
+              <b>答案</b> <M>{'f[1][3]=11'}</M>。留下的是 1–3（5 个）、1–2（2 个）、2–5（4 个），共 3 条边，<M>{'5+2+4=11'}</M>。
             </div>
           </div>
         </div>
         <div className="pointer-cue">
           <MousePointerClick size={18} />
-          下面的演示画出这棵苹果树，点任意节点看它的<strong>小背包表 <M>{'f[u][j]'}</M></strong>；改每条枝上的苹果或保留几条枝 <M>{'Q'}</M>，所有表实时重算。
+          下面的演示画出这棵苹果树，点任意节点看它的<strong>小背包表 <M>{'f[u][j]'}</M></strong>。改每条枝上的苹果，或改保留的枝数 <M>{'Q'}</M>，所有表都会重算。
         </div>
       </section>
 
@@ -189,25 +215,51 @@ export default function TreeKnapsack() {
       </section>
 
       <section className="lesson">
+        <h2 className="section-title">为什么总复杂度是平方，而不是立方</h2>
+        <div className="prose">
+          <p>
+            每次合并有 <M>{'j'}</M>、<M>{'t'}</M> 两层循环，节点又有 <M>{'n'}</M> 个，看上去是 <M>{'O(n^3)'}</M>。
+            但只要<strong>两层循环都卡在实际大小之内</strong>，总和就是 <M>{'O(n^2)'}</M>。
+          </p>
+          <p>
+            设合并时左边已有 <M>{'a'}</M> 个点（u 和先前并入的子树），新孩子的子树有 <M>{'b'}</M> 个点，合并的代价与 <M>{'a\\cdot b'}</M> 同阶。
+            <M>{'a\\cdot b'}</M> 正好是「左边取一个点、右边取一个点」的点对数。
+            任意一对点只在它们的<strong>最近公共祖先</strong>处被分在两边一次，所以所有合并的代价加起来，不超过全树的点对数 <M>{'n(n-1)/2'}</M>。
+          </p>
+          <p>
+            容量上限为 <M>{'k'}</M> 时还能更小，是 <M>{'O(nk)'}</M>。把点按 DFS 进入的次序编号，左边的点恰好是紧挨在右边之前的一段。
+            这时合并的代价是 <M>{'\\min(a,k)\\cdot\\min(b,k)'}</M>，相当于只配对左边的最后至多 <M>{'k'}</M> 个点与右边的最前至多 <M>{'k'}</M> 个点。
+            每对的编号相差小于 <M>{'2k'}</M>，每对点又只配一次，所以总数小于 <M>{'2nk'}</M>。
+          </p>
+          <p>
+            下界也不能省。若 <M>{'t'}</M> 总是从 1 开始，<M>{'j-t'}</M> 会超过左边已有的边数，白算许多不存在的格子；在一条链上，总代价会退化成 <M>{'O(n^3)'}</M>。
+            空间上，每个点一张表，共 <M>{'O(nk)'}</M>。
+          </p>
+        </div>
+      </section>
+
+      <section className="lesson">
         <h2 className="section-title">依赖成森林：接一个虚根</h2>
         <div className="prose">
           <p>
-            再看「选课」：<M>{'n'}</M> 门课，有的课要<strong>先修另一门</strong>才能选；没有先修课的课可以直接选。选 <M>{'m'}</M> 门，最大化学分。
-            「先修」关系画出来是一片<strong>森林</strong>（多棵依赖树），不是单棵树——DFS 从哪开始？
+            再看「选课」：<M>{'n'}</M> 门课，有的课要<strong>先修另一门</strong>才能选，没有先修课的可以直接选。选 <M>{'m'}</M> 门，使学分最大。
+            先修关系画出来是一片<strong>森林</strong>，没有统一的根。
           </p>
           <p>
-            技巧极简：<strong>造一个虚根 <M>{'0'}</M></strong>，把每棵树的树根都挂到它下面。森林瞬间变成一棵以 <M>{'0'}</M> 为根的树，前面那套树上背包直接套用。
-            只是要记得——选 <M>{'m'}</M> 门真课，等价于在含虚根的树里<strong>选 <M>{'m+1'}</M> 个点</strong>（虚根白占一个名额），最后读 <M>{'f[0][m+1]'}</M>。
+            办法是<strong>造一个虚根 <M>{'0'}</M></strong>，学分为 0，把每棵树的根都挂到它下面，森林就成了一棵树。
+            这里学分在点上，所以 <M>{'f[u][j]'}</M> 改为在 u 的子树里选 <M>{'j'}</M> 个<strong>点</strong>且必选 u，初值 <M>{'f[u][1]=s_u'}</M>。
+            虚根也占一个名额，选 <M>{'m'}</M> 门真课等于选 <M>{'m+1'}</M> 个点，答案读 <M>{'f[0][m+1]'}</M>。
           </p>
         </div>
         <figure className="figure">
           <Diagram id="f/knapsack/forest" label="三棵树挂到同一个虚根 0 下"><VirtualRootFigure /></Diagram>
           <figcaption className="figure__cap">
-            三棵依赖树各自的根，用<strong>虚根 0</strong> 的链子挂起来——森林化为一棵树，树上背包直接套用。
+            三棵依赖树的根都挂到<strong>虚根 0</strong> 下面，森林就成了一棵树，可以直接做树上背包。
           </figcaption>
         </figure>
-        <InfoBox kind="warn" title="常见陷阱：虚根的「+1」不能漏">
-          接虚根后，容量要留给虚根那一门。转移时 <M>{'j'}</M> 上界写 <M>{'m+1'}</M>、每个点的 <M>{'f[u][1]'}</M> 先塞自己（占 1 门），答案读 <M>{'f[0][m+1]'}</M>。漏掉这个 +1，会把真课数当成点数，答案系统性偏小一门。
+        <InfoBox kind="warn" title="易错点">
+          <strong>虚根的 +1</strong>：容量上界和答案下标都是 <M>{'m+1'}</M>，漏掉就只选了 <M>{'m-1'}</M> 门真课。
+          <strong>负权</strong>：上面的代码让不存在的格子保持 0，只因为权值不为负才安全。权值可能为负时（如「有线电视网」），除已知的初值外，都要设为 <M>{'-\\infty'}</M>，否则会把凑不出来的方案当成收益 0。
         </InfoBox>
       </section>
 
@@ -216,13 +268,13 @@ export default function TreeKnapsack() {
 
         <ExampleCard pid="P2015" name="二叉苹果树" src="洛谷原生" diff="普及+/提高">
           <Field k="题意">
-            一棵带边权（苹果数）的<strong>二叉</strong>苹果树，共 <M>{'n'}</M> 个节点。只保留 <M>{'Q'}</M> 条树枝（保留的枝必须与根连通），求最多保留多少苹果。
+            一棵有 <M>{'n'}</M> 个节点的<strong>二叉</strong>苹果树，1 号是根，每条枝上有若干苹果。只保留 <M>{'Q'}</M> 条枝，保留的枝必须与根连通，求最多保留多少苹果。
           </Field>
           <Field k="对应关系">
-            <M>{'f[u][j]'}</M> = u 子树保留 j 条边的最大苹果数。二叉限制让每个点至多两个孩子，转移最清爽，是树上背包最佳入门。
+            <M>{'f[u][j]'}</M> 是 u 子树里恰好保留 j 条边的最大苹果数。每个点至多两个孩子，但代码没有用到这个限制，对任意树都成立。
           </Field>
           <Field k="转移 · 复杂度">
-            <M>{'f[u][j]=\\max_t(f[u][j-t]+w_{u,c}+f[c][t-1])'}</M>；一遍 DFS，<M>{'O(nQ)'}</M> 级。
+            <M>{'f[u][j]=\\max_t(f[u][j-t]+w_{u,c}+f[c][t-1])'}</M>；时间 <M>{'O(nQ)'}</M>，空间 <M>{'O(nQ)'}</M>。
           </Field>
           <Field k="参考代码（边权分组背包）">
             <CodeBlock code={CODE_P2015} luogu="P2015" />
@@ -231,13 +283,13 @@ export default function TreeKnapsack() {
 
         <ExampleCard pid="P2014" name="[CTSC1997] 选课" src="CTSC 1997" diff="提高+/省选-">
           <Field k="题意">
-            <M>{'n'}</M> 门课，每门有先修课（0 表示无）与学分。选 <M>{'m'}</M> 门使学分最大，且选一门必须先选它的先修课。
+            <M>{'n'}</M> 门课，每门有学分，至多有一门直接先修课（0 表示没有）。选 <M>{'m'}</M> 门使学分最大，选一门课之前必须选它的先修课。
           </Field>
           <Field k="为什么选它">
-            有依赖背包的<strong>标准母题</strong>：先修关系成森林，用<strong>虚根 0</strong> 合成一棵树后，就是「点数背包」。它把「依赖 → 树上背包」的转承讲得最透。
+            它比上一题多两点：依赖关系是<strong>森林</strong>，要接虚根；容量按<strong>点</strong>计，而不是按边计。
           </Field>
           <Field k="转移 · 复杂度">
-            <M>{'f[u][j]=\\max_k(f[u][j-k]+f[c][k])'}</M>，选 <M>{'m+1'}</M> 个点（含虚根）；<M>{'O(nm)'}</M> 级。
+            <M>{'f[u][j]=\\max_k(f[u][j-k]+f[c][k])'}</M>，共选 <M>{'m+1'}</M> 个点（含虚根）；时间、空间都是 <M>{'O(nm)'}</M>。
           </Field>
           <Field k="参考代码（虚根 + 点数背包）">
             <CodeBlock code={CODE_P2014} luogu="P2014" />
@@ -247,9 +299,9 @@ export default function TreeKnapsack() {
 
       <section className="lesson exercises">
         <h2 className="section-title">练习</h2>
-        <Exercise pid="P1273" name="有线电视网" hint="叶子是用户（带收视费），内部点转发有成本。f[u][j] = u 子树覆盖 j 个用户的最大净收益；边权取负成本，用户数当容量。" />
-        <Exercise pid="P3177" name="[HAOI2015] 树上染色" hint="拔高：把 k 个点染黑，f[u][j] = u 子树染 j 个黑点。转移时每条边的贡献 = 边权 × (两侧黑点对数)，边贡献型树上背包。" />
-        <Exercise pid="P1064" name="[NOIP2006] 金明的预算方案" hint="主件带 ≤2 附件的依赖背包：把「主件 + 其附件的子集」枚举成一组物品做分组背包。是树上背包退化到「深度 1」的特例。" />
+        <Exercise pid="P1273" name="有线电视网" hint="叶子是用户，愿意付费；每条边有转播成本。f[u][j] 是 u 子树里服务 j 个用户的最大净收益，可能为负，初值要设成 −∞。答案是使 f[1][j] ≥ 0 的最大 j。" />
+        <Exercise pid="P3177" name="[HAOI2015] 树上染色" hint="拔高：染 k 个黑点，f[u][j] 表示 u 子树里有 j 个黑点。逐条边算贡献：边权 ×（两侧黑点数之积 + 两侧白点数之积）。" />
+        <Exercise pid="P1064" name="[NOIP2006] 金明的预算方案" hint="每个主件至多带两个附件，依赖只有一层。可以把「主件 + 附件的子集」列成一组物品做分组背包，相当于深度为 1 的树上背包。" />
       </section>
 
     </>

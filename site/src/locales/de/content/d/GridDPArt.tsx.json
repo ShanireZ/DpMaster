@@ -1,0 +1,16 @@
+{
+  "全 1 的": "lauter Einsen:",
+  "边长 3": "Seite 3",
+  "面积 9": "Fläche 9",
+  "左上": "links oben",
+  "上": "oben",
+  "当前": "aktuell",
+  "以 (i,j) 为右下角的正方形由上左左上三格取 min 加一": "Quadrat mit rechter unterer Ecke (i,j): Minimum der Zellen oben, links und links oben, plus eins",
+  "最小的邻居": "Der kleinste Nachbar",
+  "决定边长": "bestimmt die Seite",
+  "路径 1": "Weg 1",
+  "路径 2": "Weg 2",
+  "走了 k 步": "nach k Schritten",
+  "都有 x+y=k": "gilt x+y=k",
+  "状态：dp[k][x1][x2]": "Zustand: dp[k][x1][x2]"
+}

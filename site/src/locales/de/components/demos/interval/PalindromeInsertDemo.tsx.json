@@ -1,0 +1,23 @@
+{
+  "补在两头": "An beiden Enden ergänzen",
+  "补在中间": "In der Mitte ergänzen",
+  "已经是回文": "Schon ein Palindrom",
+  "原串": "Original",
+  "补成": "Ergänzt",
+  "最少插入构回文推演": "Demo: Mit möglichst wenig Einfügungen zum Palindrom",
+  "把 {{0}} 补成 {{1}}": "{{0}} zu {{1}} ergänzen",
+  "第几步": "Schritt",
+  "左端": "Linkes Ende",
+  "右端": "Rechtes Ende",
+  "做法": "Aktion",
+  "插入": "Eingefügt",
+  "两端相同，配成一对": "Enden gleich, sie bilden ein Paar",
+  "在左边补 {{0}}": "{{0}} links einfügen",
+  "在右边补 {{0}}": "{{0}} rechts einfügen",
+  "最少插入推演播放": "Möglichst wenig Einfügungen, Demo abspielen",
+  "{{0}}{{1}}{{2}}{{3}}<1/>最少插入 <2>{{4}}</2> 个：总长 {{5}}，减去最长回文子序列的长度 {{6}}。": "{{0}}{{1}}{{2}}{{3}}<1/>Mindestens nötige Einfügungen: <2>{{4}}</2>. Das ist die Gesamtlänge {{5}} minus {{6}}, die Länge der längsten palindromischen Teilfolge.",
+  "从两端往中间走，共 {{0}} 步。": "Geh von beiden Enden zur Mitte, insgesamt {{0}} {{0#Schritt|Schritte}}.",
+  "两端都是 {{0}}，配成一对。": "An beiden Enden steht {{0}}, sie bilden ein Paar.",
+  "左端 {{0}} 和右端 {{1}} 不同，在左边补一个 <1>{{2}}</1>。": "Links steht {{0}}, rechts {{1}}, das ist verschieden. Füge links ein <1>{{2}}</1> ein.",
+  "左端 {{0}} 和右端 {{1}} 不同，在右边补一个 <1>{{2}}</1>。": "Links steht {{0}}, rechts {{1}}, das ist verschieden. Füge rechts ein <1>{{2}}</1> ein."
+}

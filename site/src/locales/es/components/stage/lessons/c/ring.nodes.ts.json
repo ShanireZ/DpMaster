@@ -1,0 +1,18 @@
+{
+  "在链上它是一端；在环上，首尾这两堆也挨着。": "En la fila está en un extremo; en el círculo, el primer montón y el último también son vecinos.",
+  "环上的一堆，左右各有一个邻居。": "Un montón del círculo: tiene un vecino a cada lado.",
+  "原来的那一圈。": "La vuelta original.",
+  "再抄一遍的那一圈，接在后面。": "La vuelta copiada, a continuación.",
+  "窗口 [{{0}}, {{1}}]": "Ventana [{{0}}, {{1}}]",
+  "从第 {{0}} 堆起绕一整圈，正好是链上连续的 {{1}} 格。": "Dar la vuelta completa desde el montón {{0}} equivale a {{1}} celdas seguidas de la fila.",
+  "多出来的相邻": "La pareja de más",
+  "排成一条链时没有这条边；围成环，这两堆也能先合。": "En una fila no existe esta unión; en círculo, estos dos montones también se pueden fusionar primero.",
+  "第 1 堆": "Montón 1",
+  "首尾相邻": "El primero y el último se tocan",
+  "绕一圈 = [{{0}}, {{1}}]": "Una vuelta = [{{0}}, {{1}}]",
+  "四个窗口里最省的，就是环形的答案。": "La más barata de las cuatro ventanas es la respuesta del círculo.",
+  "从第 {{0}} 堆开始绕一圈，最省要 {{1}}。": "Dar la vuelta desde el montón {{0}} cuesta como mínimo {{1}}.",
+  "窗口里永远是同一圈，和都是 {{0}}": "En la ventana está siempre el mismo círculo: la suma es {{0}}",
+  "起点 {{0}}：{{1}}，最省": "Salida {{0}}: {{1}}, la más barata",
+  "起点 {{0}}：{{1}}": "Salida {{0}}: {{1}}"
+}

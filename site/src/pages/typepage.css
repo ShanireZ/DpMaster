@@ -92,8 +92,8 @@
 .typehead h1 {
   max-width: none;
   color: var(--text-1);
-  font-size: clamp(36px, calc(98cqi / var(--title-units, 11)), 70px);
-  letter-spacing: -0.065em;
+  font-size: clamp(34px, calc(95cqi / var(--title-units, 11)), 70px);
+  letter-spacing: var(--track-title);
   line-height: 0.98;
   white-space: nowrap;
 }
@@ -186,7 +186,7 @@
 
 .lesson {
   position: relative;
-  margin: clamp(88px, 10vw, 142px) 0;
+  margin: clamp(72px, 7.5vw, 108px) 0;
   padding-left: clamp(22px, 4vw, 58px);
   content-visibility: auto;
   contain-intrinsic-size: auto 720px;
@@ -224,8 +224,8 @@
   max-width: 17em;
   margin-bottom: clamp(var(--sp-5), 4vw, var(--sp-7));
   color: var(--text-1);
-  font-size: clamp(28px, 3vw, 36px); /* 不超過最長標題的 H1（36px 起） */
-  letter-spacing: -0.045em;
+  font-size: clamp(26px, 2.6vw, 32px); /* 不超過最長課名的 H1（34px 起） */
+  letter-spacing: var(--track-title);
   line-height: 1.16;
   scroll-margin-top: calc(var(--topbar-h) + var(--sp-5));
   text-wrap: balance;
@@ -245,8 +245,8 @@
   width: var(--lesson-prose-measure);
   max-width: none;
   color: var(--text-1);
-  font-size: clamp(15.5px, 1.18vw, 17px);
-  line-height: 1.9;
+  font-size: clamp(16px, 1.18vw, 17px);
+  line-height: 1.85;
   text-wrap: pretty;
 }
 
@@ -314,13 +314,12 @@
 .figure__cap {
   max-width: 58ch;
   margin-top: var(--sp-4);
-  margin-left: auto;
   padding-top: var(--sp-3);
   border-top: 1px solid var(--border);
-  color: var(--text-3);
-  font-size: 12px;
-  line-height: 1.65;
-  text-align: right;
+  color: var(--text-2);
+  font-size: 14px;
+  line-height: 1.7;
+  text-wrap: pretty;
 }
 
 /* ---- 推導步驟：序列而非卡片 ---- */
@@ -457,7 +456,7 @@
   font-family: var(--font-display);
   font-size: clamp(18px, 2.4vw, 29px);
   font-weight: 650;
-  letter-spacing: -0.04em;
+  letter-spacing: var(--track-title);
 }
 
 .example__pid:hover { color: var(--accent-2); }
@@ -835,7 +834,7 @@
   }
 
   .lesson {
-    margin: var(--sp-9) 0;
+    margin: var(--sp-8) 0;
     padding-left: 18px;
   }
 
@@ -856,7 +855,7 @@
   }
 
   .field {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--sp-2);
   }
 
@@ -887,7 +886,7 @@
     gap: var(--sp-2);
   }
 
-  .exercise__hint { font-size: 12px; }
+  .exercise__hint { font-size: 14px; }
 
   .type-nav {
     grid-template-columns: 1fr;
@@ -1295,3 +1294,14 @@
     padding: var(--sp-4);
   }
 }
+
+/* 拉丁文字的課名是一整句：允許換行，不再用「一行放得下」去推字級。 */
+:root:is(:lang(en), :lang(fr), :lang(de), :lang(es), :lang(ko)) .typehead h1 {
+  font-size: clamp(32px, 3.2vw, 48px);
+  line-height: 1.08;
+  white-space: normal;
+  overflow-wrap: break-word;
+  text-wrap: balance;
+}
+:root:is(:lang(en), :lang(fr), :lang(de), :lang(es), :lang(ko)) .section-title { max-width: 24em; }
+:root:lang(de) :is(.typehead h1, .section-title) { hyphens: auto; }

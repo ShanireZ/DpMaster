@@ -1,0 +1,19 @@
+{
+  "二叉": "Binärbaum",
+  "一边多一层": "Eine Seite eine Ebene tiefer",
+  "根有三个孩子": "Wurzel mit drei Kindern",
+  "右下多一支": "Rechts unten ein Ast mehr",
+  "在根拐弯": "Knick in der Wurzel",
+  "不经过根": "Nicht durch die Wurzel",
+  "一条链到底": "Eine einzige Kette",
+  "星形取最大两个": "Stern: die zwei größten",
+  "根加一片叶子": "Wurzel plus Blätter",
+  "根太贵": "Wurzel zu teuer",
+  "链上隔两个放": "Kette: zwei Knoten Abstand",
+  "星形只守中间": "Stern: Wache nur in der Mitte",
+  "两个中间点": "Zwei mittlere Knoten",
+  "星形，全靠中间": "Stern: alles über die Mitte",
+  "课文的苹果树": "Apfelbaum aus der Lektion",
+  "好果子在深处": "Die besten Äpfel tief unten",
+  "一条链，只能连着留": "Eine Kette, nur am Stück behalten"
+}

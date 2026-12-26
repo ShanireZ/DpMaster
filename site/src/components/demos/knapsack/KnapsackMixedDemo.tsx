@@ -80,13 +80,13 @@ export default function KnapsackMixedDemo() {
             minRows={1}
             maxRows={4}
           />
-          <RangeField label="背包容量 m" value={cap} min={2} max={12} onChange={(next) => setParams({ items: fit(items, next), cap: next })} />
+          <RangeField label="背包容量 W" value={cap} min={2} max={12} onChange={(next) => setParams({ items: fit(items, next), cap: next })} />
         </>
       )}
     >
       <StageTable model={model} selected={selected} onSelect={setSelected} />
       <p className="demo-console__result">
-        01 倒序、完全正序、多重拆包后倒序，共用同一个 f[j]；这组物品一共要做 <b>{unitCount(items.map(toItem))}</b> 轮转移。
+        01 件逆推，完全件正推，多重件拆分后逐包逆推，更新的是同一个 f[j]。这组物品一共要做 <b>{unitCount(items.map(toItem))}</b> 轮。
       </p>
     </DemoConsole>
   )

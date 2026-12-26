@@ -1,0 +1,13 @@
+{
+  "组{{0}}": "Groupe {{0}}",
+  "初始：容量 0…W 的最大价值都是 <b>0</b>（空背包）。": "Départ : la valeur maximale est <b>0</b> pour toutes les capacités de 0 à W (sac vide).",
+  "<b>{{0}}</b> [{{1}}]，<b>逆推</b>到 j={{2}}：组内最好的一件是 <b>({{3}},{{4}})</b>，f[{{5}}]+{{6}} = <b>{{7}}</b>，大于原来的 f[{{8}}]=<b>{{9}}</b>，更新为 <b>{{10}}</b>。<span class=\"ok\"> f[{{11}}] 是处理本组之前的旧值，所以本组只计入这一件。</span>": "<b>{{0}}</b> [{{1}}], <b>en décroissant</b>, j={{2}} : le meilleur objet du groupe est <b>({{3}},{{4}})</b>. f[{{5}}]+{{6}} = <b>{{7}}</b>, plus grand que l'ancien f[{{8}}]=<b>{{9}}</b>, donc on passe à <b>{{10}}</b>.<span class=\"ok\"> f[{{11}}] a encore sa valeur d'avant ce groupe, on ne compte donc que cet objet du groupe.</span>",
+  "<b>{{0}}</b> [{{1}}]，<b>逆推</b>到 j={{2}}：组内没有一件能让 f[{{3}}] 变大，保持 <b>{{4}}</b>。": "<b>{{0}}</b> [{{1}}], <b>en décroissant</b>, j={{2}} : aucun objet du groupe n'augmente f[{{3}}], qui reste à <b>{{4}}</b>.",
+  "正确次序的答案 <b>f[{{0}}] = {{1}}</b>：每组至多选一件。": "Dans le bon ordre, la réponse est <b>f[{{0}}] = {{1}}</b> : au plus un objet par groupe.",
+  "<b>{{0}}</b> [{{1}}]，第 <b>{{2}}</b> 件 <b>({{3}},{{4}})</b> 单独做一轮逆推，到 j={{5}}。": "<b>{{0}}</b> [{{1}}] : l'objet <b>{{2}}</b>, <b>({{3}},{{4}})</b>, a son propre passage en décroissant, j={{5}}.",
+  "取它得 f[{{0}}]+{{1}} = <b>{{2}}</b>，大于原来的 f[{{3}}]=<b>{{4}}</b>，更新为 <b>{{5}}</b>。": "Le prendre donne f[{{0}}]+{{1}} = <b>{{2}}</b>, plus grand que l'ancien f[{{3}}]=<b>{{4}}</b>, donc on passe à <b>{{5}}</b>.",
+  "取它得 f[{{0}}]+{{1}} = <b>{{2}}</b>，不大于原来的 f[{{3}}]=<b>{{4}}</b>，保持不变。": "Le prendre donne f[{{0}}]+{{1}} = <b>{{2}}</b>, pas plus grand que l'ancien f[{{3}}]=<b>{{4}}</b> : rien ne change.",
+  " <span class=\"bad\">f[{{0}}] 已经含有本组前面的物品，这一步让<b>同一组选了多件</b>，违反了规则。</span>": " <span class=\"bad\">f[{{0}}] contient déjà un objet précédent de ce groupe. À cette étape, on prend donc <b>plusieurs objets du même groupe</b>, ce qui est interdit.</span>",
+  "错误次序的答案 <b>f[{{0}}] = {{1}}</b>：同一组选了多件，比正确答案大。": "Dans le mauvais ordre, la réponse est <b>f[{{0}}] = {{1}}</b> : on a pris plusieurs objets d'un même groupe, et c'est plus que la bonne réponse.",
+  "错误次序的答案 <b>f[{{0}}] = {{1}}</b>：这组数据碰巧与正确答案相同，但写法仍然是错的。": "Dans le mauvais ordre, la réponse est <b>f[{{0}}] = {{1}}</b> : par hasard, elle est juste avec ces données, mais le code reste faux."
+}

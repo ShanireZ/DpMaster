@@ -28,7 +28,13 @@ function settled(vals: (number | null)[][]): Record<string, CellState> {
  * 於是「有相依的揹包」= 這些組合構成**同一組**、組內至多選一個的**分組揹包**。
  */
 export function enumCombos(master: Master, acc: Accessory[]): Combo[] {
-  return enumerateDependencyCombos(master, acc)
+  return enumerateDependencyCombos(master, acc).map(named)
+}
+
+/** 名稱與正文一致：附件 1、2 都帶時寫成「主+附1+2」。 */
+const named = (combo: Combo): Combo => {
+  const taken = combo.picks.flatMap((on, i) => (on ? [i + 1] : []))
+  return { ...combo, label: taken.length === 0 ? '仅主' : `主+附${taken.join('+')}` }
 }
 
 /**
@@ -40,7 +46,7 @@ export function enumCombos(master: Master, acc: Accessory[]): Combo[] {
  */
 export function dependencyKnapsack(master: Master, acc: Accessory[], W: number): VizModel {
   const run = recordDependencyKnapsack(master, acc, W)
-  const combos = run.result.combos
+  const combos = run.result.combos.map(named)
   // 二維：第 0 行（空組）+ 第 1 行（這一組組合處理後）。
   const f: (number | null)[][] = [Array<number | null>(W + 1).fill(0), Array<number | null>(W + 1).fill(null)]
   const snap = () => f.map((row) => row.slice())
@@ -57,8 +63,7 @@ export function dependencyKnapsack(master: Master, acc: Accessory[], W: number):
     values: snap(),
     states: settled(f),
     caption:
-      `<b>第一步：枚举组合</b>。附件必须依主件而选，所以每个合法组合都含主件，再叠加附件的一个子集，` +
-      `共 <b>${combos.length}</b> 个：${combosStr}。它们构成<b>同一组</b>，组内至多选一个，问题就归约成了<b>分组背包</b>。`,
+      `<b>第一步：枚举组合</b>。每个合法组合都含主件，再加上附件的一个子集，共 <b>${combos.length}</b> 个：${combosStr}。它们是<b>同一组</b>，组内至多选一个。`,
     formula: `2^{${acc.length}} = ${combos.length}`,
     prop: prop([], 0),
   })
@@ -67,7 +72,7 @@ export function dependencyKnapsack(master: Master, acc: Accessory[], W: number):
   frames.push({
     values: snap(),
     states: settled(f),
-    caption: '<b>第二步：分组背包</b>。第 0 行 = 还没处理这一组时，任何容量下最大价值都是 <b>0</b>（地基）。',
+    caption: '<b>第二步：分组背包</b>。第 0 行是处理这一组之前，任何容量下最大价值都是 <b>0</b>。',
     formula: 'f[0][j] = 0',
     prop: prop([], null),
   })
@@ -95,11 +100,10 @@ export function dependencyKnapsack(master: Master, acc: Accessory[], W: number):
     if (takeIdx >= 0) {
       const c = combos[takeIdx]
       caption =
-        `容量 <b>${j}</b>：不选本组 = f[0][${j}] = <b>${skip}</b>；` +
-        `选组合 <b>${c.label}</b>(费用${c.w},价值${c.v}) = f[0][${j - c.w}]+${c.v} = <b>${bestTake}</b> → 取较大者 <b>${best}</b>。`
+        `容量 <b>${j}</b>：不选本组 = f[0][${j}] = <b>${skip}</b>；选组合 <b>${c.label}</b>(费用${c.w},价值${c.v}) = f[0][${j - c.w}]+${c.v} = <b>${bestTake}</b> → 取较大者 <b>${best}</b>。`
       formula = `f[1][${j}]=\\max(${skip},\\ ${f[0][j - c.w]}+${c.v})=${best}`
     } else {
-      caption = `容量 <b>${j}</b>：连最便宜的组合都装不下（j 太小），只能不选本组 = <b>${skip}</b>。`
+      caption = `容量 <b>${j}</b>：费用最小的组合也装不下，只能不选本组 = <b>${skip}</b>。`
       formula = `f[1][${j}]=f[0][${j}]=${skip}`
     }
     frames.push({ values: snap(), states, arrows, active: { r: 1, c: j }, caption, formula, prop: prop(takeWins ? members(takeIdx) : [], null, j) })
@@ -108,17 +112,18 @@ export function dependencyKnapsack(master: Master, acc: Accessory[], W: number):
   const fin = settled(f)
   fin[key(1, W)] = 'chosen'
   // 找出最優組合（用於結論解說）。
-  const bestCombo = run.result.bestCombo
-  const tail =
-    bestCombo && bestCombo.v === run.result.value
-      ? `，最优是选组合 <b>${bestCombo.label}</b>（费用 ${bestCombo.w} ≤ ${W}、价值 ${bestCombo.v}）。`
-      : '。'
+  const bestIndex = run.result.bestCombo === null || run.result.bestCombo.v !== run.result.value
+    ? -1
+    : run.result.combos.indexOf(run.result.bestCombo)
+  const bestCombo = bestIndex < 0 ? null : combos[bestIndex]
   frames.push({
     values: snap(),
     states: fin,
-    caption: `答案在 <b>f[1][${W}] = ${run.result.value}</b>，这一组组合、容量 ${W}、至多选一个组合时的最大价值${tail}`,
+    caption: bestCombo
+      ? `答案是 <b>f[1][${W}] = ${run.result.value}</b>，选组合 <b>${bestCombo.label}</b>，费用 ${bestCombo.w}，不超过容量 ${W}。`
+      : `答案是 <b>f[1][${W}] = ${run.result.value}</b>，容量 ${W} 连主件都装不下，整组不选。`,
     formula: `f[1][${W}]=${run.result.value}`,
-    prop: prop(bestCombo?.v === run.result.value ? members(combos.indexOf(bestCombo)) : [], null),
+    prop: prop(members(bestIndex), null),
   })
 
   return {

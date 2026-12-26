@@ -1,0 +1,19 @@
+{
+  "节点 {{0}}": "nœud {{0}}",
+  "中序遍历固定为 1 … 5": "ordre infixe fixé : 1 … 5",
+  "选它作根": "pris pour racine",
+  "左边进左子树": "→ sous-arbre gauche",
+  "右边进右子树": "→ sous-arbre droit",
+  "中序序列上一段连续区间": "un intervalle contigu de l'ordre infixe",
+  "区间 [2, 4]": "intervalle [2, 4]",
+  "可以建成一棵子树": "un sous-arbre possible",
+  "以 3 为根的一种建法": "une construction, de racine 3",
+  "左": "gauche",
+  "右": "droite",
+  "区间 [i, j] 建成一棵子树": "l'intervalle [i, j] forme un sous-arbre",
+  "枚举根 k：左半 [i,k−1] 作左子树，右半 [k+1,j] 作右子树": "essayer chaque racine k : [i,k−1] forme le sous-arbre gauche, [k+1,j] le droit",
+  "左子树 [i, k−1] 的最大加分": "meilleur bonus à gauche [i, k−1]",
+  "dp[i][k−1]，空则记 1": "dp[i][k−1], ou 1 si vide",
+  "右子树 [k+1, j] 的最大加分": "meilleur bonus à droite [k+1, j]",
+  "dp[k+1][j]，空则记 1": "dp[k+1][j], ou 1 si vide"
+}

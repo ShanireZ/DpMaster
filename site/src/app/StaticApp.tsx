@@ -1,5 +1,7 @@
 import { lazy } from 'react'
 import { MemoryRouter } from 'react-router-dom'
+import { LOCALE } from '../i18n/locale.ts'
+import { localizedPath } from '../i18n/locales.ts'
 import Home from '../pages/Home'
 import PartPage from '../pages/PartPage'
 import TypePage from '../pages/TypePage'
@@ -41,7 +43,7 @@ export function StaticApp({
   lessonContents: StaticLessonContents
 }) {
   return (
-    <MemoryRouter initialEntries={[url]}>
+    <MemoryRouter basename={LOCALE.prefix || '/'} initialEntries={[localizedPath(url, LOCALE.prefix)]}>
       <StaticFamilyArtProvider modules={familyArt}>
         <StaticLessonContentProvider contents={lessonContents}>
           <AppContent views={STATIC_VIEWS} />

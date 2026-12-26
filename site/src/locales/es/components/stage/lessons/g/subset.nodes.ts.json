@@ -1,0 +1,23 @@
+{
+  "第 {{0}} 个子集": "Subconjunto n.º {{0}}",
+  "从 S 自己开始。": "Se empieza por el propio S.",
+  "减 1 再与 S 按位与，跳过不属于 S 的位。": "Se resta 1 y se hace el AND con S: así se saltan los bits que no son de S.",
+  "最大的子集是 S 自己。": "El subconjunto más grande es el propio S.",
+  "中间几个数含有 S 没有的位，一步跨过。": "Los números de en medio tienen bits que no están en S: se saltan de una vez.",
+  "正好小 1。": "Es justo uno menos.",
+  "只能是 0": "Siempre 0",
+  "在 S 里，子集可以要，也可以不要。": "Está en S: el subconjunto puede llevarlo o no.",
+  "不在 S 里，任何子集这一位都是 0。": "No está en S: en cualquier subconjunto este bit vale 0.",
+  "位 {{0}}：可选": "Bit {{0}}: libre",
+  "位 {{0}}：锁住": "Bit {{0}}: bloqueado",
+  "用过 {{0}}": "Usadas {{0}}",
+  "数字 {{0}}": "Cifras {{0}}",
+  "主维：哪些数字已经排进去。": "Dimensión principal: qué cifras ya están colocadas.",
+  "余数 {{0}}": "Resto {{0}}",
+  "附加维：拼到现在的数除以 4 余几。": "Dimensión extra: el resto al dividir entre 4 el número formado hasta ahora.",
+  "余{{0}}": "r={{0}}",
+  "再接上数字 {{0}}。": "Se añade la cifra {{0}}.",
+  "余数 0 就是能整除。": "Resto 0 significa que es divisible.",
+  "除以 {{0}} 余 {{1}}。": "Al dividir entre {{0}}, el resto es {{1}}.",
+  "余 {{0}} 的 {{1}} 种": "Resto {{0}}: {{1}} {{1#forma|formas}}"
+}

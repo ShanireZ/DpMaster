@@ -1,0 +1,22 @@
+{
+  "从左到右依次点数字，接出一条尽量长的严格上升子序列（后一个要比前一个大），再核对最长长度。": "Pulsa números de izquierda a derecha para armar una subsecuencia estrictamente creciente lo más larga posible (cada número, mayor que el anterior). Después comprueba la longitud máxima.",
+  "正确！你接出了一条长度为 {{0}} 的最长上升子序列。": "¡Correcto! Armaste una subsecuencia creciente más larga, de longitud {{0}}.",
+  "正确！你接出了另一条长度同为 {{0}} 的最长上升子序列，不必和星标方案相同。": "¡Correcto! Armaste otra subsecuencia creciente más larga, también de longitud {{0}}. No hace falta que coincida con la de las estrellas.",
+  "最长长度是 {{0}}，你接出了 {{1}}，还差 {{2}}。星标标出的是其中一条最长链。": "La longitud máxima es {{0}}. La tuya es {{1}}: te {{2#falta|faltan}} {{2}}. Las estrellas marcan una de las cadenas más largas.",
+  "最长长度是 {{0}}。星标标出的是其中一条最长链。": "La longitud máxima es {{0}}. Las estrellas marcan una de las cadenas más largas.",
+  "已接 {{0}} 个：{{1}}。还能往后接更大的数吗？": "Ya {{0#va|van}} {{0}}: {{1}}. ¿Puedes seguir con un número mayor más a la derecha?",
+  "<1/> LIS 接龙": "<1/> Cadena LIS",
+  "亲手接出一条最长上升子序列，看能不能追平 DP": "Arma tú una subsecuencia creciente más larga y mira si igualas a la DP",
+  "数列（按原序点击接龙 · 点已选的可回退到该处）": "Secuencia (pulsa en orden para armar la cadena · pulsa un número ya elegido para volver a él)",
+  "你的链": "Tu cadena",
+  "当前链长度": "Longitud de la cadena",
+  "你 <1>{{0}}</1>": "Tú <1>{{0}}</1>",
+  "DP 最长 <1>{{0}}</1>": "Máximo de la DP <1>{{0}}</1>",
+  "「能接就接」常常得不到最长的一条。此刻接哪个，取决于后面还剩什么，所以要用 DP。": "Añadir un número siempre que se puede muchas veces no da la cadena más larga. Cuál conviene ahora depende de lo que queda por delante: por eso hace falta la DP.",
+  "星标标出的是其中一条最长链。只要按原次序严格递增、长度相同，你的答案就算对。": "Las estrellas marcan una de las cadenas más largas. Tu respuesta vale si es estrictamente creciente en el orden original y tiene la misma longitud.",
+  "<1/> 重接": "<1/> Empezar otra vez",
+  "<1/> 核对最长长度": "<1/> Comprobar la longitud máxima",
+  "<1/> 换一批": "<1/> Otros números",
+  "已玩 {{0}} 局 · 追平 DP {{1}} 次 · 种子 {{2}}": "{{0}} {{0#partida|partidas}} · igualaste a la DP {{1}} {{1#vez|veces}} · semilla {{2}}",
+  "重放此种子": "Repetir esta semilla"
+}

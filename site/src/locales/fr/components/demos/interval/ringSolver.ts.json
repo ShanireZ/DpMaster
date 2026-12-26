@@ -1,0 +1,8 @@
+{
+  "<b>断环为链</b>：把 {{0}} 堆复制一倍，接成长度 {{1}} 的链。对角线 dp[l][l]=0。": "<b>Couper l'anneau</b> : on recopie les {{0}} tas à la suite pour obtenir une ligne de longueur {{1}}. Sur la diagonale, dp[l][l]=0.",
+  "区间 <b>[{{0}},{{1}}]</b>：在 k={{2}} 处断开时，两半代价之和最小，是 {{3}}。加上区间和 {{4}}，得 <b>{{5}}</b>。": "Intervalle <b>[{{0}},{{1}}]</b> : c'est en coupant en k={{2}} que le coût total des deux moitiés est le plus petit, {{3}}. En ajoutant la somme de l'intervalle, {{4}}, on obtient <b>{{5}}</b>.",
+  "区间 <b>[{{0}},{{1}}]</b>：在 k={{2}} 处断开时，两半代价之和最大，是 {{3}}。加上区间和 {{4}}，得 <b>{{5}}</b>。": "Intervalle <b>[{{0}},{{1}}]</b> : c'est en coupant en k={{2}} que le coût total des deux moitiés est le plus grand, {{3}}. En ajoutant la somme de l'intervalle, {{4}}, on obtient <b>{{5}}</b>.",
+  "{{0}}<br>它恰好绕环一圈，是一个窗口。": "{{0}}<br>Il fait exactement un tour de l'anneau : c'est une fenêtre.",
+  "比较 {{0}} 个窗口，最小的从第 {{1}} 堆开始，<b>环形答案是 {{2}}</b>。": "On compare les {{0}} fenêtres : la plus petite part du tas {{1}}. <b>La réponse pour l'anneau est {{2}}</b>.",
+  "比较 {{0}} 个窗口，最大的从第 {{1}} 堆开始，<b>环形答案是 {{2}}</b>。": "On compare les {{0}} fenêtres : la plus grande part du tas {{1}}. <b>La réponse pour l'anneau est {{2}}</b>."
+}

@@ -38,6 +38,7 @@ export function takeEnds(values: number[]): VizModel {
     const states = settled(table)
     states[key(source.r, source.c)] = 'chosen'
     states[key(event.left, event.right)] = 'current'
+    const [from, to] = [event.left + 1, event.right + 1]
     const arrows: Arrow[] = [{ from: source, to: { r: event.left, c: event.right }, kind: 'chosen' }]
     frames.push({
       values: snapshot(),
@@ -45,8 +46,10 @@ export function takeEnds(values: number[]): VizModel {
       arrows,
       active: { r: event.left, c: event.right },
       prop: bars(values, (i) => (i < event.left || i > event.right ? 'ghost' : i === (event.pickedLeft ? event.left : event.right) ? 'chosen' : 'source')),
-      caption: `区间 <b>[${event.left},${event.right}]</b>：取左净胜 ${event.takeLeft}，取右净胜 ${event.takeRight}，选择${event.pickedLeft ? '左' : '右'}端 → <b>${event.value}</b>。`,
-      formula: `dp[${event.left}][${event.right}]=\\max(${event.takeLeft},${event.takeRight})=${event.value}`,
+      caption: event.pickedLeft
+        ? `区间 <b>[${from},${to}]</b>：取左端净胜 ${event.takeLeft}，取右端净胜 ${event.takeRight}。取左端，得 <b>${event.value}</b>。`
+        : `区间 <b>[${from},${to}]</b>：取左端净胜 ${event.takeLeft}，取右端净胜 ${event.takeRight}。取右端，得 <b>${event.value}</b>。`,
+      formula: `dp[${from}][${to}]=\\max(${event.takeLeft},\\ ${event.takeRight})=${event.value}`,
     })
   }
   const finalStates = settled(table)
@@ -61,15 +64,15 @@ export function takeEnds(values: number[]): VizModel {
     values: snapshot(),
     states: finalStates,
     prop: bars(values, (i) => (first.has(i) ? 'chosen' : 'source'), (i) => (first.has(i) ? '先手' : '后手')),
-    caption: `整排最大净胜差为 <b>${run.result.difference}</b>；总和 ${run.result.total}，先手最多得 <b>${run.result.first}</b>。`,
-    formula: `dp[0][${n - 1}]=${run.result.difference}`,
+    caption: `先手的最大净胜差是 <b>${run.result.difference}</b>。所有数的总和是 ${run.result.total}，所以先手得 <b>${run.result.first}</b> 分。`,
+    formula: `dp[1][${n}]=${run.result.difference}`,
   })
   return {
     rows: n,
     cols: n,
     cell: 40,
-    rowHeaderLabels: Array.from({ length: n }, (_, index) => `l=${index}`),
-    colHeaderLabels: Array.from({ length: n }, (_, index) => `r=${index}`),
+    rowHeaderLabels: Array.from({ length: n }, (_, index) => `l=${index + 1}`),
+    colHeaderLabels: Array.from({ length: n }, (_, index) => `r=${index + 1}`),
     frames,
   }
 }
@@ -84,7 +87,7 @@ export function merge248(values: number[]): VizModel {
     values: snapshot(),
     states: settled(table),
     prop: bars(values, () => undefined),
-    caption: '<b>对角线</b>：单个数字已是一块，dp[l][l]=a[l]；0 表示区间无法缩成单值。',
+    caption: '<b>对角线</b>：单个数本身就是一个数，dp[l][l]=a[l]。后面用 0 表示这段区间合不成一个数。',
     formula: 'dp[l][l]=a[l]',
   }]
   for (const event of run.events) {
@@ -98,8 +101,8 @@ export function merge248(values: number[]): VizModel {
       arrows.push({ from: { r: event.split + 1, c: event.right }, to: { r: event.left, c: event.right }, kind: 'chosen' })
     }
     states[key(event.left, event.right)] = 'current'
-    const tried = event.attempts.map((attempt) =>
-      `k=${attempt.split}:${attempt.leftValue}|${attempt.rightValue}${attempt.matched ? '✓' : '✗'}`)
+    const [from, to] = [event.left + 1, event.right + 1]
+    const tried = event.attempts.map((attempt) => `k=${attempt.split + 1}: ${attempt.leftValue}|${attempt.rightValue}`).join(', ')
     frames.push({
       values: snapshot(),
       states,
@@ -107,9 +110,9 @@ export function merge248(values: number[]): VizModel {
       active: { r: event.left, c: event.right },
       prop: bars(values, (i) => (i < event.left || i > event.right ? 'ghost' : event.split >= 0 ? 'chosen' : 'bad'), (i) => (event.split < 0 || i < event.left || i > event.right ? undefined : i <= event.split ? '左' : '右')),
       caption: event.value > 0
-        ? `区间 <b>[${event.left},${event.right}]</b> 在 k=${event.split} 两侧都合成 ${event.value - 1}，再并一级 → <b>${event.value}</b>。`
-        : `区间 <b>[${event.left},${event.right}]</b> 没有相等的左右块（${tried.join(' ')}），记 <b>0</b>。`,
-      formula: event.value > 0 ? `dp[${event.left}][${event.right}]=${event.value - 1}+1=${event.value}` : `dp[${event.left}][${event.right}]=0`,
+        ? `区间 <b>[${from},${to}]</b> 在 k=${event.split + 1} 处分开，两侧都能合成 ${event.value - 1}，再并一次得 <b>${event.value}</b>。`
+        : `区间 <b>[${from},${to}]</b> 合不成一个数，记 <b>0</b>。各个分割点两侧的值是 ${tried}，没有一对相等且大于 0。`,
+      formula: event.value > 0 ? `dp[${from}][${to}]=${event.value - 1}+1=${event.value}` : `dp[${from}][${to}]=0`,
     })
   }
   const finalStates = settled(table)
@@ -118,15 +121,15 @@ export function merge248(values: number[]): VizModel {
     values: snapshot(),
     states: finalStates,
     prop: bars(values, (i) => (i >= run.result.bestStart && i <= run.result.bestEnd ? 'chosen' : 'ghost')),
-    caption: `三角表所有区间中能得到的<b>最大数字 = ${run.result.value}</b>。`,
-    formula: `\\text{ans}=\\max_{l\\le r}dp[l][r]=${run.result.value}`,
+    caption: `所有区间里最大的值是 <b>${run.result.value}</b>，这就是能得到的最大的数。`,
+    formula: `\\text{答案}=\\max_{l\\le r}dp[l][r]=${run.result.value}`,
   })
   return {
     rows: n,
     cols: n,
     cell: 40,
-    rowHeaderLabels: Array.from({ length: n }, (_, index) => `l=${index}`),
-    colHeaderLabels: Array.from({ length: n }, (_, index) => `r=${index}`),
+    rowHeaderLabels: Array.from({ length: n }, (_, index) => `l=${index + 1}`),
+    colHeaderLabels: Array.from({ length: n }, (_, index) => `r=${index + 1}`),
     frames,
   }
 }

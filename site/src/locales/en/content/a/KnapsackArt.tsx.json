@@ -1,0 +1,19 @@
+{
+  "物品 {{0}}": "Item {{0}}",
+  "背包": "Knapsack",
+  "容量 m=8": "Capacity m=8",
+  "第 i 件取或不取的决策分叉": "Decision branches for item i: take or skip",
+  "第 i 件 · 容量 j": "Item i · capacity j",
+  "不取": "Skip",
+  "取（需 j ≥ w）": "Take (j ≥ w)",
+  "第 i 件没参与": "Item i plays no part",
+  "腾出 w，补上价值 v": "Free up w, add value v",
+  "取较大者 = max(两者)": "Larger = max(both)",
+  "逆推 ✓": "Backward ✓",
+  "正推 ✗": "Forward ✗",
+  "每种物品可无限次取用的完全背包场景": "Unbounded knapsack: each item can be used any number of times",
+  "容量 m=9": "Capacity m=9",
+  "01 背包与完全背包转移来源的对比": "Where the transition reads from: 0/1 vs. unbounded knapsack",
+  "01 · 取来自上一行": "0/1 · reads the row above",
+  "完全 · 取来自本行": "Unbounded · reads this row"
+}

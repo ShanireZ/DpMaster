@@ -1,0 +1,15 @@
+{
+  "<b>第一步：考虑全部 {{0}} 件物品。</b>初值 <b>f[0]=1</b>，其余 f[j]=0，下面逐件逆推累加，得到方案数 f[j]。": "<b>Schritt 1: alle {{0}} Gegenstände betrachten.</b> Am Anfang ist <b>f[0]=1</b>, alle anderen f[j]=0. Dann kommt ein Gegenstand nach dem anderen absteigend dazu, und du bekommst die Anzahl der Möglichkeiten f[j].",
+  "加入物品 <b>{{0}}</b>（w={{1}}），<b>逆推</b>到 j={{2}}。加上 f[{{3}}]=<b>{{4}}</b>，f[{{5}}] 从 <b>{{6}}</b> 变为 <b>{{7}}</b>。": "Gegenstand <b>{{0}}</b> (w={{1}}) kommt dazu, <b>absteigend</b>, jetzt bei j={{2}}. Plus f[{{3}}]=<b>{{4}}</b>, damit steigt f[{{5}}] von <b>{{6}}</b> auf <b>{{7}}</b>.",
+  "加入物品 <b>{{0}}</b>（w={{1}}），<b>逆推</b>到 j={{2}}。来源 f[{{3}}]=0，f[{{4}}] 保持 <b>{{5}}</b>。": "Gegenstand <b>{{0}}</b> (w={{1}}) kommt dazu, <b>absteigend</b>, jetzt bei j={{2}}. Die Quelle f[{{3}}] ist 0, f[{{4}}] bleibt <b>{{5}}</b>.",
+  "<b>全部 {{0}} 件都考虑完了</b>，<b>f[{{1}}]={{2}}</b>。接下来求没有第 <b>{{3}}</b> 件（w={{4}}）时的方案数，不必重算，只要减去用到它的方案。": "<b>Alle {{0}} Gegenstände sind betrachtet</b>, <b>f[{{1}}]={{2}}</b>. Jetzt suchst du die Anzahl der Möglichkeiten ohne Gegenstand <b>{{3}}</b> (w={{4}}). Dafür musst du nicht neu rechnen, sondern nur die Möglichkeiten abziehen, die ihn benutzen.",
+  "第 {{0}} 件的重量 {{1}} 超过容量 {{2}}，没有方案用到它，所以 g[j] 与 f[j] 完全相同。": "Gegenstand {{0}} wiegt {{1}}, das ist mehr als die Kapazität {{2}}. Keine Möglichkeit benutzt ihn, deshalb sind g[j] und f[j] genau gleich.",
+  "<b>第二步：把 f 复制到 g</b>，只在 g 上修改。要去掉第 <b>{{0}}</b> 件（w={{1}}），就从小到大做 g[j] −= g[j−w]。<strong>j 从 {{2}} 正推到 {{3}}</strong>，因为减去的 g[j−w] 必须已经不含这一件。": "<b>Schritt 2: f nach g kopieren</b> und nur noch g ändern. Um Gegenstand <b>{{0}}</b> (w={{1}}) zu entfernen, rechnest du von klein nach groß g[j] −= g[j−w]. <strong>j läuft aufsteigend von {{2}} bis {{3}}</strong>, denn in dem g[j−w], das du abziehst, darf dieser Gegenstand schon nicht mehr stecken.",
+  "去掉第 <b>{{0}}</b> 件（w={{1}}），<b>正推</b>到 j={{2}}。用到它的方案有 g[{{3}}]=<b>{{4}}</b> 种，g[{{5}}] 从 <b>{{6}}</b> 减为 <b>{{7}}</b>。": "Gegenstand <b>{{0}}</b> (w={{1}}) entfernen, <b>aufsteigend</b>, jetzt bei j={{2}}. Benutzt wird er in g[{{3}}]=<b>{{4}}</b> {{4#Möglichkeit|Möglichkeiten}}, also sinkt g[{{5}}] von <b>{{6}}</b> auf <b>{{7}}</b>.",
+  "去掉第 <b>{{0}}</b> 件（w={{1}}），<b>正推</b>到 j={{2}}。g[{{3}}]=0，没有方案用到它，g[{{4}}] 保持 <b>{{5}}</b>。": "Gegenstand <b>{{0}}</b> (w={{1}}) entfernen, <b>aufsteigend</b>, jetzt bei j={{2}}. g[{{3}}]=0, keine Möglichkeit benutzt ihn, g[{{4}}] bleibt <b>{{5}}</b>.",
+  "例如容量 {{0}}：f[{{1}}]=<b>{{2}}</b>，g[{{3}}]=<b>{{4}}</b>，少掉的是<strong>用到第 {{5}} 件</strong>的那些方案。": "Zum Beispiel Kapazität {{0}}: f[{{1}}]=<b>{{2}}</b>, g[{{3}}]=<b>{{4}}</b>. Weggefallen sind die Möglichkeiten, die <strong>Gegenstand {{5}} benutzen</strong>.",
+  "这里每个容量的方案数都没有改变。": "Hier hat sich die Anzahl bei keiner Kapazität geändert.",
+  "<b>完成。</b>上行 f[j] 是全部物品的方案数，下行 g[j] 是<strong>没有第 {{0}} 件</strong>的方案数。 {{1}} 去掉一件只要 <b>O(m)</b> 时间。": "<b>Fertig.</b> Oben zählt f[j] die Möglichkeiten mit allen Gegenständen, unten zählt g[j] die Möglichkeiten <strong>ohne Gegenstand {{0}}</strong>. {{1}} Einen Gegenstand zu entfernen kostet nur <b>O(m)</b> Zeit.",
+  "f 全部": "f alle",
+  "g 缺 {{0}}": "g ohne {{0}}"
+}

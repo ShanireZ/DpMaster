@@ -1,0 +1,14 @@
+{
+  "构造转移矩阵": "Übergangsmatrix aufbauen",
+  "递推系数，从 a[x−1] 开始": "Koeffizienten der Rekurrenz, ab a[x−1]",
+  "流进这一行的旧项": "Alte Glieder für diese Zeile",
+  "选中的一行": "Gewählte Zeile",
+  "转移矩阵与 x = {{0}} 时的状态": "Übergangsmatrix und Zustand bei x = {{0}}",
+  "算出": "Ergibt",
+  "值": "Wert",
+  "逐项推进播放": "Glied für Glied abspielen",
+  "第 {{0}} 行：<1>{{1}} = {{2}}</1>。{{3}}": "Zeile {{0}}: <1>{{1}} = {{2}}</1>. {{3}}",
+  "这一行放递推系数，真正做加法。": "In dieser Zeile stehen die Koeffizienten der Rekurrenz, hier wird wirklich addiert.",
+  "这是旧状态里现成的一项，原样往下移一格。": "Dieses Glied steht schon im alten Zustand und rutscht unverändert eine Zelle nach unten.",
+  "前 {{0}} 项都是 1，推进到 x = {{1}}：a[{{2}}] = <1>{{3}}</1>。状态竖着写，放在矩阵右边。": "Die ersten {{0}} Glieder sind alle 1. Weiter bis x = {{1}}: a[{{2}}] = <1>{{3}}</1>. Der Zustand steht als Spalte rechts neben der Matrix."
+}

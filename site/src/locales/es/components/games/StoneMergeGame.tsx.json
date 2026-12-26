@@ -1,0 +1,20 @@
+{
+  "依次点相邻的两堆，把它们合成一堆，代价是两堆之和。合到只剩一堆，看总代价能不能达到最小。": "Pulsa dos montones vecinos para fusionarlos en uno; el costo es la suma de los dos. Sigue hasta que quede un solo montón y mira si llegas al costo total mínimo.",
+  "已选中左起第 {{0}} 堆，有 {{1}} 颗石子。再点它旁边的一堆就会合并。": "Elegiste el montón {{0}} desde la izquierda, con {{1}} {{1#piedra|piedras}}. Pulsa un montón de al lado para fusionarlos.",
+  "你的总代价是 {{0}}，已经达到最小。总代价相同的其他合并顺序也同样正确。": "Tu costo total es {{0}}: ya es el mínimo. Cualquier otro orden de fusión con el mismo total es igual de correcto.",
+  "最小总代价是 {{0}}，你的是 {{1}}，多了 {{2}}。换一种合并顺序再试试。": "El costo total mínimo es {{0}} y el tuyo es {{1}}: {{2}} de más. Prueba otro orden de fusión.",
+  "还没有合并完，剩 {{0}} 堆。最小总代价是 {{1}}。": "Todavía no terminaste de fusionar: {{0#queda|quedan}} {{0}} {{0#montón|montones}}. El costo total mínimo es {{1}}.",
+  "已经合成一堆，你的总代价是 {{0}}。可以核对它是不是最小。": "Ya hay un solo montón y tu costo total es {{0}}. Puedes comprobar si es el mínimo.",
+  "<1/> 合并石子": "<1/> Fusiona las piedras",
+  "自己选合并顺序，让总代价最小": "Elige tú el orden de fusión para que el costo total sea mínimo",
+  "已经合成一堆": "Ya hay un solo montón",
+  "还剩 {{0}} 堆石子，点相邻的两堆合并": "{{0#Queda|Quedan}} {{0}} {{0#montón|montones}}. Pulsa dos vecinos para fusionarlos",
+  "由 {{0}} 堆合成": "Fusión de {{0}}",
+  "原始石子": "Piedras originales",
+  "原始": "Original",
+  "已累计代价": "Costo acumulado",
+  "贪心<1>{{0}}</1>": "Voraz<1>{{0}}</1>",
+  "贪心每次合并和最小的相邻两堆，这一组石子它没有得到最小总代价。": "El voraz fusiona siempre los dos montones vecinos con la suma más pequeña. Con estas piedras no llegó al costo total mínimo.",
+  "贪心每次合并和最小的相邻两堆，这一组石子它恰好得到了最小总代价，但换一组就不一定。": "El voraz fusiona siempre los dos montones vecinos con la suma más pequeña. Con estas piedras llegó justo al costo total mínimo, pero con otras puede que no.",
+  "<1/> 撤销一步": "<1/> Deshacer un paso"
+}

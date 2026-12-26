@@ -1,0 +1,13 @@
+{
+  "正在整理目录…": "Préparation du plan…",
+  "第 {{0}} 节": "Section {{0}}",
+  "<1/> 本课目录 · {{0}} 节": "<1/> Plan de la leçon · {{0}} {{0#section|sections}}",
+  "课程导航": "Navigation entre leçons",
+  "← 上一类型": "← Leçon précédente",
+  "← 返回本部分": "← Retour à cette partie",
+  "下一类型 →": "Leçon suivante →",
+  "下一部分 →": "Partie suivante →",
+  "完成课程 →": "Terminer le cours →",
+  "本课目录": "Plan de la leçon",
+  "<1/> 本课目录": "<1/> Plan de la leçon"
+}

@@ -1,0 +1,8 @@
+{
+  "<b>对角线（区间长度 1）</b>：单独一堆石子不用合并，代价为 <b>0</b>。下三角（l&gt;r）不是合法区间，留作空白。": "<b>Diagonal (longitud 1)</b>: un montón solo no hay que fusionarlo, el costo es <b>0</b>. El triángulo inferior (l&gt;r) no contiene intervalos válidos y se deja en blanco.",
+  "区间 <b>[{{0}},{{1}}]</b>，长度 {{2}}，区间和 {{3}}。从左到右枚举分割点 k，两半代价之和依次是 {{{4}}}，最小是 <b>{{5}}</b>，在 k={{6}} 处断开。再加区间和，dp[{{7}}][{{8}}] = <b>{{9}}</b>。": "Intervalo <b>[{{0}},{{1}}]</b>, longitud {{2}}, suma {{3}}. Al probar los puntos de corte k de izquierda a derecha, las dos mitades cuestan en total {{{4}}}, en ese orden. El mínimo es <b>{{5}}</b>, cortando en k={{6}}. Se le añade la suma del intervalo: dp[{{7}}][{{8}}] = <b>{{9}}</b>.",
+  "区间 <b>[{{0}},{{1}}]</b>，长度 {{2}}，区间和 {{3}}。从左到右枚举分割点 k，两半代价之和依次是 {{{4}}}，最大是 <b>{{5}}</b>，在 k={{6}} 处断开。再加区间和，dp[{{7}}][{{8}}] = <b>{{9}}</b>。": "Intervalo <b>[{{0}},{{1}}]</b>, longitud {{2}}, suma {{3}}. Al probar los puntos de corte k de izquierda a derecha, las dos mitades cuestan en total {{{4}}}, en ese orden. El máximo es <b>{{5}}</b>, cortando en k={{6}}. Se le añade la suma del intervalo: dp[{{7}}][{{8}}] = <b>{{9}}</b>.",
+  "没有石子，不用合并，总代价为 <b>0</b>。": "No hay piedras, así que no hay nada que fusionar: el costo total es <b>0</b>.",
+  "答案在<b>右上角 dp[1][{{0}}] = {{1}}</b>，这是把全部 {{2}} 堆石子并成一堆的最小总代价。": "La respuesta está en la <b>esquina superior derecha: dp[1][{{0}}] = {{1}}</b>. Es el costo total mínimo de fusionar {{2}} {{2#montón|montones}} en uno solo.",
+  "答案在<b>右上角 dp[1][{{0}}] = {{1}}</b>，这是把全部 {{2}} 堆石子并成一堆的最大总代价。": "La respuesta está en la <b>esquina superior derecha: dp[1][{{0}}] = {{1}}</b>. Es el costo total máximo de fusionar {{2}} {{2#montón|montones}} en uno solo."
+}

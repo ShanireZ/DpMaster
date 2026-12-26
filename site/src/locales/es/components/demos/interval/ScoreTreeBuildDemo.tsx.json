@@ -1,0 +1,10 @@
+{
+  "最优二叉树推演": "Demo del árbol binario óptimo",
+  "每个节点的子树": "Subárbol de cada nodo",
+  "中序区间": "Intervalo en inorden",
+  "子树加分": "Puntuación del subárbol",
+  "左孩子": "Hijo izquierdo",
+  "右孩子": "Hijo derecho",
+  "中序": "Inorden",
+  "节点 {{0}} 的子树正好是中序区间 <1>[{{1}}, {{2}}]</1>，加分 <2>{{3}}</2>。整棵树最大加分 {{4}}，前序遍历 {{5}}。": "El subárbol del nodo {{0}} es justo el intervalo <1>[{{1}}, {{2}}]</1> del inorden, con puntuación <2>{{3}}</2>. La puntuación máxima del árbol completo es {{4}}, y su preorden, {{5}}."
+}

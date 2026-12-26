@@ -1,0 +1,19 @@
+{
+  "删": "Sup.",
+  "去掉一个字符 r": "Enlever un caractère, r",
+  "插": "Ins.",
+  "补上一个字符 s": "Ajouter un caractère, s",
+  "改": "Rem.",
+  "替换一个字符 a→o": "Changer un caractère, a→o",
+  "改/匹配": "Rem./garder",
+  "取三者最小": "Minimum des trois",
+  "普通": "Simple",
+  "删 = 1": "Sup. = 1",
+  "插 = 1": "Ins. = 1",
+  "改 = 1": "Rem. = 1",
+  "带权": "Pondérée",
+  "删 = k(空位)": "Sup. = k (vide)",
+  "插 = k(空位)": "Ins. = k (vide)",
+  "改 = |A[i]−B[j]|": "Rem.=|A[i]−B[j]|",
+  "普通版每步记 1；带权版按字符的差异记代价": "Simple : 1 par étape. Pondérée : le coût dépend de l'écart entre caractères"
+}

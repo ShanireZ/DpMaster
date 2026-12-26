@@ -1,0 +1,15 @@
+{
+  "连续一段：11 + (−4) + 13 = 20（最大）": "Zusammenhängend: 11 + (−4) + 13 = 20 (Maximum)",
+  "以 a[i] 结尾": "Ende bei a[i]",
+  "接续": "verlängern",
+  "另起": "neu anfangen",
+  "接在前一段后面": "an das vorige Stück anhängen",
+  "扔掉前面，重开一段": "ohne das Bisherige neu starten",
+  "取较大的一个": "das Größere zählt",
+  "绕首尾取": "über den Rand",
+  "挖掉最小段": "Minimum raus",
+  "总和 total = 4": "Summe total = 4",
+  "最小子段 = −1（挖掉）": "kleinstes Stück = −1 (raus)",
+  "绕首尾 = total − minSeg": "über Rand = total − minSeg",
+  "= 5（> 普通 Kadane 的 4）": "= 5 (> 4 mit Kadane)"
+}

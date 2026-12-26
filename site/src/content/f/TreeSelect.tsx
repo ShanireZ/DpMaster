@@ -15,21 +15,20 @@ const CODE_P1352 = `
 using namespace std;
 
 const int N = 6005;
-vector<int> g[N];             // 邻接表：g[u] 存 u 的直接下属
-int r[N];                     // 每个人的欢乐值
-int f[N][2];                  // f[u][0/1]：u 不选/选时，u 子树的最大欢乐值
-int fa[N];                    // 记录父亲，用来找根
-bool hasFa[N];
+vector<int> g[N];             // g[u]：u 的直接下属
+int r[N];                     // 每个人的快乐值，可能是负数
+int f[N][2];                  // f[u][0/1]：u 不选/选时，u 子树的最大快乐值
+bool hasFa[N];                // 有没有上司，用来找根
 
-void dfs(int u)               // 固定根，一遍后序 DFS
+void dfs(int u)
 {
-    f[u][0] = 0;              // 不选 u：先清零
-    f[u][1] = r[u];           // 选 u：先加上自己的欢乐值
-    for (int v : g[u])        // 逐个孩子合并
+    f[u][0] = 0;              // 不选 u：先记 0
+    f[u][1] = r[u];           // 选 u：先记自己的快乐值
+    for (int v : g[u])
     {
-        dfs(v);               // ★先把孩子子树算完（后序）
-        f[u][0] += max(f[v][0], f[v][1]); // u 不选：孩子随意，各取较大
-        f[u][1] += f[v][0];   // u 选了：孩子必须都不选
+        dfs(v);               // ★先把孩子的子树算完（后序）
+        f[u][0] += max(f[v][0], f[v][1]); // u 不选：孩子选不选都行
+        f[u][1] += f[v][0];   // u 选了：孩子只能不选
     }
 }
 
@@ -49,7 +48,7 @@ int main()
     }
 
     int root = 1;
-    while (root <= n && hasFa[root]) root++;  // 没有上司的那个人就是根
+    while (hasFa[root]) root++;   // 没有上司的那个人就是根
 
     dfs(root);
     cout << max(f[root][0], f[root][1]) << endl;
@@ -69,13 +68,13 @@ bool hasFa[N];
 
 void dfs(int u)
 {
-    f[u][0] = 0;              // u 不放兵：它的每条边要靠孩子那端守
-    f[u][1] = 1;              // u 放兵：+1 个士兵
+    f[u][0] = 0;
+    f[u][1] = 1;              // u 放兵：先记 1 个
     for (int v : g[u])
     {
         dfs(v);
-        f[u][0] += f[v][1];   // ★u 不放 → 孩子必须放（否则边 u-v 没人看守）
-        f[u][1] += min(f[v][0], f[v][1]); // u 放了 → 孩子放不放都行，取较小
+        f[u][0] += f[v][1];   // ★u 不放：边 u-v 只能靠 v 看守
+        f[u][1] += min(f[v][0], f[v][1]); // u 放了：v 放不放都行
     }
 }
 
@@ -86,7 +85,7 @@ int main()
     for (int i = 1; i <= n; i++)
     {
         int u, cnt;
-        cin >> u >> cnt;      // 洛谷本题为 0-based，读入时 +1 归一到 1-based
+        cin >> u >> cnt;      // 本题点号从 0 开始，读入时加 1
         u++;
         while (cnt--)
         {
@@ -99,7 +98,7 @@ int main()
     }
 
     int root = 1;
-    while (root <= n && hasFa[root]) root++;
+    while (hasFa[root]) root++;
 
     dfs(root);
     cout << min(f[root][0], f[root][1]) << endl;
@@ -113,29 +112,27 @@ export default function TreeSelect() {
         <h2 className="section-title">从一场不能同席的舞会说起</h2>
         <div className="prose">
           <p>
-            公司是一棵<strong>树</strong>：董事长在根，每个人往下带若干直接下属。现在办舞会，每个人来了会带来一份<strong>欢乐值</strong>。
-            只有一条规矩——<strong>任何人都不愿与自己的直接上司同场</strong>。要让到场的总欢乐值最大，该请谁？
+            公司是一棵<strong>树</strong>：董事长在根，每个人往下带若干直接下属。现在办舞会，每个人到场会带来一份<strong>欢乐值</strong>。
+            规矩只有一条：<strong>一个人和他的直接上司不能同时到场</strong>。要让总欢乐值最大，该请谁？
           </p>
           <p>
-            用图论的话说：在树上选一个<strong>点集</strong>，使得<strong>没有任何一条边的两端同时被选</strong>（这样的点集叫「独立集」），
-            并让选中点的权和最大。这就是<strong>最大权独立集</strong>。
-          </p>
-        </div>
-        <div className="prose">
-          <p>
-            先想想能不能<strong>贪心</strong>：按欢乐值从大到小挑，能选就选？会翻车。设董事长欢乐值 <M>{'10'}</M>，他有两个下属各 <M>{'6'}</M>，
-            两个下属又各带一个孙辈 <M>{'6'}</M>。贪心先抢董事长（10），于是两个下属都不能选；孙辈可选，得 <M>{'10+6+6=22'}</M>。
-            但只要<strong>放弃董事长</strong>、改选两个下属加两个孙辈，就是 <M>{'6\\times4=24'}</M>——贪心又输了。
+            用图论的话说：在树上选一个<strong>点集</strong>，使得<strong>没有一条边的两端同时被选</strong>，这样的点集叫<strong>独立集</strong>。
+            要让选中点的权值和最大，就是<strong>最大权独立集</strong>。
           </p>
           <p>
-            那枚举每个点「选 / 不选」的所有组合呢？<M>{'2^n'}</M> 种，<M>{'n=6000'}</M> 直接爆炸。
-            问题的结构是<strong>树</strong>，而树天生适合<strong>把子树的答案往上合并</strong>——这正是树形 DP 的舞台。
+            <strong>贪心行不行？</strong>按欢乐值从大到小挑，能选就选。设董事长的欢乐值是 <M>{'10'}</M>，他有两个下属，各 <M>{'6'}</M>。
+            贪心先选董事长，两个下属都不能来，总和 <M>{'10'}</M>；放弃董事长、请两个下属，总和是 <M>{'12'}</M>。
+          </p>
+          <p>
+            <strong>隔一层选一层呢？</strong>也不行。一条链上的欢乐值依次是 <M>{'9,2,1,8'}</M>，选第 1、3 个或第 2、4 个都得 <M>{'10'}</M>，而选两端得 <M>{'17'}</M>。
+            枚举所有选法有 <M>{'2^n'}</M> 种，<M>{'n=6000'}</M> 时不可能完成。
+            好在树可以拆：一个点的几棵子树之间没有边，可以各自求解，再往上合并。
           </p>
         </div>
         <figure className="figure">
           <Diagram id="f/postorder" label="后序遍历：孩子先于父亲被处理"><PostorderFigure /></Diagram>
           <figcaption className="figure__cap">
-            树形 DP 的处理次序是<strong>后序遍历</strong>：先把每棵子树算透，父亲才拿孩子的结果做决策。
+            树形 DP 按<strong>后序遍历</strong>处理：先算完每棵子树，父亲再用孩子的结果做决定。
           </figcaption>
         </figure>
       </section>
@@ -144,36 +141,40 @@ export default function TreeSelect() {
         <h2 className="section-title">状态与转移：这个点，选还是不选</h2>
         <div className="prose">
           <p>
-            <strong>定状态。</strong>对每个点 <M>{'u'}</M> 开<strong>两个</strong>状态，把「u 自己选没选」记进状态里：
+            <strong>定状态。</strong>对每个点 <M>{'u'}</M> 记两个值，都只考虑以 <M>{'u'}</M> 为根的子树：
+            <M>{'f[u][0]'}</M> 是 <strong>u 不选</strong>时的最大权值和，<M>{'f[u][1]'}</M> 是 <strong>u 选</strong>时的最大权值和。
           </p>
-          <MB>{'f[u][0]:\\ u\\ \\text{;}\\quad f[u][1]:\\ u'}</MB>
           <p>
-            读作：<M>{'f[u][0]'}</M> = <strong>u 不选</strong>时，以 u 为根的整棵子树能取到的最大权；<M>{'f[u][1]'}</M> = <strong>u 选</strong>时子树的最大权。
-            把状态开成两份，是为了让父亲知道「孩子到底选没选」——因为父子不能同时选，这个信息必须显式带上。
+            为什么要分两份？父亲能不能选，取决于孩子选没选。只记一个「子树最大值」，父亲就不知道这个最大值有没有用到孩子，无法判断是否冲突。
           </p>
         </div>
         <figure className="figure">
-          <Diagram id="f/decision" label="选点 u 时 dp[u][0] 与 dp[u][1] 的分叉"><IndepDecisionFigure /></Diagram>
+          <Diagram id="f/decision" label="选点 u 时 f[u][0] 与 f[u][1] 的分叉"><IndepDecisionFigure /></Diagram>
           <figcaption className="figure__cap">
-            u 不选，孩子自由（各取 <M>{'\\max'}</M>）；u 选，孩子被禁（只能取孩子的「不选」态）。
+            u 不选，每个孩子选不选都行，各取 <M>{'\\max'}</M>；u 选了，孩子只能取「不选」的值。
           </figcaption>
         </figure>
         <div className="prose">
           <p>
-            <strong>u 不选</strong>：它没占位，每个孩子 <M>{'c'}</M> 选不选都行，各自取更优的那个：
+            <strong>u 不选</strong>：每个孩子 <M>{'c'}</M> 选不选都行，各取较大的：
           </p>
           <MB>{'f[u][0]=\\sum_{c\\in son(u)}\\max\\big(f[c][0],\\,f[c][1]\\big)'}</MB>
           <p>
-            <strong>u 选</strong>：它占了位，所有孩子都<strong>不许选</strong>，只能取孩子的「不选」态，再加上 u 自己的权 <M>{'w_u'}</M>：
+            <strong>u 选</strong>：所有孩子都<strong>不能选</strong>，再加上 u 自己的权 <M>{'w_u'}</M>：
           </p>
           <MB>{'f[u][1]=w_u+\\sum_{c\\in son(u)}f[c][0]'}</MB>
           <p>
-            边界：<strong>叶子</strong>没有孩子，<M>{'f[\\text{leaf}][0]=0'}</M>、<M>{'f[\\text{leaf}][1]=w_{\\text{leaf}}'}</M>。
-            答案在根：<M>{'\\max(f[root][0],\\,f[root][1])'}</M>。
+            <strong>叶子</strong>没有孩子，两个求和都是空的，所以 <M>{'f[u][0]=0'}</M>、<M>{'f[u][1]=w_u'}</M>。
+            根没有上司，答案是 <M>{'\\max(f[root][0],\\,f[root][1])'}</M>。
+          </p>
+          <p>
+            <strong>为什么正确。</strong>对子树大小归纳。u 只有选与不选两种情况，不重不漏。u 的状态定下来之后，剩下的约束都落在各孩子的子树内部，
+            因为不同孩子的子树之间没有边。于是各子树可以分别取最优再相加，而它们的最优值由归纳假设已经算对。
           </p>
         </div>
         <InfoBox kind="key" title="本质">
-          把「u 选没选」压进状态，父子那条<strong>唯一的约束</strong>就变成了两条干净的求和公式；<M>{'2^n'}</M> 的组合塌缩成每个点 <M>{'O(1)'}</M> 的合并，总复杂度 <M>{'O(n)'}</M>。这套 <M>{'f[u][0/1]'}</M> 是所有树形 DP 的第一块积木。
+          状态里要记下<strong>父亲做决定时需要知道的信息</strong>，这里就是「u 选没选」。每条边只在合并时用到一次，时间、空间都是 <M>{'O(n)'}</M>。
+          <M>{'f[u][0/1]'}</M> 是树形 DP 最基本的写法，后面几课都在它的基础上增加状态。
         </InfoBox>
       </section>
 
@@ -181,68 +182,85 @@ export default function TreeSelect() {
         <h2 className="section-title">跟着算一遍</h2>
         <div className="prose">
           <p>
-            用一棵小树：根 <M>{'1'}</M>（权 3）带两个孩子 <M>{'2'}</M>（权 6）、<M>{'3'}</M>（权 2）；<M>{'2'}</M> 再带两个叶子 <M>{'4'}</M>（权 4）、<M>{'5'}</M>（权 7）。后序次序 <M>{'4,5,2,3,1'}</M>：
+            根 <M>{'1'}</M>（权 3）带两个孩子 <M>{'2'}</M>（权 6）、<M>{'3'}</M>（权 2）；<M>{'2'}</M> 再带两个叶子 <M>{'4'}</M>（权 4）、<M>{'5'}</M>（权 7）。后序为 <M>{'4,5,2,3,1'}</M>，下面把 <M>{'(f[u][0],f[u][1])'}</M> 写成一对：
           </p>
         </div>
         <div className="steps">
           <div className="step">
             <span className="step__n">1</span>
             <div className="step__b">
-              <b>叶子 4、5、3。</b> 没有孩子：<M>{'f[4]=(0,4)'}</M>、<M>{'f[5]=(0,7)'}</M>、<M>{'f[3]=(0,2)'}</M>（左不选、右选）。
+              <b>叶子 4、5、3。</b> 没有孩子：<M>{'f[4]=(0,4)'}</M>、<M>{'f[5]=(0,7)'}</M>、<M>{'f[3]=(0,2)'}</M>。
             </div>
           </div>
           <div className="step">
             <span className="step__n">2</span>
             <div className="step__b">
-              <b>节点 2</b>（权 6，孩子 4、5）。不选 2：<M>{'\\max(0,4)+\\max(0,7)=4+7=11'}</M>。选 2：<M>{'6+f[4][0]+f[5][0]=6+0+0=6'}</M>。得 <M>{'f[2]=(11,6)'}</M>。
+              <b>节点 2</b>（权 6，孩子 4、5）。不选：<M>{'\\max(0,4)+\\max(0,7)=11'}</M>；选：<M>{'6+0+0=6'}</M>。得 <M>{'f[2]=(11,6)'}</M>。
             </div>
           </div>
           <div className="step">
             <span className="step__n">3</span>
             <div className="step__b">
-              <b>根 1</b>（权 3，孩子 2、3）。不选 1：<M>{'\\max(11,6)+\\max(0,2)=11+2=13'}</M>。选 1：<M>{'3+f[2][0]+f[3][0]=3+11+0=14'}</M>。得 <M>{'f[1]=(13,14)'}</M>。
+              <b>根 1</b>（权 3，孩子 2、3）。不选：<M>{'\\max(11,6)+\\max(0,2)=13'}</M>；选：<M>{'3+f[2][0]+f[3][0]=3+11+0=14'}</M>。得 <M>{'f[1]=(13,14)'}</M>。
             </div>
           </div>
           <div className="step">
             <span className="step__n">✓</span>
             <div className="step__b">
-              <b>答案</b> <M>{'\\max(13,14)=14'}</M>。最优取法：选 <strong>1、4、5</strong>（欢乐 3+4+7=14），没有任何一对直接上下级同时到场。
+              <b>答案</b> <M>{'\\max(13,14)=14'}</M>，选的是 <strong>1、4、5</strong>：<M>{'3+4+7=14'}</M>，没有一对直接上下级同时到场。
             </div>
           </div>
         </div>
+        <div className="prose">
+          <p>
+            <strong>怎样找回选了谁？</strong>从根往下再走一遍。上司选了，这个人就不能选；上司没选，就比较 <M>{'f[u][1]'}</M> 与 <M>{'f[u][0]'}</M>，取较大的那种情况。
+            上例中 1 选；所以 2、3 不选；2 不选，于是 4 比较 <M>{'4>0'}</M>，5 比较 <M>{'7>0'}</M>，两人都选。
+          </p>
+        </div>
         <div className="pointer-cue">
           <MousePointerClick size={18} />
-          下面的演示把这棵树的后序过程<strong>逐点点亮</strong>：改任意员工的欢乐值，看 <M>{'f[u][0/1]'}</M> 自底向上重新填入，根节点吐出答案。
+          下面演示的公司比上例多一个人（4 号主管）。改任意员工的欢乐值，看 <M>{'f[u][0/1]'}</M> 自底向上重新算出，最后标出选了谁。
         </div>
       </section>
 
       <section className="lesson">
-        <h2 className="section-title">看 dp 自底向上长出来</h2>
+        <h2 className="section-title">看两个状态自底向上算出来</h2>
         <IndepSetDemo />
       </section>
 
       <section className="lesson">
-        <h2 className="section-title">翻个面：最小点覆盖，转移方向正好相反</h2>
+        <h2 className="section-title">最小点覆盖：约束从「不能都选」变成「至少选一个」</h2>
         <div className="prose">
           <p>
-            换一个问题：树上<strong>放最少的士兵看守所有边</strong>——每条边至少有一端站着士兵（这叫<strong>最小点覆盖</strong>）。
-            状态还是 <M>{'f[u][0/1]'}</M>（u 不放 / 放），但转移和独立集<strong>恰好对称</strong>：
+            换一个问题：在树的点上<strong>放最少的士兵，看守所有边</strong>，每条边至少有一端站着士兵。这叫<strong>最小点覆盖</strong>。
+            状态仍是 <M>{'f[u][0/1]'}</M>，表示 u 不放或放，值改为最少的士兵数：
           </p>
           <MB>{'f[u][0]=\\sum_{c}f[c][1]\\qquad f[u][1]=1+\\sum_{c}\\min\\big(f[c][0],f[c][1]\\big)'}</MB>
           <p>
-            盯住 <M>{'f[u][0]'}</M>：u <strong>不放</strong>兵，那每条 <M>{'u\\text{-}c'}</M> 的边就只能靠 <strong>c 那端</strong>守，于是孩子<strong>必须放</strong>（取 <M>{'f[c][1]'}</M>）。
-            这与独立集「u 不选、孩子自由取 <M>{'\\max'}</M>」正好反过来——独立集要「避免相邻」，点覆盖要「盯住每条边」。
+            u <strong>不放</strong>兵时，每条 <M>{'u\\text{-}c'}</M> 边只能靠 c 看守，孩子<strong>必须放</strong>。u 放了兵，这些边都已经有人看守，孩子放不放都行。
+            独立集里是 u 选了才限制孩子，点覆盖里是 u 没选才限制孩子。
+          </p>
+          <p>
+            两者其实是同一件事。点集 <M>{'S'}</M> 是独立集，意思是没有边的两端都在 <M>{'S'}</M> 中，也就是每条边至少有一端<strong>不在</strong> <M>{'S'}</M> 中，
+            这正是说剩下的点构成点覆盖。所以独立集与点覆盖互为补集，<strong>最小点覆盖数 = n − 最大独立集的点数</strong>。
           </p>
         </div>
         <figure className="figure">
           <Diagram id="f/contrast" label="同一棵树上的最大独立集与最小点覆盖互补"><CoverContrastFigure /></Diagram>
           <figcaption className="figure__cap">
-            同一棵树：最大独立集与最小点覆盖的选中集<strong>互为补集</strong>（König 定理在树上的直观体现）。
+            同一棵树：最大独立集选 2、4，剩下的 1、3 正好是一个最小点覆盖。
           </figcaption>
         </figure>
-        <InfoBox kind="warn" title="常见陷阱：别把「孩子自由」照抄过来">
-          写点覆盖时最容易犯的错，是把独立集的 <M>{'f[u][0]=\\sum\\max(\\dots)'}</M> 直接搬来。<strong>u 不放兵，孩子就没有「自由」</strong>——边必须有人守，孩子被强制取 <M>{'f[c][1]'}</M>。看清「约束落在点上还是边上」，转移方向就不会写反。更复杂的「支配集」还要引入第三个状态，见 <Link to="/part/f/cover" style={{ color: 'var(--accent-2)' }}>覆盖 / 支配 / 染色</Link>。
+        <InfoBox kind="warn" title="易错点：照抄独立集的转移">
+          写点覆盖时，常见的错误是让 u 不放兵时孩子仍然随意。先写清约束：<strong>独立集是「一条边不能两端都选」，点覆盖是「一条边不能两端都不选」</strong>，再决定哪种状态会限制孩子。
+          如果约束改成「每个点自己或邻居要有人」，两种状态就不够了，见 <Link to="/part/f/cover" style={{ color: 'var(--accent-2)' }}>覆盖 / 支配 / 染色</Link>。
         </InfoBox>
+        <div className="prose">
+          <p>
+            <strong>什么时候不能用？</strong>这套做法依赖「子树之间没有边」。图里有环时，同一个点的几个分支会互相影响，不能直接相加。
+            一般图上的最大独立集是 NP 难问题，目前没有已知的多项式算法。如果输入是无根树，任选一个点当根即可，答案与根的选择无关。
+          </p>
+        </div>
       </section>
 
       <section className="lesson">
@@ -250,13 +268,14 @@ export default function TreeSelect() {
 
         <ExampleCard pid="P1352" name="没有上司的舞会" src="洛谷原生" diff="普及/提高-">
           <Field k="题意">
-            <M>{'n'}</M> 名职员构成一棵树，每人有快乐值 <M>{'r_i'}</M>。若某人来了，他的<strong>直接上司</strong>就不来。求到场者快乐值之和的最大值。
+            <M>{'n'}</M> 名职员构成一棵树，每人有快乐值 <M>{'r_i'}</M>（可能为负）。直接上司来了，下属就不来。求到场者快乐值之和的最大值。
           </Field>
           <Field k="对应关系">
-            标准最大权独立集。<M>{'f[u][0]'}</M> = u 不来时子树最大快乐，<M>{'f[u][1]'}</M> = u 来时子树最大快乐；答案取根的两态较大。
+            就是最大权独立集。<M>{'f[u][0]'}</M> 表示 u 不来，<M>{'f[u][1]'}</M> 表示 u 来，答案取根的两个状态中较大的。
+            快乐值为负时不用特殊处理，取 <M>{'\\max'}</M> 时自然会选「不来」。
           </Field>
           <Field k="转移 · 复杂度">
-            <M>{'f[u][0]=\\sum\\max(f[c][0],f[c][1])'}</M>，<M>{'f[u][1]=r_u+\\sum f[c][0]'}</M>；一遍 DFS，<M>{'O(n)'}</M>。
+            <M>{'f[u][0]=\\sum_c\\max(f[c][0],f[c][1])'}</M>，<M>{'f[u][1]=r_u+\\sum_c f[c][0]'}</M>；一遍 DFS，<M>{'O(n)'}</M>。
           </Field>
           <Field k="参考代码（邻接表 + 后序 DFS）">
             <CodeBlock code={CODE_P1352} luogu="P1352" />
@@ -268,10 +287,10 @@ export default function TreeSelect() {
             在树的节点上放士兵，每个士兵能看守<strong>与它相连的所有边</strong>。求看守全部边所需的<strong>最少士兵数</strong>。
           </Field>
           <Field k="为什么选它">
-            它是最小点覆盖，与独立集<strong>同为 <M>{'f[u][0/1]'}</M> 却转移方向相反</strong>。放在独立集之后学，最能看清「约束在点还是在边」如何决定转移——一次吃透两类模型。
+            它是最小点覆盖，状态与独立集相同，约束不同。两题对照着写，能看清约束怎样决定转移。
           </Field>
           <Field k="转移 · 复杂度">
-            <M>{'f[u][0]=\\sum f[c][1]'}</M>，<M>{'f[u][1]=1+\\sum\\min(f[c][0],f[c][1])'}</M>；<M>{'O(n)'}</M>。
+            <M>{'f[u][0]=\\sum_c f[c][1]'}</M>，<M>{'f[u][1]=1+\\sum_c\\min(f[c][0],f[c][1])'}</M>；<M>{'O(n)'}</M>。
           </Field>
           <Field k="参考代码">
             <CodeBlock code={CODE_P2016} luogu="P2016" />
@@ -281,9 +300,9 @@ export default function TreeSelect() {
 
       <section className="lesson exercises">
         <h2 className="section-title">练习</h2>
-        <Exercise pid="P2458" name="[SDOI2006] 保安站岗" hint="最小支配集：不止「选/不选」，还要区分「被孩子覆盖」与「等父亲覆盖」，共三状态。是本部分 cover 类的核心。" />
-        <Exercise pid="P1122" name="最大子树和" hint="f[u] = 含 u 的最大子树权和；孩子贡献为正才接上（max(0, f[c])）。链式合并、无第二维，是选点思想的轻量版。" />
-        <Exercise pid="P1352" name="没有上司的舞会（自测）" hint="把例题不看代码独立写一遍：邻接表建树、找根、后序 DFS 填 f[u][0/1]。手熟这套骨架，后面所有树形 DP 都顺。" />
+        <Exercise pid="P2458" name="[SDOI2006] 保安站岗" hint="最小支配集：除了选与不选，还要区分「已被孩子看住」与「等父亲来看」，共三个状态。在「覆盖 / 支配 / 染色」一课详细讲。" />
+        <Exercise pid="P1122" name="最大子树和" hint="f[u] 是以 u 为最高点的连通块的最大权值和。孩子的贡献为正才接上，即 max(0, f[c])；答案对所有 u 取最大。" />
+        <Exercise pid="P1352" name="没有上司的舞会（自测）" hint="不看代码独立写一遍：建树、找根、后序 DFS 填 f[u][0/1]。写完再加一步，输出具体请了哪些人。" />
       </section>
 
     </>

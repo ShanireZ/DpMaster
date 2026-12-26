@@ -1,0 +1,8 @@
+{
+  "叶子 <b>{{0}}</b>：不选为 <b>0</b>，选择为点权 <b>{{1}}</b>。": "Feuille <b>{{0}}</b> : non prise, elle vaut <b>0</b> ; prise, elle vaut son poids, <b>{{1}}</b>.",
+  "节点 <b>{{0}}</b> 合并孩子：不选得 <b>{{1}}</b>，选择得 <b>{{2}}</b>。": "Le nœud <b>{{0}}</b> fusionne ses enfants : non pris, on obtient <b>{{1}}</b> ; pris, <b>{{2}}</b>.",
+  "叶子 <b>{{0}}</b>：放警卫要 <b>{{1}}</b>；没有孩子能看住它；等父亲要 <b>0</b>。": "Feuille <b>{{0}}</b> : y mettre un garde coûte <b>{{1}}</b> ; aucun enfant ne peut la couvrir ; attendre son parent coûte <b>0</b>.",
+  "节点 <b>{{0}}</b>：放警卫要 <b>{{1}}</b>，被孩子看住要 <b>{{2}}</b>，等父亲要 <b>{{3}}</b>。": "Nœud <b>{{0}}</b> : y mettre un garde coûte <b>{{1}}</b>, être couvert par un enfant coûte <b>{{2}}</b>, attendre son parent coûte <b>{{3}}</b>.",
+  "叶子 <b>{{0}}</b>：down=<b>{{1}}</b>，过点链=<b>{{2}}</b>。": "Feuille <b>{{0}}</b> : down=<b>{{1}}</b>, chaîne passant par ce nœud=<b>{{2}}</b>.",
+  "节点 <b>{{0}}</b> 的孩子链里，最长两条是 {{1}}、{{2}}：down=<b>{{3}}</b>，过点链=<b>{{4}}</b>。": "Parmi les chaînes des enfants du nœud <b>{{0}}</b>, les deux plus longues valent {{1}} et {{2}} : down=<b>{{3}}</b>, chaîne passant par ce nœud=<b>{{4}}</b>."
+}

@@ -25,7 +25,7 @@ export function lisNaive(a: number[]): VizModel {
   /** 石樑上的原數列；chain 裡相鄰的兩個用弧線接起來。 */
   const beam = (tones: Partial<Record<number, BarTone>>, chain: readonly number[] = [], tone: 'chosen' | 'source' = 'chosen'): StageProp => ({
     kind: 'bars',
-    items: a.map((value, i) => ({ text: `${value}`, high: value, note: `${i}`, ...(tones[i] && { tone: tones[i] }) })),
+    items: a.map((value, i) => ({ text: `${value}`, high: value, note: `${i + 1}`, ...(tones[i] && { tone: tones[i] }) })),
     links: chain.slice(1).map((to, k) => ({ from: chain[k], to, tone })),
   })
   const chainTo = (end: number) => {
@@ -41,9 +41,8 @@ export function lisNaive(a: number[]): VizModel {
       states: settled(),
       prop: beam({}),
       caption:
-        `上排是原数组 <b>a[]</b>（只读参照），下排 <b>dp[i]</b> 表示「以 a[i] 结尾的最长上升子序列长度」。` +
-        `每个 dp[i] 至少是 <b>1</b>（数字自己就是长度 1 的串），再看左边有没有更矮的数能接在它前面。`,
-      formula: 'dp[i]=1\\ \\ (\\text{init, each element alone})',
+        `上排是原数组 <b>a[]</b>（只读参照），下排 <b>dp[i]</b> 表示「以 a[i] 结尾的最长上升子序列长度」。下标从 1 数起。每个 dp[i] 至少是 <b>1</b>（这个数单独成一条），再看左边有没有更小的数能接在它前面。`,
+      formula: 'dp[i]=1+\\max_{j<i,\\ a_j<a_i}dp[j]',
     },
   ]
 
@@ -60,9 +59,8 @@ export function lisNaive(a: number[]): VizModel {
         active: { r: 1, c: i },
         prop: beam({ [i]: 'current' }),
         caption:
-          `轮到 <b>i=${i}</b>（a[${i}]=<b>${a[i]}</b>）。先给它一个保底：<b>dp[${i}]=1</b>` +
-          `（它自己单独成一个长度 1 的上升串）。接着往左扫 j&lt;${i}，找能接在它前面的更矮的数。`,
-        formula: `dp[${i}]=1`,
+          `轮到 <b>i=${i + 1}</b>（a[${i + 1}]=<b>${a[i]}</b>）。它单独成一条，所以先令 <b>dp[${i + 1}]=1</b>。接着从左往右看每个 j&lt;${i + 1}，找能接在它前面的更小的数。`,
+        formula: `dp[${i + 1}]=1`,
       })
       continue
     }
@@ -83,14 +81,15 @@ export function lisNaive(a: number[]): VizModel {
         states[key(0, j)] = 'chosen'
       }
 
-      const caption = canExtend
-        ? `看 <b>j=${j}</b>：a[${j}]=<b>${a[j]}</b> &lt; a[${i}]=<b>${a[i]}</b>，可以接。` +
-          `候选长度 dp[${j}]+1 = ${dp[j]}+1 = <b>${candidate}</b>` +
-          `${chosen ? `，比当前 dp[${i}] 更长 → 更新 dp[${i}]=<b>${after}</b>` : `，不超过当前 dp[${i}]=<b>${after}</b>，保持不变`}。`
-        : `看 <b>j=${j}</b>：a[${j}]=<b>${a[j]}</b> ≥ a[${i}]=<b>${a[i]}</b>，接上去就不是「上升」了，<b>跳过</b>。`
+      const [at, from] = [i + 1, j + 1]
+      const caption = !canExtend
+        ? `看 <b>j=${from}</b>：a[${from}]=<b>${a[j]}</b> ≥ a[${at}]=<b>${a[i]}</b>，接上去就不是「上升」了，<b>跳过</b>。`
+        : chosen
+          ? `看 <b>j=${from}</b>：a[${from}]=<b>${a[j]}</b> &lt; a[${at}]=<b>${a[i]}</b>，可以接。候选长度 dp[${from}]+1 = ${dp[j]}+1 = <b>${candidate}</b>，比原来的 ${before} 更长，更新 dp[${at}]=<b>${after}</b>。`
+          : `看 <b>j=${from}</b>：a[${from}]=<b>${a[j]}</b> &lt; a[${at}]=<b>${a[i]}</b>，可以接。候选长度 dp[${from}]+1 = ${dp[j]}+1 = <b>${candidate}</b>，不超过当前的 dp[${at}]=<b>${after}</b>，保持不变。`
       const formula = canExtend
-        ? `dp[${i}]=\\max(${before},\\ dp[${j}]{+}1)=\\max(${before},\\ ${candidate})=${after}`
-        : `a[${j}]\\ge a[${i}]\\ \\Rightarrow\\ \\text{skip}`
+        ? `dp[${at}]=\\max(${before},\\ dp[${from}]{+}1)=\\max(${before},\\ ${candidate})=${after}`
+        : `a[${from}]\\ge a[${at}]\\ \\Rightarrow\\ \\text{跳过}`
       frames.push({ values: snap(), states, active: { r: 1, c: i }, arrows, caption, formula, prop: beam({ [j]: canExtend ? chosen ? 'chosen' : 'source' : 'bad', [i]: 'current' }, canExtend ? [j, i] : [], chosen ? 'chosen' : 'source') })
       continue
     }
@@ -108,10 +107,10 @@ export function lisNaive(a: number[]): VizModel {
       states,
       arrows,
       prop: beam(lit(chainTo(i), 'chosen'), chainTo(i)),
-      caption:
-        `<b>dp[${i}]=${best}</b> 定了` +
-        `${predecessor >= 0 ? `——最优是接在 a[${predecessor}]=${a[predecessor]}（dp=${dp[predecessor]}）后面` : `——左边没有更矮的数，只能自成一串`}。`,
-      formula: `dp[${i}]=${best}`,
+      caption: predecessor >= 0
+        ? `<b>dp[${i + 1}]=${best}</b> 定了：接在 a[${predecessor + 1}]=${a[predecessor]}（dp=${dp[predecessor]}）后面最长。`
+        : `<b>dp[${i + 1}]=${best}</b> 定了：左边没有更小的数，只能单独成一条。`,
+      formula: `dp[${i + 1}]=${best}`,
     })
   }
 
@@ -123,8 +122,7 @@ export function lisNaive(a: number[]): VizModel {
     states: finalStates,
     caption: end === null
       ? '空数组没有上升子序列，LIS 长度为 <b>0</b>。'
-      : `扫完。答案是 dp[] 里的<b>最大值</b>：<b>${run.result.length}</b>（在 i=${end} 处取得，a[${end}]=${a[end]}）。` +
-        `注意 LIS 可以在<b>任意位置</b>结尾，所以取整行最大，而不是 dp[n−1]。`,
+      : `扫完。答案是 dp[] 里的<b>最大值</b>：<b>${run.result.length}</b>（在 i=${end + 1} 处取得，a[${end + 1}]=${a[end]}）。注意 LIS 可以在<b>任意位置</b>结尾，所以取整行最大，而不是 dp[n]。`,
     formula: `\\text{LIS}=\\max_i dp[i]=${run.result.length}`,
     prop: end === null ? beam({}) : beam(lit(chainTo(end), 'chosen'), chainTo(end)),
   })
@@ -134,7 +132,7 @@ export function lisNaive(a: number[]): VizModel {
     cols: n,
     cell: 46,
     rowHeaderLabels: ['a', 'dp'],
-    colHeaderLabels: Array.from({ length: n }, (_, index) => `${index}`),
+    colHeaderLabels: Array.from({ length: n }, (_, index) => `${index + 1}`),
     frames,
   }
 }
@@ -166,22 +164,22 @@ export function lisTails(a: number[]): VizModel {
   const filled = (tails: readonly number[]): Record<string, CellState> => Object.fromEntries(tails.map((_, k) => [key(0, k), 'settled' as const]))
   const beam = (now: number): StageProp => ({
     kind: 'bars',
-    items: a.map((value, i) => ({ text: `${value}`, high: value, note: `${i}`, ...(i === now ? { tone: 'current' as const } : i > now ? { tone: 'ghost' as const } : {}) })),
+    items: a.map((value, i) => ({ text: `${value}`, high: value, note: `${i + 1}`, ...(i === now ? { tone: 'current' as const } : i > now ? { tone: 'ghost' as const } : {}) })),
   })
   const last = steps.at(-1)?.after ?? []
   return {
     rows: 1,
     cols: width,
     rowHeaderLabels: ['tails'],
-    colHeaderLabels: Array.from({ length: width }, (_, k) => `${k}`),
+    colHeaderLabels: Array.from({ length: width }, (_, k) => `${k + 1}`),
     colHeaderTitle: 'k',
     frames: [
       {
         values: row([]),
         states: {},
         prop: beam(-1),
-        caption: 'tails 从空开始。<b>tails[k]</b> 记的是「长度 k+1 的上升子序列」里<b>最小的结尾</b>，逐个把 a[] 里的数二分安放进去。',
-        formula: 'pos=\\min\\{k\\mid tails[k]\\ge x\\}',
+        caption: 'tails 从空开始。<b>tails[k]</b> 记的是长度为 k 的上升子序列里<b>最小的结尾</b>，k 从 1 数起。把 a[] 里的数逐个二分，放到该去的位置。',
+        formula: 'p=\\min\\{k\\mid tails[k]\\ge x\\}',
       },
       ...steps.map(({ x, pos, append, before, after }, i): Frame => ({
         values: row(after),
@@ -189,9 +187,13 @@ export function lisTails(a: number[]): VizModel {
         active: { r: 0, c: pos },
         prop: beam(i),
         caption: append
-          ? `a[${i}]=<b>${x}</b> 比 tails 末尾还大，<b>追加</b>到位置 <b>${pos}</b>，长度增长到 <b>${after.length}</b>。`
-          : `a[${i}]=<b>${x}</b>：第一个 ≥ 它的是位置 <b>${pos}</b> 的 <b>${before[pos]}</b>，<b>替换</b>成 ${x}。长度仍是 <b>${after.length}</b>，但「长度 ${pos + 1}」的结尾更小了，后面更容易接。`,
-        formula: append ? `tails[${pos}]=${x}\\ (\\text{append})` : `tails[${pos}]:\\ ${before[pos]}\\to ${x}`,
+          ? pos === 0
+            ? `a[${i + 1}]=<b>${x}</b> 是第一个数，放进第 <b>1</b> 格，长度是 <b>1</b>。`
+            : `a[${i + 1}]=<b>${x}</b> 比 tails 末尾的 ${before[pos - 1]} 还大，<b>追加</b>到第 <b>${pos + 1}</b> 格，长度增长到 <b>${after.length}</b>。`
+          : before[pos] === x
+            ? `a[${i + 1}]=<b>${x}</b>：第一个 ≥ 它的是第 <b>${pos + 1}</b> 格的 <b>${x}</b>，两者相等，替换后不变。严格上升不能接相等的数，长度仍是 <b>${after.length}</b>。`
+            : `a[${i + 1}]=<b>${x}</b>：第一个 ≥ 它的是第 <b>${pos + 1}</b> 格的 <b>${before[pos]}</b>，<b>替换</b>成 ${x}。总长度仍是 <b>${after.length}</b>，但长度为 ${pos + 1} 的结尾更小了，后面更容易接。`,
+        formula: append ? `tails[${pos + 1}]=${x}\\ (\\text{追加})` : `tails[${pos + 1}]:\\ ${before[pos]}\\to ${x}`,
       })),
       {
         values: row(last),

@@ -1,0 +1,9 @@
+{
+  "隔一个选一个": "Uno sí y otro no",
+  "最大的在中间": "El mayor, en el centro",
+  "贪心会选错": "El voraz se equivoca",
+  "一路递增": "Siempre creciente",
+  "不相邻选数推演": "Demo de elegir sin vecinos",
+  "数组 a": "Arreglo a",
+  "任意两个都不相邻，最大的和是 <1>{{0}}</1>。": "Sin elegir nunca dos vecinos, la suma máxima es <1>{{0}}</1>."
+}

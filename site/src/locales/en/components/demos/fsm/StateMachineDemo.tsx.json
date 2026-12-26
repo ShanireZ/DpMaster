@@ -1,0 +1,9 @@
+{
+  "隔一个选一个": "Pick every other one",
+  "最大的在中间": "Largest in the middle",
+  "贪心会选错": "Greedy gets it wrong",
+  "一路递增": "Always increasing",
+  "不相邻选数推演": "Non-adjacent picks demo",
+  "数组 a": "Array a",
+  "任意两个都不相邻，最大的和是 <1>{{0}}</1>。": "With no two picked numbers adjacent, the largest sum is <1>{{0}}</1>."
+}

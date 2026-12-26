@@ -1,0 +1,8 @@
+{
+  "负数夹在中间": "Un négatif au milieu",
+  "断开又重来": "On coupe et on repart",
+  "最大子段和推演": "Démo : somme maximale d'un sous-tableau",
+  "数组 a，可以是负数": "Tableau a, négatifs permis",
+  "最大子段和 <1>{{0}}</1>，全是负数时就是最大的那一个。": "La somme maximale d'un sous-tableau est <1>{{0}}</1>. Quand tout est négatif, c'est simplement le plus grand nombre.",
+  "最大子段和 <1>{{0}}</1>，也就是 dp 整行里最大的数。": "La somme maximale d'un sous-tableau est <1>{{0}}</1>, c'est-à-dire le plus grand nombre de toute la ligne dp."
+}

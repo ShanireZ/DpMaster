@@ -170,7 +170,7 @@ export default function LCSToLISDemo() {
                   )
                 })}
               </div>
-              <div className="ll__map-cap">上排＝值，下排＝它在 A 中的位置（1-based）。第一组 A 已排序，值恰好等于位置。</div>
+              <div className="ll__map-cap">上排是值，下排是它在 A 中的位置，从 1 数起。</div>
             </div>
 
             {/* B 原值 */}
@@ -194,7 +194,7 @@ export default function LCSToLISDemo() {
             {/* 映射後的位置序列，逐列出現；完成後點亮 LIS */}
             <div className="ll__block">
               <div className="ll__block-head">
-                <span>换成位置后的<b>位置序列</b>——对它求最长上升子序列</span>
+                <span>换成位置后的<b>位置序列</b>，对它求最长上升子序列</span>
                 <span className="mono">{done ? `LIS = LCS = ${lisLen}` : `…`}</span>
               </div>
               <div className="ll__row">
@@ -244,7 +244,7 @@ export default function LCSToLISDemo() {
         ) : (
           <>
             位置序列 [<b>{mapped.join(', ')}</b>] 的一条最长上升子序列已点绿，长度 <b className="ok">{lisLen}</b>。
-            这恰好等于两排列的 <b>LCS 长度</b>——所以排列 LCS 可以丢给 <b className="ll__link">O(n log n) 的 LIS 二分</b>去做。
+            它就等于两个排列的 <b>LCS 长度</b>，所以排列的 LCS 可以用 <b className="ll__link">O(n log n) 的 LIS 二分</b>来求。
           </>
         )}
       </div>

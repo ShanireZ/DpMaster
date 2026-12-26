@@ -1,0 +1,22 @@
+{
+  "从左到右依次点数字，接出一条尽量长的严格上升子序列（后一个要比前一个大），再核对最长长度。": "Cliquez sur les nombres de gauche à droite pour former la plus longue sous-suite strictement croissante possible (chaque nombre plus grand que le précédent), puis comparez avec la longueur maximale.",
+  "正确！你接出了一条长度为 {{0}} 的最长上升子序列。": "Exact ! Vous avez formé une plus longue sous-suite croissante, de longueur {{0}}.",
+  "正确！你接出了另一条长度同为 {{0}} 的最长上升子序列，不必和星标方案相同。": "Exact ! Vous avez formé une autre plus longue sous-suite croissante, elle aussi de longueur {{0}}. Pas besoin qu'elle soit identique à celle marquée d'étoiles.",
+  "最长长度是 {{0}}，你接出了 {{1}}，还差 {{2}}。星标标出的是其中一条最长链。": "La longueur maximale est {{0}}. Vous en avez {{1}}, il en manque {{2}}. Les étoiles marquent l'une des plus longues chaînes.",
+  "最长长度是 {{0}}。星标标出的是其中一条最长链。": "La longueur maximale est {{0}}. Les étoiles marquent l'une des plus longues chaînes.",
+  "已接 {{0}} 个：{{1}}。还能往后接更大的数吗？": "{{0}} {{0#nombre|nombres}} pour l'instant : {{1}}. Pouvez-vous en ajouter un plus grand ?",
+  "<1/> LIS 接龙": "<1/> Chaîne LIS",
+  "亲手接出一条最长上升子序列，看能不能追平 DP": "Formez vous-même une plus longue sous-suite croissante et essayez d'égaler la DP",
+  "数列（按原序点击接龙 · 点已选的可回退到该处）": "Suite (cliquez dans l'ordre pour former la chaîne · cliquez sur un nombre déjà pris pour y revenir)",
+  "你的链": "Votre chaîne",
+  "当前链长度": "Longueur actuelle",
+  "你 <1>{{0}}</1>": "Vous <1>{{0}}</1>",
+  "DP 最长 <1>{{0}}</1>": "DP max <1>{{0}}</1>",
+  "「能接就接」常常得不到最长的一条。此刻接哪个，取决于后面还剩什么，所以要用 DP。": "Prendre un nombre dès que c'est possible ne donne souvent pas la plus longue chaîne. Le bon choix dépend de ce qui reste ensuite : c'est pour cela qu'il faut la DP.",
+  "星标标出的是其中一条最长链。只要按原次序严格递增、长度相同，你的答案就算对。": "Les étoiles marquent l'une des plus longues chaînes. Votre réponse compte si elle est strictement croissante dans l'ordre de départ et de même longueur.",
+  "<1/> 重接": "<1/> Recommencer",
+  "<1/> 核对最长长度": "<1/> Vérifier la longueur",
+  "<1/> 换一批": "<1/> Autres nombres",
+  "已玩 {{0}} 局 · 追平 DP {{1}} 次 · 种子 {{2}}": "{{0}} {{0#partie jouée|parties jouées}} · DP égalée {{1}} fois · graine {{2}}",
+  "重放此种子": "Rejouer cette graine"
+}

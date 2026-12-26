@@ -30,8 +30,9 @@ export function cover(sizes: readonly number[], k: number): number[] {
   return used.toSorted((a, b) => a - b)
 }
 
-const packName = (sizes: readonly number[], i: number) => (i > 0 && sizes[i] !== sizes[i - 1] * 2 ? `余 ${sizes[i]}` : `${sizes[i]}`)
-const packMeaning = (sizes: readonly number[], i: number) => (packName(sizes, i).startsWith('余')
+const isRemainder = (sizes: readonly number[], i: number) => i > 0 && sizes[i] !== sizes[i - 1] * 2
+const packName = (sizes: readonly number[], i: number) => (isRemainder(sizes, i) ? `余 ${sizes[i]}` : `${sizes[i]}`)
+const packMeaning = (sizes: readonly number[], i: number) => (isRemainder(sizes, i)
   ? '减去前面的 1、2、4… 之后剩下的件数，单独捆成一包。'
   : `${sizes[i]} 件捆成一包，当成一件普通的 01 物品：要么整包拿，要么不拿。`)
 
@@ -50,7 +51,7 @@ function setup(): StageNode[] {
   const { items, capacity } = DATA
   return [
     ...items.map(({ w, v, m }, i) => tagged(node(`物品 ${i + 1}`, `×${m}`, `只有 ${m} 件，拿完就没有了。`, [`w = ${w}`, `v = ${v}`, `全拿：${m} × ${v} = ${m * v}`]), `w=${w} v=${v} ×${m}`, 'up')),
-    tagged(node('背包', `容量 ${capacity}`, '既受容量限制，也受每种物品的件数限制。', [`Σ w ≤ ${capacity}`]), `容量 m=${capacity}`, 'up', 'accent'),
+    tagged(node('背包', `容量 ${capacity}`, '既受容量限制，也受每种物品的件数限制。', [`Σ w ≤ ${capacity}`]), `容量 W=${capacity}`, 'up', 'accent'),
   ]
 }
 
@@ -73,8 +74,8 @@ function naive(): StageNode[] {
   const counts = pairCounts()
   const own = pair.map(packs)
   return [
-    tagged(node('逐件摊开', counts.naive, '每一件都单独做一次 01 转移。', [`${add(pair)} = ${counts.naive}`]), `逐件：${counts.naive} 次`, 'up'),
-    tagged(node('二进制打包', counts.binary, '总长度一样，块数少得多：每一包只做一次 01 转移。', [`${add(own.map((sizes) => sizes.length))} = ${counts.binary}`]), `打包：${counts.binary} 次`, 'up', 'chosen'),
+    tagged(node('逐件摊开', counts.naive, '每一件都单独做一轮 01 逆推。', [`${add(pair)} = ${counts.naive}`]), `逐件：${counts.naive} 轮`, 'up'),
+    tagged(node('二进制打包', counts.binary, '总长度一样，块数少得多：每一包只做一轮 01 逆推。', [`${add(own.map((sizes) => sizes.length))} = ${counts.binary}`]), `打包：${counts.binary} 轮`, 'up', 'chosen'),
     ...own.flatMap((sizes, k) => sizes.map((size, i) => tagged(node(`第 ${k + 1} 种的 ${packName(sizes, i)} 件包`, size, packMeaning(sizes, i), [`第 ${k + 1} 种一共 ${pair[k]} 件`]), String(size)))),
   ]
 }

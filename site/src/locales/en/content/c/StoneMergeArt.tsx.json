@@ -1,0 +1,8 @@
+{
+  "合并 6+5，代价 <1>11</1>": "Merge 6+5, cost <1>11</1>",
+  "合并区间 [l, r]": "merge interval [l, r]",
+  "枚举分割点 k：两半各自先并成一堆": "try every split point k: each half becomes one pile first",
+  "左半已合成一堆": "left half is one pile",
+  "右半已合成一堆": "right half is one pile",
+  "长度递增": "increasing length"
+}

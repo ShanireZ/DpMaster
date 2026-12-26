@@ -1,0 +1,8 @@
+{
+  "<b>准备</b>：两条路同时从左上角 (0,0) 出发，走了 k 步都在反对角线 x+y=k 上。表格的行、列分别是两条路当前的行号。": "<b>Setup</b>: both paths leave the top-left corner (0,0) together. After k steps, both are on the anti-diagonal x+y=k. The table's rows and columns are the current row numbers of the two paths.",
+  "dp[k][x_1][x_2]=\\max_{\\text{四个来源}}dp[k-1][p][q]+\\text{新到格子的权值}": "dp[k][x_1][x_2]=\\max_{\\text{four sources}}dp[k-1][p][q]+\\text{values of the new cells}",
+  "<b>第 0 步</b>：两条路都在起点 {{0}}，权值 {{1}} 只算一次。": "<b>Step 0</b>: both paths are at the start {{0}}, so the value {{1}} counts only once.",
+  "<b>第 {{0}} 步</b>：两条路都在 {{1}}，权值 {{2}} 只算一次。加上上一步的最大值 <b>{{3}}</b>，得到 <b>{{4}}</b>。": "<b>Step {{0}}</b>: both paths are at {{1}}, so the value {{2}} counts only once. Add the maximum from the previous step, <b>{{3}}</b>, to get <b>{{4}}</b>.",
+  "<b>第 {{0}} 步</b>：路径 1 在 {{1}}，路径 2 在 {{2}}，两格的权值合计 {{3}}。加上上一步的最大值 <b>{{4}}</b>，得到 <b>{{5}}</b>。": "<b>Step {{0}}</b>: path 1 is at {{1}} and path 2 is at {{2}}. The two cells are worth {{3}} together. Add the maximum from the previous step, <b>{{4}}</b>, to get <b>{{5}}</b>.",
+  "<b>终点</b>：两条路都到达 ({{0}},{{1}})，合计的最大权值是 <b>{{2}}</b>。": "<b>End</b>: both paths reach ({{0}},{{1}}), and the largest combined value is <b>{{2}}</b>."
+}

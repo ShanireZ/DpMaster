@@ -1,0 +1,12 @@
+{
+  "<b>第 0 行</b>：一件物品都不考虑时，任何容量下最大价值都是 <b>0</b>。": "<b>Ligne 0</b> : tant qu'aucun objet n'est considéré, la valeur maximale est <b>0</b> pour toute capacité.",
+  "物品 <b>{{0}}</b>（w={{1}}, v={{2}}）· 容量 <b>{{3}}</b>：不取 = f[{{4}}][{{5}}] = <b>{{6}}</b>；取 = f[{{7}}][{{8}}]+{{9}} = <b>{{10}}</b> → 取较大者 <b>{{11}}</b>。": "Objet <b>{{0}}</b> (w={{1}}, v={{2}}) · capacité <b>{{3}}</b> : le laisser = f[{{4}}][{{5}}] = <b>{{6}}</b> ; le prendre = f[{{7}}][{{8}}]+{{9}} = <b>{{10}}</b> → on garde le plus grand, <b>{{11}}</b>.",
+  "物品 <b>{{0}}</b>（w={{1}}）· 容量 <b>{{2}}</b>：装不下（{{3}} &lt; {{4}}），只能不取 = <b>{{5}}</b>。": "Objet <b>{{0}}</b> (w={{1}}) · capacité <b>{{2}}</b> : il ne rentre pas ({{3}} &lt; {{4}}), on le laisse forcément = <b>{{5}}</b>.",
+  "答案在右下角 <b>f[{{0}}][{{1}}] = {{2}}</b>，考虑全部 {{3}} 件、容量 {{4}} 时的最大价值。": "La réponse est en bas à droite : <b>f[{{0}}][{{1}}] = {{2}}</b>. C'est la valeur maximale avec {{3}} {{3#objet|objets}} et une capacité de {{4}}.",
+  "物品 <b>{{0}}</b>（w={{1}}, v={{2}}），<b>正推</b>到 j={{3}}。": "Objet <b>{{0}}</b> (w={{1}}, v={{2}}), <b>en croissant</b>, j={{3}}.",
+  "物品 <b>{{0}}</b>（w={{1}}, v={{2}}），<b>逆推</b>到 j={{3}}。": "Objet <b>{{0}}</b> (w={{1}}, v={{2}}), <b>en décroissant</b>, j={{3}}.",
+  " <span class=\"bad\">f[{{0}}] 本轮已被物品 {{1}} 更新过，所以物品 {{2}} 被<b>重复计入</b>。这就是 01 背包不能正推的原因。</span>": " <span class=\"bad\">f[{{0}}] a déjà été mis à jour par l'objet {{1}} pendant ce passage : l'objet {{2}} est donc <b>compté deux fois</b>. C'est pour cela que le sac à dos 0/1 ne peut pas se faire en croissant.</span>",
+  "正推得到 <b>f[{{0}}] = {{1}}</b>。如果它比逆推的结果大，就是有物品被重复取了。": "En croissant, on obtient <b>f[{{0}}] = {{1}}</b>. Si c'est plus grand que le résultat en décroissant, c'est qu'un objet a été pris plusieurs fois.",
+  "完全背包答案 <b>f[{{0}}] = {{1}}</b>：正推让同一种物品可以取多次。": "Réponse du sac à dos illimité : <b>f[{{0}}] = {{1}}</b>. En croissant, on peut prendre plusieurs fois le même objet.",
+  "逆推答案 <b>f[{{0}}] = {{1}}</b>：每件至多取一次。": "Réponse en décroissant : <b>f[{{0}}] = {{1}}</b>. Chaque objet est pris au plus une fois."
+}

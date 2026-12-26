@@ -1,0 +1,218 @@
+[
+  {
+    "file": "content/c/StoneMerge.tsx",
+    "code": "CODE_P1880",
+    "cases": [
+      {
+        "input": "4\n7 6 5 4\n",
+        "output": "44\n53"
+      },
+      {
+        "input": "4\n6 4 4 6\n",
+        "output": "40\n44"
+      },
+      {
+        "input": "1\n9\n",
+        "output": "0\n0"
+      },
+      {
+        "input": "3\n3 3 3\n",
+        "output": "15\n15"
+      }
+    ]
+  },
+  {
+    "file": "content/c/StoneMerge.tsx",
+    "code": "CODE_P5019",
+    "cases": [
+      {
+        "input": "4\n2 3 1 4\n",
+        "output": "6"
+      },
+      {
+        "input": "1\n5\n",
+        "output": "5"
+      },
+      {
+        "input": "4\n0 2 0 2\n",
+        "output": "4"
+      },
+      {
+        "input": "3\n3 3 3\n",
+        "output": "3"
+      }
+    ]
+  },
+  {
+    "file": "content/c/RingInterval.tsx",
+    "code": "CODE_P1880",
+    "cases": [
+      {
+        "input": "4\n1 3 4 2\n",
+        "output": "19\n26"
+      },
+      {
+        "input": "2\n7 2\n",
+        "output": "9\n9"
+      },
+      {
+        "input": "3\n0 0 0\n",
+        "output": "0\n0"
+      },
+      {
+        "input": "1\n6\n",
+        "output": "0\n0"
+      }
+    ]
+  },
+  {
+    "file": "content/c/RingInterval.tsx",
+    "code": "CODE_P1063",
+    "cases": [
+      {
+        "input": "3\n2 3 4\n",
+        "output": "72"
+      },
+      {
+        "input": "4\n1 1 1 1\n",
+        "output": "3"
+      },
+      {
+        "input": "4\n5 2 7 3\n",
+        "output": "420"
+      }
+    ]
+  },
+  {
+    "file": "content/c/MergeInterval.tsx",
+    "code": "CODE_P3146",
+    "cases": [
+      {
+        "input": "5\n1 1 2 2 2\n",
+        "output": "4"
+      },
+      {
+        "input": "2\n1 2\n",
+        "output": "2"
+      },
+      {
+        "input": "4\n3 3 3 3\n",
+        "output": "5"
+      },
+      {
+        "input": "5\n2 1 1 2 4\n",
+        "output": "4"
+      }
+    ]
+  },
+  {
+    "file": "content/c/MergeInterval.tsx",
+    "code": "CODE_P1436",
+    "cases": [
+      {
+        "input": "2\n1 1 1 1 1 1 1 1\n1 1 1 1 1 1 1 1\n1 1 1 1 1 1 1 1\n1 1 1 1 1 1 1 1\n1 1 1 1 1 1 1 1\n1 1 1 1 1 1 1 1\n1 1 1 1 1 1 1 1\n1 1 1 1 1 1 1 1\n",
+        "output": "2048"
+      },
+      {
+        "input": "3\n1 0 0 0 0 0 0 0\n0 1 0 0 0 0 0 0\n0 0 1 0 0 0 0 0\n0 0 0 1 0 0 0 0\n0 0 0 0 1 0 0 0\n0 0 0 0 0 1 0 0\n0 0 0 0 0 0 1 0\n0 0 0 0 0 0 0 1\n",
+        "output": "22"
+      },
+      {
+        "input": "4\n0 2 4 1 3 0 2 4\n1 3 0 2 4 1 3 0\n2 4 1 3 0 2 4 1\n3 0 2 4 1 3 0 2\n4 1 3 0 2 4 1 3\n0 2 4 1 3 0 2 4\n1 3 0 2 4 1 3 0\n2 4 1 3 0 2 4 1\n",
+        "output": "4041"
+      }
+    ]
+  },
+  {
+    "file": "content/c/Palindrome.tsx",
+    "code": "CODE_P1435",
+    "cases": [
+      {
+        "input": "abca\n",
+        "output": "1"
+      },
+      {
+        "input": "a\n",
+        "output": "0"
+      },
+      {
+        "input": "ab\n",
+        "output": "1"
+      },
+      {
+        "input": "Aa\n",
+        "output": "1"
+      },
+      {
+        "input": "abcba\n",
+        "output": "0"
+      }
+    ]
+  },
+  {
+    "file": "content/c/Palindrome.tsx",
+    "code": "CODE_P4170",
+    "cases": [
+      {
+        "input": "ABA\n",
+        "output": "2"
+      },
+      {
+        "input": "A\n",
+        "output": "1"
+      },
+      {
+        "input": "AAAA\n",
+        "output": "1"
+      },
+      {
+        "input": "ABAC\n",
+        "output": "3"
+      },
+      {
+        "input": "ABCBA\n",
+        "output": "3"
+      }
+    ]
+  },
+  {
+    "file": "content/c/ScoreTree.tsx",
+    "code": "CODE_P1040",
+    "cases": [
+      {
+        "input": "3\n5 7 1\n",
+        "output": "13\n1 2 3"
+      },
+      {
+        "input": "1\n4\n",
+        "output": "4\n1"
+      },
+      {
+        "input": "5\n5 7 1 2 10\n",
+        "output": "145\n3 1 2 4 5"
+      },
+      {
+        "input": "4\n1 1 1 1\n",
+        "output": "4\n1 2 3 4"
+      }
+    ]
+  },
+  {
+    "file": "content/c/ScoreTree.tsx",
+    "code": "CODE_P1880",
+    "cases": [
+      {
+        "input": "4\n4 1 5 2\n",
+        "output": "24\n30"
+      },
+      {
+        "input": "1\n8\n",
+        "output": "0\n0"
+      },
+      {
+        "input": "3\n2 2 2\n",
+        "output": "10\n10"
+      }
+    ]
+  }
+]

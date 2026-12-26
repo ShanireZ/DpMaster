@@ -1,0 +1,15 @@
+{
+  "双约束背包": "Zwei Grenzen",
+  "费用1 ≤ A=4": "Kosten 1 ≤ A=4",
+  "费用2 ≤ B=4": "Kosten 2 ≤ B=4",
+  "一维费用 · dp[j]": "Eine Kostenart · dp[j]",
+  "一条约束：一个下标 j": "Eine Grenze: ein Index j",
+  "+1 维": "+1 Dimension",
+  "二维费用 · dp[x][y]": "Zwei Kostenarten · dp[x][y]",
+  "两条约束：一对下标 (x, y)": "Zwei Grenzen: Paar (x, y)",
+  "第 i 件 · 费用1 x · 费用2 y": "Nr. i · Kosten x, y",
+  "取（需 x ≥ a 且 y ≥ b）": "Nehmen (x ≥ a und y ≥ b)",
+  "第 i 件不装入": "Nr. i weglassen",
+  "= dp[x][y]（旧值）": "= dp[x][y] (alter Wert)",
+  "两种费用一起扣，加上价值 v": "Beide Kosten abziehen, v addieren"
+}

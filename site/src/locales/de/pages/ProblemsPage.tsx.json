@@ -1,0 +1,16 @@
+{
+  "全部": "Alle",
+  "入门": "Einstieg",
+  "题库": "Aufgaben",
+  "题目索引": "Aufgabenverzeichnis",
+  "全站 {{0}} 个学习条目（例题 {{1}} · 练习 {{2}} · 去重后 {{3}} 道题），全部洛谷原生。点题号去洛谷提交，点类型进对应讲解。": "Insgesamt {{0}} {{0#Eintrag|Einträge}} zum Lernen ({{1}} {{1#Beispiel|Beispiele}} · {{2}} {{2#Übung|Übungen}} · ohne Dopplungen {{3}} {{3#Aufgabe|Aufgaben}}), alle direkt auf Luogu. Klick auf die Nummer, um auf Luogu einzureichen, oder auf den Typ, um zur passenden Lektion zu kommen.",
+  "搜题号 / 题名 / 类型…": "Nummer, Name, Typ …",
+  "搜索题目": "Aufgaben suchen",
+  "全部家族": "Alle Familien",
+  "{{0}} 个条目{{1}}": "{{0}} {{0#Eintrag|Einträge}}{{1}}",
+  " · 第 {{0}} / {{1}} 页": " · Seite {{0}} von {{1}}",
+  "没有匹配的题目。": "Keine passenden Aufgaben.",
+  "题库分页": "Seiten der Aufgabenliste",
+  "上一页": "Zurück",
+  "下一页": "Weiter"
+}

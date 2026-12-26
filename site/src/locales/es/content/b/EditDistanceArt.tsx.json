@@ -1,0 +1,19 @@
+{
+  "删": "Bor.",
+  "去掉一个字符 r": "Quita un carácter, r",
+  "插": "Ins.",
+  "补上一个字符 s": "Añade un carácter, s",
+  "改": "Cam.",
+  "替换一个字符 a→o": "Cambia un carácter, a→o",
+  "改/匹配": "Cam./igual",
+  "取三者最小": "Mínimo de los tres",
+  "普通": "Normal",
+  "删 = 1": "Bor. = 1",
+  "插 = 1": "Ins. = 1",
+  "改 = 1": "Cam. = 1",
+  "带权": "Con pesos",
+  "删 = k(空位)": "Bor. = k(hueco)",
+  "插 = k(空位)": "Ins. = k(hueco)",
+  "改 = |A[i]−B[j]|": "Cam.=|A[i]−B[j]|",
+  "普通版每步记 1；带权版按字符的差异记代价": "Normal: 1 por paso. Con pesos: el costo depende de cuánto difieren los caracteres"
+}

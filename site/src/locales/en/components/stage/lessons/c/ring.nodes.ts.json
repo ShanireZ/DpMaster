@@ -1,0 +1,18 @@
+{
+  "在链上它是一端；在环上，首尾这两堆也挨着。": "On the line it's at one end. On the ring, the first and last piles are next to each other too.",
+  "环上的一堆，左右各有一个邻居。": "A pile on the ring, with a neighbor on each side.",
+  "原来的那一圈。": "The original lap.",
+  "再抄一遍的那一圈，接在后面。": "The copied lap, attached at the end.",
+  "窗口 [{{0}}, {{1}}]": "Window [{{0}}, {{1}}]",
+  "从第 {{0}} 堆起绕一整圈，正好是链上连续的 {{1}} 格。": "One full lap starting from pile {{0}} is exactly {{1}} cells in a row on the line.",
+  "多出来的相邻": "The extra neighbors",
+  "排成一条链时没有这条边；围成环，这两堆也能先合。": "In a line, this edge doesn't exist. In a ring, these two piles can also be merged first.",
+  "第 1 堆": "Pile 1",
+  "首尾相邻": "First and last are neighbors",
+  "绕一圈 = [{{0}}, {{1}}]": "One lap = [{{0}}, {{1}}]",
+  "四个窗口里最省的，就是环形的答案。": "The cheapest of the four windows is the answer for the ring.",
+  "从第 {{0}} 堆开始绕一圈，最省要 {{1}}。": "One lap starting from pile {{0}} costs at least {{1}}.",
+  "窗口里永远是同一圈，和都是 {{0}}": "A window always holds the same lap, so every sum is {{0}}",
+  "起点 {{0}}：{{1}}，最省": "Start {{0}}: {{1}}, cheapest",
+  "起点 {{0}}：{{1}}": "Start {{0}}: {{1}}"
+}

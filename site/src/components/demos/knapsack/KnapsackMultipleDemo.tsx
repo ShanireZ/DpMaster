@@ -66,7 +66,7 @@ export default function KnapsackMultipleDemo() {
     >
       <StageTable model={model} selected={selected} onSelect={setSelected} />
       <p className="demo-console__result">
-        一件一件摊开要做 <b>{naive}</b> 轮 01 转移；拆成二进制的包只要 <b className="ok">{binary}</b> 轮，答案不变。
+        逐件摊开要做 <b>{naive}</b> 轮 01 逆推；二进制拆分只要 <b className="ok">{binary}</b> 轮，答案相同。
       </p>
     </DemoConsole>
   )

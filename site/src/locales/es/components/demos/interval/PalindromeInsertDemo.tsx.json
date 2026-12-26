@@ -1,0 +1,23 @@
+{
+  "补在两头": "Insertar en los extremos",
+  "补在中间": "Insertar en medio",
+  "已经是回文": "Ya es palíndromo",
+  "原串": "Original",
+  "补成": "Resultado",
+  "最少插入构回文推演": "Demo de inserciones mínimas para un palíndromo",
+  "把 {{0}} 补成 {{1}}": "De {{0}} a {{1}}",
+  "第几步": "Paso",
+  "左端": "Extremo izq.",
+  "右端": "Extremo der.",
+  "做法": "Qué se hace",
+  "插入": "Insertada",
+  "两端相同，配成一对": "Los extremos son iguales: forman pareja",
+  "在左边补 {{0}}": "Insertar {{0}} a la izquierda",
+  "在右边补 {{0}}": "Insertar {{0}} a la derecha",
+  "最少插入推演播放": "Reproducir la demo de inserciones mínimas",
+  "{{0}}{{1}}{{2}}{{3}}<1/>最少插入 <2>{{4}}</2> 个：总长 {{5}}，减去最长回文子序列的长度 {{6}}。": "{{0}}{{1}}{{2}}{{3}}<1/>Inserciones mínimas: <2>{{4}}</2>. Es la longitud total, {{5}}, menos la de la subsecuencia palíndroma más larga, {{6}}.",
+  "从两端往中间走，共 {{0}} 步。": "Se avanza desde los extremos hacia el centro, en {{0}} {{0#paso|pasos}}.",
+  "两端都是 {{0}}，配成一对。": "En los dos extremos hay {{0}}: forman pareja.",
+  "左端 {{0}} 和右端 {{1}} 不同，在左边补一个 <1>{{2}}</1>。": "El extremo izquierdo, {{0}}, y el derecho, {{1}}, son distintos: se inserta <1>{{2}}</1> a la izquierda.",
+  "左端 {{0}} 和右端 {{1}} 不同，在右边补一个 <1>{{2}}</1>。": "El extremo izquierdo, {{0}}, y el derecho, {{1}}, son distintos: se inserta <1>{{2}}</1> a la derecha."
+}

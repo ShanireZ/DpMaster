@@ -15,7 +15,7 @@ sources:
 
 # Public HTTP contract
 
-[PUBLIC_PATHS](../../site/src/lib/publicRoutes.ts) is the sole public route set for prerendering, sitemap, and Markdown generation. Every indexable URL is HTTPS under `https://dp.round1.cc`, self-canonical, directly 200, and free of query/fragment variants. Unknown routes return HTTP 404 with `noindex,nofollow` and no canonical; internal specimens and `/_representations/` paths are never public.
+[PUBLIC_PATHS](../../site/src/lib/publicRoutes.ts) is the sole public route set for prerendering, sitemap, and Markdown generation. Each route is published once per language: Simplified Chinese at the route itself, the others under the prefixes in [locales.ts](../../site/src/i18n/locales.ts). The server never redirects by `Accept-Language`. Every indexable URL is HTTPS under `https://dp.round1.cc`, self-canonical, directly 200, and free of query/fragment variants. Unknown routes return HTTP 404 with `noindex,nofollow` and no canonical; internal specimens and `/_representations/` paths are never public.
 
 ## Discovery
 

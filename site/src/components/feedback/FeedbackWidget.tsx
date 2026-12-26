@@ -6,10 +6,20 @@ import { getPart } from '../../data/catalog'
 import { useStepAside } from './useStepAside.ts'
 import { CLIENT_RUNTIME } from '../../config/client-runtime.ts'
 import { trackAnalyticsEvent } from '../../analytics/index.ts'
+import { LOCALE } from '../../i18n/locale.ts'
+import { localizedPath, SOURCE_LOCALE } from '../../i18n/locales.ts'
 import './feedback.css'
 
-type Kind = '内容错漏' | '显示异常' | '其他建议'
-const KINDS: Kind[] = ['内容错漏', '显示异常', '其他建议']
+/** value 是 Worker 與維護者看到的類型，所有語言相同；label 才翻譯。 */
+const KINDS = [
+  { value: '内容错漏', /* i18n-keep */
+    label: '内容错漏' },
+  { value: '显示异常', /* i18n-keep */
+    label: '显示异常' },
+  { value: '其他建议', /* i18n-keep */
+    label: '其他建议' },
+] as const
+type Kind = (typeof KINDS)[number]['value']
 
 type Status = 'idle' | 'sending' | 'ok' | 'error'
 
@@ -156,7 +166,7 @@ function pageLabel(pathname: string): string {
 export default function FeedbackWidget() {
   const location = useLocation()
   const [open, setOpen] = useState(false)
-  const [kind, setKind] = useState<Kind>('内容错漏')
+  const [kind, setKind] = useState<Kind>(KINDS[0].value)
   const [desc, setDesc] = useState('')
   const [contact, setContact] = useState('')
   const [status, setStatus] = useState<Status>('idle')
@@ -207,7 +217,7 @@ export default function FeedbackWidget() {
   }, [open])
 
   const reset = () => {
-    setKind('内容错漏')
+    setKind(KINDS[0].value)
     setDesc('')
     setContact('')
     setStatus('idle')
@@ -229,7 +239,7 @@ export default function FeedbackWidget() {
   const payload = async () => ({
     kind,
     page: page || pageLabel(location.pathname),
-    path: location.pathname,
+    path: localizedPath(location.pathname, LOCALE.prefix),
     description: desc.trim(),
     contact: contact.trim(),
     ...(await collectDiagnostics()),
@@ -289,7 +299,8 @@ export default function FeedbackWidget() {
         setErrorMessage(
           res.status === 429
             ? '提交太频繁，请稍后再试。'
-            : result?.message || '提交没成功，请检查网络后再试。',
+            // 伺服器只回中文說明；其他語言顯示自己的通用說明。
+            : (LOCALE.id === SOURCE_LOCALE && result?.message) || '提交没成功，请检查网络后再试。',
         )
         setStatus('error')
         trackAnalyticsEvent({
@@ -386,15 +397,15 @@ export default function FeedbackWidget() {
                 <fieldset className="fbw__field">
                   <legend className="fbw__sr-only">反馈类型</legend>
                   <div className="fbw__kinds">
-                    {KINDS.map((k) => (
+                    {KINDS.map(({ value, label }) => (
                       <button
-                        key={k}
+                        key={value}
                         type="button"
-                        className={`fbw__kind${kind === k ? ' on' : ''}`}
-                        aria-pressed={kind === k}
-                        onClick={() => setKind(k)}
+                        className={`fbw__kind${kind === value ? ' on' : ''}`}
+                        aria-pressed={kind === value}
+                        onClick={() => setKind(value)}
                       >
-                        {k}
+                        {label}
                       </button>
                     ))}
                   </div>

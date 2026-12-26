@@ -1,0 +1,20 @@
+{
+  "依次点相邻的两堆，把它们合成一堆，代价是两堆之和。合到只剩一堆，看总代价能不能达到最小。": "Click two adjacent piles to merge them. The cost is the sum of the two piles. Keep going until one pile is left, and see if you can reach the minimum total cost.",
+  "已选中左起第 {{0}} 堆，有 {{1}} 颗石子。再点它旁边的一堆就会合并。": "Pile {{0}} from the left is selected, with {{1}} {{1#stone|stones}}. Click a pile next to it to merge.",
+  "你的总代价是 {{0}}，已经达到最小。总代价相同的其他合并顺序也同样正确。": "Your total cost is {{0}}, which is the minimum. Any other merge order with the same total is just as correct.",
+  "最小总代价是 {{0}}，你的是 {{1}}，多了 {{2}}。换一种合并顺序再试试。": "The minimum total cost is {{0}}. Yours is {{1}}, which is {{2}} more. Try a different merge order.",
+  "还没有合并完，剩 {{0}} 堆。最小总代价是 {{1}}。": "You're not done merging. There {{0#is|are}} {{0}} {{0#pile|piles}} left. The minimum total cost is {{1}}.",
+  "已经合成一堆，你的总代价是 {{0}}。可以核对它是不是最小。": "Everything is merged, and your total cost is {{0}}. Check whether it's the minimum.",
+  "<1/> 合并石子": "<1/> Merge the Stones",
+  "自己选合并顺序，让总代价最小": "Choose the merge order yourself and minimize the total cost",
+  "已经合成一堆": "All merged into one pile",
+  "还剩 {{0}} 堆石子，点相邻的两堆合并": "{{0}} {{0#pile|piles}} left. Click two adjacent piles to merge",
+  "由 {{0}} 堆合成": "Merged from {{0}}",
+  "原始石子": "Original stones",
+  "原始": "Original",
+  "已累计代价": "Cost so far",
+  "贪心<1>{{0}}</1>": "Greedy <1>{{0}}</1>",
+  "贪心每次合并和最小的相邻两堆，这一组石子它没有得到最小总代价。": "Greedy always merges the adjacent pair with the smallest sum. For these stones it didn't reach the minimum total cost.",
+  "贪心每次合并和最小的相邻两堆，这一组石子它恰好得到了最小总代价，但换一组就不一定。": "Greedy always merges the adjacent pair with the smallest sum. For these stones it happened to reach the minimum total cost, but with other stones it might not.",
+  "<1/> 撤销一步": "<1/> Undo one step"
+}

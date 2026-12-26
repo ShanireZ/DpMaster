@@ -77,7 +77,11 @@ export default function LCSDemo() {
     >
       <StageTable model={model} selected={selected} onSelect={setSelected} />
       <p className="demo-console__result">
-        最长公共子序列 <b className="ok">长度 {len}</b>{lcs ? <>，其中一条是 <b className="ok">{lcs}</b>。</> : '，两串没有公共字符。'}
+        {lcs ? (
+          <>最长公共子序列长度是 <b className="ok">{len}</b>，其中一条是 <b className="ok">{lcs}</b>。</>
+        ) : (
+          <>两串没有公共字符，最长公共子序列长度是 <b className="ok">0</b>。</>
+        )}
       </p>
     </DemoConsole>
   )

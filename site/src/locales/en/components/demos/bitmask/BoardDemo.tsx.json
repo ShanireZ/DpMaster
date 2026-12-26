@@ -1,0 +1,23 @@
+{
+  "4×4 放 4 个": "4 on a 4×4",
+  "5×5 只有一种放法": "5×5, only one way",
+  "6×6 放满 9 个": "6×6 filled with 9",
+  "4×4 放不下 5 个": "5 won't fit on 4×4",
+  "互不侵犯推演": "Non-attacking kings demo",
+  "棋盘边长 N": "Board size N",
+  "放几个王 K": "Number of kings K",
+  "在 {{0}}×{{1}} 的棋盘上放不下 <1>{{2}}</1> 个互不攻击的王。减小 K 或增大 N 再试。": "You can't place <1>{{2}}</1> non-attacking {{2#king|kings}} on a {{0}}×{{1}} board. Lower K or raise N and try again.",
+  "<1/> 当前行": "<1/> Current row",
+  "<1/> 被上一行的王攻击": "<1/> Attacked by a king in the row above",
+  "互不侵犯棋盘逐行放置": "Placing non-attacking kings row by row",
+  "每一行的摆法": "Placement in each row",
+  "行": "Row",
+  "王所在的列": "Columns with kings",
+  "被上一行攻击的列": "Columns attacked from above",
+  "不放": "Empty",
+  "无": "None",
+  "棋盘布局逐帧播放": "Step through the board placement",
+  "收起方案总数": "Hide the total",
+  "看方案总数（状压 DP）": "Show the total (bitmask DP)",
+  "{{0}}×{{1}} 放 {{2}} 个互不攻击的王，合法布局共 <1>{{3}}</1> 种，上面演示的是其中一种。": "There are <1>{{3}}</1> valid {{3#placement|placements}} of {{2}} non-attacking {{2#king|kings}} on a {{0}}×{{1}} board. The demo above shows one of them."
+}

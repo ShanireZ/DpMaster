@@ -1,0 +1,6 @@
+{
+  "初始：<b>f[0]=1</b>，凑出 0 只有一种方案，就是什么都不选；其余 f[j]=<b>0</b>，没有物品时凑不出正数。": "Inicio: <b>f[0]=1</b>, porque solo hay una forma de sumar 0, no elegir nada; los demás f[j] valen <b>0</b>, porque sin objetos no se puede formar ningún número positivo.",
+  "物品 <b>{{0}}</b>（w={{1}}），<b>逆推</b>到 j={{2}}。凑出 {{3}} 的 <b>{{4}}</b> 种方案各加上它，就凑出 {{5}}，f[{{6}}] 从 <b>{{7}}</b> 变为 <b>{{8}}</b>。": "Objeto <b>{{0}}</b> (w={{1}}), <b>de mayor a menor</b>, ahora en j={{2}}. Si lo añades a {{4#la|las}} <b>{{4}}</b> {{4#forma|formas}} de sumar {{3}}, sumas {{5}}, y f[{{6}}] pasa de <b>{{7}}</b> a <b>{{8}}</b>.",
+  "物品 <b>{{0}}</b>（w={{1}}），<b>逆推</b>到 j={{2}}。f[{{3}}]=0，没有新方案，f[{{4}}] 保持 <b>{{5}}</b>。": "Objeto <b>{{0}}</b> (w={{1}}), <b>de mayor a menor</b>, ahora en j={{2}}. f[{{3}}]=0: no hay formas nuevas y f[{{4}}] se queda en <b>{{5}}</b>.",
+  "答案 <b>f[{{0}}] = {{1}}</b>：恰好装满容量 {{2}} 的方案共 <b>{{3}}</b> 种。": "Respuesta: <b>f[{{0}}] = {{1}}</b>. Hay <b>{{3}}</b> {{3#forma|formas}} de llenar exactamente la capacidad {{2}}."
+}

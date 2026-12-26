@@ -1,0 +1,17 @@
+{
+  "物品件数": "Nombre d'exemplaires",
+  "从单件选择到混合调度": "Du choix d'un seul exemplaire au mélange des règles",
+  "约束结构": "Structure des contraintes",
+  "容量从一维走向结构约束": "D'une seule capacité à des contraintes structurées",
+  "目标与边界": "Objectifs et limites",
+  "改变目标，并辨清 DP 的边界": "Changer d'objectif et voir où s'arrête la DP",
+  "从第一课开始 <1/>": "Commencer par la première leçon <1/>",
+  "{{0}} 门课程": "{{0}} {{0#leçon|leçons}}",
+  "沿状态路径学习": "Apprendre en suivant les états",
+  "每一站只解决一个关键转移，前一站的直觉会成为下一站的起点。": "Chaque étape traite une seule transition clé, et l'intuition acquise sert de point de départ à la suivante.",
+  "待建": "À venir",
+  "交互式实验室": "Labo interactif",
+  "状态实验室": "Labo des états",
+  "在可视化环境里观察状态如何转移，再动手验证你的理解。": "Observez les transitions entre états dans un environnement visuel, puis vérifiez par la pratique que vous avez compris.",
+  "{{0}}互动游戏": "Jeu interactif : {{0}}"
+}

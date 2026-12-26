@@ -1,0 +1,20 @@
+{
+  "改一个，删两个": "Replace one, delete two",
+  "只删不改": "Delete only",
+  "留": "Keep",
+  "操作": "Operation",
+  "编辑操作回溯": "Edit operation traceback",
+  "把 {{0}} 变成 {{1}} 的操作": "Operations that turn {{0}} into {{1}}",
+  "第几位": "Position",
+  "A 的字": "Letter in A",
+  "B 的字": "Letter in B",
+  "—": "—",
+  "编辑操作逐帧播放": "Step through the edit operations",
+  "两串对齐后共 {{0}} 位，从左到右逐位看。": "The aligned strings have {{0}} {{0#position|positions}}. Go through them from left to right.",
+  "删掉 {{0}}，目前还是空串。": "Delete {{0}}. We still have an empty string.",
+  "留下 {{0}}，已经得到 {{1}}。": "Keep {{0}}. We now have {{1}}.",
+  "删掉 {{0}}，已经得到的仍是 {{1}}。": "Delete {{0}}. We still have {{1}}.",
+  "插入 {{0}}，已经得到 {{1}}。": "Insert {{0}}. We now have {{1}}.",
+  "把 {{0}} 改成 {{1}}，已经得到 {{2}}。": "Replace {{0}} with {{1}}. We now have {{2}}.",
+  "需要改动的共有 <1>{{0}}</1> 位，正好是编辑距离。": "In total <1>{{0}}</1> {{0#position needs|positions need}} an edit, which is exactly the edit distance."
+}

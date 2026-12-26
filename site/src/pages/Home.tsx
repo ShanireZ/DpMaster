@@ -87,7 +87,7 @@ export default function Home() {
               从状态定义到模型迁移，用可改值演示和手算过程建立直觉。
             </p>
             <div className="home-hero__actions">
-              <Magnet className="home-hero__magnet">
+              <Magnet>
                 <Link to="/part/a" className="home-hero__primary">
                   从背包 DP 开始 <ArrowRight size={18} />
                 </Link>

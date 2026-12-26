@@ -31,7 +31,7 @@ export function tower(): Piece[] {
 function top(): StageNode[] {
   const pieces = tower()
   return pieces.map(({ l, r, value, from: pair }) => (pair
-    ? node(`第 ${l + 1} 到第 ${r + 1} 个`, value, `左右两段都合成了 ${value - 1}，再并一次变成 ${value}。`, [`${value - 1} + 1 = ${value}`], pair.map((id, k) => from(id, `${k === 0 ? '左' : '右'}段是 ${pieces[id].value}`)))
+    ? node(`第 ${l + 1} 到第 ${r + 1} 个`, value, `左右两段都合成了 ${value - 1}，再并一次变成 ${value}。`, [`${value - 1} + 1 = ${value}`], pair.map((id, k) => from(id, k === 0 ? `左段是 ${pieces[id].value}` : `右段是 ${pieces[id].value}`)))
     : node(`第 ${l + 1} 个数`, value, '原来的数。相邻又相等，才能并。')))
 }
 
@@ -39,9 +39,9 @@ function ends(): StageNode[] {
   const { row } = DATA
   const last = row.length - 1
   return [
-    ...row.map((value, i) => tagged(node(`a[${i}]`, value, i === 0 || i === last ? '在两端，这一回合可以拿。' : '在中间，要等外面的先被拿走。'), String(value), 'up', i === 0 || i === last ? 'chosen' : undefined)),
-    tagged(node('取左端', row[0], '拿走最左边的，剩下的区间左边缩一格。', [`剩下 [1, ${last}]`], [from(0, `a[0] = ${row[0]}`)]), '取左端', 'up', 'accent'),
-    tagged(node('取右端', row[last], '拿走最右边的，剩下的区间右边缩一格。', [`剩下 [0, ${last - 1}]`], [from(last, `a[${last}] = ${row[last]}`)]), '取右端', 'up', 'accent'),
+    ...row.map((value, i) => tagged(node(`a[${i + 1}]`, value, i === 0 || i === last ? '在两端，这一回合可以拿。' : '在中间，要等外面的先被拿走。'), String(value), 'up', i === 0 || i === last ? 'chosen' : undefined)),
+    tagged(node('取左端', row[0], '拿走最左边的，剩下的区间左边缩一格。', [`剩下 [2, ${last + 1}]`], [from(0, `a[1] = ${row[0]}`)]), '取左端', 'up', 'accent'),
+    tagged(node('取右端', row[last], '拿走最右边的，剩下的区间右边缩一格。', [`剩下 [1, ${last}]`], [from(last, `a[${last + 1}] = ${row[last]}`)]), '取右端', 'up', 'accent'),
   ]
 }
 
@@ -55,13 +55,13 @@ export function choice() {
 function shrink(): StageNode[] {
   const { last, rest, net, best } = choice()
   const { row } = DATA
-  const name = [`dp[1][${last}]`, `dp[0][${last - 1}]`]
+  const name = [`dp[2][${last + 1}]`, `dp[1][${last}]`]
   const own = [row[0], row[last]]
-  const side = ['左', '右']
+  const side = ['取左端', '取右端']
   return [
-    ...rest.map((value, k) => tagged(node(`${name[k]}：对手的净胜`, value, '剩下的这段轮到对手先拿，他能赢你这么多。'), `对手 ${value}`, 'on')),
-    ...net.map((value, k) => tagged(node(`取${side[k]}端`, value, '拿到的数，减去对手接下来的净胜。', [`${own[k]} − ${minus(rest[k])} = ${value}`], [from(k, `对手净胜 ${rest[k]}`)]), `${own[k]} − ${minus(rest[k])} = ${value}`, 'up', value === best ? 'chosen' : undefined)),
-    tagged(node(`dp[0][${last}]`, best, '两种拿法，选净胜较大的。', [`max(${net.join(', ')}) = ${best}`], net.map((value, k) => from(2 + k, `取${side[k]}端：${value}`, value === best))), `取大：${best}`, 'down', 'accent'),
+    ...rest.map((value, k) => tagged(node(`${name[k]}：对手的净胜`, value, '剩下的这段轮到对手先拿，对手能比你多拿这么多。'), `对手 ${value}`, 'on')),
+    ...net.map((value, k) => tagged(node(side[k], value, '拿到的数，减去对手接下来的净胜。', [`${own[k]} − ${minus(rest[k])} = ${value}`], [from(k, `对手净胜 ${rest[k]}`)]), `${own[k]} − ${minus(rest[k])} = ${value}`, 'up', value === best ? 'chosen' : undefined)),
+    tagged(node(`dp[1][${last + 1}]`, best, '两种拿法，选净胜较大的。', [`max(${net.join(', ')}) = ${best}`], net.map((value, k) => from(2 + k, `${side[k]}：${value}`, value === best))), `取大：${best}`, 'down', 'accent'),
   ]
 }
 

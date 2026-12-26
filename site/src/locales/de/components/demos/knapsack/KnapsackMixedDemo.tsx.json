@@ -1,0 +1,10 @@
+{
+  "完全": "Unbeschränkt",
+  "多重": "Beschränkt",
+  "一件 01、一种完全": "Einmal 0/1, einmal unbeschränkt",
+  "三类各一种": "Von jeder Art einer",
+  "多重件拆包": "Begrenzte Stückzahl in Paketen",
+  "混合背包推演": "Demo: Gemischter Rucksack",
+  "类型": "Art",
+  "01 件逆推，完全件正推，多重件拆分后逐包逆推，更新的是同一个 f[j]。这组物品一共要做 <1>{{0}}</1> 轮。": "0/1-Gegenstände laufen absteigend, unbeschränkte aufsteigend, beschränkte werden zerlegt und dann Paket für Paket absteigend verarbeitet. Alle aktualisieren dasselbe f[j]. Für diese Gegenstände sind das insgesamt <1>{{0}}</1> {{0#Durchlauf|Durchläufe}}."
+}

@@ -13,36 +13,32 @@ const CODE_P2458 = `
 #include <vector>
 #include <algorithm>
 using namespace std;
+typedef long long ll;
 
 const int N = 1505;
+const ll INF = 1e15;
 vector<int> g[N];
-int c[N];                     // c[u]：在 u 放警卫的造价
-long long f[N][3];            // 0:放警卫  1:被某孩子覆盖  2:空着,等父亲来覆盖
+ll c[N];                      // c[u]：在 u 放警卫的造价
+ll dp[N][3];                  // 0：放警卫  1：被某个孩子看住  2：先不管 u，等父亲来看
 bool hasFa[N];
-
-const long long INF = 1e15;
 
 void dfs(int u)
 {
-    f[u][0] = c[u];           // 放警卫：先付自己的造价
-    f[u][1] = 0;              // 被孩子覆盖：下面累加，另需至少一个孩子放警卫
-    f[u][2] = 0;              // 等父亲覆盖：孩子必须自给自足
-    long long extra = INF;    // 把某个孩子从"自足"抬到"放警卫"的最小增量
-    bool hasChild = false;
+    dp[u][0] = c[u];          // 放警卫：先付自己的造价
+    dp[u][2] = 0;             // 等父亲：孩子都要靠自己这一侧解决
+    ll extra = INF;           // 让某个孩子改放警卫，最少多花多少
 
     for (int v : g[u])
     {
-        hasChild = true;
         dfs(v);
-        f[u][0] += min({f[v][0], f[v][1], f[v][2]});  // u 已覆盖孩子,孩子随意取最小
-        long long self = min(f[v][0], f[v][1]);        // 孩子"自足"(不靠 u)
-        f[u][1] += self;
-        f[u][2] += self;
-        extra = min(extra, f[v][0] - self);            // 让这个孩子改放警卫的代价
+        dp[u][0] += min({dp[v][0], dp[v][1], dp[v][2]});  // u 能看住孩子，三种都行
+        ll self = min(dp[v][0], dp[v][1]);                // 孩子不靠 u
+        dp[u][2] += self;
+        extra = min(extra, dp[v][0] - self);
     }
 
-    if (!hasChild) f[u][1] = INF;      // 叶子无孩子,不可能"被孩子覆盖"
-    else f[u][1] += extra;             // ★强制至少一个孩子放警卫
+    if (g[u].empty()) dp[u][1] = INF;     // 叶子没有孩子，不可能被孩子看住
+    else dp[u][1] = dp[u][2] + extra;     // ★至少一个孩子放警卫
 }
 
 int main()
@@ -64,72 +60,66 @@ int main()
     }
 
     int root = 1;
-    while (root <= n && hasFa[root]) root++;
+    while (hasFa[root]) root++;
 
     dfs(root);
-    cout << min(f[root][0], f[root][1]) << endl;  // 根不能停在状态 2
+    cout << min(dp[root][0], dp[root][1]) << endl;  // 根没有父亲，不能取状态 2
     return 0;
 }`
 
 const CODE_P2585 = `
 #include <iostream>
 #include <string>
+#include <vector>
 #include <algorithm>
 using namespace std;
 
 const int N = 500005;
-int lc[N], ls[N];             // 用括号串重建二叉树的左右孩子
-string s;
-int idx;
-long long fmax[N][3], fmin[N][3]; // 颜色 0/1/2，其中「绿」（设为 2）计入统计
-
-int build()                   // 按括号串递归建树，返回当前节点编号
-{
-    int u = ++idx;
-    char ch = s[u - 1];
-    lc[u] = ls[u] = 0;
-    if (ch >= '2') lc[u] = build();   // 有左孩子
-    if (ch == '2') ls[u] = build();   // 有右孩子（'2' 表示两个孩子）
-    return u;
-}
-
-void dfs(int u)
-{
-    if (!u) return;
-    dfs(lc[u]);
-    dfs(ls[u]);
-    for (int col = 0; col < 3; col++)
-    {
-        long long addG = (col == 2) ? 1 : 0;   // 绿色 +1
-        // 左右孩子颜色都要与 u 不同；两孩子之间也不同
-        long long bestMax = -1, bestMin = 1e18;
-        for (int a = 0; a < 3; a++)
-            for (int b = 0; b < 3; b++)
-            {
-                if (a == col || b == col || a == b) continue;
-                long long lM = lc[u] ? fmax[lc[u]][a] : 0;
-                long long rM = ls[u] ? fmax[ls[u]][b] : 0;
-                long long lm = lc[u] ? fmin[lc[u]][a] : 0;
-                long long rm = ls[u] ? fmin[ls[u]][b] : 0;
-                bestMax = max(bestMax, lM + rM);
-                bestMin = min(bestMin, lm + rm);
-            }
-        // 单孩子/叶子时另作简化处理（此处示意主干）
-        fmax[u][col] = addG + bestMax;
-        fmin[u][col] = addG + bestMin;
-    }
-}
+int most[N][3], least[N][3];  // u 涂 0/1/2 色时，子树里绿点的最多、最少个数；1 是绿
+                              // 0 号表示没有孩子，它的值一直是 0
 
 int main()
 {
+    string s;
     cin >> s;
-    idx = 0;
-    int root = build();
+    int n = s.size();
 
-    dfs(root);
-    long long mx = max({fmax[root][0], fmax[root][1], fmax[root][2]});
-    long long mn = min({fmin[root][0], fmin[root][1], fmin[root][2]});
-    cout << mx << endl << mn << endl;
+    // 序列是先序：每个数字是该点的孩子个数。倒着扫，孩子先于父亲
+    vector<int> st;                       // 已算好、还没有认领父亲的子树
+    for (int u = n; u >= 1; u--)
+    {
+        int l = 0, r = 0;
+        if (s[u - 1] >= '1')              // 至少一个孩子：栈顶是左孩子
+        {
+            l = st.back();
+            st.pop_back();
+        }
+        if (s[u - 1] == '2')              // 两个孩子：再取一个是右孩子
+        {
+            r = st.back();
+            st.pop_back();
+        }
+
+        for (int col = 0; col < 3; col++)
+        {
+            int hi = -1, lo = N;
+            for (int a = 0; a < 3; a++)
+            {
+                for (int b = 0; b < 3; b++)
+                {
+                    if (a == col || b == col || a == b) continue;  // ★三者互不同色
+                    hi = max(hi, most[l][a] + most[r][b]);
+                    lo = min(lo, least[l][a] + least[r][b]);
+                }
+            }
+            most[u][col] = hi + (col == 1);
+            least[u][col] = lo + (col == 1);
+        }
+        st.push_back(u);
+    }
+
+    cout << max({most[1][0], most[1][1], most[1][2]}) << " "
+         << min({least[1][0], least[1][1], least[1][2]}) << endl;
     return 0;
 }`
 
@@ -137,55 +127,68 @@ export default function TreeCover() {
   return (
     <>
       <section className="lesson">
-        <h2 className="section-title">当「被覆盖」比「选没选」更微妙</h2>
+        <h2 className="section-title">每个点都要有人看住</h2>
         <div className="prose">
           <p>
-            上一批的 <M>{'f[u][0/1]'}</M> 里，一个点只有「选 / 不选」两态。但<strong>支配集</strong>把要求提高了一档：
-            在树上放最少（或最省钱）的<strong>警卫</strong>，让<strong>每个点要么自己是警卫、要么与某个警卫相邻</strong>——全树被「支配」。
+            在树上放<strong>警卫</strong>，一个警卫能看住自己和所有相邻的点。要让<strong>每个点都被看住</strong>，最少放几个，或者最少花多少钱？
+            这样的点集叫<strong>支配集</strong>：每个点要么在集合里，要么与集合里的某个点相邻。
           </p>
           <p>
-            难点在这：一个<strong>没放警卫</strong>的点，它到底<strong>被覆盖了没有</strong>？可能被某个孩子覆盖（孩子放了警卫），
-            也可能孩子都没放、只能<strong>指望父亲</strong>来覆盖它。这两种「没放警卫」的处境<strong>后果完全不同</strong>，两态不够用了。
+            它和前面讲过的<strong>点覆盖</strong>很像，但要求不同。点覆盖要看住每条<strong>边</strong>，支配集要看住每个<strong>点</strong>。
+            在链 <M>{'1-2-3-4'}</M> 上放 1 和 4，每个点都被看住了，边 <M>{'2\\text{-}3'}</M> 却两端都没有人。
+            在 6 个点的链上，点覆盖至少要 3 个点，支配集只要 2 和 5 两个点。
+          </p>
+          <p>
+            所以两个状态不够用了。一个<strong>没放警卫</strong>的点，可能已经被孩子看住，也可能只能<strong>指望父亲</strong>。
+            这两种情况对父亲的要求不同，必须分开记。
           </p>
         </div>
         <figure className="figure">
           <Diagram id="f/cover/states" label="支配集的三种状态"><ThreeStateFigure /></Diagram>
           <figcaption className="figure__cap">
-            支配集需要<strong>三个</strong>状态：放警卫 / 已被孩子覆盖 / 暂时没人覆盖（等父亲）。
+            支配集需要<strong>三个</strong>状态：自己放警卫、被某个孩子看住、等父亲来看。
           </figcaption>
         </figure>
       </section>
 
       <section className="lesson">
-        <h2 className="section-title">三状态：把「谁来覆盖 u」记进状态</h2>
+        <h2 className="section-title">三个状态：谁来看住 u</h2>
         <div className="prose">
-          <p>为每个点 <M>{'u'}</M> 开三态，造价意义下取<strong>最小</strong>：</p>
-          <MB>{'dp[u][0]:\\ u\\ \\text{;}\\quad dp[u][1]:\\ u\\ \\text{;}\\quad dp[u][2]:\\ u\\ '}</MB>
           <p>
-            读作：<M>{'dp[u][0]'}</M> = u <strong>放警卫</strong>；<M>{'dp[u][1]'}</M> = u 不放、但<strong>被某个孩子覆盖</strong>；
-            <M>{'dp[u][2]'}</M> = u 不放、也<strong>没被孩子覆盖</strong>（把覆盖它的责任留给父亲）。转移分三路：
+            三个状态都表示 <M>{'u'}</M> 的子树里的最小造价，并且<strong>子树里除 u 以外的点都已被看住</strong>。区别只在 <M>{'u'}</M> 自己：
           </p>
+          <p>
+            <M>{'dp[u][0]'}</M>：u <strong>放警卫</strong>。
+            <M>{'dp[u][1]'}</M>：u 不放，<strong>至少一个孩子放了警卫</strong>。
+            <M>{'dp[u][2]'}</M>：u 不放，<strong>不要求它已被看住</strong>，留给父亲负责。
+          </p>
+          <p><strong>u 放警卫。</strong>它能看住所有孩子，所以每个孩子三种状态都行，各取最小：</p>
           <MB>{'dp[u][0]=c_u+\\sum_{c}\\min\\big(dp[c][0],dp[c][1],dp[c][2]\\big)'}</MB>
-          <p>
-            u 放了警卫，它<strong>顺手覆盖所有孩子</strong>，于是每个孩子三态随便取最小（包括孩子的「等父亲」态——因为 u 就是那个父亲）。
-          </p>
+          <p><strong>u 等父亲。</strong>u 没有警卫，帮不了孩子，所以每个孩子不能是状态 2：</p>
           <MB>{'dp[u][2]=\\sum_{c}\\min\\big(dp[c][0],dp[c][1]\\big)'}</MB>
           <p>
-            u 不放、也不靠孩子，那每个孩子必须<strong>自给自足</strong>（自己放警卫，或被它自己的孩子覆盖），<strong>不能</strong>是「等父亲」态 <M>{'dp[c][2]'}</M>——因为 u 自身都没被覆盖，救不了孩子。
+            <strong>u 被孩子看住。</strong>孩子同样只能是状态 0 或 1，但至少有一个是 0。
+            先让每个孩子各取最小，再挑一个孩子改成放警卫，选多花得最少的那个：
           </p>
           <MB>{'dp[u][1]=dp[u][2]+\\min_{c}\\big(dp[c][0]-\\min(dp[c][0],dp[c][1])\\big)'}</MB>
           <p>
-            <M>{'dp[u][1]'}</M> 的基线和 <M>{'dp[u][2]'}</M> 一样（孩子自足），但<strong>额外强制至少一个孩子放警卫</strong>来覆盖 u——取「把某个孩子从自足抬到放警卫」的<strong>最小增量</strong>加上去。
+            为什么只改一个就够？任何合法选法里都有某个孩子 <M>{'x'}</M> 放了警卫，其余孩子最少也要花各自的最小值，所以总造价不小于「只强制 <M>{'x'}</M>」的造价。
+            对所有 <M>{'x'}</M> 取最小就是答案。若某个孩子本来就是放警卫最省，多花的就是 0。
+          </p>
+          <p>
+            <strong>叶子</strong>没有孩子：<M>{'dp=(c_u,\\ \\infty,\\ 0)'}</M>。<strong>根</strong>没有父亲，答案是 <M>{'\\min(dp[root][0],\\,dp[root][1])'}</M>。
+            每条边只合并一次，时间、空间都是 <M>{'O(n)'}</M>。
           </p>
         </div>
         <figure className="figure">
           <Diagram id="f/cover/ledger" label="独立集记两格，支配集多记一格「等父亲」"><IndepDecisionFigure /></Diagram>
           <figcaption className="figure__cap">
-            与独立集的两态分叉相比，支配集多出的第三态 <M>{'dp[u][2]'}</M> 是「把覆盖延迟给父亲」的记账位。
+            独立集只记「选」与「不选」两格，支配集多记一格 <M>{'dp[u][2]'}</M>：u 还没人看住，留给父亲处理。
           </figcaption>
         </figure>
         <InfoBox kind="key" title="本质">
-          「点覆盖」盯的是<strong>边</strong>（每条边有人守），「支配集」盯的是<strong>点</strong>（每个点被支配）。后者的困难全在——<strong>没放警卫的点，覆盖它的责任可能来自孩子、也可能来自父亲</strong>。把这个「责任方向」显式记成第三态，DFS 才能在后序时正确结算。三态是支配集类题的<strong>通用骨架</strong>。
+          一个约束如果要等父亲才能满足，就给它单独一个状态。后序遍历时孩子先算，父亲还没决定，「等父亲」正是把没有满足的要求带上去。
+          状态 1 也满足状态 2 的条件，两者有<strong>重叠</strong>。求最小值时重复考虑没有关系；如果改成数方案，就必须让状态互不重叠。
         </InfoBox>
       </section>
 
@@ -193,69 +196,85 @@ export default function TreeCover() {
         <h2 className="section-title">跟着算一遍</h2>
         <div className="prose">
           <p>
-            小树：根 <M>{'1'}</M> 带 <M>{'2,3,4'}</M>；<M>{'2'}</M> 带一个孩子 <M>{'5'}</M>。造价 <M>{'c=[5,3,4,6,2]'}</M>。后序 <M>{'5,2,3,4,1'}</M>：
+            小树：根 <M>{'1'}</M> 带 <M>{'2,3,4'}</M>；<M>{'2'}</M> 带一个孩子 <M>{'5'}</M>。造价 <M>{'c=[5,3,4,6,2]'}</M>。后序为 <M>{'5,2,3,4,1'}</M>：
           </p>
         </div>
         <div className="steps">
           <div className="step">
             <span className="step__n">1</span>
             <div className="step__b">
-              <b>叶子 5、3、4。</b> 叶子：<M>{'dp[0]=c'}</M>（放警卫），<M>{'dp[1]=\\infty'}</M>（无孩子可覆盖），<M>{'dp[2]=0'}</M>（等父亲）。如 <M>{'dp[5]=(2,\\infty,0)'}</M>。
+              <b>叶子 5、3、4。</b><M>{'dp[5]=(2,\\infty,0)'}</M>，<M>{'dp[3]=(4,\\infty,0)'}</M>，<M>{'dp[4]=(6,\\infty,0)'}</M>。
             </div>
           </div>
           <div className="step">
             <span className="step__n">2</span>
             <div className="step__b">
-              <b>节点 2</b>（造价 3，孩子 5）。放警卫 <M>{'dp[2][0]=3+\\min(2,\\infty,0)=3+0=3'}</M>；等父亲 <M>{'dp[2][2]=\\min(2,\\infty)=2'}</M>（孩子 5 须自足，只能放警卫）；被孩子覆盖 <M>{'dp[2][1]=2+(2-2)=2'}</M>。得 <M>{'dp[2]=(3,2,2)'}</M>。
+              <b>节点 2</b>（造价 3，孩子 5）。放警卫：<M>{'3+\\min(2,\\infty,0)=3'}</M>；等父亲：<M>{'\\min(2,\\infty)=2'}</M>；
+              被孩子看住：<M>{'2+(2-2)=2'}</M>。得 <M>{'dp[2]=(3,2,2)'}</M>。
             </div>
           </div>
           <div className="step">
             <span className="step__n">3</span>
             <div className="step__b">
-              <b>根 1</b>（造价 5，孩子 2、3、4）。放警卫 <M>{'dp[1][0]=5+\\min(dp[2])+\\min(dp[3])+\\min(dp[4])'}</M>。孩子 2 的三态最小值是 <M>{'2'}</M>；3、4 是叶子，取「等父亲」= <M>{'0'}</M>。所以 <M>{'dp[1][0]=5+2+0+0=7'}</M>。
+              <b>根 1 放警卫</b>（造价 5）。孩子 2 取 2，孩子 3、4 等父亲取 0：<M>{'dp[1][0]=5+2+0+0=7'}</M>。
+            </div>
+          </div>
+          <div className="step">
+            <span className="step__n">4</span>
+            <div className="step__b">
+              <b>根 1 被孩子看住。</b>孩子各取前两格的最小值：<M>{'2+4+6=12'}</M>。3 和 4 已经放了警卫，不用再加，<M>{'dp[1][1]=12'}</M>。
             </div>
           </div>
           <div className="step">
             <span className="step__n">✓</span>
             <div className="step__b">
-              <b>答案</b> = <M>{'\\min(dp[1][0],dp[1][1])'}</M>（根不许「等父亲」）。在这组造价下最省是 <strong>7</strong>：根 1 放警卫，看住 2、3、4；叶子 5 离根太远，自己再放一个，造价 <M>{'5+2=7'}</M>。
+              <b>答案</b> <M>{'\\min(7,12)=7'}</M>：根 1 放警卫，看住 2、3、4；叶子 5 自己放一个，造价 <M>{'5+2=7'}</M>。
             </div>
           </div>
         </div>
+        <div className="prose">
+          <p>
+            <strong>怎样找回警卫的位置？</strong>从根往下，每个点带着自己的状态，再决定孩子的状态。
+            状态 0 的孩子取三个值里最小的那个状态；状态 2 的孩子取前两个里较小的；状态 1 与状态 2 相同，只是还要让「多花得最少」的那个孩子取状态 0。
+            上例中 1 取状态 0；2 的最小值是 2，取状态 1；于是它唯一的孩子 5 必须放警卫。
+          </p>
+        </div>
         <div className="pointer-cue">
           <MousePointerClick size={18} />
-          下面的演示把三状态 <M>{'dp0/dp1/dp2'}</M> 逐点填入，最后一步标出谁<strong>放了警卫</strong>、谁<strong>被看住</strong>；改造价看最优布防移动。
+          下面的演示逐点算出三个状态，最后标出谁<strong>放了警卫</strong>、谁<strong>被看住</strong>。改动造价，看警卫的位置怎样变化。
         </div>
       </section>
 
       <section className="lesson">
-        <h2 className="section-title">看三状态逐点点亮</h2>
+        <h2 className="section-title">看三个状态逐点算出来</h2>
         <CoverDemo />
       </section>
 
       <section className="lesson">
-        <h2 className="section-title">另一面：染色计数，同时求 max 与 min</h2>
+        <h2 className="section-title">三色染色：同时求绿点的最多与最少</h2>
         <div className="prose">
           <p>
-            覆盖类还有一支是<strong>染色计数</strong>。三色二叉树：每个节点涂红 / 绿 / 蓝之一，要求<strong>父子不同色、兄弟不同色</strong>，
-            问<strong>绿色节点数的最大值与最小值</strong>各是多少。这不是求方案数，而是在「合法染色」的约束下优化一个计数。
+            再看一个状态更多的例子。给二叉树的每个点涂红、绿、蓝之一，要求<strong>父子不同色、兄弟不同色</strong>，问<strong>绿点最多几个、最少几个</strong>。
           </p>
           <p>
-            状态自然是 <M>{'f[u][col]'}</M> = u 涂 <M>{'col'}</M> 色时、其子树里的绿点数（分别维护 max 与 min）。转移枚举左右孩子的颜色 <M>{'a,b'}</M>，要求 <M>{'a\\ne col,\\ b\\ne col,\\ a\\ne b'}</M>：
+            父亲选颜色时要知道孩子的颜色，所以状态按颜色分：<M>{'f[u][col]'}</M> 是 u 涂 <M>{'col'}</M> 色时子树里绿点的最多个数。
+            记 <M>{'g(col)'}</M> 在 <M>{'col'}</M> 为绿色时等于 1，否则等于 0。左右孩子为 <M>{'l,r'}</M>，枚举它们的颜色 <M>{'a,b'}</M>：
           </p>
-          <MB>{'f_{\\max}[u][col]=[col=\\text{green}]+\\max_{a,b}\\big(f_{\\max}[l][a]+f_{\\max}[r][b]\\big)'}</MB>
+          <MB>{'f[u][col]=g(col)+\\max_{a\\ne col,\\ b\\ne col,\\ a\\ne b}\\big(f[l][a]+f[r][b]\\big)'}</MB>
           <p>
-            <M>{'f_{\\min}'}</M> 同理把 <M>{'\\max'}</M> 换 <M>{'\\min'}</M>。因为只有三种颜色、两个孩子，内层枚举是<strong>常数级</strong>，整体仍是 <M>{'O(n)'}</M>。同一份 DFS 同时算出 max 与 min 两个答案。
+            求最少时，另开一个数组，把 <M>{'\\max'}</M> 换成 <M>{'\\min'}</M>。缺少的孩子当作值全为 0 的空树，不会影响结果。
+            <M>{'col,a,b'}</M> 的合法组合只有 6 种，每个点花常数时间，总共 <M>{'O(n)'}</M>。
           </p>
         </div>
         <figure className="figure">
           <Diagram id="f/cover/colour" label="孩子每种颜色的最优值先备好，父亲挑不冲突的一对"><PostorderFigure /></Diagram>
           <figcaption className="figure__cap">
-            染色计数也是后序：孩子每种颜色的最优绿点数先备好，父亲再枚举「与自己不冲突」的颜色组合。
+            染色也按后序：孩子每种颜色的最优绿点数先备好，父亲再枚举不冲突的颜色组合。
           </figcaption>
         </figure>
-        <InfoBox kind="warn" title="常见陷阱：极值与方案数别混为一谈">
-          三色二叉树求的是「绿点数的 max/min」这一<strong>极值</strong>，转移用 <M>{'\\max/\\min'}</M>；若题目改问「合法染色的<strong>方案数</strong>」，则要把内层的取极值换成<strong>累乘 + 累加</strong>（每种合法 <M>{'(a,b)'}</M> 的方案数相乘再对颜色求和）。同一棵树、同一套约束，「求极值」与「数方案」的算子完全不同——下一类 <Link to="/part/f/count" style={{ color: 'var(--accent-2)' }}>方案数 / 距离统计</Link> 专讲后者。
+        <InfoBox kind="warn" title="易错点：最值与方案数不要混用">
+          这里求的是绿点个数的<strong>最值</strong>。如果问「合法染色有多少<strong>种</strong>」，就要把左右孩子的方案数<strong>相乘</strong>，再对所有合法的 <M>{'(a,b)'}</M> <strong>相加</strong>，而且空孩子要单独处理，否则同一种染色会被数多次。
+          数方案的写法见 <Link to="/part/f/count" style={{ color: 'var(--accent-2)' }}>方案数 / 距离统计</Link>。
         </InfoBox>
       </section>
 
@@ -264,13 +283,13 @@ export default function TreeCover() {
 
         <ExampleCard pid="P2458" name="[SDOI2006] 保安站岗" src="SDOI 2006" diff="提高+/省选-">
           <Field k="题意">
-            树上每点放保安有造价 <M>{'c_i'}</M>，保安可看守<strong>自己与相邻点</strong>。求看守全部点的<strong>最小造价</strong>（带权最小支配集）。
+            树上每点放保安有造价 <M>{'c_i'}</M>，保安可看守<strong>自己与相邻点</strong>。求看守全部点的<strong>最小造价</strong>。
           </Field>
           <Field k="对应关系">
-            三状态 <M>{'dp[u][0/1/2]'}</M> = 放警卫 / 被孩子覆盖 / 等父亲。引入「等父亲」这个第三态，是它比点覆盖复杂一档、也是支配集教学标准题的原因。
+            就是带权的最小支配集，三个状态依次是放警卫、被孩子看住、等父亲来看。
           </Field>
           <Field k="转移 · 复杂度">
-            见上方三条方程；一遍 DFS，<M>{'O(n)'}</M>。根取 <M>{'\\min(dp[0],dp[1])'}</M>。
+            见上方三条方程；一遍 DFS，<M>{'O(n)'}</M>。根取 <M>{'\\min(dp[root][0],dp[root][1])'}</M>。
           </Field>
           <Field k="参考代码（三状态 DFS）">
             <CodeBlock code={CODE_P2458} luogu="P2458" />
@@ -279,15 +298,16 @@ export default function TreeCover() {
 
         <ExampleCard pid="P2585" name="[ZJOI2006] 三色二叉树" src="ZJOI 2006" diff="提高+/省选-">
           <Field k="题意">
-            给定二叉树（括号串描述），红 / 绿 / 蓝三色染色，父子异色、兄弟异色，求<strong>绿色节点数的最大值与最小值</strong>。
+            用一串数字描述二叉树，按上面的规则染三种颜色，求<strong>绿点个数的最大值与最小值</strong>。
           </Field>
-          <Field k="为什么选它">
-            父子 + 兄弟<strong>双约束</strong>的按色 DP，且<strong>同时求 max/min</strong>——一题覆盖「颜色枚举」与「极值双跑」两个要点，是覆盖类里计数/极值方向的代表。
+          <Field k="读入">
+            数字按<strong>先序</strong>排列，每个数字是该点的孩子个数 0、1 或 2，后面依次接左右子树。
+            倒着扫描，孩子先于父亲算好并压入栈；轮到父亲时，栈顶是左孩子，再下面一个是右孩子。这样不用建树，也不会因为树太深而爆栈。
           </Field>
           <Field k="转移 · 复杂度">
-            <M>{'f[u][col]=[col=\\text{green}]+\\text{opt}_{a\\ne col,b\\ne col,a\\ne b}(f[l][a]+f[r][b])'}</M>（<M>{'\\text{opt}'}</M> 为 max 或 min）；<M>{'O(n)'}</M>。
+            <M>{'f[u][col]=g(col)+\\max(f[l][a]+f[r][b])'}</M>，<M>{'col,a,b'}</M> 互不相同；求最少时换成 <M>{'\\min'}</M>。时间、空间都是 <M>{'O(n)'}</M>。
           </Field>
-          <Field k="参考代码（括号串建树 + 按色 DP）">
+          <Field k="参考代码（倒扫先序 + 按颜色 DP）">
             <CodeBlock code={CODE_P2585} luogu="P2585" />
           </Field>
         </ExampleCard>
@@ -295,9 +315,9 @@ export default function TreeCover() {
 
       <section className="lesson exercises">
         <h2 className="section-title">练习</h2>
-        <Exercise pid="P2279" name="[HNOI2003] 消防局的设立" hint="距离 ≤ 2 的支配集：一个局能覆盖距离不超过 2 的点。状态要按「到最近局的距离」分更多档（0/1/2 + 等父亲若干态），贪心也可，DP 更稳。" />
-        <Exercise pid="P5018" name="[NOIP2018] 对称二叉树" hint="较新真题：判断最大的对称子树。f 记录以每个点为根的子树是否对称 + 结构哈希；对称要求左子树与右子树镜像（结构 + 权值都对称）。" />
-        <Exercise pid="P2585" name="三色二叉树（自测）" hint="独立写一遍括号串建树 + 三色 DP，注意叶子/单孩子的边界，以及 max 与 min 两份数组同步转移。" />
+        <Exercise pid="P2279" name="[HNOI2003] 消防局的设立" hint="看守距离扩大到 2 的支配集。状态要按「最近的消防局有多远」和「还有多远的点没人管」分得更细；也可以贪心，每次取最深的未覆盖点，在它的祖父处设局。" />
+        <Exercise pid="P5018" name="[NOIP2018] 对称二叉树" hint="对每个点，让左右子树同时往下比较：左的左对右的右，左的右对右的左，权值也要相同。一次比较不超过较小子树的点数，总共 O(n log n)。" />
+        <Exercise pid="P2585" name="三色二叉树（自测）" hint="独立写一遍：先序数字串倒着扫，用栈找到左右孩子。注意只有一个孩子的点，并让最多与最少两个数组同步转移。" />
       </section>
 
     </>

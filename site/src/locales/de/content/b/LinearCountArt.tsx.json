@@ -1,0 +1,19 @@
+{
+  "最优 DP": "Optimum",
+  "最大价值": "größter Wert",
+  "计数 DP": "Zählen",
+  "同样的转移结构，改两处：合并方式与起点": "Gleicher Aufbau, zwei Änderungen: wie du zusammenführst und womit du startest",
+  "( 前驱, 前驱 )": "( Vorg., Vorg. )",
+  "起点": "Start",
+  "→ 得到": "→ gibt",
+  "第 i−1 级": "Stufe i−1",
+  "跨 1 级 →": "1er-Schritt →",
+  "第 i−2 级": "Stufe i−2",
+  "跨 2 级 ⇒": "2er-Schritt ⇒",
+  "第 i 级 · 两路相加": "Stufe i · beide Wege addiert",
+  "f[0] 到 f[6] 是斐波那契数列：": "f[0] bis f[6]: Fibonacci-Folge",
+  "拆 i ＼ ≤ j": "i \\ ≤ j",
+  "不用 3": "ohne 3",
+  "用一个 3": "eine 3",
+  "左邻 = 完全不用 j 的方案；上方 i−j 行 = 至少用一个 j 的方案。两类不重不漏。": "Linker Nachbar = ganz ohne j; Zeile i−j darüber = mindestens ein j. Nichts fehlt, nichts zählt doppelt."
+}

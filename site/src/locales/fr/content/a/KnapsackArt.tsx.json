@@ -1,0 +1,19 @@
+{
+  "物品 {{0}}": "Objet {{0}}",
+  "背包": "Sac",
+  "容量 m=8": "Capacité m=8",
+  "第 i 件取或不取的决策分叉": "Les deux choix : prendre l'objet i ou non",
+  "第 i 件 · 容量 j": "Objet i · capacité j",
+  "不取": "Laisser",
+  "取（需 j ≥ w）": "Prendre (j ≥ w)",
+  "第 i 件没参与": "L'objet i ne joue pas",
+  "腾出 w，补上价值 v": "Libérer w, ajouter v",
+  "取较大者 = max(两者)": "max(les deux)",
+  "逆推 ✓": "Décroissant ✓",
+  "正推 ✗": "Croissant ✗",
+  "每种物品可无限次取用的完全背包场景": "Sac à dos illimité : chaque objet réutilisable à volonté",
+  "容量 m=9": "Capacité m=9",
+  "01 背包与完全背包转移来源的对比": "Où lit la transition : sac à dos 0/1 et sac à dos illimité",
+  "01 · 取来自上一行": "0/1 · lit la ligne d'avant",
+  "完全 · 取来自本行": "Illimité · lit la même ligne"
+}

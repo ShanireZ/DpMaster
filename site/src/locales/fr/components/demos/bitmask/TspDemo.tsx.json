@@ -1,0 +1,8 @@
+{
+  "走遍所有点推演": "Démo : visiter tous les points",
+  "每个点的位置，点 0 是起点": "Position de chaque point ; on part du point 0",
+  "点": "Point",
+  "横": "x",
+  "纵": "y",
+  "走遍 {{0}} 个点，最短要走 <1>{{1}}</1>；如果还得回到点 0，最短是 <2>{{2}}</2>。": "Pour visiter les {{0}} points, le plus court chemin mesure <1>{{1}}</1>. S'il faut aussi revenir au point 0, il mesure <2>{{2}}</2>."
+}

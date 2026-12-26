@@ -1,0 +1,18 @@
+{
+  "在链上它是一端；在环上，首尾这两堆也挨着。": "In der Kette liegt der Haufen am Ende. Im Ring sind auch der erste und der letzte Haufen Nachbarn.",
+  "环上的一堆，左右各有一个邻居。": "Ein Haufen im Ring, er hat links und rechts einen Nachbarn.",
+  "原来的那一圈。": "Die ursprüngliche Runde.",
+  "再抄一遍的那一圈，接在后面。": "Die Kopie der Runde, hinten angehängt.",
+  "窗口 [{{0}}, {{1}}]": "Fenster [{{0}}, {{1}}]",
+  "从第 {{0}} 堆起绕一整圈，正好是链上连续的 {{1}} 格。": "Eine ganze Runde ab Haufen {{0}} sind in der Kette genau {{1}} Zellen hintereinander.",
+  "多出来的相邻": "Die zusätzlichen Nachbarn",
+  "排成一条链时没有这条边；围成环，这两堆也能先合。": "In der Kette gibt es diese Kante nicht. Im Ring kannst du auch diese beiden Haufen zuerst zusammenlegen.",
+  "第 1 堆": "Haufen 1",
+  "首尾相邻": "Erster und letzter sind Nachbarn",
+  "绕一圈 = [{{0}}, {{1}}]": "Eine Runde = [{{0}}, {{1}}]",
+  "四个窗口里最省的，就是环形的答案。": "Das billigste der vier Fenster ist die Antwort für den Ring.",
+  "从第 {{0}} 堆开始绕一圈，最省要 {{1}}。": "Eine Runde ab Haufen {{0}} kostet mindestens {{1}}.",
+  "窗口里永远是同一圈，和都是 {{0}}": "Im Fenster liegt immer dieselbe Runde, die Summe ist jedes Mal {{0}}",
+  "起点 {{0}}：{{1}}，最省": "Start {{0}}: {{1}}, Minimum",
+  "起点 {{0}}：{{1}}": "Start {{0}}: {{1}}"
+}

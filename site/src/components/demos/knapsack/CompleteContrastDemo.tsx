@@ -72,8 +72,9 @@ export default function CompleteContrastDemo() {
         onSelect={setSelected}
       />
       <p className="demo-console__result">
-        01 背包 <b>f[{cap}] = {a}</b>；完全背包 <b className="ok">f[{cap}] = {b}</b>
-        {b > a ? <>，重复拿同一种物品多得 <b className="ok">{b - a}</b>。</> : '，这组数据里重复拿没有好处，两边一样。'}
+        {b > a
+          ? <>01 背包 <b>f[{cap}] = {a}</b>；完全背包 <b className="ok">f[{cap}] = {b}</b>，重复取同一种物品多得 <b className="ok">{b - a}</b>。</>
+          : <>01 背包 <b>f[{cap}] = {a}</b>；完全背包 <b className="ok">f[{cap}] = {b}</b>。这组数据里重复取没有好处，两边一样。</>}
       </p>
     </DemoConsole>
   )

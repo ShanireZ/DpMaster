@@ -1,0 +1,10 @@
+{
+  "同组两件都被选": "Deux objets du même groupe pris",
+  "两组都多选了": "Trop d'objets pris dans les deux groupes",
+  "容量小，看不出错": "Capacité trop petite pour voir l'erreur",
+  "分组背包循环次序对照": "Ordre des boucles du sac à dos par groupes",
+  "<1/> 组 → 容量 → 组内物品": "<1/> Groupe → capacité → objets du groupe",
+  "<1/> 组 → 组内物品 → 容量": "<1/> Groupe → objets du groupe → capacité",
+  "正确次序 <1>f[{{0}}] = {{1}}</1>，每组至多一件；对调之后 <2>f[{{2}}] = {{3}}</2>，同组选了多件，多算了 <3>{{4}}</3>。": "Dans le bon ordre : <1>f[{{0}}] = {{1}}</1>, au plus un objet par groupe. Boucles échangées : <2>f[{{2}}] = {{3}}</2>, plusieurs objets d'un même groupe sont pris, soit <3>{{4}}</3> de trop.",
+  "正确次序 <1>f[{{0}}] = {{1}}</1>，对调之后 <2>f[{{2}}] = {{3}}</2>。这组数据里，同组多选没有让结果变大，两边碰巧一样。": "Dans le bon ordre : <1>f[{{0}}] = {{1}}</1>. Boucles échangées : <2>f[{{2}}] = {{3}}</2>. Avec ces données, prendre plusieurs objets d'un groupe n'augmente pas le résultat : l'égalité est un hasard."
+}

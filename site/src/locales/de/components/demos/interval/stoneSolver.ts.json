@@ -1,0 +1,8 @@
+{
+  "<b>对角线（区间长度 1）</b>：单独一堆石子不用合并，代价为 <b>0</b>。下三角（l&gt;r）不是合法区间，留作空白。": "<b>Diagonale (Intervalllänge 1)</b>: Ein einzelner Haufen muss nicht zusammengelegt werden, die Kosten sind <b>0</b>. Im unteren Dreieck (l&gt;r) gibt es keine gültigen Intervalle, es bleibt leer.",
+  "区间 <b>[{{0}},{{1}}]</b>，长度 {{2}}，区间和 {{3}}。从左到右枚举分割点 k，两半代价之和依次是 {{{4}}}，最小是 <b>{{5}}</b>，在 k={{6}} 处断开。再加区间和，dp[{{7}}][{{8}}] = <b>{{9}}</b>。": "Intervall <b>[{{0}},{{1}}]</b>, Länge {{2}}, Intervallsumme {{3}}. Probier die Trennstellen k von links nach rechts: Beide Hälften zusammen kosten der Reihe nach {{{4}}}. Am kleinsten ist <b>{{5}}</b> bei k={{6}}. Dazu die Intervallsumme, also dp[{{7}}][{{8}}] = <b>{{9}}</b>.",
+  "区间 <b>[{{0}},{{1}}]</b>，长度 {{2}}，区间和 {{3}}。从左到右枚举分割点 k，两半代价之和依次是 {{{4}}}，最大是 <b>{{5}}</b>，在 k={{6}} 处断开。再加区间和，dp[{{7}}][{{8}}] = <b>{{9}}</b>。": "Intervall <b>[{{0}},{{1}}]</b>, Länge {{2}}, Intervallsumme {{3}}. Probier die Trennstellen k von links nach rechts: Beide Hälften zusammen kosten der Reihe nach {{{4}}}. Am größten ist <b>{{5}}</b> bei k={{6}}. Dazu die Intervallsumme, also dp[{{7}}][{{8}}] = <b>{{9}}</b>.",
+  "没有石子，不用合并，总代价为 <b>0</b>。": "Es gibt keine Steine, also auch nichts zusammenzulegen. Die Gesamtkosten sind <b>0</b>.",
+  "答案在<b>右上角 dp[1][{{0}}] = {{1}}</b>，这是把全部 {{2}} 堆石子并成一堆的最小总代价。": "Die Antwort steht <b>rechts oben: dp[1][{{0}}] = {{1}}</b>. So viel kostet es mindestens, alle {{2}} Haufen zu einem zusammenzulegen.",
+  "答案在<b>右上角 dp[1][{{0}}] = {{1}}</b>，这是把全部 {{2}} 堆石子并成一堆的最大总代价。": "Die Antwort steht <b>rechts oben: dp[1][{{0}}] = {{1}}</b>. So viel kostet es höchstens, alle {{2}} Haufen zu einem zusammenzulegen."
+}

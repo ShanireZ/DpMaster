@@ -1,0 +1,16 @@
+{
+  "第 {{0}} 堆": "pile {{0}}",
+  "环": "ring",
+  "和链形唯一的差别": "The only difference from a line",
+  "· 第 1 堆与第 {{0}} 堆": "· Pile 1 and pile {{0}} are",
+  "也相邻，可以合并": "neighbors too and can merge",
+  "· 从哪里剪开都可以，": "· You can cut anywhere,",
+  "共有 {{0}} 种剪法": "so there are {{0}} {{0#cut|cuts}}",
+  "任选一处剪开": "cut anywhere",
+  "原始 n 堆": "original n piles",
+  "复制的 n 堆": "copied n piles",
+  "窗口 [2, 5]：从第 2 堆起绕一整圈": "window [2, 5]: once around, starting from pile 2",
+  "起点 {{0}}": "start {{0}}",
+  "环形答案是这 {{0}} 个窗口值中最好的一个": "The answer for the ring is the best of these {{0}} window values",
+  "长度超过 {{0}} 的区间会把同一堆算两次，不枚举": "Intervals longer than {{0}} would count the same pile twice, so skip them"
+}

@@ -1,0 +1,6 @@
+{
+  "<b>第 0 行</b>：一组都不考虑时，任何容量下最大价值都是 <b>0</b>。": "<b>Fila 0</b>: sin considerar ningún grupo, el valor máximo es <b>0</b> con cualquier capacidad.",
+  "组 <b>{{0}}</b> [{{1}}] · 容量 <b>{{2}}</b>：不选本组 = f[{{3}}][{{4}}] = <b>{{5}}</b>；选组内 <b>({{6}},{{7}})</b> = f[{{8}}][{{9}}]+{{10}} = <b>{{11}}</b> → 取较大者 <b>{{12}}</b>。": "Grupo <b>{{0}}</b> [{{1}}] · capacidad <b>{{2}}</b>: no elegir este grupo = f[{{3}}][{{4}}] = <b>{{5}}</b>; elegir del grupo <b>({{6}},{{7}})</b> = f[{{8}}][{{9}}]+{{10}} = <b>{{11}}</b> → queda el mayor, <b>{{12}}</b>.",
+  "组 <b>{{0}}</b> [{{1}}] · 容量 <b>{{2}}</b>：组内没有一件装得下，只能不选本组 = <b>{{3}}</b>。": "Grupo <b>{{0}}</b> [{{1}}] · capacidad <b>{{2}}</b>: no cabe ningún objeto del grupo, así que no se elige nada = <b>{{3}}</b>.",
+  "答案在右下角 <b>f[{{0}}][{{1}}] = {{2}}</b>，考虑全部 {{3}} 组、容量 {{4}}、每组至多取一件时的最大价值。": "La respuesta está en la esquina inferior derecha: <b>f[{{0}}][{{1}}] = {{2}}</b>, el valor máximo con todos los grupos ({{3}}), capacidad {{4}} y un objeto por grupo como máximo."
+}

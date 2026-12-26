@@ -1,0 +1,8 @@
+{
+  "合并 6+5，代价 <1>11</1>": "6+5 zusammenlegen, Kosten <1>11</1>",
+  "合并区间 [l, r]": "Intervall [l, r]",
+  "枚举分割点 k：两半各自先并成一堆": "Trennstelle k durchprobieren: erst wird jede Hälfte zu einem Haufen",
+  "左半已合成一堆": "linke Hälfte: ein Haufen",
+  "右半已合成一堆": "rechte Hälfte: ein Haufen",
+  "长度递增": "Länge wächst"
+}

@@ -1,0 +1,19 @@
+{
+  "空背包，价值 0。": "Empty knapsack, value 0.",
+  "两种物品都放不下。": "Neither item fits.",
+  "最后放进去的是物品 {{0}}。它的来源在同一行，那里可能已经装过它，所以能再装一次。": "The last item packed is item {{0}}. Its source is in the same row and may already contain the item, so it can be packed again.",
+  "放物品 {{0}}：f[{{1}}] = {{2}}，再加 {{3}}": "Pack item {{0}}: f[{{1}}] = {{2}}, plus {{3}}",
+  "要多少有多少。只拿它的话，容量 {{0}} 装得下 {{1}} 件。": "Take as many as you like. If you took only this one, capacity {{0}} would hold {{1}}.",
+  "限制只来自容量，不来自件数。": "The only limit is the capacity, not the count.",
+  "上一行：还没考虑第 i 种，里面一定没有它。": "Row above: item i hasn't been considered yet, so it can't be in there.",
+  "不取第 i 种，原样照搬。": "Skip item i and copy the value.",
+  "01 背包 f[i][j]": "0/1 knapsack f[i][j]",
+  "取的来源在上一行，所以第 i 件至多装一次。": "Taking comes from the row above, so item i is packed at most once.",
+  "取：来自上一行": "Take: from the row above",
+  "01：看上一行": "0/1: look at the row above",
+  "本行：第 i 种已经考虑过，里面可能已经装了它。": "This row: item i has already been considered, so it may already be packed.",
+  "完全背包 f[i][j]": "Unbounded knapsack f[i][j]",
+  "取的来源就在本行，所以同一种能一件接一件地装。": "Taking comes from this same row, so the same item can be packed again and again.",
+  "取：来自本行": "Take: from this row",
+  "完全：看本行": "Unbounded: look at this row"
+}

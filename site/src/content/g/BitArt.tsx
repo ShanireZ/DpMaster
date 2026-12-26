@@ -117,7 +117,7 @@ export function RowToMaskFigure() {
         </g>
       ))}
       <text x={bx + 270} y={by + 30} fontSize="14" className="mono" fill="var(--text-1)">
-        = 00101
+        00101₂ = 5
       </text>
     </svg>
   )
@@ -130,6 +130,7 @@ export function BoardCheckFigure() {
   const rowY = 44
   const nextY = 44 + cell + 30
   const x0 = 250
+  const mid = (c: number) => x0 + c * (cell + gap) + cell / 2
   const draw = (bits: number[], y: number, lit: string, dark: string) =>
     bits.map((b, c) => (
       <g key={`${y}-${c}`} transform={`translate(${x0 + c * (cell + gap)},${y})`}>
@@ -146,15 +147,15 @@ export function BoardCheckFigure() {
     ))
   return (
     <svg viewBox="0 0 560 168" role="img" aria-label="行内相邻与行间相邻的位运算判定">
-      {/* 行內合法：x=01010 無相鄰 */}
+      {/* 上一行 y=01010（列 2、4）：行內合法 */}
       <text x="20" y={rowY + 18} fontSize="13" fontWeight="600" fill="var(--viz-chosen)">
         行内 ✓
       </text>
       <text x="20" y={rowY + 36} fontSize="11" className="mono" fill="var(--text-3)">
-        x&amp;(x&lt;&lt;1)=0
+        y&amp;(y&lt;&lt;1)=0
       </text>
       {draw([0, 1, 0, 1, 0], rowY, 'color-mix(in srgb, var(--accent-1) 26%, var(--surface-3))', 'var(--surface-3)')}
-      {/* 行間衝突：本行與上一行同列都放 → x&y≠0 */}
+      {/* 本行 x=10010（列 2、5）：正上方與左上方都有王 */}
       <text x="20" y={nextY + 18} fontSize="13" fontWeight="600" fill="var(--viz-invalid)">
         行间 ✗
       </text>
@@ -162,13 +163,13 @@ export function BoardCheckFigure() {
         x&amp;y≠0
       </text>
       {draw([0, 1, 0, 0, 1], nextY, 'color-mix(in srgb, var(--viz-invalid) 22%, var(--surface-3))', 'var(--surface-3)')}
-      {/* 衝突列高亮豎線：列 2、列 5 上下都亮 */}
-      {[1, 4].map((c) => (
+      {/* 衝突連線：列 2 對列 2（正上方）、列 4 對列 5（左上方） */}
+      {[[1, 1], [3, 4]].map(([above, below]) => (
         <line
-          key={c}
-          x1={x0 + c * (cell + gap) + cell / 2}
+          key={below}
+          x1={mid(above)}
           y1={rowY + cell}
-          x2={x0 + c * (cell + gap) + cell / 2}
+          x2={mid(below)}
           y2={nextY}
           stroke="var(--viz-invalid)"
           strokeWidth="2"
@@ -176,10 +177,10 @@ export function BoardCheckFigure() {
         />
       ))}
       <text x={x0} y={rowY - 6} fontSize="11" fill="var(--text-3)">
-        当前行 x
+        上一行 y
       </text>
       <text x={x0} y={nextY - 6} fontSize="11" fill="var(--text-3)">
-        上一行 y（同列相邻即冲突）
+        本行 x（同列或斜角都算冲突）
       </text>
     </svg>
   )
@@ -225,7 +226,7 @@ export function CannonTwoRowFigure() {
         i−1 与 i−2 两行
       </text>
       <text x={x0 + 210} y={140} fontSize="11" className="mono" fill="var(--text-3)">
-        状态 = (前两行 mask)
+        状态 = 最近两行的 mask
       </text>
     </svg>
   )
@@ -241,8 +242,8 @@ export function TspStateFigure() {
         <text x="0" y="0" fontSize="12.5" fill="var(--text-2)">
           维度一：已访问集合 S（用点阵表示）
         </text>
-        {/* 顯示順序：最高位在左 → 點 3、2、1、0；S=0110 故點 1、2 亮 */}
-        {[0, 1, 1, 0].map((bit, k) => (
+        {/* 顯示順序：最高位在左 → 點 3、2、1、0；S=1011 故點 0、1、3 亮 */}
+        {[1, 0, 1, 1].map((bit, k) => (
           <g key={k} transform={`translate(${k * 44},14)`}>
             <rect
               width="38"
@@ -261,7 +262,7 @@ export function TspStateFigure() {
           </g>
         ))}
         <text x="0" y="82" fontSize="12" className="mono" fill="var(--text-1)">
-          S = 0110 → 已到过点 1、2
+          S = 1011 → 走过点 0、1、3
         </text>
       </g>
       <line x1="290" y1="24" x2="290" y2="118" stroke="var(--border)" strokeWidth="1.5" />
@@ -270,13 +271,13 @@ export function TspStateFigure() {
           维度二：当前停在点 i
         </text>
         <g transform="translate(60,20)">
-          <circle cx="0" cy="20" r="18" fill="var(--grad-accent)" stroke="var(--accent-2)" strokeWidth="1.5" />
+          <circle cx="0" cy="20" r="18" fill="var(--accent-1)" stroke="var(--accent-2)" strokeWidth="1.5" />
           <text x="0" y="25" textAnchor="middle" fontSize="15" fontWeight="700" fill="var(--text-on-accent)">
-            i=2
+            i=3
           </text>
         </g>
         <text x="0" y="82" fontSize="12" className="mono" fill="var(--text-1)">
-          dp[0110][2] = 到此最短路
+          dp[1011][3] = 12
         </text>
       </g>
     </svg>
@@ -289,7 +290,7 @@ export function TspTransFigure() {
     <g transform={`translate(${x},${y})`}>
       <circle
         r="19"
-        fill={cur ? 'var(--grad-accent)' : on ? 'color-mix(in srgb, var(--accent-1) 22%, var(--surface-3))' : 'var(--surface-3)'}
+        fill={cur ? 'var(--accent-1)' : on ? 'color-mix(in srgb, var(--accent-1) 22%, var(--surface-3))' : 'var(--surface-3)'}
         stroke={cur ? 'var(--accent-2)' : on ? 'var(--accent-2)' : 'var(--border-strong)'}
         strokeWidth={cur ? 2.2 : 1.5}
       />
@@ -306,7 +307,7 @@ export function TspTransFigure() {
         </marker>
       </defs>
       <text x="20" y="20" fontSize="12.5" fill="var(--text-2)">
-        已在集合 S={'{0,1}'}、当前停在点 1，下一步去未访问的点 2 或 3
+        走过点 0、1，停在点 1；下一步可以去点 2 或点 3
       </text>
       {/* 已訪問 0,1（點亮），當前 1 */}
       {dot(70, 90, 0, true)}
@@ -337,38 +338,38 @@ export function TspTransFigure() {
 
 // 開環 vs 閉環 TSP：Hamilton 路徑不回起點；售貨員必須回到起點。
 export function OpenClosedFigure() {
-  const ring = (cx: number, cy: number, close: boolean) => {
+  // 同一批點、位置固定；開環與閉環的最優次序不同
+  const ring = (cx: number, cy: number, route: number[], close: boolean) => {
     const pts = [
-      [cx, cy - 34],
-      [cx + 32, cy - 10],
-      [cx + 20, cy + 30],
-      [cx - 20, cy + 30],
-      [cx - 32, cy - 10],
+      [cx - 30, cy + 28],
+      [cx + 30, cy + 28],
+      [cx + 30, cy - 28],
+      [cx - 30, cy - 28],
     ]
-    const lines = []
-    const last = close ? pts.length : pts.length - 1
-    for (let k = 0; k < last; k++) {
-      const a = pts[k]
-      const b = pts[(k + 1) % pts.length]
-      lines.push(
+    const stops = close ? [...route, route[0]] : route
+    const lines = stops.slice(1).map((to, k) => {
+      const a = pts[stops[k]]
+      const b = pts[to]
+      const back = close && k === route.length - 1
+      return (
         <line
           key={k}
           x1={a[0]}
           y1={a[1]}
           x2={b[0]}
           y2={b[1]}
-          stroke={close && k === pts.length - 1 ? 'var(--viz-chosen)' : 'var(--accent-2)'}
-          strokeWidth={close && k === pts.length - 1 ? 2.8 : 2}
-          strokeDasharray={close && k === pts.length - 1 ? '5 3' : undefined}
-        />,
+          stroke={back ? 'var(--viz-chosen)' : 'var(--accent-2)'}
+          strokeWidth={back ? 2.8 : 2}
+          strokeDasharray={back ? '5 3' : undefined}
+        />
       )
-    }
+    })
     return (
       <g>
         {lines}
         {pts.map((p, k) => (
           <g key={k} transform={`translate(${p[0]},${p[1]})`}>
-            <circle r="13" fill={k === 0 ? 'var(--grad-accent)' : 'var(--surface-3)'} stroke="var(--accent-2)" strokeWidth="1.6" />
+            <circle r="13" fill={k === 0 ? 'var(--accent-1)' : 'var(--surface-3)'} stroke="var(--accent-2)" strokeWidth="1.6" />
             <text y="4" textAnchor="middle" fontSize="11" fontWeight="700" fill={k === 0 ? 'var(--text-on-accent)' : 'var(--text-1)'}>
               {k}
             </text>
@@ -382,17 +383,17 @@ export function OpenClosedFigure() {
       <text x="70" y="20" textAnchor="middle" fontSize="12.5" fontWeight="600" fill="var(--text-2)">
         开环：Hamilton 路径
       </text>
-      <g transform="translate(0,20)">{ring(90, 90, false)}</g>
+      <g transform="translate(0,20)">{ring(90, 90, [0, 3, 2, 1], false)}</g>
       <text x="90" y="185" textAnchor="middle" fontSize="11" fill="var(--text-3)">
-        终态 dp[(1&lt;&lt;n)−1][i]
+        min dp[1111][i]
       </text>
       <line x1="230" y1="30" x2="230" y2="160" stroke="var(--border)" strokeWidth="1.5" />
       <text x="350" y="20" textAnchor="middle" fontSize="12.5" fontWeight="600" fill="var(--text-2)">
         闭环：售货员回路
       </text>
-      <g transform="translate(270,20)">{ring(90, 90, true)}</g>
+      <g transform="translate(270,20)">{ring(90, 90, [0, 1, 2, 3], true)}</g>
       <text x="360" y="185" textAnchor="middle" fontSize="11" fill="var(--viz-chosen)">
-        末尾必须 +dist(i,0)
+        min(dp[1111][i] + dist(i,0))
       </text>
     </svg>
   )
@@ -404,14 +405,14 @@ export function OpenClosedFigure() {
 export function CoverMaskFigure() {
   const universe = 5
   const choices = [
-    { name: '选择 A', bits: [1, 1, 0, 0, 0] }, // 覆蓋元素 0,1
-    { name: '选择 B', bits: [0, 0, 1, 1, 0] }, // 覆蓋元素 2,3
-    { name: '选择 C', bits: [0, 0, 0, 0, 1] }, // 覆蓋元素 4
+    { name: '选择 A', bits: [0, 0, 1, 1, 1] }, // 00111：元素 0、1、2
+    { name: '选择 B', bits: [0, 1, 1, 1, 0] }, // 01110：元素 1、2、3
+    { name: '选择 C', bits: [1, 1, 0, 0, 0] }, // 11000：元素 3、4
   ]
   const cell = 30
   const gap = 6
   const x0 = 96
-  // 展示時元素 0..4 從左到右（低位在左，便於按「元素編號」閱讀覆蓋情況）
+  // 與二進位寫法一致：最高位（元素 4）在左
   const draw = (bits: number[], y: number, strong: boolean) =>
     bits.map((b, k) => (
       <g key={k} transform={`translate(${x0 + k * (cell + gap)},${y})`}>
@@ -429,7 +430,7 @@ export function CoverMaskFigure() {
       </g>
     ))
   return (
-    <svg viewBox="0 0 400 226" role="img" aria-label="每个选择覆盖的元素压成 mask，并集填满全集">
+    <svg viewBox="0 0 400 226" role="img" aria-label="每个选择盖住的元素压成 mask，A 与 C 按位或填满全集">
       {choices.map((c, ci) => (
         <g key={ci}>
           <text x="16" y={22 + ci * 44 + cell / 2 + 5} fontSize="12" fill="var(--text-2)">
@@ -440,11 +441,11 @@ export function CoverMaskFigure() {
       ))}
       <line x1={x0 - 6} y1={22 + 3 * 44 - 4} x2={x0 + universe * (cell + gap) - gap + 2} y2={22 + 3 * 44 - 4} stroke="var(--border-strong)" strokeWidth="1.4" />
       <text x="16" y={22 + 3 * 44 + cell / 2 + 8} fontSize="12" className="mono" fill="var(--viz-chosen)">
-        并集
+        A | C
       </text>
       {draw([1, 1, 1, 1, 1], 22 + 3 * 44 + 4, true)}
       <text x={x0} y={22 + 4 * 44 + 24} fontSize="11.5" className="mono" fill="var(--text-1)">
-        = 11111 = 全集 (1&lt;&lt;5)−1 → 覆盖完成
+        = 11111，全集，盖满了
       </text>
     </svg>
   )
@@ -458,12 +459,12 @@ export function SubsetEnumFigure() {
   const S = [1, 1, 0, 1]
   const subs = [
     [1, 1, 0, 1],
-    [1, 0, 0, 1],
     [0, 1, 0, 1],
+    [1, 0, 0, 1],
     [0, 0, 0, 1],
     [1, 1, 0, 0],
-    [1, 0, 0, 0],
     [0, 1, 0, 0],
+    [1, 0, 0, 0],
   ]
   const cell = 22
   const gap = 4
@@ -492,7 +493,7 @@ export function SubsetEnumFigure() {
       )
     })
   return (
-    <svg viewBox="0 0 400 290" role="img" aria-label="枚举集合 S 的所有非空子集">
+    <svg viewBox="0 0 400 306" role="img" aria-label="枚举集合 S 的所有非空子集">
       <text x="16" y="20" fontSize="12.5" fill="var(--text-2)">
         母集 S = 1011（元素 0、1、3）
       </text>
@@ -512,7 +513,7 @@ export function SubsetEnumFigure() {
         </g>
       ))}
       <text x="16" y={78 + subs.length * rowH + 4} fontSize="11" className="mono" fill="var(--text-2)">
-        T = (T−1) &amp; S 只在 S 的 1 位上取值，7 个非空子集全枚举，O(3ⁿ)
+        T = (T−1) &amp; S，3 个元素有 2³ − 1 = 7 个非空子集
       </text>
     </svg>
   )
@@ -526,8 +527,8 @@ export function CountVariantFigure() {
         <text x="0" y="0" fontSize="12.5" fill="var(--text-2)">
           主维：已用数字集合 mask
         </text>
-        {/* 顯示列 k：最高位在左（位3..0）；mask=0101 → 位0、位2 亮 */}
-        {[0, 1, 0, 1].map((bit, k) => (
+        {/* 顯示列 k：最高位在左（位 2..0）；mask=011 → 數字 1、2 已用 */}
+        {[0, 1, 1].map((bit, k) => (
           <g key={k} transform={`translate(${k * 40},14)`}>
             <rect width="34" height="34" rx="7" fill={bit ? 'color-mix(in srgb, var(--accent-1) 28%, var(--surface-3))' : 'var(--surface-3)'} stroke={bit ? 'var(--accent-2)' : 'var(--border-strong)'} strokeWidth="1.5" />
             <text x="17" y="23" textAnchor="middle" fontSize="15" fontWeight="700" className="mono" fill={bit ? 'var(--accent-1)' : 'var(--text-3)'}>
@@ -537,21 +538,21 @@ export function CountVariantFigure() {
         ))}
       </g>
       <text x="40" y="118" fontSize="12" className="mono" fill="var(--text-1)">
-        mask = 0101
+        mask = 011：用过 1、2
       </text>
       <line x1="240" y1="24" x2="240" y2="140" stroke="var(--border)" strokeWidth="1.5" />
       <g transform="translate(270,30)">
         <text x="0" y="0" fontSize="12.5" fill="var(--text-2)">
-          附加维：当前数 mod d
+          附加维：除以 4 的余数
         </text>
         <g transform="translate(20,16)">
           <rect width="120" height="40" rx="9" fill="color-mix(in srgb, var(--accent-1) 14%, var(--surface-2))" stroke="var(--accent-2)" strokeWidth="1.5" />
           <text x="60" y="26" textAnchor="middle" fontSize="14" className="mono" fill="var(--text-1)">
-            余数 r
+            余 0 或余 1
           </text>
         </g>
-        <text x="0" y="100" fontSize="12" className="mono" fill="var(--accent-1)">
-          dp[mask][r] = 方案数
+        <text x="-18" y="100" fontSize="11" className="mono" fill="var(--accent-1)">
+          dp[011][0] = dp[011][1] = 1
         </text>
       </g>
     </svg>
@@ -562,7 +563,7 @@ export function CountVariantFigure() {
 
 // 輪廓線：處理到某格時，已決區與未決區之間的一條折線，線上每格掛「插頭」連通訊息。
 export function ContourFigure() {
-  const cols = 5
+  const cols = 4
   const rows = 4
   const cell = 34
   const x0 = 40

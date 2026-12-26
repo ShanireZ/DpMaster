@@ -1,7 +1,9 @@
 import { BRAND } from '../config/site.ts'
+import { LOCALE, siteUrl } from '../i18n/locale.ts'
 import type { SiteConfig } from '../config/site.ts'
 import type { PageMeta } from './pageMeta.ts'
 import { getPart } from '../data/catalog.ts'
+import { LOCALES, localizedPath, SOURCE_LOCALE } from '../i18n/locales.ts'
 
 const OG_IMAGE_PATH = '/og/dpmaster-social.jpg'
 
@@ -21,8 +23,18 @@ function jsonForHtml(value: unknown): string {
   return JSON.stringify(value).replaceAll('<', '\\u003c')
 }
 
+/** 同一頁的八種語言互相指向；沒有對應語言的讀者看來源語言。 */
+export function languageAlternates(path: string, origin: string): Array<{ hreflang: string; href: string }> {
+  const source = LOCALES.find((locale) => locale.id === SOURCE_LOCALE)!
+  return [
+    ...LOCALES.map((locale) => ({ hreflang: locale.lang, href: `${origin}${localizedPath(path, locale.prefix)}` })),
+    { hreflang: 'x-default', href: `${origin}${localizedPath(path, source.prefix)}` },
+  ]
+}
+
 export function structuredDataForPage(page: PageMeta, site: SiteConfig): object {
-  const websiteId = `${site.origin}/#website`
+  const homeUrl = siteUrl(site.origin, '/')
+  const websiteId = `${homeUrl}#website`
   const publisherId = `${site.origin}/#publisher`
   const graph: Array<Record<string, unknown>> = [
     {
@@ -38,16 +50,16 @@ export function structuredDataForPage(page: PageMeta, site: SiteConfig): object 
       '@id': websiteId,
       name: BRAND.name,
       alternateName: BRAND.subtitle,
-      url: `${site.origin}/`,
+      url: homeUrl,
       description: `${BRAND.name}用精讲、逐帧可视化、题目索引和小游戏讲清动态规划。`,
-      inLanguage: site.language,
+      inLanguage: LOCALE.lang,
       publisher: { '@id': publisherId },
       // 題目索引把查詢寫進 ?q=，是真實可深鏈的站內檢索。
       potentialAction: {
         '@type': 'SearchAction',
         target: {
           '@type': 'EntryPoint',
-          urlTemplate: `${site.origin}/problems?q={search_term_string}`,
+          urlTemplate: `${siteUrl(site.origin, '/problems')}?q={search_term_string}`,
         },
         'query-input': 'required name=search_term_string',
       },
@@ -69,7 +81,7 @@ export function structuredDataForPage(page: PageMeta, site: SiteConfig): object 
       name: page.title,
       description: page.description,
       abstract: page.summary,
-      inLanguage: site.language,
+      inLanguage: LOCALE.lang,
       isPartOf: { '@id': websiteId },
       provider: page.routeKind === 'lesson' ? { '@id': publisherId } : undefined,
       publisher: { '@id': publisherId },
@@ -109,7 +121,7 @@ export function structuredDataForPage(page: PageMeta, site: SiteConfig): object 
               '@type': 'ListItem',
               position: index + 1,
               name: type.title,
-              url: `${site.origin}/part/${part.id}/${type.slug}`,
+              url: siteUrl(site.origin, `/part/${part.id}/${type.slug}`),
             })),
         })
       }
@@ -123,7 +135,7 @@ export function structuredDataForPage(page: PageMeta, site: SiteConfig): object 
           '@type': 'ListItem',
           position: index + 1,
           name: item.name,
-          item: `${site.origin}${item.path}`,
+          item: siteUrl(site.origin, item.path),
         })),
       })
     }
@@ -145,16 +157,20 @@ export function renderRouteHead(page: PageMeta, site: SiteConfig): string {
   ]
 
   if (page.canonical) {
-    tags.push(`    <link rel="canonical" href="${escapeHtml(page.canonical)}" />`)
+    tags.push(
+      `    <link rel="canonical" href="${escapeHtml(page.canonical)}" />`,
+      ...languageAlternates(page.path, site.origin).map(({ hreflang, href }) => (
+        `    <link rel="alternate" hreflang="${hreflang}" href="${escapeHtml(href)}" />`)),
+    )
   }
 
   tags.push(
     `    <meta property="og:title" content="${escapeHtml(page.title)}" />`,
     `    <meta property="og:description" content="${escapeHtml(page.description)}" />`,
-    `    <meta property="og:url" content="${escapeHtml(page.canonical ?? `${site.origin}${page.path}`)}" />`,
+    `    <meta property="og:url" content="${escapeHtml(page.canonical ?? siteUrl(site.origin, page.path))}" />`,
     `    <meta property="og:type" content="${page.ogType}" />`,
     `    <meta property="og:site_name" content="${BRAND.name}" />`,
-    `    <meta property="og:locale" content="zh_CN" />`,
+    `    <meta property="og:locale" content="${LOCALE.ogLocale}" />`,
     `    <meta property="og:image" content="${site.origin}${OG_IMAGE_PATH}" />`,
     '    <meta property="og:image:width" content="1200" />',
     '    <meta property="og:image:height" content="630" />',

@@ -1,0 +1,16 @@
+{
+  "整件物品（01）": "Whole item (0/1)",
+  "要么整块拿，要么留下": "Take it or leave it",
+  "可分割物品（金粉 / 牛奶）": "Divisible (gold dust / milk)",
+  "一整袋": "Full bag",
+  "舀 0.5 袋": "Scoop 0.5",
+  "w=4 · 取 3/4": "w=4 · take 3/4",
+  "容量条（C = 8）· 按 v/w 从高到低填": "Capacity bar (C = 8) · filled by v/w, high to low",
+  "贪心总价值 = 3 + 4 + 5 ×<1> 3/4 </1>=<2> 10.75</2>": "Greedy total = 3 + 4 + 5 ×<1> 3/4 </1>=<2> 10.75</2>",
+  "换前": "Before",
+  "价值 9": "Value 9",
+  "空": "Empty",
+  "这一格换成 v/w=2 ⇒ 更优": "Swap this unit for v/w=2 ⇒ better",
+  "换后": "After",
+  "价值 10": "Value 10"
+}

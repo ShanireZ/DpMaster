@@ -1,0 +1,11 @@
+{
+  "<b>初始表</b>：一件都不装时，任何 (费用1 x, 费用2 y) 下件数都是 <b>0</b>。行是费用2 y、列是费用1 x。": "<b>Anfangstabelle</b>: Solange nichts eingepackt ist, ist die Anzahl für alle (Kosten 1 x, Kosten 2 y) gleich <b>0</b>. Zeilen sind Kosten 2 y, Spalten sind Kosten 1 x.",
+  "<b>初始表</b>：一件都不装时，任何 (费用1 x, 费用2 y) 下最大价值都是 <b>0</b>。行是费用2 y、列是费用1 x。": "<b>Anfangstabelle</b>: Solange nichts eingepackt ist, ist der größte Wert für alle (Kosten 1 x, Kosten 2 y) gleich <b>0</b>. Zeilen sind Kosten 2 y, Spalten sind Kosten 1 x.",
+  "装入 <b>物品 {{0}}</b>（{{1}}）：凡是费用1 ≥ {{2}} 且费用2 ≥ {{3}} 的格，都用 dp[x−{{4}}][y−{{5}}]+{{6}} 与原值比较，取较大者。共有 <b>{{7}}</b> 格变大。以格 <b>(x={{8}}, y={{9}})</b> 为例：dp[{{10}}][{{11}}]+{{12}} = <b>{{13}}</b>，大于原值 <b>{{14}}</b>。": "<b>Gegenstand {{0}}</b> einpacken ({{1}}): In jeder Zelle mit Kosten 1 ≥ {{2}} und Kosten 2 ≥ {{3}} vergleichst du dp[x−{{4}}][y−{{5}}]+{{6}} mit dem alten Wert und behältst den größeren. <b>{{7}}</b> {{7#Zelle wird|Zellen werden}} größer. Zum Beispiel Zelle <b>(x={{8}}, y={{9}})</b>: dp[{{10}}][{{11}}]+{{12}} = <b>{{13}}</b> ist größer als der alte Wert <b>{{14}}</b>.",
+  "装入 <b>物品 {{0}}</b>（{{1}}）：没有一格变大，整张表不变。": "<b>Gegenstand {{0}}</b> einpacken ({{1}}): Keine Zelle wird größer, die ganze Tabelle bleibt gleich.",
+  "dp[x][y]\\text{ 保持不变}": "dp[x][y]\\text{ bleibt gleich}",
+  "答案在右下角 <b>dp[{{0}}][{{1}}] = {{2}}</b>，两种费用分别不超过 A={{3}}、B={{4}} 时最多能装 <b>{{5}}</b> 件。每件价值当作 1，最大价值就是最多件数。": "Die Antwort steht rechts unten: <b>dp[{{0}}][{{1}}] = {{2}}</b>. Bei Kosten von höchstens A={{3}} und B={{4}} passen höchstens <b>{{5}}</b> {{5#Gegenstand|Gegenstände}} hinein. Jeder zählt mit Wert 1, dann ist der größte Wert die größte Anzahl.",
+  "答案在右下角 <b>dp[{{0}}][{{1}}] = {{2}}</b>，两种费用分别不超过 A={{3}}、B={{4}} 时能取得的最大价值。": "Die Antwort steht rechts unten: <b>dp[{{0}}][{{1}}] = {{2}}</b>. Das ist der größte Wert bei Kosten von höchstens A={{3}} und B={{4}}.",
+  "费用2": "Kosten 2",
+  "费用1": "Kosten 1"
+}

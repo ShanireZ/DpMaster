@@ -50,6 +50,7 @@ export default function EditTracebackDemo() {
 
   const made = steps.slice(0, done).map(({ op, b }) => (op === 'del' ? '' : b)).join('')
   const now = steps[done - 1]
+  const reached = <b className="ok">{made}</b>
 
   return (
     <DemoConsole
@@ -69,16 +70,27 @@ export default function EditTracebackDemo() {
         onPick={setSelected}
         table={{
           caption: `把 ${words.a} 变成 ${words.b} 的操作`,
-          head: ['第几步', '操作', 'A 的字', 'B 的字', '代价'],
+          head: ['第几位', '操作', 'A 的字', 'B 的字', '代价'],
           rows: steps.map(({ op, a, b }, k) => [k + 1, NAME[op], a ?? '—', b ?? '—', op === 'keep' ? 0 : 1]),
         }}
       />
       <InstrumentRail player={player} label="编辑操作逐帧播放" />
       <p className="demo-console__result">
-        {now
-          ? <>{NAME[now.op]}{now.op === 'sub' ? ` ${now.a} → ${now.b}` : ` ${now.a ?? now.b}`}，已经得到 <b className="ok">{made || '空串'}</b>。</>
-          : <>从左到右共 {steps.length} 步。</>}
-        {' '}花代价的有 <b className="ok">{dist}</b> 步，正好是编辑距离。
+        {!now ? (
+          <>两串对齐后共 {steps.length} 位，从左到右逐位看。</>
+        ) : made === '' ? (
+          <>删掉 {now.a}，目前还是空串。</>
+        ) : now.op === 'keep' ? (
+          <>留下 {now.a}，已经得到 {reached}。</>
+        ) : now.op === 'del' ? (
+          <>删掉 {now.a}，已经得到的仍是 {reached}。</>
+        ) : now.op === 'ins' ? (
+          <>插入 {now.b}，已经得到 {reached}。</>
+        ) : (
+          <>把 {now.a} 改成 {now.b}，已经得到 {reached}。</>
+        )}
+        {' '}
+        <>需要改动的共有 <b className="ok">{dist}</b> 位，正好是编辑距离。</>
       </p>
     </DemoConsole>
   )

@@ -179,6 +179,8 @@ test('C–G lesson titles and plates stay intact across the desktop-to-mobile bo
 })
 
 test('C–G geometry and content remain stable between dark and light themes', async ({ page }) => {
+  // 頁首有 0.4 秒的進場位移；這裡比的是兩個主題的版面，不能量在動畫途中。
+  await page.emulateMedia({ reducedMotion: 'reduce' })
   for (const family of Object.keys(families)) {
     await page.setViewportSize({ width: 1440, height: 900 })
     await page.addInitScript(() => localStorage.setItem('dp-master-theme', 'dark'))
@@ -238,7 +240,7 @@ test('C–G representative lesson demos perform a real state change', async ({ p
 
   await page.goto('/part/c/stone')
   const stones = page.locator('.demo-console').first()
-  await stones.getByRole('spinbutton', { name: '堆 0 石子数 a' }).fill('8')
+  await stones.getByRole('spinbutton', { name: '堆 1 石子数 a' }).fill('8')
   for (let step = 0; step < 7; step += 1) await stones.getByRole('button', { name: '下一步' }).click()
   // 8、6、5、4：(8+6) + (5+4) + 23 = 46。
   await expect(stones.locator('.stage-grid tbody tr').first().locator('td').last()).toHaveText('46')

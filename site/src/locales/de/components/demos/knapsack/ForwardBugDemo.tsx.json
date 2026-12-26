@@ -1,0 +1,11 @@
+{
+  "同一件装了三次": "Dreimal derselbe Gegenstand",
+  "物品越轻错得越多": "Je leichter, desto größer der Fehler",
+  "容量不够重复装": "Kein Platz für ein zweites Stück",
+  "逆推与正推对照": "Absteigend und aufsteigend im Vergleich",
+  "只有一件物品": "Nur ein Gegenstand",
+  "<1/> 逆推": "<1/> Absteigend",
+  "<1/> 正推": "<1/> Aufsteigend",
+  "逆推 <1>f[{{0}}] = {{1}}</1>，只装 1 件；正推 <2>f[{{2}}] = {{3}}</2>，同一件被装了 <3>{{4}}</3> 次。": "Absteigend: <1>f[{{0}}] = {{1}}</1>, nur 1 Stück eingepackt. Aufsteigend: <2>f[{{2}}] = {{3}}</2>, derselbe Gegenstand wurde <3>{{4}}</3>-mal eingepackt.",
+  "逆推 <1>f[{{0}}] = {{1}}</1>，正推 <2>f[{{2}}] = {{3}}</2>。容量放不下第二件，所以两边碰巧一样。": "Absteigend: <1>f[{{0}}] = {{1}}</1>. Aufsteigend: <2>f[{{2}}] = {{3}}</2>. Für ein zweites Stück reicht die Kapazität nicht, deshalb sind beide zufällig gleich."
+}

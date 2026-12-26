@@ -106,8 +106,6 @@ export default function PowerAccelGame() {
   const used = steps.length
   const done = reachedSet.has(target)
   const atOrBeatFast = done && used <= fast // 過關：追平或超越快速冪都算
-  const beatFast = done && used < fast // 嚴格少於基線 = 超越
-  const tieFast = done && used === fast // 恰好等於基線 = 追平
 
   // 選中一個指數（用於合成）；已選滿 2 個則忽略；點已選的取消
   const pick = (e: number) => {
@@ -184,23 +182,21 @@ export default function PowerAccelGame() {
     playGameTone({ frequency: 420, duration: 0.06 }, muted)
   }
 
-  let feedback = `从指数 1 出发，把已有指数「翻倍」或「相乘（相加）」，用最少步数拼出 x^${target}。`
+  let feedback = `从 x 出发，每步选一个幂翻倍，或选两个幂相乘，用尽量少的步数得到 x^${target}。`
   let fbClass = ''
   if (done) {
     if (used < fast) {
-      feedback = `超越快速幂！你只用 ${used} 步得到 x^${target}，比快速幂基线（${fast} 步）还少。`
+      feedback = `你用 ${used} 步得到 x^${target}，比快速幂的 ${fast} 步还少。`
       fbClass = 'win'
     } else if (used === fast) {
-      feedback = `追平快速幂！你用 ${used} 步得到 x^${target}（正好等于快速幂基线 ${fast} 步）。`
+      feedback = `你用 ${used} 步得到 x^${target}，和快速幂一样。`
       fbClass = 'win'
     } else {
-      feedback = `到达 x^${target}，用了 ${used} 步。快速幂只要 ${fast} 步——试试更少的路线（可撤销）。`
+      feedback = `你用 ${used} 步得到 x^${target}，快速幂只要 ${fast} 步。可以撤销几步，再找更短的路线。`
     }
   } else if (revealed) {
-    feedback = `还没拼到 x^${target}。快速幂基线 ${fast} 步、暴力 ${brute} 步——继续合成。`
+    feedback = `还没有得到 x^${target}。快速幂要 ${fast} 步，逐个相乘要 ${brute} 步。`
   }
-
-  const youMore = done && used > fast
 
   return (
     <div className="game">
@@ -208,7 +204,7 @@ export default function PowerAccelGame() {
         <span className="game__title">
           <Zap size={18} /> 幂次加速器
         </span>
-        <span className="game__sub">用最少乘法算出 x^n——你能追平快速幂吗？</span>
+        <span className="game__sub">用尽量少的乘法算出 x 的 n 次幂</span>
         <div className="game__diff" role="group" aria-label="难度">
           {DIFF_ORDER.map((d) => (
             <button
@@ -240,10 +236,10 @@ export default function PowerAccelGame() {
             <div className="gpw__target-n">
               x<sup>{target}</sup>
             </div>
-            <div className="gpw__target-hint">选两个指数点「相乘」，或选一个点「翻倍」</div>
+            <div className="gpw__target-hint">选一个幂翻倍，或选两个幂相乘</div>
           </div>
 
-          <div className="game__shelf-label">已得指数（点击选中来合成）</div>
+          <div className="game__shelf-label">已经得到的幂，点一下选中</div>
           <div className="gpw__chips">
             {reachedList.map((e) => {
               const on = picks.includes(e)
@@ -271,18 +267,18 @@ export default function PowerAccelGame() {
 
           {steps.length > 0 && (
             <>
-              <div className="game__shelf-label gpw__log-label">合成过程</div>
+              <div className="game__shelf-label gpw__log-label">计算过程</div>
               <ol className="gpw__log">
                 {steps.map((s, i) => (
                   <li key={i} className="gpw__log-row">
                     <span className="gpw__log-idx">{i + 1}</span>
                     {s.kind === 'double' ? (
                       <span>
-                        翻倍：x<sup>{s.a}</sup> 平方 → x<sup>{s.r}</sup>
+                        翻倍：x<sup>{s.a}</sup> × x<sup>{s.a}</sup> = x<sup>{s.r}</sup>
                       </span>
                     ) : (
                       <span>
-                        相乘：x<sup>{s.a}</sup> × x<sup>{s.b}</sup> → x<sup>{s.r}</sup>
+                        相乘：x<sup>{s.a}</sup> × x<sup>{s.b}</sup> = x<sup>{s.r}</sup>
                       </span>
                     )}
                   </li>
@@ -304,26 +300,26 @@ export default function PowerAccelGame() {
               className="gbtn"
               onClick={doDouble}
               disabled={done || picks.length !== 1}
-              title="选中 1 个指数：平方（指数 ×2）"
+              title="选中一个幂，求它的平方，指数乘 2"
             >
-              翻倍 (平方)
+              翻倍
             </button>
             <button
               type="button"
               className="gbtn"
               onClick={doAdd}
               disabled={done || picks.length !== 2}
-              title="选中 2 个指数：相乘（指数相加）"
+              title="选中两个幂相乘，指数相加"
             >
-              相乘 (×)
+              相乘
             </button>
           </div>
           <div className="gpw__picks">
             {picks.length === 0
-              ? '未选中指数'
+              ? '还没有选中幂'
               : picks.length === 1
-                ? `已选 x^${picks[0]}——再选一个可相乘，或直接翻倍`
-                : `已选 x^${picks[0]} 与 x^${picks[1]}——点相乘`}
+                ? `已选 x^${picks[0]}，可以翻倍，或再选一个相乘`
+                : `已选 x^${picks[0]} 和 x^${picks[1]}，可以相乘`}
           </div>
 
           <div className={`game__feedback ${fbClass}`}>{feedback}</div>
@@ -332,7 +328,7 @@ export default function PowerAccelGame() {
             <div className="game__compare">
               <div className="game__compare-row">
                 <span className="game__cmp game__cmp--greedy">
-                  暴力<span className="game__cmp-note">（逐个乘）</span>
+                  逐个相乘
                   <b>{brute}</b>
                 </span>
                 <span className="game__cmp game__cmp--you">
@@ -343,11 +339,10 @@ export default function PowerAccelGame() {
                 </span>
               </div>
               <div className="game__compare-tip">
-                快速幂（二进制）是易得的高效基线：约 ⌊log₂n⌋+popcount(n)−1 步。
-                {youMore ? '你比它多几步，还能再压。' : ''}
-                {beatFast ? '你比这条基线还少——漂亮！' : ''}
-                {tieFast ? '你已追平这条基线——漂亮！' : ''}
-                {' '}真正的最少乘法（最短加法链）是难题，用快速幂当可达上界即可。
+                快速幂的步数等于平方的次数，加上二进制里 1 的个数再减 1。
+              </div>
+              <div className="game__compare-tip">
+                快速幂不一定最少，例如 x^15 用快速幂要 6 步，最少只要 5 步。求最少步数称为最短加法链问题，没有简单的公式。
               </div>
             </div>
           )}
@@ -366,13 +361,13 @@ export default function PowerAccelGame() {
               <Shuffle size={16} /> 换一批
             </button>
             <button type="button" className="gbtn gbtn--primary" onClick={reveal}>
-              <Trophy size={16} /> 核对效率基线
+              <Trophy size={16} /> 与快速幂比较
             </button>
           </div>
 
           <div className="game__stats">
             <span>
-              已玩 {round.stats.played} 局 · 达到 / 超越快速幂 {round.stats.matched} 次 · 种子 {roundSeed.seed}
+              已玩 {round.stats.played} 局 · 不多于快速幂 {round.stats.matched} 次 · 种子 {roundSeed.seed}
             </span>
             <button type="button" className="gbtn" onClick={() => roundSeed.replay(roundSeed.seed)}>
               重放此种子

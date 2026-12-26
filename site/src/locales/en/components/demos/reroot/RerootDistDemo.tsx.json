@@ -1,0 +1,21 @@
+{
+  "人都在一角": "Everyone in one corner",
+  "每点都是 1 人": "1 person at each node",
+  "链尾住得最多": "Crowded end of the chain",
+  "星形，中间没几人": "Star with a nearly empty center",
+  "{{0}} 人": "{{0}} {{0#person|people}}",
+  "换根距离和推演": "Rerooting distance sum demo",
+  "每个点住多少人，选一行当集合点": "People at each node. Select a row to make it the meeting point",
+  "人数": "People",
+  "点节点把它设为集合点，看总路程": "Click a node to make it the meeting point and see the total distance",
+  "集合点": "Meeting point",
+  "总路程最短，或往那边更省": "Shortest total, or a cheaper direction",
+  "其它点": "Other nodes",
+  "从节点 {{0}} 拎起来时，每个点的人数与总路程": "People and total distance for each node, with the tree hung from node {{0}}",
+  "总路程 f": "Total distance f",
+  "往它挪的变化": "Change if you move there",
+  "在节点 {{0}} 集合，总路程是 <1>{{1}}</1>，已经最短。": "Meeting at node {{0}} gives a total distance of <1>{{1}}</1>, which is already the shortest.",
+  "在节点 {{0}} 集合，总路程是 <1>{{1}}</1>，最短可以到 <2>{{2}}</2>。": "Meeting at node {{0}} gives a total distance of <1>{{1}}</1>. The shortest possible is <2>{{2}}</2>.",
+  "总人数 {{0}}，每个孩子那边都不超过一半，往哪边挪都不会更省。": "There {{0#is|are}} {{0}} {{0#person|people}} in total, and no child's side has more than half of them, so moving in any direction won't help.",
+  "往节点 {{0}} 挪：那边有 {{1}} 人，变化是 {{2}} − 2×{{3}} = <1>{{4}}</1>，更省。": "Moving to node {{0}}: there {{1#is|are}} {{1}} {{1#person|people}} on that side, so the change is {{2}} − 2×{{3}} = <1>{{4}}</1>, which is shorter."
+}

@@ -33,7 +33,7 @@ export function stairCount(step: number): VizModel {
     values: snap(),
     states: settled(snap()),
     prop: flight(null),
-    caption: '<b>地基</b>：<b>f[0]=1</b>（原地站着算一种走法），当 n≥1 时 <b>f[1]=1</b>。',
+    caption: '<b>边界</b>：站着不动算一种走法，<b>f[0]=1</b>；到第 1 级只能跨一级，<b>f[1]=1</b>。',
     formula: step >= 1 ? 'f[0]=1,\\ f[1]=1' : 'f[0]=1',
   }]
 
@@ -54,7 +54,7 @@ export function stairCount(step: number): VizModel {
       active: { r: 0, c: event.step },
       prop: flight(event.step),
       arrows,
-      caption: `第 <b>${event.step}</b> 级：从前一级的 <b>${event.fromOne}</b> 种加上前两级的 <b>${event.fromTwo}</b> 种，得到 <b>${event.count}</b>。`,
+      caption: `第 <b>${event.step}</b> 级：从第 ${event.step - 1} 级跨一级有 <b>${event.fromOne}</b> 种，从第 ${event.step - 2} 级跨两级有 <b>${event.fromTwo}</b> 种，共 <b>${event.count}</b> 种。`,
       formula: `f[${event.step}]=${event.fromOne}+${event.fromTwo}=${event.count}`,
     })
   }
@@ -102,7 +102,7 @@ export function integerPartition(total: number): VizModel {
   const frames: Frame[] = [{
     values: snap(),
     states: settled(table),
-    caption: '<b>地基</b>：第 0 行都是 1；第 0 列除原点外都是 0。其余位置逐格填写。',
+    caption: '<b>边界</b>：0 只有「一个数都不用」这一种拆法，所以第 0 行都是 1；没有数可用时拆不出正数，所以第 0 列其余是 0。',
     formula: 'dp[0][j]=1,\\ dp[i][0]=0\\ (i>0)',
   }]
 
@@ -120,8 +120,8 @@ export function integerPartition(total: number): VizModel {
     }
     states[key(value, maximum)] = 'current'
     const caption = event.canUseMaximum
-      ? `拆 <b>${value}</b> · 最大零件 ≤ <b>${maximum}</b>：不用它有 <b>${event.withoutMaximum}</b> 种，至少用一个有 <b>${event.withMaximum}</b> 种，共 <b>${event.count}</b> 种。`
-      : `拆 <b>${value}</b> 时零件 ${maximum} 太大，只能沿用左边的 <b>${event.count}</b> 种。`
+      ? `把 <b>${value}</b> 拆成不超过 <b>${maximum}</b> 的数：不用 ${maximum} 有 <b>${event.withoutMaximum}</b> 种，至少用一个 ${maximum} 有 <b>${event.withMaximum}</b> 种，共 <b>${event.count}</b> 种。`
+      : `拆 <b>${value}</b> 时用不上 ${maximum}，与左边一格相同，是 <b>${event.count}</b> 种。`
     const formula = event.canUseMaximum
       ? `dp[${value}][${maximum}]=${event.withoutMaximum}+${event.withMaximum}=${event.count}`
       : `dp[${value}][${maximum}]=dp[${value}][${maximum - 1}]=${event.count}`

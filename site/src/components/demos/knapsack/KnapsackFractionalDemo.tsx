@@ -115,8 +115,9 @@ export default function KnapsackFractionalDemo() {
         }}
       />
       <p className="demo-console__result">
-        能切开时贪心得 <b className="ok">{tidy(cut)}</b>，只能整件拿时最多 <b>{whole}</b>
-        {cut - whole > 1e-9 ? <>，切一刀填满空隙，多得 <b className="ok">{tidy(cut - whole)}</b>。</> : '，这组数据整件拿也一样好。'}
+        {cut - whole > 1e-9
+          ? <>能切开时贪心得 <b className="ok">{tidy(cut)}</b>，只能整件取时最多 <b>{whole}</b>，切开多得 <b className="ok">{tidy(cut - whole)}</b>。</>
+          : <>能切开时贪心得 <b className="ok">{tidy(cut)}</b>，只能整件取时最多也是 <b>{whole}</b>，这组数据两者相等。</>}
       </p>
     </DemoConsole>
   )

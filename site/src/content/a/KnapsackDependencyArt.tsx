@@ -51,7 +51,7 @@ export function DepSetupFigure() {
         </g>
       ))}
       <text x="320" y="120" textAnchor="middle" fontSize="11.5" fill="var(--text-3)">
-        虚线 = 依赖：选附件，必先选它指向的主件
+        虚线表示依赖：选附件，必须先选它指向的主件
       </text>
     </svg>
   )
@@ -82,7 +82,7 @@ export function DepReduceFigure() {
         strokeWidth="1.5"
       />
       <g transform="translate(20,19)">
-        <rect width="188" height="22" rx="11" fill="var(--grad-accent)" />
+        <rect width="188" height="22" rx="11" fill="var(--accent-1)" />
         <text x="94" y="15" textAnchor="middle" fontSize="12" fontWeight="700" fill="var(--text-on-accent)">
           同一组 · 至多选一个组合
         </text>
@@ -125,7 +125,7 @@ export function DepTransitionFigure() {
       <text x="400" y="82" fontSize="12.5" fill="var(--text-2)">选组内某个组合</text>
       <g transform="translate(28,100)">
         <rect width="228" height="60" rx="12" fill="var(--surface-2)" stroke="var(--border-strong)" strokeWidth="1.5" />
-        <text x="114" y="26" textAnchor="middle" fontSize="13" fill="var(--text-1)">这个主件一带都不要</text>
+        <text x="114" y="26" textAnchor="middle" fontSize="13" fill="var(--text-1)">主件和附件都不要</text>
         <text x="114" y="47" textAnchor="middle" fontSize="14" className="mono" fill="var(--text-1)">= f_old[j]</text>
       </g>
       <g transform="translate(384,100)">
@@ -147,7 +147,7 @@ export function DepTransitionFigure() {
         <text x="120" y="32" textAnchor="middle" fontSize="14" className="mono" fill="var(--text-1)">取较大者 = max(两者)</text>
       </g>
       <text x="320" y="292" textAnchor="middle" fontSize="11.5" fill="var(--text-3)">
-        组内各组合都基于「本组未出手」的旧值 → 至多选一个组合 = 一个合法方案
+        组内各组合都从处理本组之前的旧值出发，所以至多选一个组合
       </text>
     </svg>
   )

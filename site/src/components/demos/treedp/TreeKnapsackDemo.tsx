@@ -87,10 +87,11 @@ export default function TreeKnapsackDemo() {
         留 {keep} 条枝，最多 <b className="ok">{result.ans}</b> 个苹果：{[...kept].sort((a, b) => a - b).map((id) => `${parents[id] + 1}–${id + 1}`).join('、')}
       </p>
       <p className="demo-console__result">
-        节点 {picked + 1} 的子树有 {result.sizeEdges[picked]} 条枝，
         {given === null
-          ? '通向它的枝被剪掉了，它的表没有用上。'
-          : <>最优方案分给它 {given} 条，得到 f[{picked + 1}][{given}] = <b className="ok">{cells[given]}</b>{picked === 0 ? '。' : <>；父亲还要先花 1 条接通它，再加 {apples[picked]} 个。</>}</>}
+          ? <>节点 {picked + 1} 的子树有 {result.sizeEdges[picked]} 条枝。通向它的枝被剪掉了，它的表没有用上。</>
+          : picked === 0
+            ? <>整棵树有 {result.sizeEdges[picked]} 条枝，留下 {given} 条，得到 f[1][{given}] = <b className="ok">{cells[given]}</b>。</>
+            : <>节点 {picked + 1} 的子树有 {result.sizeEdges[picked]} 条枝。最优方案分给它 {given} 条，得到 f[{picked + 1}][{given}] = <b className="ok">{cells[given]}</b>；父亲还要先花 1 条接通它，再加 {apples[picked]} 个。</>}
       </p>
     </DemoConsole>
   )

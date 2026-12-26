@@ -18,11 +18,15 @@ const write = (contour: readonly Plug[]) => contour.map((plug) => LETTER[plug]).
 
 function describe({ action, left, up }: PlugStep): string {
   switch (action) {
-    case 'blocked': return '障碍，没有线能穿过。'
-    case 'open': return '两边都没有插头，在这里拐弯，新开一对括号。'
-    case 'extend': return `${left ? '左边' : '上边'}有一个插头「${LETTER[(left || up) as Plug]}」，线从这里继续走，括号不变。`
-    case 'merge': return `两边的插头「${LETTER[left]}」「${LETTER[up]}」在这里接上，${left === up ? '剩下的两个线头改成新的一对。' : '两段线连成一段。'}`
-    case 'close': return '最后一格，同一对括号碰头，整条线闭合。'
+    case 'blocked': return '这里是障碍，线不能经过。'
+    case 'open': return '左边和上边都没有插头，线从下边和右边出去，新开一对括号。'
+    case 'extend': return left
+      ? `左边有一个插头「${LETTER[left]}」，线从这里继续走，括号不变。`
+      : `上边有一个插头「${LETTER[up]}」，线从这里继续走，括号不变。`
+    case 'merge': return left === up
+      ? `两个相同的插头「${LETTER[left]}」在这里接上，剩下的两个线头里，靠里的那个要改括号。`
+      : '左边的右括号接上上边的左括号，两段线连成一段，剩下的括号不变。'
+    case 'close': return '这是最后一个空格，同一对括号在这里接上，整条线闭合。'
   }
 }
 
@@ -97,7 +101,7 @@ export default function PlugContourDemo() {
         <>
           <InstrumentRail player={player} label="插头逐格播放" />
           <p className="demo-console__result">
-            第 {step.row + 1} 行第 {step.col + 1} 列：{describe(step)}轮廓线是 <b>{write(step.contour)}</b>，表里同时有 {live[index]} 个状态。
+            现在处理第 {step.row + 1} 行第 {step.col + 1} 列。{describe(step)}处理后轮廓线是 <b>{write(step.contour)}</b>，表里共有 {live[index]} 个状态。
           </p>
           <p className="demo-console__result">
             一条线走遍所有空格再闭合，共有 <b className="ok">{count}</b> 种铺法；画面是其中一种。

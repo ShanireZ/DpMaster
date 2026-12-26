@@ -1,0 +1,12 @@
+{
+  "<b>第 0 行</b>：一件物品都不考虑时，任何容量下最大价值都是 <b>0</b>。": "<b>Zeile 0</b>: Solange kein Gegenstand betrachtet wird, ist der größte Wert bei jeder Kapazität <b>0</b>.",
+  "物品 <b>{{0}}</b>（w={{1}}, v={{2}}）· 容量 <b>{{3}}</b>：不取 = f[{{4}}][{{5}}] = <b>{{6}}</b>；取 = f[{{7}}][{{8}}]+{{9}} = <b>{{10}}</b> → 取较大者 <b>{{11}}</b>。": "Gegenstand <b>{{0}}</b> (w={{1}}, v={{2}}) · Kapazität <b>{{3}}</b>: Nicht nehmen = f[{{4}}][{{5}}] = <b>{{6}}</b>, nehmen = f[{{7}}][{{8}}]+{{9}} = <b>{{10}}</b> → der größere Wert ist <b>{{11}}</b>.",
+  "物品 <b>{{0}}</b>（w={{1}}）· 容量 <b>{{2}}</b>：装不下（{{3}} &lt; {{4}}），只能不取 = <b>{{5}}</b>。": "Gegenstand <b>{{0}}</b> (w={{1}}) · Kapazität <b>{{2}}</b>: Er passt nicht hinein ({{3}} &lt; {{4}}), es bleibt nur „nicht nehmen“ = <b>{{5}}</b>.",
+  "答案在右下角 <b>f[{{0}}][{{1}}] = {{2}}</b>，考虑全部 {{3}} 件、容量 {{4}} 时的最大价值。": "Die Antwort steht rechts unten: <b>f[{{0}}][{{1}}] = {{2}}</b>. Das ist der größte Wert mit allen {{3}} {{3#Gegenstand|Gegenständen}} und Kapazität {{4}}.",
+  "物品 <b>{{0}}</b>（w={{1}}, v={{2}}），<b>正推</b>到 j={{3}}。": "Gegenstand <b>{{0}}</b> (w={{1}}, v={{2}}), <b>aufsteigend</b>, jetzt bei j={{3}}.",
+  "物品 <b>{{0}}</b>（w={{1}}, v={{2}}），<b>逆推</b>到 j={{3}}。": "Gegenstand <b>{{0}}</b> (w={{1}}, v={{2}}), <b>absteigend</b>, jetzt bei j={{3}}.",
+  " <span class=\"bad\">f[{{0}}] 本轮已被物品 {{1}} 更新过，所以物品 {{2}} 被<b>重复计入</b>。这就是 01 背包不能正推的原因。</span>": " <span class=\"bad\">f[{{0}}] wurde in diesem Durchlauf schon mit Gegenstand {{1}} aktualisiert, Gegenstand {{2}} wird also <b>mehrfach gezählt</b>. Genau deshalb darf der 0/1-Rucksack nicht aufsteigend laufen.</span>",
+  "正推得到 <b>f[{{0}}] = {{1}}</b>。如果它比逆推的结果大，就是有物品被重复取了。": "Aufsteigend ergibt <b>f[{{0}}] = {{1}}</b>. Ist das mehr als absteigend, wurde ein Gegenstand mehrfach genommen.",
+  "完全背包答案 <b>f[{{0}}] = {{1}}</b>：正推让同一种物品可以取多次。": "Antwort für den unbeschränkten Rucksack: <b>f[{{0}}] = {{1}}</b>. Aufsteigend darfst du denselben Gegenstand mehrmals nehmen.",
+  "逆推答案 <b>f[{{0}}] = {{1}}</b>：每件至多取一次。": "Antwort absteigend: <b>f[{{0}}] = {{1}}</b>. Jeder Gegenstand wird höchstens einmal genommen."
+}

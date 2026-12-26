@@ -1,12 +1,12 @@
 // 編輯距離講解用的插圖（on-brand SVG，隨強調色變色；A 線性 DP 部分自動著藍紫寶石調）。
 // 不引外部圖片；不做 opacity:0 起步動畫。
 
-// ① 引入圖：三種基本操作把 "cat" 一步步改寫——刪 / 插 / 改各一例。
+// ① 引入圖：三種基本操作刪、插、改各一例。
 export function SetupFigure() {
   const rows = [
     { op: '删', from: 'cart', mark: 2, to: 'cat', note: '去掉一个字符 r' },
     { op: '插', from: 'cat', mark: -1, to: 'cats', note: '补上一个字符 s' },
-    { op: '改', from: 'cat', mark: 2, to: 'cot', note: '替换一个字符 a→o' },
+    { op: '改', from: 'cat', mark: 1, to: 'cot', note: '替换一个字符 a→o' },
   ]
   const colr = (op: string) =>
     op === '删' ? 'var(--viz-invalid)' : op === '插' ? 'var(--viz-chosen)' : 'var(--viz-current)'
@@ -141,7 +141,7 @@ export function WeightedFigure() {
       {rows.map((r, i) => {
         const y = 18 + i * 76
         const stroke = r.accent ? 'var(--accent-2)' : 'var(--border-strong)'
-        const fillHead = r.accent ? 'var(--grad-accent)' : 'var(--surface-3)'
+        const fillHead = r.accent ? 'var(--accent-1)' : 'var(--surface-3)'
         const headTxt = r.accent ? 'var(--text-on-accent)' : 'var(--text-2)'
         const cells = [r.c1, r.c2, r.c3]
         return (
@@ -171,7 +171,7 @@ export function WeightedFigure() {
         )
       })}
       <text x="280" y="166" textAnchor="middle" fontSize="12" fill="var(--text-3)">
-        代价从「恒 1」推广到「按字符差异」——编辑距离即最小代价的带权序列对齐
+        普通版每步记 1；带权版按字符的差异记代价
       </text>
     </svg>
   )

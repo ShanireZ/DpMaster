@@ -1,0 +1,17 @@
+{
+  "最优价值": "Optimum",
+  "方案数": "Façons",
+  "可行 / 否": "Oui / non",
+  "结构不变": "Même structure",
+  "枚举物品 · 逐容量": "Objets · capacités",
+  "换 ⊕": "Autre ⊕",
+  "贡献 1 种": "1 façon",
+  "先考虑全部物品": "D'abord tous les objets",
+  "去掉第 k 件": "Sans l'objet k",
+  "撤销（正推，j 从 w 到 W）": "Annuler (croissant, j de w à W)",
+  "没有第 k 件时的方案数": "Façons sans l'objet k",
+  "加入：": "Ajout :",
+  "逆推 W→w": "décr. W→w",
+  "去掉：": "Retrait :",
+  "正推 w→W": "croiss. w→W"
+}

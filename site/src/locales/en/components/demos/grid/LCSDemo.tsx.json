@@ -1,0 +1,12 @@
+{
+  "经典 ABCBDAB / BDCAB": "Classic: ABCBDAB / BDCAB",
+  "完全一致": "Exactly the same",
+  "没有公共字符": "No common letters",
+  "答案不止一条": "More than one answer",
+  "只用 {{0}} 四个字母，已保留 {{1}}": "Only the letters {{0}} are allowed. Kept {{1}}",
+  "最长公共子序列推演": "Longest common subsequence demo",
+  "串 A": "String A",
+  "串 B": "String B",
+  "最长公共子序列长度是 <1>{{0}}</1>，其中一条是 <2>{{1}}</2>。": "The longest common subsequence has length <1>{{0}}</1>. One of them is <2>{{1}}</2>.",
+  "两串没有公共字符，最长公共子序列长度是 <1>0</1>。": "The two strings share no letters, so the longest common subsequence has length <1>0</1>."
+}

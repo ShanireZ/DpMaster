@@ -1,0 +1,16 @@
+{
+  "最后一件切开": "Last item gets cut",
+  "整取差很多": "Whole items do much worse",
+  "刚好不用切": "No cut needed",
+  "空{{0}}": "{{0}} free",
+  "可切": "Divisible",
+  "整取": "Whole",
+  "可切分背包推演": "Fractional knapsack demo",
+  "背包容量 C": "Knapsack capacity C",
+  "按 v/w 从高到低装": "Packed by v/w, high to low",
+  "按单位价值从高到低装": "Packed by value per unit of weight, high to low",
+  "装了多少": "Amount packed",
+  "得到价值": "Value gained",
+  "能切开时贪心得 <1>{{0}}</1>，只能整件取时最多 <2>{{1}}</2>，切开多得 <3>{{2}}</3>。": "If items can be cut, greedy gets <1>{{0}}</1>. With whole items only, the best is <2>{{1}}</2>. Cutting gains <3>{{2}}</3>.",
+  "能切开时贪心得 <1>{{0}}</1>，只能整件取时最多也是 <2>{{1}}</2>，这组数据两者相等。": "If items can be cut, greedy gets <1>{{0}}</1>. With whole items only, the best is also <2>{{1}}</2>, so the two are equal for this data."
+}

@@ -11,7 +11,7 @@ import { layoutTree } from './rerootSolver'
 const loadTree = () => import('../../stage/scenes/tree.ts')
 
 const FLAT: Record<string, NodeStyle> = {
-  current: { fill: 'var(--grad-accent)', stroke: 'var(--accent-1)', strokeWidth: 3, textFill: 'var(--text-on-accent)', r: 23 },
+  current: { fill: 'var(--accent-1)', stroke: 'var(--accent-1)', strokeWidth: 3, textFill: 'var(--text-on-accent)', r: 23 },
   chosen: { fill: 'color-mix(in srgb, var(--viz-chosen) 20%, var(--surface-3))', stroke: 'var(--viz-chosen)', strokeWidth: 2.5, textFill: 'var(--text-1)' },
   source: { fill: 'color-mix(in srgb, var(--viz-source) 16%, var(--surface-3))', stroke: 'var(--viz-source)', strokeWidth: 2, textFill: 'var(--text-1)' },
 }

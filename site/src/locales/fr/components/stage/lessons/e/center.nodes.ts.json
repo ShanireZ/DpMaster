@@ -1,0 +1,21 @@
+{
+  "最远的节点 {{0}}：{{1}} 步": "Nœud le plus éloigné, {{0}} : {{1}} pas",
+  "偏心距 {{0}}": "Excentricité {{0}}",
+  "从这里拎起来，树垂得最短，它是中心。": "Suspendu par ici, l'arbre pend le moins bas : c'est le centre.",
+  "离中心 {{0}}。从它拎起来，树会垂 {{1}} 层。": "À distance {{0}} du centre. Suspendu par ce nœud, l'arbre pend sur {{1}} {{1#niveau|niveaux}}.",
+  "半径": "Rayon",
+  "从中心拎起来，最深的一层。": "Le niveau le plus bas quand l'arbre est suspendu par le centre.",
+  "最远也只要这么远，它是中心。": "Aucun nœud n'est plus loin que cela : c'est le centre.",
+  "走到最远的点要这么多步。": "Le nombre de pas jusqu'au nœud le plus éloigné.",
+  "最长的一条链，也是最大的偏心距。": "La plus longue chaîne, qui est aussi la plus grande excentricité.",
+  "节点 {{0}} 到节点 {{1}}：{{2}} 步": "Du nœud {{0}} au nœud {{1}} : {{2}} pas",
+  "端点 {{0}}": "Extrémité {{0}}",
+  "直径 {{0}}": "Diamètre {{0}}",
+  "两支里取较长的一支。": "On garde la plus longue des deux branches.",
+  "向上 {{0}}": "Vers le haut {{0}}",
+  "向下 {{0}}": "Vers le bas {{0}}",
+  "向上最长链 up": "Chaîne max. vers le haut : up",
+  "第二遍由父亲传下来，避开自己这一支。": "Le second parcours la transmet depuis le parent, sans repasser par cette branche.",
+  "向下最长链 down": "Chaîne max. vers le bas : down",
+  "第一遍从叶子收上来。": "Le premier parcours la remonte depuis les feuilles."
+}

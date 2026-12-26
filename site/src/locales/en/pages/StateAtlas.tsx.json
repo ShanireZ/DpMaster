@@ -1,0 +1,10 @@
+{
+  "{{0}}的课程": "{{0}} lessons",
+  "从此开始：{{0}}": "Start here: {{0}}",
+  "从此开始 <1/>": "Start here <1/>",
+  "七种<1>状态空间</1>": "Seven <1>state spaces</1>",
+  "{{0}} 门课程沿七个 DP 家族展开，从状态含义进入，沿转移路径抵达答案。": "{{0}} {{0#lesson|lessons}} across seven DP families. Start from what a state means and follow the transitions to the answer.",
+  "<1/>滚动或左右拖动浏览": "<1/>Scroll or drag sideways to browse",
+  "七个家族": "Seven families",
+  "{{0}}：{{1}}": "{{0}}: {{1}}"
+}

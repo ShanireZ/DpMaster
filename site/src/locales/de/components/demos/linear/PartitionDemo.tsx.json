@@ -1,0 +1,8 @@
+{
+  "拆分 5": "5 zerlegen",
+  "拆分 3，能一眼数完": "3 zerlegen, schnell gezählt",
+  "拆分 8": "8 zerlegen",
+  "整数划分推演": "Demo: Zahlpartitionen",
+  "要拆的数 N": "Zahl N zum Zerlegen",
+  "把 {{0}} 拆成几个正整数，不管顺序，共有 <1>{{1}}</1> 种拆法。": "Um {{0}} als Summe positiver ganzer Zahlen zu schreiben, gibt es <1>{{1}}</1> {{1#Möglichkeit|Möglichkeiten}}. Die Reihenfolge zählt nicht."
+}

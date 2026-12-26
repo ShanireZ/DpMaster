@@ -1,0 +1,10 @@
+{
+  "完全": "Illimité",
+  "多重": "Borné",
+  "一件 01、一种完全": "Un objet 0/1, un illimité",
+  "三类各一种": "Un de chaque sorte",
+  "多重件拆包": "Objet borné en paquets",
+  "混合背包推演": "Démo : sac à dos mixte",
+  "类型": "Type",
+  "01 件逆推，完全件正推，多重件拆分后逐包逆推，更新的是同一个 f[j]。这组物品一共要做 <1>{{0}}</1> 轮。": "Objet 0/1 : en décroissant ; illimité : en croissant ; borné : décomposé en paquets, chacun en décroissant. Tous mettent à jour le même f[j]. Ces objets demandent <1>{{0}}</1> {{0#passage|passages}} en tout."
+}

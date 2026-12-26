@@ -23,6 +23,10 @@ export function binarySplit(items: MultiItem[]): Pack[] {
   return splitMultipleItems(items)
 }
 
+/** 包的名稱：湊不滿下一個 2 的冪、剩下來的才叫餘數包；m=3、7 這類最後一包仍是 2 的冪。 */
+const packName = (items: readonly MultiItem[], pack: Pack) =>
+  Number.isInteger(Math.log2(items[pack.itemIdx].m + 1)) ? `×${pack.cnt}` : pack.label
+
 /** 樸素打包數（Σmᵢ）與二進位打包數（Σ⌈log₂(mᵢ+1)⌉），供工具條對比。 */
 export function packCounts(items: MultiItem[]): { naive: number; binary: number } {
   return multiplePackCounts(items)
@@ -49,9 +53,7 @@ export function multipleKnapsack(items: MultiItem[], W: number): VizModel {
     values: snap(),
     states: settled(snap()),
     caption:
-      `初始：容量 0…${W} 下最大价值都是 <b>0</b>（空背包）。` +
-      `本例把 ${items.length} 种物品拆成 <b>${packs.length}</b> 个打包件` +
-      `（朴素需 <b>${cnts.naive}</b> 件、二进制仅 <b>${cnts.binary}</b> 件）。`,
+      `初始：容量 0…${W} 下最大价值都是 <b>0</b>（空背包）。逐件摊开有 <b>${cnts.naive}</b> 件 01 物品，二进制拆分后只有 <b>${cnts.binary}</b> 个打包件。`,
     formula: 'f[j]=0',
     prop: prop([], null),
   })
@@ -70,10 +72,11 @@ export function multipleKnapsack(items: MultiItem[], W: number): VizModel {
       states[key(0, j)] = 'current'
 
       const orig = items[pk.itemIdx]
+      const outcome = better
+        ? `取它得 f[${j - pk.w}]+${pk.v} = <b>${cand}</b>，大于原来的 f[${j}]=<b>${old}</b>，更新为 <b>${cand}</b>。`
+        : `取它得 f[${j - pk.w}]+${pk.v} = <b>${cand}</b>，不大于原来的 f[${j}]=<b>${old}</b>，保持不变。`
       const caption =
-        `物品 <b>${pk.itemIdx + 1}</b> 的打包件 <b>${pk.label}</b>` +
-        `（含 <b>${pk.cnt}</b> 件原物 · 等效 w'=${pk.w}, v'=${pk.v}，源自 w=${orig.w},v=${orig.v}）· <b>倒序</b> j=${j}：` +
-        `f[${j - pk.w}]+${pk.v} = <b>${cand}</b> ${better ? '&gt;' : '≤'} f[${j}]=<b>${old}</b> → ${better ? `更新为 <b>${cand}</b>` : '不变'}。`
+        `物品 <b>${pk.itemIdx + 1}</b>（w=${orig.w}, v=${orig.v}）的 <b>${packName(items, pk)}</b> 包，含 ${pk.cnt} 件，重 ${pk.w}，价值 ${pk.v}。<b>逆推</b>到 j=${j}。 ${outcome}`
       const formula = `f[${j}]=\\max(f[${j}],\\ f[${j - pk.w}]+${pk.v})=${better ? cand : old}`
       frames.push({ values: snap(), states, active: { r: 0, c: j }, arrows, caption, formula, prop: prop(held[j], pk.itemIdx, j) })
   }
@@ -83,7 +86,7 @@ export function multipleKnapsack(items: MultiItem[], W: number): VizModel {
   frames.push({
     values: snap(),
     states: fin,
-    caption: `答案 <b>f[${W}] = ${run.result.value}</b>：${packs.length} 个打包件全部做完 01 转移后，容量 ${W} 下的最大价值。每种物品的取用件数都不超过它的上限。`,
+    caption: `答案 <b>f[${W}] = ${run.result.value}</b>：${packs.length} 个打包件全部处理完，这是容量 ${W} 时的最大价值。每种物品取的件数都不超过它的上限。`,
     formula: `f[${W}]=${run.result.value}`,
     prop: prop(held[W], null),
   })

@@ -14,8 +14,7 @@ function settled(vals: (number | null)[][]): Record<string, CellState> {
   return s
 }
 
-const KIND_CN: Record<MixKind, string> = { '01': '01（恰一件）', complete: '完全（无限件）', multiple: '多重（有限件）' }
-const DIR_CN = { reverse: '倒序', forward: '正序' } as const
+const KIND_CN: Record<MixKind, string> = { '01': '01（至多一件）', complete: '完全（无限件）', multiple: '多重（有限件）' }
 
 /**
  * 混合揹包 · 同一維 f[j] 上按件數屬性分派。
@@ -35,12 +34,12 @@ export function mixedKnapsack(items: MixItem[], W: number): VizModel {
   const frames: Frame[] = []
 
   const summary = items
-    .map((it, i) => `物品 ${i + 1} 按 <b>${KIND_CN[it.kind]}</b>`)
-    .join('、')
+    .map((it, i) => `物品 ${i + 1}：<b>${KIND_CN[it.kind]}</b>`)
+    .join('；')
   frames.push({
     values: snap(),
     states: settled(snap()),
-    caption: `初始：容量 0…${W} 下最大价值都是 <b>0</b>（空背包）。本例 ${summary}，三类物品即将落到<b>同一维 f[j]</b> 上，各按自己的方式转移。`,
+    caption: `初始：容量 0…${W} 下最大价值都是 <b>0</b>（空背包）。件数规则：${summary}。它们更新的是<b>同一个 f[j]</b>，只是转移方式不同。`,
     formula: 'f[j]=0',
     prop: prop([], null),
   })
@@ -59,13 +58,18 @@ export function mixedKnapsack(items: MixItem[], W: number): VizModel {
       states[key(0, j)] = 'current'
 
       const src = items[un.itemIndex]
-      const unitDesc =
-        un.kind === 'multiple'
-          ? `的 <b>${un.tag}</b>（含 ${un.count} 件原物 · 等效 w'=${un.w}, v'=${un.v}）`
-          : `（w=${src.w}, v=${src.v}）`
-      const caption =
-        `物品 <b>${un.itemIndex + 1}</b>${unitDesc} · 本件按【<b>${KIND_CN[un.kind]}</b>】处理 → <b>${DIR_CN[un.direction]}</b> j=${j}：` +
-        `f[${j - un.w}]+${un.v} = <b>${cand}</b> ${better ? '&gt;' : '≤'} f[${j}]=<b>${old}</b> → ${better ? `更新为 <b>${cand}</b>` : '不变'}。`
+      const count = un.count ?? 1
+      // 只有湊不滿 2 的冪的最後一包才叫餘數包；m=3、7 時最後一包仍是 2 的冪。
+      const packName = Number.isInteger(Math.log2((src.m ?? 1) + 1)) ? `×${count} 包` : un.tag
+      const step = un.kind === 'multiple'
+        ? `物品 <b>${un.itemIndex + 1}</b> 是多重件，处理它的 <b>${packName}</b>，含 ${count} 件，重 ${un.w}，价值 ${un.v}。<b>逆推</b>到 j=${j}。`
+        : un.kind === '01'
+          ? `物品 <b>${un.itemIndex + 1}</b>（w=${src.w}, v=${src.v}）是 01 件，<b>逆推</b>到 j=${j}。`
+          : `物品 <b>${un.itemIndex + 1}</b>（w=${src.w}, v=${src.v}）是完全件，<b>正推</b>到 j=${j}。`
+      const outcome = better
+        ? `取它得 f[${j - un.w}]+${un.v} = <b>${cand}</b>，大于原来的 f[${j}]=<b>${old}</b>，更新为 <b>${cand}</b>。`
+        : `取它得 f[${j - un.w}]+${un.v} = <b>${cand}</b>，不大于原来的 f[${j}]=<b>${old}</b>，保持不变。`
+      const caption = `${step} ${outcome}`
       // ★ formula 只含數學，禁中文（KaTeX 無 CJK 字形）。
       const formula = `f[${j}]=\\max(f[${j}],\\ f[${j - un.w}]+${un.v})=${better ? cand : old}`
       frames.push({ values: snap(), states, active: { r: 0, c: j }, arrows, caption, formula, prop: prop(packs[j], un.itemIndex, j) })
@@ -76,7 +80,7 @@ export function mixedKnapsack(items: MixItem[], W: number): VizModel {
   frames.push({
     values: snap(),
     states: fin,
-    caption: `答案 <b>f[${W}] = ${run.result.value}</b>：${units} 个转移单元依次做完，容量 ${W} 下的最大价值。同一维 f[j] 里，01 件至多一次、完全件可反复、多重件不超上限，各自的约束都由“循环方向/拆包”天然保证。`,
+    caption: `答案 <b>f[${W}] = ${run.result.value}</b>：一共做了 ${units} 轮，这是容量 ${W} 时的最大价值。01 件至多取一次，完全件可以反复取，多重件不超过上限。`,
     formula: `f[${W}]=${run.result.value}`,
     prop: prop(packs[W], null),
   })

@@ -1,0 +1,10 @@
+{
+  "最优二叉树推演": "Optimal binary tree demo",
+  "每个节点的子树": "Subtree of each node",
+  "中序区间": "Inorder interval",
+  "子树加分": "Subtree bonus",
+  "左孩子": "Left child",
+  "右孩子": "Right child",
+  "中序": "Inorder",
+  "节点 {{0}} 的子树正好是中序区间 <1>[{{1}}, {{2}}]</1>，加分 <2>{{3}}</2>。整棵树最大加分 {{4}}，前序遍历 {{5}}。": "The subtree of node {{0}} is exactly the inorder interval <1>[{{1}}, {{2}}]</1>, with a bonus of <2>{{3}}</2>. The whole tree's maximum bonus is {{4}}, and its preorder is {{5}}."
+}

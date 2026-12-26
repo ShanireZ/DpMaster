@@ -3,12 +3,12 @@
 // 引入圖：線性遞推 f[i]=f[i-1]+f[i-2]，n 極大時逐項遞推 O(n) 爆炸。
 export function RecurExplodeFigure() {
   const cells = [
-    { i: 0, v: '1' },
     { i: 1, v: '1' },
-    { i: 2, v: '2' },
-    { i: 3, v: '3' },
-    { i: 4, v: '5' },
-    { i: 5, v: '8' },
+    { i: 2, v: '1' },
+    { i: 3, v: '2' },
+    { i: 4, v: '3' },
+    { i: 5, v: '5' },
+    { i: 6, v: '8' },
   ]
   const x0 = 24
   const dx = 74
@@ -57,7 +57,7 @@ export function RecurExplodeFigure() {
         </text>
       </g>
       <text x="320" y="146" textAnchor="middle" fontSize="13" fill="var(--text-2)">
-        逐项递推要走 <tspan className="mono" fill="var(--viz-invalid)">n</tspan> 步——n 达 2⁶³ 时 O(n) 必然超时
+        逐项递推要走大约 n 步，n 接近 2⁶³ 时必然超时
       </text>
     </svg>
   )
@@ -109,10 +109,10 @@ export function VecMatFigure() {
       {/* 說明兩行 */}
       <path d="M100 130 Q 260 168 300 132" fill="none" stroke="var(--accent-1)" strokeWidth="1.5" markerEnd="url(#mp-vm)" opacity="0.8" />
       <text x="320" y="176" textAnchor="middle" fontSize="12.5" fill="var(--text-2)">
-        第一列做 <tspan className="mono">F(n−1)+F(n−2)=F(n)</tspan>；第二列把 F(n−1) 原样移下来
+        第一列算出 F(n−1)+F(n−2)=F(n)，第二列把 F(n−1) 原样搬过来
       </text>
       <text x="320" y="196" textAnchor="middle" fontSize="12" fill="var(--text-3)">
-        一次乘法 = 递推走一步；乘 M 的 n 次方 = 一步跨过 n 项
+        乘一次 M 前进一项，乘 M 的 k 次方前进 k 项
       </text>
     </svg>
   )
@@ -136,7 +136,7 @@ export function FastPowFigure() {
         </marker>
       </defs>
       <text x="24" y="20" fontSize="12.5" fill="var(--text-2)">
-        n = 13 = <tspan className="mono" fill="var(--accent-1)">1101</tspan>₂ → 平方倍增，再挑「位为 1」的幂相乘
+        n = 13 的二进制是 1101，把位为 1 的幂挑出来相乘
       </text>
       {/* 平方鏈 */}
       {powers.map((p, i) => {
@@ -200,7 +200,7 @@ export function FastPowFigure() {
 // 深化圖：非標準遞推 a[x]=a[x-1]+a[x-3] 如何建構轉移矩陣（首行係數行 + 其餘位移行）。
 export function BuildRowsFigure() {
   const rows = [
-    { cells: [1, 0, 1], kind: 'coef', out: 'a[x]', note: '递推系数：1·a[x-1] + 0·a[x-2] + 1·a[x-3]' },
+    { cells: [1, 0, 1], kind: 'coef', out: 'a[x]', note: '1·a[x-1] + 0·a[x-2] + 1·a[x-3]' },
     { cells: [1, 0, 0], kind: 'shift', out: 'a[x-1]', note: '位移：搬来旧的 a[x-1]' },
     { cells: [0, 1, 0], kind: 'shift', out: 'a[x-2]', note: '位移：搬来旧的 a[x-2]' },
   ]
@@ -208,9 +208,9 @@ export function BuildRowsFigure() {
   const gx0 = 214
   const cw = 40
   return (
-    <svg viewBox="0 0 640 200" role="img" aria-label="从 a[x]=a[x-1]+a[x-3] 构造 3x3 转移矩阵">
-      <text x="24" y="20" fontSize="12.5" fill="var(--text-2)">
-        <tspan className="mono" fill="var(--accent-1)">a[x] = a[x-1] + a[x-3]</tspan> → 状态 3 维 → 3×3 矩阵，逐行填
+    <svg viewBox="0 -14 640 200" role="img" aria-label="从 a[x]=a[x-1]+a[x-3] 构造 3x3 转移矩阵">
+      <text x="24" y="4" fontSize="12.5" fill="var(--text-2)">
+        递推式 a[x] = a[x-1] + a[x-3]，状态有 3 个数，矩阵是 3×3
       </text>
       {/* 舊向量（左，列向量示意） */}
       <g transform="translate(28,30)">

@@ -24,6 +24,8 @@ Reusable product, design, engineering, and release contracts live here. Source a
 - [Toolchain](engineering/toolchain.md) — runtime, supply chain, lint, CI, and release rules.
 - [Browser compatibility](engineering/browser-compatibility.md) — project browser/Baseline contract.
 - [Public HTTP](engineering/public-http.md) — sitemap, Markdown negotiation, caching, and discovery.
+- [Internationalization](engineering/internationalization.md) — languages, URLs, translation catalogs, and the localized build.
+- [Translation glossary](engineering/i18n-glossary.md) — local terms and tone per language.
 - [Content authoring](engineering/content-authoring.md) — lesson structure, code style, and registration.
 - [Visualization engine](engineering/visualization-engine.md) — models, playback, inputs, and shared primitives.
 

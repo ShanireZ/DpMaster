@@ -1,0 +1,16 @@
+{
+  "最后一件切开": "El último se corta",
+  "整取差很多": "Con objetos enteros sale mucho peor",
+  "刚好不用切": "No hace falta cortar",
+  "空{{0}}": "libre {{0}}",
+  "可切": "Divisible",
+  "整取": "Entero",
+  "可切分背包推演": "Demo de mochila fraccionaria",
+  "背包容量 C": "Capacidad C",
+  "按 v/w 从高到低装": "De mayor a menor v/w",
+  "按单位价值从高到低装": "Se mete de mayor a menor valor por unidad de peso",
+  "装了多少": "Cuánto entra",
+  "得到价值": "Valor obtenido",
+  "能切开时贪心得 <1>{{0}}</1>，只能整件取时最多 <2>{{1}}</2>，切开多得 <3>{{2}}</3>。": "Si los objetos se pueden cortar, el voraz da <1>{{0}}</1>; con objetos enteros, el máximo es <2>{{1}}</2>. Cortar da <3>{{2}}</3> más.",
+  "能切开时贪心得 <1>{{0}}</1>，只能整件取时最多也是 <2>{{1}}</2>，这组数据两者相等。": "Si los objetos se pueden cortar, el voraz da <1>{{0}}</1>; con objetos enteros, el máximo también es <2>{{1}}</2>. Con estos datos son iguales."
+}

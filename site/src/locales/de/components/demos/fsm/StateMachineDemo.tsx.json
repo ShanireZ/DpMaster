@@ -1,0 +1,9 @@
+{
+  "隔一个选一个": "Jede zweite nehmen",
+  "最大的在中间": "Größte in der Mitte",
+  "贪心会选错": "Greedy liegt falsch",
+  "一路递增": "Immer steigend",
+  "不相邻选数推演": "Demo: Zahlen ohne Nachbarn wählen",
+  "数组 a": "Array a",
+  "任意两个都不相邻，最大的和是 <1>{{0}}</1>。": "Wenn keine zwei gewählten Zahlen benachbart sind, ist die größte Summe <1>{{0}}</1>."
+}

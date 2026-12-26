@@ -1,0 +1,14 @@
+{
+  "跨过首尾更好": "Conviene pasar por la unión",
+  "首尾各一大块": "Un bloque grande en cada extremo",
+  "不用跨首尾": "No hace falta dar la vuelta",
+  "全是正数": "Todos positivos",
+  "全是负数": "Todos negativos",
+  "环形最大子段对照": "Subarreglo circular de suma máxima: comparación",
+  "环形数组 a，首尾相接": "Arreglo circular a, el final se une con el principio",
+  "不跨首尾：求最大子段": "Sin pasar por la unión: subarreglo de suma máxima",
+  "跨过首尾：求最小子段": "Pasando por la unión: subarreglo de suma mínima",
+  "全是正数，整圈 <1>{{0}}</1> 就是最大，不必绕。": "Todos son positivos: la vuelta completa, <1>{{0}}</1>, ya es el máximo y no hace falta pasar por la unión.",
+  "全是负数，跨首尾的算法等于一个数都不选，不合题意。答案是最大的那一个数 <1>{{0}}</1>。": "Todos son negativos. Pasar por la unión equivaldría a no elegir ningún número, y eso no está permitido. La respuesta es el número más grande, <1>{{0}}</1>.",
+  "不跨首尾 <1>{{0}}</1>，跨过首尾 {{1}} − ({{2}}) = <2>{{3}}</2>，答案 <3>{{4}}</3>。": "Sin pasar por la unión, <1>{{0}}</1>; pasando por ella, {{1}} − ({{2}}) = <2>{{3}}</2>. La respuesta es <3>{{4}}</3>."
+}

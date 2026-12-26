@@ -1,0 +1,16 @@
+{
+  "每步只能走向": "Jeder Schritt: gerade",
+  "正下方或右下方": "oder rechts nach unten",
+  "高亮路 3→6→8 = 17（最大）": "Markierter Weg 3→6→8 = 17 (Maximum)",
+  "当前 · 第 i 行第 j 列": "Zeile i, Spalte j",
+  "正下方": "direkt darunter",
+  "右下方": "rechts darunter",
+  "同列往下走一步": "ein Schritt gerade nach unten",
+  "斜着往右下走一步": "ein Schritt nach rechts unten",
+  "a[i][j] + max(两个下方)": "a[i][j] + max(beide unten)",
+  "列{{0}}": "Sp. {{0}}",
+  "行{{0}}": "Z. {{0}}",
+  "每格 =": "jede Zelle =",
+  "上方 + 左方": "oben + links",
+  "障碍格清零": "Hindernisse sind 0"
+}

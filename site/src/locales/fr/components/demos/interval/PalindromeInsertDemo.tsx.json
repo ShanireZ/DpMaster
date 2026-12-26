@@ -1,0 +1,23 @@
+{
+  "补在两头": "Compléter aux deux bouts",
+  "补在中间": "Compléter au milieu",
+  "已经是回文": "Déjà un palindrome",
+  "原串": "Départ",
+  "补成": "Résultat",
+  "最少插入构回文推演": "Démo : insertions minimales pour un palindrome",
+  "把 {{0}} 补成 {{1}}": "Compléter {{0}} en {{1}}",
+  "第几步": "Étape",
+  "左端": "Gauche",
+  "右端": "Droite",
+  "做法": "Action",
+  "插入": "Insérée",
+  "两端相同，配成一对": "Extrémités égales : une paire",
+  "在左边补 {{0}}": "Ajouter {{0}} à gauche",
+  "在右边补 {{0}}": "Ajouter {{0}} à droite",
+  "最少插入推演播放": "Lecture pas à pas des insertions minimales",
+  "{{0}}{{1}}{{2}}{{3}}<1/>最少插入 <2>{{4}}</2> 个：总长 {{5}}，减去最长回文子序列的长度 {{6}}。": "{{0}}{{1}}{{2}}{{3}}<1/>Insertions minimales : <2>{{4}}</2>, soit la longueur totale {{5}} moins celle de la plus longue sous-suite palindromique, {{6}}.",
+  "从两端往中间走，共 {{0}} 步。": "On avance des deux bouts vers le milieu, en {{0}} {{0#étape|étapes}}.",
+  "两端都是 {{0}}，配成一对。": "Les deux extrémités sont {{0}} : elles forment une paire.",
+  "左端 {{0}} 和右端 {{1}} 不同，在左边补一个 <1>{{2}}</1>。": "{{0}} à gauche et {{1}} à droite sont différentes : on ajoute <1>{{2}}</1> à gauche.",
+  "左端 {{0}} 和右端 {{1}} 不同，在右边补一个 <1>{{2}}</1>。": "{{0}} à gauche et {{1}} à droite sont différentes : on ajoute <1>{{2}}</1> à droite."
+}

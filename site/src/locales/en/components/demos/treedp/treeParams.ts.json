@@ -1,0 +1,19 @@
+{
+  "二叉": "Binary tree",
+  "一边多一层": "One side a level deeper",
+  "根有三个孩子": "Root with three children",
+  "右下多一支": "Extra branch at lower right",
+  "在根拐弯": "Turns at the root",
+  "不经过根": "Doesn't pass the root",
+  "一条链到底": "A single chain",
+  "星形取最大两个": "Star: take the top two",
+  "根加一片叶子": "Root and its leaves",
+  "根太贵": "Root too expensive",
+  "链上隔两个放": "Chain: one guard every three",
+  "星形只守中间": "Star: guard only the center",
+  "两个中间点": "Two middle nodes",
+  "星形，全靠中间": "Star: all through the center",
+  "课文的苹果树": "The lesson's apple tree",
+  "好果子在深处": "Best fruit deep down",
+  "一条链，只能连着留": "One chain, kept from the root"
+}

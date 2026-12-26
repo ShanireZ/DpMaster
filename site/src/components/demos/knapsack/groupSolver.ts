@@ -38,7 +38,7 @@ export function group2D(groups: Group[], W: number): VizModel {
   frames.push({
     values: snap(),
     states: settled(f),
-    caption: '<b>第 0 行</b>：一组都不考虑时，任何容量下最大价值都是 <b>0</b>（初始化的地基）。',
+    caption: '<b>第 0 行</b>：一组都不考虑时，任何容量下最大价值都是 <b>0</b>。',
     formula: 'f[0][j] = 0',
     prop: prop([], null),
   })
@@ -71,11 +71,10 @@ export function group2D(groups: Group[], W: number): VizModel {
       if (takeIdx >= 0) {
         const { w, v } = items[takeIdx]
         caption =
-          `组 <b>${g}</b> [${items_str}] · 容量 <b>${j}</b>：不选本组 = f[${g - 1}][${j}] = <b>${skip}</b>；` +
-          `选组内 <b>(${w},${v})</b> = f[${g - 1}][${j - w}]+${v} = <b>${bestTake}</b> → 取较大者 <b>${best}</b>。`
+          `组 <b>${g}</b> [${items_str}] · 容量 <b>${j}</b>：不选本组 = f[${g - 1}][${j}] = <b>${skip}</b>；选组内 <b>(${w},${v})</b> = f[${g - 1}][${j - w}]+${v} = <b>${bestTake}</b> → 取较大者 <b>${best}</b>。`
         formula = `f[${g}][${j}]=\\max(${skip},\\ ${f[g - 1][j - w]}+${v})=${best}`
       } else {
-        caption = `组 <b>${g}</b> [${items_str}] · 容量 <b>${j}</b>：组内没有件装得下（j 太小），只能不选本组 = <b>${skip}</b>。`
+        caption = `组 <b>${g}</b> [${items_str}] · 容量 <b>${j}</b>：组内没有一件装得下，只能不选本组 = <b>${skip}</b>。`
         formula = `f[${g}][${j}]=f[${g - 1}][${j}]=${skip}`
       }
       frames.push({ values: snap(), states, arrows, active: { r: g, c: j }, caption, formula, prop: prop(packs[g][j], hit, j) })

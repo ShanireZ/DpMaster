@@ -1,0 +1,19 @@
+{
+  "逐帧播放控制": "Playback controls",
+  "播放中": "Playing",
+  "已暂停": "Paused",
+  "{{0}}，第 {{1}} 步，共 {{2}} 步，{{3}} 倍速": "{{0}}, step {{1}} of {{2}}, {{3}}× speed",
+  "重置": "Reset",
+  "重置（Home）": "Reset (Home)",
+  "上一步": "Previous step",
+  "上一步（←）": "Previous step (←)",
+  "暂停": "Pause",
+  "播放": "Play",
+  "{{0}}（空格）": "{{0}} (Space)",
+  "下一步": "Next step",
+  "下一步（→）": "Next step (→)",
+  "进度": "Progress",
+  "第 {{0}} 步，共 {{1}} 步": "Step {{0}} of {{1}}",
+  "速度": "Speed",
+  "速度 {{0}} 倍": "{{0}}× speed"
+}

@@ -1,0 +1,16 @@
+{
+  "整件物品（01）": "Objet entier (0/1)",
+  "要么整块拿，要么留下": "À prendre ou à laisser",
+  "可分割物品（金粉 / 牛奶）": "Divisible (poudre d'or / lait)",
+  "一整袋": "Sac entier",
+  "舀 0.5 袋": "Puiser 0.5",
+  "w=4 · 取 3/4": "w=4 · prendre 3/4",
+  "容量条（C = 8）· 按 v/w 从高到低填": "Barre de capacité (C = 8) · remplie par v/w décroissant",
+  "贪心总价值 = 3 + 4 + 5 ×<1> 3/4 </1>=<2> 10.75</2>": "Total du glouton = 3 + 4 + 5 ×<1> 3/4 </1>=<2> 10.75</2>",
+  "换前": "Avant",
+  "价值 9": "Valeur 9",
+  "空": "Vide",
+  "这一格换成 v/w=2 ⇒ 更优": "Mettre ici v/w=2 ⇒ meilleur",
+  "换后": "Après",
+  "价值 10": "Valeur 10"
+}

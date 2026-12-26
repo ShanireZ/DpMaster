@@ -11,7 +11,7 @@ export function StonePanel({ stones, selected, onSelect, onChange }: {
     <NumberTable
       label="一排石子"
       unit="堆"
-      names={stones.map((_, i) => String(i))}
+      names={stones.map((_, i) => String(i + 1))}
       columns={[{ key: 'a', label: '石子数 a', min: 1, max: 30 }]}
       rows={stones.map((a) => ({ a }))}
       selected={selected}

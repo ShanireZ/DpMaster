@@ -12,8 +12,11 @@ test('feedback kind selector exposes a named pressed-button group', async () => 
   const text = await source()
   assert.match(text, /<fieldset[^>]*className="fbw__field"/)
   assert.match(text, /<legend[^>]*className="fbw__sr-only">反馈类型/)
-  assert.match(text, /aria-pressed=\{kind === k\}/)
-  assert.match(text, /const KINDS: Kind\[\] = \['内容错漏', '显示异常', '其他建议'\]/)
+  assert.match(text, /aria-pressed=\{kind === value\}/)
+  // Worker 只收這三個值；它們不能跟著介面語言翻譯。
+  for (const value of ['内容错漏', '显示异常', '其他建议']) {
+    assert.match(text, new RegExp(`value: '${value}', /\\* i18n-keep \\*/`))
+  }
 })
 
 test('feedback dialog traps focus, locks scroll, and restores the trigger', async () => {

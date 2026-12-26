@@ -33,7 +33,7 @@ function top(): StageNode[] {
     ...best().map((value, j) => {
       const taken = counts(j)
       const used = taken.flatMap((n, i) => (n > 0 ? [{ n, i, ...items[i] }] : []))
-      return node(`f[${j}]`, value, used.length === 0 ? '什么都放不下。' : `最优取法：${used.map(({ n, i }) => `物品 ${i + 1} 取 ${n} 件`).join('，')}。`, used.length === 0 ? [] : [
+      return node(`f[${j}]`, value, used.length === 0 ? '什么都放不下。' : '一种最优取法是把来源里列出的几件一起装进去。', used.length === 0 ? [] : [
         `${add(used.map(({ n, v }) => n * v))} = ${value}`,
       ], used.map(({ n, i, v }) => from(i, `${n} 件，价值 ${n} × ${v} = ${n * v}`)))
     }),
@@ -43,16 +43,16 @@ function top(): StageNode[] {
 function setup(): StageNode[] {
   return [
     ...DATA.items.map(({ kind, w, v }, i) => tagged(node(`物品 ${i + 1}`, KIND[kind], `${RULE[kind]}。`, [`w = ${w}`, `v = ${v}`]), `w=${w} v=${v} ${KIND[kind]}`, 'up')),
-    tagged(node('背包', `容量 ${DATA.capacity}`, '三种件数规则不同，共用同一份容量，也共用同一条 f。', [`Σ w ≤ ${DATA.capacity}`]), `容量 m=${DATA.capacity}`, 'down', 'accent'),
+    tagged(node('背包', `容量 ${DATA.capacity}`, '三种件数规则不同，共用同一份容量，也共用同一个 f 数组。', [`Σ w ≤ ${DATA.capacity}`]), `容量 W=${DATA.capacity}`, 'down', 'accent'),
   ]
 }
 
 function dispatch(): StageNode[] {
   return [
-    tagged(node('只有一件', '倒序', '从大容量往小容量走，读到的 f[j−w] 还没装过这一件。', ['j = m … w']), '×1 倒序', 'left', 'chosen'),
-    tagged(node('无限件', '正序', '从小容量往大容量走，读到的 f[j−w] 可能已经装过它，正好允许再装。', ['j = w … m']), '×∞ 正序', 'left', 'accent'),
-    tagged(node('有限件', '拆包后倒序', '先按二进制捆成几包，每一包当成一件 01 物品，逐包倒序。', ['1, 2, 4, …, 余']), '×m 拆包后倒序', 'left', 'source'),
-    tagged(node('同一格 f[j]', undefined, '方向不同，写的式子和写的数组都一样。', ['f[j] = max(f[j], f[j−w] + v)'], [from(0, '01 件倒序写入'), from(1, '完全件正序写入'), from(2, '每一包倒序写入')]), 'f[j]', 'right', 'accent'),
+    tagged(node('只有一件', '逆推', '从大容量往小容量走，读到的 f[j−w] 还没装过这一件。', ['j = W … w']), '×1 逆推', 'left', 'chosen'),
+    tagged(node('无限件', '正推', '从小容量往大容量走，读到的 f[j−w] 可能已经装过它，正好允许再装。', ['j = w … W']), '×∞ 正推', 'left', 'accent'),
+    tagged(node('有限件', '拆分后逆推', '先按二进制捆成几包，每一包当成一件 01 物品，逐包逆推。', ['1, 2, 4, …, 余']), '×m 拆分后逆推', 'left', 'source'),
+    tagged(node('同一格 f[j]', undefined, '方向不同，写的式子和写的数组都一样。', ['f[j] = max(f[j], f[j−w] + v)'], [from(0, '01 件逆推写入'), from(1, '完全件正推写入'), from(2, '每一包逆推写入')]), 'f[j]', 'right', 'accent'),
   ]
 }
 

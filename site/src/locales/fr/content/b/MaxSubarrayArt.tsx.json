@@ -1,0 +1,15 @@
+{
+  "连续一段：11 + (−4) + 13 = 20（最大）": "Partie contiguë : 11 + (−4) + 13 = 20 (max.)",
+  "以 a[i] 结尾": "finissant en a[i]",
+  "接续": "prolonger",
+  "另起": "repartir",
+  "接在前一段后面": "rattaché au précédent",
+  "扔掉前面，重开一段": "on jette le passé, on repart",
+  "取较大的一个": "on prend le plus grand",
+  "绕首尾取": "par la jonction",
+  "挖掉最小段": "retirer le minimum",
+  "总和 total = 4": "somme total = 4",
+  "最小子段 = −1（挖掉）": "sous-tableau min. = −1 (retiré)",
+  "绕首尾 = total − minSeg": "jonction = total − minSeg",
+  "= 5（> 普通 Kadane 的 4）": "= 5 (> 4, Kadane simple)"
+}

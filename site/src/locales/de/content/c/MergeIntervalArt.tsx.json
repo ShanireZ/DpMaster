@@ -1,0 +1,16 @@
+{
+  "取左端": "links nehmen",
+  "取右端": "rechts nehmen",
+  "两人轮流拿，每回合只能从<1>一端</1>取走一个数，区间从两端收缩。": "Zwei Spieler nehmen abwechselnd eine Zahl von <1>einem Ende</1>, das Intervall schrumpft von beiden Seiten.",
+  "面对区间 [l, r]": "am Zug bei [l, r]",
+  "拿走左端 a[l]": "linkes Ende a[l]",
+  "拿走右端 a[r]": "rechtes Ende a[r]",
+  "对手接手子区间 [l+1, r]": "Gegner bekommt [l+1, r]",
+  "对手接手子区间 [l, r−1]": "Gegner bekommt [l, r−1]",
+  "取两者中较大的": "das Größere von beiden",
+  "第 1 步": "Schritt 1",
+  "并": "wird zu",
+  "第 2 步": "Schritt 2",
+  "1 ≠ 3，无法再并": "1 ≠ 3, hier geht nichts mehr",
+  "只有<1>相邻且相等</1>的两个数才能合并，合并后的数大 1。": "Nur zwei <1>gleiche Nachbarn</1> verschmelzen, das Ergebnis ist um 1 größer."
+}

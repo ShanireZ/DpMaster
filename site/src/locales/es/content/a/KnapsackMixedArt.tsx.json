@@ -1,0 +1,19 @@
+{
+  "至多一件": "Máx. 1",
+  "无限件": "Infinitas",
+  "有限件": "Limitadas",
+  "同一个背包": "Misma mochila",
+  "容量 W=9": "Cap. W=9",
+  "01（至多一件）": "0/1 (máx. una)",
+  "逆推一遍": "Una pasada, mayor→menor",
+  "完全（无限件）": "Ilimitada (sin límite)",
+  "正推一遍": "Una pasada, menor→mayor",
+  "多重（有限件）": "Acotada (limitada)",
+  "二进制拆分后逐包逆推": "Paquetes binarios, mayor→menor",
+  "拆成 log 个包": "Se parte en log paquetes",
+  "物品的件数规则": "Regla de cantidad",
+  "对应的转移方式": "Transición que toca",
+  "三条路最终都写同一格：": "Todos escriben la misma celda:",
+  "01 件后": "Tras 0/1",
+  "完全件后": "+ ilimitada"
+}

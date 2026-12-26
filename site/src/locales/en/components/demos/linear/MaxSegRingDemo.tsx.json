@@ -1,0 +1,14 @@
+{
+  "跨过首尾更好": "Wrapping around wins",
+  "首尾各一大块": "A big number at each end",
+  "不用跨首尾": "No need to wrap",
+  "全是正数": "All positive",
+  "全是负数": "All negative",
+  "环形最大子段对照": "Circular maximum subarray comparison",
+  "环形数组 a，首尾相接": "Circular array a, last joined to first",
+  "不跨首尾：求最大子段": "Not wrapping: find the maximum subarray",
+  "跨过首尾：求最小子段": "Wrapping: find the minimum subarray",
+  "全是正数，整圈 <1>{{0}}</1> 就是最大，不必绕。": "All numbers are positive, so the whole circle, <1>{{0}}</1>, is the maximum. No need to wrap.",
+  "全是负数，跨首尾的算法等于一个数都不选，不合题意。答案是最大的那一个数 <1>{{0}}</1>。": "All numbers are negative. The wrapping method would amount to picking nothing, which isn't allowed. The answer is the largest single number, <1>{{0}}</1>.",
+  "不跨首尾 <1>{{0}}</1>，跨过首尾 {{1}} − ({{2}}) = <2>{{3}}</2>，答案 <3>{{4}}</3>。": "Not wrapping: <1>{{0}}</1>. Wrapping: {{1}} − ({{2}}) = <2>{{3}}</2>. Answer: <3>{{4}}</3>."
+}

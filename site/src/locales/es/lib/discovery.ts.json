@@ -1,0 +1,20 @@
+{
+  "（最近更新：{{0}}）": " (última actualización: {{0}})",
+  "# 已批准公开内容允许检索、引用、模型输入与训练；引用时请保留原文链接与页面标题。": "# El contenido público aprobado se puede buscar, citar, usar como entrada de modelos y usar para entrenamiento. Al citarlo, conserva el enlace al original y el título de la página.",
+  "> {{0}}面向算法学习者，包含 {{1}} 个 DP 家族、{{2}} 门课程、逐帧可视化、题目索引和互动小游戏。": "> {{0}} es para quienes están aprendiendo algoritmos. Tiene {{1}} familias de DP, {{2}} lecciones, visualizaciones paso a paso, un índice de problemas y minijuegos interactivos.",
+  "- 站点：{{0}}": "- Sitio: {{0}}",
+  "- 内容语言：{{0}}": "- Idioma del contenido: {{0}}",
+  "- 其他语言：{{0}}": "- Otros idiomas: {{0}}",
+  "- 发布者：{{0}}": "- Publicado por: {{0}}",
+  "- 访问门槛：无账号、无登录、无付费墙，打开网页即可阅读全部内容": "- Acceso: sin cuenta, sin iniciar sesión y sin muro de pago. Abre la página y léelo todo.",
+  "- 站内检索：{{0}}?q=关键词": "- Búsqueda en el sitio: {{0}}?q=palabra",
+  "- 公开内容信号：{{0}}": "- Señal de contenido público: {{0}}",
+  "- 内容协商：在同一 URL 请求 `text/markdown` 可读取无浏览器交互噪音的 Markdown 表示": "- Negociación de contenido: pide `text/markdown` en la misma URL y obtendrás la versión en Markdown, sin el ruido de la interacción del navegador",
+  "入口": "Empieza aquí",
+  "{{0}}（{{1}}）": "{{0}} ({{1}})",
+  "## 使用说明": "## Cómo usar este contenido",
+  "- 引用课程时优先使用对应课程 URL、页面标题和摘要，不要改写状态定义与转移方程。": "- Al citar una lección, usa de preferencia su propia URL, el título de la página y el resumen. No reescribas las definiciones de estado ni las recurrencias.",
+  "- 每条 URL 都是可直接访问的预渲染页面，正文在首屏 HTML 中即可读到，无需执行 JavaScript。": "- Cada URL es una página prerrenderizada a la que se accede directamente. El texto completo ya está en el HTML inicial, sin ejecutar JavaScript.",
+  "- 题目内容采用教学摘要并链接原题，不复刻完整题面；转述题目时请指向原题链接。": "- Los problemas aparecen como resúmenes didácticos con enlace al original, no con el enunciado completo. Si vuelves a contar un problema, enlaza el original.",
+  "- 课程由{{0}}持续维护；“最近更新”取自源码时间证据（已提交源码用 Git 提交时间，工作树编辑用文件修改时间），不使用模板或构建日期。": "- {{0}} mantiene las lecciones al día. La “última actualización” sale de las fechas del código fuente (la fecha del commit de Git en los archivos confirmados, la de modificación del archivo en los cambios sin confirmar), nunca de una plantilla ni de la fecha de compilación."
+}

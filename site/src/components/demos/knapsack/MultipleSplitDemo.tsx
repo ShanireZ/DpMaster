@@ -73,7 +73,7 @@ export default function MultipleSplitDemo() {
 
   return (
     <DemoConsole
-      label="二进制拆包推演"
+      label="二进制拆分推演"
       value={params}
       onChange={setParams}
       examples={EXAMPLES}
@@ -103,8 +103,11 @@ export default function MultipleSplitDemo() {
         }}
       />
       <p className="demo-console__result">
-        {m} = <b>{packs.join(' + ')}</b>；{picked.length > 0 ? <>选 <b className="ok">{picked.map((id) => packs[id]).join(' + ')}</b> 凑出 </> : '一包都不选，就是 '}
-        <b className="ok">{want}</b> 件。0 到 {m} 的每个件数都凑得出，要处理的物品从 <b>{m}</b> 个变成 <b className="ok">{packs.length}</b> 个。
+        {picked.length > 0
+          ? <>{m} = <b>{packs.join(' + ')}</b>。选 <b className="ok">{picked.map((id) => packs[id]).join(' + ')}</b>，凑出 <b className="ok">{want}</b> 件。</>
+          : <>{m} = <b>{packs.join(' + ')}</b>。一包都不选，就是 0 件。</>}
+        {' '}
+        <span>0 到 {m} 的每个件数都凑得出，要处理的物品从 <b>{m}</b> 个变成 <b className="ok">{packs.length}</b> 个。</span>
       </p>
     </DemoConsole>
   )

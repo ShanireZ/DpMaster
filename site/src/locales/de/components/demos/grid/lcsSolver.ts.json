@@ -1,0 +1,7 @@
+{
+  "<b>第 0 行、第 0 列</b>表示空串：任何字符串与空串的公共子序列长度都是 <b>0</b>。": "<b>Zeile 0 und Spalte 0</b> stehen für den leeren String: Mit ihm hat jeder String eine gemeinsame Teilfolge der Länge <b>0</b>.",
+  "A 的第 {{0}} 位 <b>{{1}}</b> 与 B 的第 {{2}} 位 <b>{{3}}</b> 相等，接在左上答案后，长度变为 <b>{{4}}</b>。": "Zeichen {{0}} von A, <b>{{1}}</b>, ist gleich Zeichen {{2}} von B, <b>{{3}}</b>. Es kommt hinter die Lösung links oben, die Länge wird <b>{{4}}</b>.",
+  "A 末位 <b>{{0}}</b> ≠ B 末位 <b>{{1}}</b>：上方 {{2}} 与左方 {{3}} 取较大者 <b>{{4}}</b>。": "Letztes Zeichen von A <b>{{0}}</b> ≠ letztes Zeichen von B <b>{{1}}</b>: Von {{2}} (oben) und {{3}} (links) zählt der größere Wert, also <b>{{4}}</b>.",
+  "右下角给出 LCS 长度 <b>{{0}}</b>；沿来路回溯得到一条 LCS：<b>{{1}}</b>。": "Unten rechts steht die LCS-Länge <b>{{0}}</b>. Gehst du den Weg zurück, bekommst du eine LCS: <b>{{1}}</b>.",
+  "右下角是 <b>0</b>：两串没有公共字符，公共子序列只能是空的。": "Unten rechts steht <b>0</b>: Die beiden Strings haben kein Zeichen gemeinsam, die gemeinsame Teilfolge kann nur leer sein."
+}

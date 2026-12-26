@@ -42,7 +42,7 @@ function getTitleVisualUnits(title: string): number {
   const units = Array.from(title).reduce((sum, character) => {
     if (/\s/u.test(character)) return sum + 0.35
     if (/[A-Za-z0-9]/u.test(character)) return sum + 0.62
-    if (/[:：/=/()（）]/u.test(character)) return sum + 0.45
+    if (/[:/=()]/u.test(character)) return sum + 0.45
     return sum + 1
   }, 0)
 
@@ -124,26 +124,27 @@ export default function TypePage() {
           return ''
         }
       })()
-      if (items.some((item) => item.id === hashId)) {
+      // 換語言時帶的是第幾節（#section-3），因為標題文字每種語言不同。
+      const target = items.find((item) => item.id === hashId)
+        ?? items[Number(/^section-(\d+)$/.exec(hashId)?.[1]) - 1]
+      if (target) {
         cancelHashScroll?.()
-        cancelHashScroll = scheduleHashScroll(window.location.hash)
+        cancelHashScroll = scheduleHashScroll(`#${target.id}`)
       }
+      const sections = headings.map((heading) => heading.closest('.lesson') ?? heading)
       sectionObserver?.disconnect()
       sectionObserver = new IntersectionObserver(
         () => {
           const readingLine = window.innerHeight * 0.3
-          const current = headings.reduce(
-            (candidate, heading) => (
-              heading.getBoundingClientRect().top <= readingLine ? heading : candidate
-            ),
-            headings[0],
-          )
+          // 量小節外框，不量標題：畫面外的小節還沒排版，量它裡面的元素會逼瀏覽器整頁重排。
+          const index = sections.findLastIndex((section) => section.getBoundingClientRect().top <= readingLine)
+          const current = headings[Math.max(0, index)]
           if (current) setActiveId(current.id)
         },
         // 盯著整節而不是標題：一次跳過好幾節時，沒有標題會經過閱讀線。
         { rootMargin: '-30% 0px -70% 0px' },
       )
-      headings.forEach((heading) => sectionObserver?.observe(heading.closest('.lesson') ?? heading))
+      sections.forEach((section) => sectionObserver?.observe(section))
       return headings.length > 0
     }
 
@@ -188,7 +189,8 @@ export default function TypePage() {
                   {part.title}
                 </span>
                 <div className="typehead__titleline">
-                  <h1 style={titleStyle}>{type.title}</h1>
+                  {/* 斜線跟著前一個詞，換行時不會自己跑到行首。 */}
+                  <h1 style={titleStyle}>{type.title.replaceAll(' / ', '\u00a0/ ')}</h1>
                 </div>
                 <p className="typehead__blurb">{type.blurb}</p>
               </div>
@@ -225,7 +227,7 @@ export default function TypePage() {
             </Suspense>
           )}
         </div>
-        <AnimatedContent distance={12}>
+        <AnimatedContent>
           <nav className="type-nav" aria-label="课程导航">
         {neighbors.previous ? (
           <Link to={neighbors.previous.path}>

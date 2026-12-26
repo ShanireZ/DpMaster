@@ -1,0 +1,3 @@
+{
+  "用取樣點的位移求坡度；直接對高度取螢幕導數會變成一塊一塊的 2×2 方格。": "La pente vient du déplacement des points d'échantillon ; dériver la hauteur à l'écran donnerait des carrés 2×2 visibles."
+}

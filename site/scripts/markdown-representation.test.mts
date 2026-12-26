@@ -83,3 +83,13 @@ test('the Markdown projection normalizes skipped HTML heading levels', () => {
   assert.match(markdown, /^### 状态$/m)
   assert.doesNotMatch(markdown, /^####/m)
 })
+
+test('the wording around a page follows the language of the page', () => {
+  const markdown = renderMarkdownRepresentation({
+    html: '<html lang="fr"><main><h1>Sac à dos</h1><figure><svg aria-label="Table"></svg><figcaption>Capacité 5</figcaption></figure></main></html>',
+    canonical: 'https://dp.round1.cc/fr/part/a',
+    summary: '',
+  })
+  assert.match(markdown, /^> Figure : Table\. Capacité 5$/m)
+  assert.match(markdown, /\[Ouvrir la version interactive de cette page\]\(https:\/\/dp\.round1\.cc\/fr\/part\/a\)/)
+})

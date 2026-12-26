@@ -162,7 +162,7 @@ export default function TreePartyGame() {
         <span className="tpg__title">
           <PartyPopper size={18} /> 舞会邀请
         </span>
-        <span className="tpg__sub">点员工组队，别请一对直接上下级——能追平 DP 吗？</span>
+        <span className="tpg__sub">点员工组队，别请一对直接上下级</span>
         <div className="tpg__diff" role="group" aria-label="难度">
           {DIFF_ORDER.map((d) => (
             <button
@@ -217,7 +217,7 @@ export default function TreePartyGame() {
                 fill = 'color-mix(in srgb, var(--viz-invalid) 26%, var(--surface-3))'
                 stroke = 'var(--viz-invalid)'
               } else if (on) {
-                fill = 'var(--grad-accent)'
+                fill = 'var(--accent-1)'
                 stroke = 'var(--accent-2)'
                 textColor = 'var(--text-on-accent)'
               }
@@ -264,7 +264,7 @@ export default function TreePartyGame() {
         <div className="tpg__panel">
           <div className="tpg__value">
             <b className={win ? 'grad-text' : ''}>{curJoy}</b>
-            <span>当前欢乐值{valid ? '' : '（有冲突）'}</span>
+            <span>{valid ? '当前欢乐值' : '当前欢乐值（有冲突）'}</span>
           </div>
           <div className={`tpg__feedback ${fbClass}`}>{feedback}</div>
           {revealed && valid && (
@@ -279,7 +279,7 @@ export default function TreePartyGame() {
               </div>
               {curJoy < opt.ans && (
                 <div className="tpg__compare-tip">
-                  贪心地「先请欢乐值最高的」往往不是最优——放弃一个高薪上司，可能腾出两个下属的名额。
+                  总是先请欢乐值最高的人，不一定最优：放弃一位上司，可能换来好几个下属到场。
                 </div>
               )}
               <div className="tpg__compare-tip">

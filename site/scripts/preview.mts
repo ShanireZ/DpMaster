@@ -48,6 +48,17 @@ function candidateFor(pathname: string) {
     .find((path) => path && existsSync(path) && statSync(path).isFile())
 }
 
+/** 與 Cloudflare 的 `404-page` 一致：往上找最近的 404.html，各語言用自己的那一頁。 */
+function notFoundPage(pathname: string) {
+  let folder = pathname
+  while (folder.lastIndexOf('/') > 0) {
+    folder = folder.slice(0, folder.lastIndexOf('/'))
+    const page = safeFile(`${folder}/404.html`)
+    if (page && existsSync(page)) return page
+  }
+  return join(root, '404.html')
+}
+
 const server = createServer((request, response) => {
   const url = new URL(request.url || '/', `http://${request.headers.host || host}`)
   if (url.pathname === '/api/analytics') {
@@ -66,7 +77,7 @@ const server = createServer((request, response) => {
     file = null
   }
   const status = file ? 200 : 404
-  const target = file ?? join(root, '404.html')
+  const target = file ?? notFoundPage(url.pathname)
   response.writeHead(status, {
     'Content-Type': contentTypes[extname(target)] ?? 'application/octet-stream',
     'Cache-Control': extname(target) === '.html' ? 'no-store' : 'public, max-age=3600',

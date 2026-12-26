@@ -34,7 +34,7 @@ A mature type page should usually have:
 * 6-8 `section.lesson` blocks.
 * At least 3 on-brand figures when the topic allows it.
 * At least 1 editable demo.
-* At least one key-idea info box and a common-traps box where applicable; their product headings remain Chinese.
+* At least one key-idea info box and a common-traps box where applicable.
 * 2-3 example cards and practice entries.
 * Cross-links to nearby families/types when a concept is reused.
 
@@ -60,7 +60,7 @@ Example code must follow ShanireZ OJ style:
 * 1-based indexing where natural for OI-style problems.
 * Explicit `long long` when values can exceed `int`.
 * `endl` in examples where it matches the established style.
-* Short Chinese comments on genuinely important lines.
+* Short Simplified Chinese comments on genuinely important lines; each one is translated for the other languages.
 
 # Registration Checklist
 
@@ -70,8 +70,10 @@ When adding or changing a type:
 2. Register its metadata and literal lazy import once in `site/src/data/catalog.ts`.
 3. Keep example/exercise metadata as literal props on lesson `ExampleCard` / `Exercise` entries.
 4. Run `pnpm content:generate` to refresh generated `site/src/data/problems.ts`.
-5. Add or update any demo solvers under `site/src/components/demos/<topic>/`, and the page top and diagrams under `site/src/components/stage/lessons/<part>/` (see the [visualization engine contract](visualization-engine.md#diagrams)).
-6. Run `pnpm verify` from `site/`.
+5. Give every `CODE_*` program 3–6 input/output cases in `site/scripts/cpp-samples/<part>.json`. The outputs come from an independent brute force, not from the program itself. `pnpm test` compiles and runs them wherever `g++` is installed.
+6. Translate the new or changed text into every catalog ([internationalization](internationalization.md)).
+7. Add or update any demo solvers under `site/src/components/demos/<topic>/`, and the page top and diagrams under `site/src/components/stage/lessons/<part>/` (see the [visualization engine contract](visualization-engine.md#diagrams)).
+8. Run `pnpm verify` from `site/`.
 
 # Lesson Hero Art
 

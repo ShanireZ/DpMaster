@@ -131,7 +131,7 @@ export function TransitionFigure() {
       {node(1, 0, '不选 · dp[i][0]', '= max(上两态)', true)}
       {node(1, 1, '选 · dp[i][1]', '= dp[i−1][0]+a[i]', true)}
       <text x={colX[1] + bw / 2} y="212" textAnchor="middle" fontSize="11.5" fill="var(--viz-chosen)">
-        「选」只接「上一位置不选」——这就锁死了相邻互斥
+        选 a[i] 时，上一个必须没选
       </text>
     </svg>
   )

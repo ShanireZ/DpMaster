@@ -1,5 +1,4 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { motion, useReducedMotion } from 'motion/react'
 import { PanelLeftClose } from 'lucide-react'
 import { useLocation, useMatch } from 'react-router-dom'
 import Sidebar from './Sidebar'
@@ -18,7 +17,6 @@ export default function Shell() {
   const location = useLocation()
   const mainRef = useRef<HTMLElement>(null)
   const previousPath = useRef<string | undefined>(undefined)
-  const reduceMotion = useReducedMotion()
   const match = useMatch('/part/:pid/*')
   const pid = match?.params.pid
   const routeMeta = getPageMeta(location.pathname)
@@ -80,25 +78,16 @@ export default function Shell() {
         <aside id="site-sidebar" className={`sidebar${mobileOpen ? ' mobile-open' : ''}`}>
           <Sidebar onNavigate={() => setMobileOpen(false)} />
         </aside>
-        <motion.button
+        <button
           type="button"
           className="sidebar-collapse"
           onClick={toggleSidebar}
           aria-label={sidebarCollapsed ? '展开侧栏' : '收起侧栏'}
           aria-expanded={!sidebarCollapsed}
           aria-controls="site-sidebar"
-          whileHover={reduceMotion ? undefined : { x: sidebarCollapsed ? 2 : -2 }}
-          whileTap={reduceMotion ? undefined : { scale: 0.9 }}
-          transition={{ type: 'spring', stiffness: 520, damping: 32 }}
         >
-          <motion.span
-            aria-hidden="true"
-            animate={{ rotate: sidebarCollapsed ? 180 : 0 }}
-            transition={reduceMotion ? { duration: 0 } : { duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
-          >
-            <PanelLeftClose size={15} strokeWidth={1.8} />
-          </motion.span>
-        </motion.button>
+          <PanelLeftClose size={15} strokeWidth={1.8} aria-hidden="true" />
+        </button>
         <button
           type="button"
           className={`sidebar__scrim${mobileOpen ? ' show' : ''}`}

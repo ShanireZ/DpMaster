@@ -1,0 +1,17 @@
+{
+  "点一个节点把它当「集合点」，实时看它到所有其它点的距离和。挑战：找到距离和最小的点，也就是树的重心。": "Click a node to make it the \"meeting point\" and watch the sum of distances from it to all other nodes. The challenge: find the node with the smallest sum, which is the centroid of the tree.",
+  "正确：节点 {{0}} 的距离和 {{1}} 是全树最小。这棵树有两个最优点，选哪一个都对。": "Correct: node {{0}} has a distance sum of {{1}}, the smallest in the tree. This tree has two best nodes, and either one is right.",
+  "正确：节点 {{0}} 的距离和 {{1}} 是全树最小。": "Correct: node {{0}} has a distance sum of {{1}}, the smallest in the tree.",
+  "最小距离和是 {{0}}，最优点为节点 {{1}}。你选的节点 {{2}} 是 {{3}}，还差 {{4}}。": "The smallest distance sum is {{0}}, at node {{1}}. You picked node {{2}} with {{3}}, which is {{4}} more.",
+  "<1/> 换根巡礼": "<1/> Rerooting Tour",
+  "点节点当集合点，找到距离和最小的重心": "Click nodes as the meeting point and find the centroid, the one with the smallest distance sum",
+  "树（点节点设为根 · 当前根 = 节点 {{0}}）": "Tree (click a node to make it the root · current root = node {{0}})",
+  "点节点把它当集合点，看它到所有其它点的距离和": "Click a node to make it the meeting point and see the sum of distances to all other nodes",
+  "节点 {{0}} 的距离和": "Distance sum of node {{0}}",
+  "你选 <1>{{0}}</1>": "You picked <1>{{0}}</1>",
+  "DP 最小 <1>{{0}}</1>": "DP minimum <1>{{0}}</1>",
+  "换根 DP 用<1>两遍 DFS</1> 就能算出全部 {{0}} 个点的距离和，结果已标在图上。逐点各跑一遍则要大约 {{1}}×{{2}} 步。": "Rerooting DP needs just <1>two DFS passes</1> to get the distance sums of all {{0}} {{0#node|nodes}}, now shown on the figure. A separate traversal from every node would take about {{1}}×{{2}} steps.",
+  "<1/> 换一棵树": "<1/> New tree",
+  "<1/> 核对最小值": "<1/> Check the minimum",
+  "已玩 {{0}} 局 · 命中重心 {{1}} 次 · 种子 {{2}}": "{{0}} {{0#round|rounds}} played · found the centroid {{1}} {{1#time|times}} · seed {{2}}"
+}

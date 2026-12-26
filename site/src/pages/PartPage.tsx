@@ -70,7 +70,7 @@ export default function PartPage() {
         </header>
       </AnimatedContent>
 
-      <AnimatedContent className="partjourney-wrap" delay={0.04}>
+      <AnimatedContent className="partjourney-wrap">
         <section className={`partjourney partjourney--${part.id}`} aria-labelledby="partjourney-title">
           <div className="partjourney__header">
             <h2 id="partjourney-title">沿状态路径学习</h2>
@@ -140,7 +140,7 @@ export default function PartPage() {
         </section>
       </AnimatedContent>
 
-      <AnimatedContent className="partlab-wrap" delay={0.04}>
+      <AnimatedContent className="partlab-wrap">
         <section className="partlab" aria-labelledby="partlab-title">
           <header className="partlab__header">
             <span className="partlab__icon" aria-hidden="true">

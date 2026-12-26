@@ -1,0 +1,14 @@
+{
+  "逐项递推要走大约 n 步，n 接近 2⁶³ 时必然超时": "Terme par terme, il faut environ n pas : temps limite dépassé à coup sûr quand n approche 2⁶³",
+  "旧状态（行向量）": "ancien état (vecteur ligne)",
+  "转移矩阵 M": "matrice de transition M",
+  "新状态": "nouvel état",
+  "第一列算出 F(n−1)+F(n−2)=F(n)，第二列把 F(n−1) 原样搬过来": "La première colonne calcule F(n−1)+F(n−2)=F(n), la seconde recopie F(n−1) tel quel",
+  "乘一次 M 前进一项，乘 M 的 k 次方前进 k 项": "Multiplier une fois par M fait avancer d'un terme ; multiplier par M à la puissance k, de k termes",
+  "n = 13 的二进制是 1101，把位为 1 的幂挑出来相乘": "n = 13 s'écrit 1101 en binaire ; on multiplie les puissances dont le bit vaut 1",
+  "位{{0}}={{1}}": "bit {{0}}={{1}}",
+  "位移：搬来旧的 a[x-1]": "décalage : reprend l'ancien a[x-1]",
+  "位移：搬来旧的 a[x-2]": "décalage : reprend l'ancien a[x-2]",
+  "递推式 a[x] = a[x-1] + a[x-3]，状态有 3 个数，矩阵是 3×3": "Récurrence a[x] = a[x-1] + a[x-3] : l'état a 3 nombres, la matrice est 3×3",
+  "旧状态": "ancien état"
+}

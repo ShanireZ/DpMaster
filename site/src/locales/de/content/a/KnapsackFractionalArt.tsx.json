@@ -1,0 +1,16 @@
+{
+  "整件物品（01）": "Ganz (0/1)",
+  "要么整块拿，要么留下": "Ganz oder gar nicht",
+  "可分割物品（金粉 / 牛奶）": "Teilbar (Goldstaub / Milch)",
+  "一整袋": "Voller Sack",
+  "舀 0.5 袋": "0.5 davon",
+  "w=4 · 取 3/4": "w=4 · nimm 3/4",
+  "容量条（C = 8）· 按 v/w 从高到低填": "Kapazitätsbalken (C = 8) · nach v/w gefüllt, hoch zuerst",
+  "贪心总价值 = 3 + 4 + 5 ×<1> 3/4 </1>=<2> 10.75</2>": "Greedy gesamt = 3 + 4 + 5 ×<1> 3/4 </1>=<2> 10.75</2>",
+  "换前": "Vorher",
+  "价值 9": "Wert 9",
+  "空": "Leer",
+  "这一格换成 v/w=2 ⇒ 更优": "Feld durch v/w=2 ersetzen ⇒ besser",
+  "换后": "Nachher",
+  "价值 10": "Wert 10"
+}

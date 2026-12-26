@@ -1,0 +1,17 @@
+{
+  "13 件凑出 9": "Make 9 out of 13",
+  "15 件刚好是 2 的幂": "15 splits into pure powers of 2",
+  "余数包不可少": "The remainder bundle matters",
+  "最少的两包": "Fewest: two bundles",
+  "{{0}}包": "{{0}} {{0#bundle|bundles}}",
+  "二进制拆分推演": "Binary splitting demo",
+  "件数上限 m": "Copy limit m",
+  "要凑出的件数": "Copies to make up",
+  "选哪几包": "Which bundles to pick",
+  "{{0}} 件拆成 {{1}} 包，凑出 {{2}} 件": "{{0}} {{0#copy|copies}} split into {{1}} {{1#bundle|bundles}}, making up {{2}}",
+  "包": "Bundle",
+  "选了吗": "Picked?",
+  "{{0}} = <1>{{1}}</1>。选 <2>{{2}}</2>，凑出 <3>{{3}}</3> 件。": "{{0}} = <1>{{1}}</1>. Picking <2>{{2}}</2> makes <3>{{3}}</3> {{3#copy|copies}}.",
+  "{{0}} = <1>{{1}}</1>。一包都不选，就是 0 件。": "{{0}} = <1>{{1}}</1>. Picking no bundles makes 0 copies.",
+  "0 到 {{0}} 的每个件数都凑得出，要处理的物品从 <1>{{1}}</1> 个变成 <2>{{2}}</2> 个。": "You can make every count from 0 to {{0}}, and the number of items to process goes from <1>{{1}}</1> to <2>{{2}}</2>."
+}

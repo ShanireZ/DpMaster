@@ -1,0 +1,12 @@
+{
+  "上排是原数组 <b>a[]</b>（只读参照），下排 <b>dp[i]</b> 表示「<b>以 a[i] 结尾</b>的最大子段和」。每一步在接续与另起之间取较大者。": "En haut, le tableau de départ <b>a[]</b> (pour référence). En bas, <b>dp[i]</b> est « la somme maximale d'un sous-tableau <b>qui finit en a[i]</b> ». À chaque étape, on garde le mieux entre prolonger et repartir.",
+  "同一套 Kadane，只把 <b>max 换成 min</b>：mn[i] 是「以 a[i] 结尾的<b>最小</b>子段和」。": "C'est le même algorithme de Kadane, où l'on <b>remplace max par min</b> : mn[i] est « la somme <b>minimale</b> d'un sous-tableau qui finit en a[i] ».",
+  "起点 <b>i=1</b>：第一个数只能自己成一段，{{0}}[1] = a[1] = <b>{{1}}</b>。": "Départ <b>i=1</b> : le premier nombre forme forcément un segment à lui seul, {{0}}[1] = a[1] = <b>{{1}}</b>.",
+  "i={{0}}：接续得 dp[{{1}}]+a[{{2}}] = <b>{{3}}</b>，另起得 a[{{4}}] = <b>{{5}}</b>，取<b>较大</b>的，dp[{{6}}]=<b>{{7}}</b>。": "i={{0}} : prolonger donne dp[{{1}}]+a[{{2}}] = <b>{{3}}</b>, repartir donne a[{{4}}] = <b>{{5}}</b>. On garde le <b>plus grand</b> : dp[{{6}}]=<b>{{7}}</b>.",
+  "i={{0}}：接续得 mn[{{1}}]+a[{{2}}] = <b>{{3}}</b>，另起得 a[{{4}}] = <b>{{5}}</b>，取<b>较小</b>的，mn[{{6}}]=<b>{{7}}</b>。": "i={{0}} : prolonger donne mn[{{1}}]+a[{{2}}] = <b>{{3}}</b>, repartir donne a[{{4}}] = <b>{{5}}</b>. On garde le <b>plus petit</b> : mn[{{6}}]=<b>{{7}}</b>.",
+  "扫完。答案是 dp[] 里的<b>最大值</b> <b>{{0}}</b>，那一段在 i={{1}} 处结尾。": "Parcours terminé. La réponse est le <b>maximum</b> de dp[], <b>{{0}}</b>, pour le segment qui finit en i={{1}}.",
+  "最小子段和是 <b>{{0}}</b>，恰好是整个数组。去掉它就一个数都不剩，所以<b>没有</b>跨首尾的候选值。": "La somme minimale d'un sous-tableau est <b>{{0}}</b>, et c'est tout le tableau. Si on l'enlève, il ne reste aucun nombre : il n'y a donc <b>pas</b> de candidat qui passe par la jonction.",
+  "最小子段和是 <b>{{0}}</b>，那一段在 i={{1}} 处结尾。总和是 {{2}}，跨首尾的候选值是 <b>{{3}}</b>。": "La somme minimale d'un sous-tableau est <b>{{0}}</b>, pour le segment qui finit en i={{1}}. Le total est {{2}}, donc le candidat qui passe par la jonction vaut <b>{{3}}</b>.",
+  "\\min_i mn[i]={{0}}=\\text{总和}": "\\min_i mn[i]={{0}}=\\text{total}",
+  "\\text{总和}-\\min_i mn[i]={{0}}-({{1}})={{2}}": "\\text{total}-\\min_i mn[i]={{0}}-({{1}})={{2}}"
+}

@@ -16,8 +16,8 @@ interface Params {
 
 const EXAMPLES: ConsoleExample<Params>[] = [
   { name: '主件带两个附件', value: { items: [{ w: 2, v: 3 }, { w: 2, v: 4 }, { w: 3, v: 5 }], cap: 7 } },
-  { name: '主件不值钱也得买', value: { items: [{ w: 3, v: 1 }, { w: 2, v: 9 }, { w: 4, v: 8 }], cap: 6 } },
-  { name: '只买得起主件', value: { items: [{ w: 4, v: 6 }, { w: 3, v: 5 }, { w: 5, v: 9 }], cap: 5 } },
+  { name: '主件价值低也得选', value: { items: [{ w: 3, v: 1 }, { w: 2, v: 9 }, { w: 4, v: 8 }], cap: 6 } },
+  { name: '只装得下主件', value: { items: [{ w: 4, v: 6 }, { w: 3, v: 5 }, { w: 5, v: 9 }], cap: 5 } },
 ]
 
 const NAMES = ['主件', '附件 1', '附件 2']

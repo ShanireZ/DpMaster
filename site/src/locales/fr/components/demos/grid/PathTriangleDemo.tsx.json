@@ -1,0 +1,8 @@
+{
+  "四行": "Quatre lignes",
+  "只看眼前会选错": "Ne voir que le prochain pas : perdu",
+  "五行": "Cinq lignes",
+  "数字三角形推演": "Démo : triangle de nombres",
+  "三角形的数，靠左对齐": "Les nombres du triangle, alignés à gauche",
+  "每步去正下方或右下方，最大的路径和是 <1>{{0}}</1>。": "À chaque pas, on va juste en dessous ou en bas à droite. La plus grande somme d'un chemin est <1>{{0}}</1>."
+}

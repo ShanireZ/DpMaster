@@ -52,10 +52,10 @@ export function TrianglePathFigure() {
           )
         }),
       )}
-      <text x="500" y="150" fontSize="12.5" fill="var(--text-2)">
+      <text x="592" y="150" textAnchor="end" fontSize="12.5" fill="var(--text-2)">
         每步只能走向
       </text>
-      <text x="500" y="170" fontSize="12.5" fill="var(--text-2)">
+      <text x="592" y="170" textAnchor="end" fontSize="12.5" fill="var(--text-2)">
         正下方或右下方
       </text>
       <text x="60" y="210" fontSize="13" fill="var(--accent-1)" fontWeight="600">

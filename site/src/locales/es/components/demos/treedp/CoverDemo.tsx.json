@@ -1,0 +1,21 @@
+{
+  "警卫": "Guardia",
+  "看住": "Cubierto",
+  "放 {{0}}": "guardia {{0}}",
+  "孩 {{0}}": "hijo {{0}}",
+  "等 {{0}}": "espera {{0}}",
+  "最小支配集推演": "Demo del conjunto dominante mínimo",
+  "每个点放警卫的造价": "Costo de poner un guardia en cada nodo",
+  "造价": "Costo",
+  "树上最小支配集，三状态后序推演": "Conjunto dominante mínimo en un árbol: demo en postorden con tres estados",
+  "被警卫看住": "Lo cubre un guardia",
+  "放了警卫": "Tiene guardia",
+  "正在结算": "Se calcula ahora",
+  "孩子的值": "Valores de los hijos",
+  "每个点三种局面的最小造价": "Costo mínimo de los tres casos en cada nodo",
+  "放警卫": "Con guardia",
+  "孩子看住": "Lo cubre un hijo",
+  "等父亲": "Espera al padre",
+  "支配集逐帧播放": "Reproducir el conjunto dominante paso a paso",
+  "根不能等父亲：min({{0}}, {{1}}) = <1>{{2}}</1>。警卫放在节点 {{3}}，造价 {{4}} = {{5}}": "La raíz no puede esperar a un padre: min({{0}}, {{1}}) = <1>{{2}}</1>. Guardias en: {{3}}. Costo: {{4}} = {{5}}"
+}

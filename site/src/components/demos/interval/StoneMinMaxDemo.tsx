@@ -38,8 +38,7 @@ export default function StoneMinMaxDemo() {
         onSelect={setSelected}
       />
       <p className="demo-console__result">
-        <b className="ok">dp[0][{stones.length - 1}]</b> 最小 <b className="ok">{low}</b>，最大 <b className="you">{high}</b>：
-        同一组石子、同一套转移，只把 opt 从 min 换成 max，就差 <b>{high - low}</b>。
+        整段 <b className="ok">dp[1][{stones.length}]</b> 的最小代价是 <b className="ok">{low}</b>，最大代价是 <b className="you">{high}</b>，相差 <b>{high - low}</b>。
       </p>
     </DemoConsole>
   )

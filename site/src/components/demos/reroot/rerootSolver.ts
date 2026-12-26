@@ -77,7 +77,7 @@ export function rerootFrames(tree: BuiltTree, result: RerootResult): RerootFrame
     distKnown: distKnown.slice(),
     rootHighlight: result.fixedRoot,
     caption: `先固定节点 <b>${result.fixedRoot + 1}</b> 为根：第一遍后序求子树，第二遍沿边 O(1) 换根。`,
-    formula: `\\text{fixed root}=${result.fixedRoot + 1}`,
+    formula: `\\text{固定根}=${result.fixedRoot + 1}`,
   })
   for (const event of run.events) {
     if (event.type !== 'subtree-settled') continue

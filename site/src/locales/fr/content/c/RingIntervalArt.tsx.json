@@ -1,0 +1,16 @@
+{
+  "第 {{0}} 堆": "tas {{0}}",
+  "环": "anneau",
+  "和链形唯一的差别": "La seule différence avec une ligne",
+  "· 第 1 堆与第 {{0}} 堆": "· Les tas 1 et {{0}} sont",
+  "也相邻，可以合并": "voisins et peuvent fusionner",
+  "· 从哪里剪开都可以，": "· On peut couper partout,",
+  "共有 {{0}} 种剪法": "soit {{0}} coupes possibles",
+  "任选一处剪开": "coupe au choix",
+  "原始 n 堆": "n tas d'origine",
+  "复制的 n 堆": "n tas copiés",
+  "窗口 [2, 5]：从第 2 堆起绕一整圈": "fenêtre [2, 5] : un tour complet depuis le tas 2",
+  "起点 {{0}}": "départ {{0}}",
+  "环形答案是这 {{0}} 个窗口值中最好的一个": "La réponse pour l'anneau est la meilleure de ces {{0}} fenêtres",
+  "长度超过 {{0}} 的区间会把同一堆算两次，不枚举": "Au-delà de la longueur {{0}}, un même tas compterait deux fois : on s'arrête là"
+}

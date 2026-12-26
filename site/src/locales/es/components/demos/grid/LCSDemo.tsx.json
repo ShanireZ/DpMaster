@@ -1,0 +1,12 @@
+{
+  "经典 ABCBDAB / BDCAB": "El clásico ABCBDAB / BDCAB",
+  "完全一致": "Exactamente iguales",
+  "没有公共字符": "Ninguna letra en común",
+  "答案不止一条": "Hay más de una respuesta",
+  "只用 {{0}} 四个字母，已保留 {{1}}": "Solo valen las cuatro letras {{0}}. Se mantiene {{1}}",
+  "最长公共子序列推演": "Demo de la subsecuencia común más larga",
+  "串 A": "Cadena A",
+  "串 B": "Cadena B",
+  "最长公共子序列长度是 <1>{{0}}</1>，其中一条是 <2>{{1}}</2>。": "La subsecuencia común más larga tiene longitud <1>{{0}}</1>. Una de ellas es <2>{{1}}</2>.",
+  "两串没有公共字符，最长公共子序列长度是 <1>0</1>。": "Las dos cadenas no tienen ninguna letra en común, así que la subsecuencia común más larga tiene longitud <1>0</1>."
+}

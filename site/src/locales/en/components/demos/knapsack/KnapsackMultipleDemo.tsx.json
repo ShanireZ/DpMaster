@@ -1,0 +1,8 @@
+{
+  "件数不够装满": "Too few copies to fill it",
+  "六件拆成三包": "Six copies in three bundles",
+  "多重背包推演": "Bounded knapsack demo",
+  "物品（各有件数上限）": "Items (each with a limited count)",
+  "件数 m": "Copies m",
+  "逐件摊开要做 <1>{{0}}</1> 轮 01 逆推；二进制拆分只要 <2>{{1}}</2> 轮，答案相同。": "Treating every copy as its own item takes <1>{{0}}</1> backward 0/1 {{0#pass|passes}}. Binary splitting takes only <2>{{1}}</2> {{1#pass|passes}} and gives the same answer."
+}

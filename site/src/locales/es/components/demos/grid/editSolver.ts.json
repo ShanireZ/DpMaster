@@ -1,0 +1,6 @@
+{
+  "<b>边界</b>：首列表示逐个删除，首行表示逐个插入。": "<b>Casos base</b>: en la primera columna se borra letra por letra; en la primera fila se inserta letra por letra.",
+  "A[{{0}}] 和 B[{{1}}] 都是 <b>{{2}}</b>：删得 <b>{{3}}</b>，插得 <b>{{4}}</b>，直接匹配得 <b>{{5}}</b>，取最小 <b>{{6}}</b>。": "A[{{0}}] y B[{{1}}] son <b>{{2}}</b>: borrar da <b>{{3}}</b>, insertar da <b>{{4}}</b>, emparejarlas da <b>{{5}}</b>. El mínimo es <b>{{6}}</b>.",
+  "A[{{0}}] 是 <b>{{1}}</b>，B[{{2}}] 是 <b>{{3}}</b>：删得 <b>{{4}}</b>，插得 <b>{{5}}</b>，改得 <b>{{6}}</b>，取最小 <b>{{7}}</b>。": "A[{{0}}] es <b>{{1}}</b> y B[{{2}}] es <b>{{3}}</b>: borrar da <b>{{4}}</b>, insertar da <b>{{5}}</b>, cambiar da <b>{{6}}</b>. El mínimo es <b>{{7}}</b>.",
+  "答案在右下角 <b>dp[{{0}}][{{1}}] = {{2}}</b>。": "La respuesta está en la esquina inferior derecha: <b>dp[{{0}}][{{1}}] = {{2}}</b>."
+}

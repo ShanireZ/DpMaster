@@ -1,0 +1,16 @@
+{
+  "全部": "Todos",
+  "入门": "Básico",
+  "题库": "Problemas",
+  "题目索引": "Índice de problemas",
+  "全站 {{0}} 个学习条目（例题 {{1}} · 练习 {{2}} · 去重后 {{3}} 道题），全部洛谷原生。点题号去洛谷提交，点类型进对应讲解。": "El sitio tiene {{0}} {{0#entrada|entradas}} de estudio ({{1}} {{1#ejemplo|ejemplos}} · {{2}} {{2#ejercicio|ejercicios}} · {{3}} {{3#problema distinto|problemas distintos}}), todas de Luogu. Pulsa el número de un problema para enviarlo en Luogu, o su tipo para abrir la lección.",
+  "搜题号 / 题名 / 类型…": "Busca por número, nombre o tipo…",
+  "搜索题目": "Buscar problemas",
+  "全部家族": "Todas las familias",
+  "{{0}} 个条目{{1}}": "{{0}} {{0#entrada|entradas}}{{1}}",
+  " · 第 {{0}} / {{1}} 页": " · página {{0}} de {{1}}",
+  "没有匹配的题目。": "Ningún problema coincide.",
+  "题库分页": "Páginas de la lista de problemas",
+  "上一页": "Anterior",
+  "下一页": "Siguiente"
+}

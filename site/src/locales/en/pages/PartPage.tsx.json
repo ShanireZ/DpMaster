@@ -1,0 +1,17 @@
+{
+  "物品件数": "How many of each item",
+  "从单件选择到混合调度": "From single choices to mixed rules",
+  "约束结构": "Constraint structure",
+  "容量从一维走向结构约束": "Capacity goes from one dimension to structured constraints",
+  "目标与边界": "Goals and limits",
+  "改变目标，并辨清 DP 的边界": "Change the goal, and see where DP stops being the right tool",
+  "从第一课开始 <1/>": "Start with lesson one <1/>",
+  "{{0}} 门课程": "{{0}} {{0#lesson|lessons}}",
+  "沿状态路径学习": "Learn along the state path",
+  "每一站只解决一个关键转移，前一站的直觉会成为下一站的起点。": "Each stop covers just one key transition, and the intuition you gain there is where the next one starts.",
+  "待建": "Planned",
+  "交互式实验室": "Interactive lab",
+  "状态实验室": "State lab",
+  "在可视化环境里观察状态如何转移，再动手验证你的理解。": "Watch how states move in a visual setting, then test your understanding by doing it yourself.",
+  "{{0}}互动游戏": "{{0}} interactive game"
+}

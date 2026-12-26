@@ -3,7 +3,7 @@
 // 一個串裡的「最長迴文子序列」：對稱的字元兩兩配對，弧線勾出（不必相鄰，只需鏡像對稱）。
 export function PalindromeSetupFigure() {
   const s = ['c', 'h', 'a', 'r', 'a', 'c', 't', 'e', 'r']
-  // 最長迴文子序列 "carac"（下標 0,2,3,4,5）——兩端向內成對：0↔5(c)、2↔4(a)、中心 3(r)。
+  // 最長迴文子序列 "carac"（陣列下標 0,2,3,4,5，畫面從 1 數起），兩端向內成對：0↔5(c)、2↔4(a)、中心 3(r)。
   const pairs = [
     { a: 0, b: 5 },
     { a: 2, b: 4 },
@@ -47,14 +47,14 @@ export function PalindromeSetupFigure() {
               {c}
             </text>
             <text x={bw / 2} y="70" textAnchor="middle" fontSize="11" className="mono" fill="var(--text-3)">
-              {i}
+              {i + 1}
             </text>
           </g>
         )
       })}
       <circle cx={cx(center)} cy="124" r="4" fill="var(--accent-2)" />
       <text x={cx(center)} y="16" textAnchor="middle" fontSize="12.5" fill="var(--text-2)">
-        最长回文子序列 <tspan className="mono" fill="var(--accent-1)">c a r a c</tspan>（长 5）
+        最长回文子序列 <tspan className="mono" fill="var(--accent-1)">c a r a c</tspan>，长度 5
       </text>
     </svg>
   )
@@ -77,8 +77,8 @@ export function CollapseFigure() {
       </g>
       <path d="M296 56 L150 100" stroke="var(--text-3)" strokeWidth="2" markerEnd="url(#pc-ar)" />
       <path d="M344 56 L494 100" stroke="var(--text-3)" strokeWidth="2" markerEnd="url(#pc-ar)" />
-      <text x="150" y="82" textAnchor="middle" fontSize="12.5" fill="var(--viz-chosen)">s[i] = s[j]（相等）</text>
-      <text x="496" y="82" textAnchor="middle" fontSize="12.5" fill="var(--text-2)">s[i] ≠ s[j]（不等）</text>
+      <text x="150" y="82" textAnchor="middle" fontSize="12.5" fill="var(--viz-chosen)">两端相同</text>
+      <text x="496" y="82" textAnchor="middle" fontSize="12.5" fill="var(--text-2)">两端不同</text>
       {/* 左：相等收縮 */}
       <g transform="translate(30,104)">
         <rect
@@ -89,21 +89,21 @@ export function CollapseFigure() {
           stroke="var(--viz-chosen)"
           strokeWidth="1.5"
         />
-        <text x="124" y="26" textAnchor="middle" fontSize="12.5" fill="var(--text-1)">把这对同字符裹到内层两端</text>
+        <text x="124" y="26" textAnchor="middle" fontSize="12.5" fill="var(--text-1)">把这一对放在内层外面</text>
         <text x="124" y="52" textAnchor="middle" fontSize="14" className="mono" fill="var(--text-1)">dp[i+1][j−1] + 2</text>
       </g>
       {/* 右：不等取大 */}
       <g transform="translate(372,104)">
         <rect width="240" height="72" rx="12" fill="var(--surface-2)" stroke="var(--border-strong)" strokeWidth="1.5" />
-        <text x="120" y="26" textAnchor="middle" fontSize="12.5" fill="var(--text-1)">至少丢一端，取较大者</text>
+        <text x="120" y="26" textAnchor="middle" fontSize="12.5" fill="var(--text-1)">至少丢一端，取较大的</text>
         <text x="120" y="52" textAnchor="middle" fontSize="14" className="mono" fill="var(--text-1)">max(dp[i+1][j], dp[i][j−1])</text>
       </g>
       {/* 三角表方位小注：左下 / 下 / 左 */}
       <g transform="translate(150,192)">
-        <text x="0" y="0" textAnchor="middle" fontSize="11.5" fill="var(--viz-chosen)">来源在【左下】(内缩一圈)</text>
+        <text x="0" y="0" textAnchor="middle" fontSize="11.5" fill="var(--viz-chosen)">来源在左下方</text>
       </g>
       <g transform="translate(492,192)">
-        <text x="0" y="0" textAnchor="middle" fontSize="11.5" fill="var(--text-3)">来源在【下 dp[i+1][j]】/【左 dp[i][j−1]】</text>
+        <text x="0" y="0" textAnchor="middle" fontSize="11.5" fill="var(--text-3)">来源在正下方和左方</text>
       </g>
       <path d="M150 204 L300 244" stroke="var(--text-3)" strokeWidth="2" markerEnd="url(#pc-ar)" />
       <path d="M492 204 L340 244" stroke="var(--text-3)" strokeWidth="2" markerEnd="url(#pc-ar)" />
@@ -125,8 +125,8 @@ export function CollapseFigure() {
 
 // 最少插入構迴文：插入次數 = 串長 − 最長迴文子序列；把非迴文補成對稱。
 export function InsertFigure() {
-  const src = ['a', 'b', 'c', 'd', 'a'] // "abcda"：最長迴文子序列 aba/ada 長 3，需插入 2 → "abcdcba"
-  // 結果 "abcdcba"：標出哪幾個是新插入的（'c'、'b' 各補一次到左半鏡像）。
+  const src = ['a', 'b', 'c', 'd', 'a'] // "abcda"：最長迴文子序列 aba、aca、ada 都長 3，這裡保留 ada，需插入 2 → "abcdcba"
+  // 結果 "abcdcba"：標出哪幾個是新插入的（落單的 b、c 各在右半補一個鏡像）。
   const out = [
     { c: 'a', ins: false },
     { c: 'b', ins: false },
@@ -149,7 +149,7 @@ export function InsertFigure() {
         </marker>
       </defs>
       <text x="260" y="18" textAnchor="middle" fontSize="12.5" fill="var(--text-2)">
-        原串 <tspan className="mono" fill="var(--text-1)">abcda</tspan>（不是回文）
+        原串 <tspan className="mono" fill="var(--text-1)">abcda</tspan> 不是回文
       </text>
       {src.map((c, i) => (
         <g key={i} transform={`translate(${srcX + i * (bw + gap)},28)`}>
@@ -161,10 +161,10 @@ export function InsertFigure() {
       ))}
       <path d={`M 260 74 V 122`} stroke="var(--accent-2)" strokeWidth="2" markerEnd="url(#pi-ar)" />
       <text x="290" y="102" textAnchor="start" fontSize="12" fill="var(--accent-1)">
-        插入 2 个 = 5 − 3
+        插入 5 − 3 = 2 个
       </text>
       <text x="260" y="140" textAnchor="middle" fontSize="12.5" fill="var(--text-2)">
-        补齐为回文 <tspan className="mono" fill="var(--viz-chosen)">abcdcba</tspan>
+        补成回文 <tspan className="mono" fill="var(--viz-chosen)">abcdcba</tspan>
       </text>
       {out.map((o, i) => (
         <g key={i} transform={`translate(${outX + i * (bw + gap)},150)`}>

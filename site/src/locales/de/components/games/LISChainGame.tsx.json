@@ -1,0 +1,22 @@
+{
+  "从左到右依次点数字，接出一条尽量长的严格上升子序列（后一个要比前一个大），再核对最长长度。": "Klick von links nach rechts Zahlen an und bau eine möglichst lange streng steigende Teilfolge (jede Zahl größer als die vorige). Vergleich sie dann mit der größten Länge.",
+  "正确！你接出了一条长度为 {{0}} 的最长上升子序列。": "Richtig! Deine Teilfolge der Länge {{0}} ist eine längste steigende Teilfolge.",
+  "正确！你接出了另一条长度同为 {{0}} 的最长上升子序列，不必和星标方案相同。": "Richtig! Du hast eine andere längste steigende Teilfolge gefunden, auch mit Länge {{0}}. Sie muss nicht mit der markierten übereinstimmen.",
+  "最长长度是 {{0}}，你接出了 {{1}}，还差 {{2}}。星标标出的是其中一条最长链。": "Die größte Länge ist {{0}}, du hast {{1}}, es {{2#fehlt|fehlen}} noch {{2}}. Die Sterne zeigen eine der längsten Ketten.",
+  "最长长度是 {{0}}。星标标出的是其中一条最长链。": "Die größte Länge ist {{0}}. Die Sterne zeigen eine der längsten Ketten.",
+  "已接 {{0}} 个：{{1}}。还能往后接更大的数吗？": "Bisher {{0}} {{0#Zahl|Zahlen}}: {{1}}. Passt dahinter noch eine größere?",
+  "<1/> LIS 接龙": "<1/> LIS-Kette",
+  "亲手接出一条最长上升子序列，看能不能追平 DP": "Bau selbst eine längste steigende Teilfolge und schau, ob du mit DP mithältst",
+  "数列（按原序点击接龙 · 点已选的可回退到该处）": "Zahlenfolge (der Reihe nach anklicken · Klick auf eine gewählte Zahl geht dorthin zurück)",
+  "你的链": "Deine Kette",
+  "当前链长度": "Länge der aktuellen Kette",
+  "你 <1>{{0}}</1>": "Du <1>{{0}}</1>",
+  "DP 最长 <1>{{0}}</1>": "DP-Maximum <1>{{0}}</1>",
+  "「能接就接」常常得不到最长的一条。此刻接哪个，取决于后面还剩什么，所以要用 DP。": "Wer jede passende Zahl gleich anhängt, bekommt oft nicht die längste Kette. Welche Zahl jetzt richtig ist, hängt davon ab, was noch kommt. Deshalb brauchst du DP.",
+  "星标标出的是其中一条最长链。只要按原次序严格递增、长度相同，你的答案就算对。": "Die Sterne zeigen eine der längsten Ketten. Deine Antwort zählt, wenn sie in der ursprünglichen Reihenfolge streng steigt und genauso lang ist.",
+  "<1/> 重接": "<1/> Neue Kette",
+  "<1/> 核对最长长度": "<1/> Länge prüfen",
+  "<1/> 换一批": "<1/> Neue Zahlen",
+  "已玩 {{0}} 局 · 追平 DP {{1}} 次 · 种子 {{2}}": "{{0}} {{0#Runde|Runden}} gespielt · {{1}}-mal so gut wie DP · Seed {{2}}",
+  "重放此种子": "Diesen Seed noch einmal spielen"
+}

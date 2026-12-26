@@ -1,0 +1,19 @@
+{
+  "主件": "Main",
+  "附件 1": "Accessory 1",
+  "附件 2": "Accessory 2",
+  "虚线表示依赖：选附件，必须先选它指向的主件": "Dashed line = dependency: to pick an accessory, you must pick the main item it points to",
+  "仅主": "main only",
+  "主+附1": "main+acc 1",
+  "主+附2": "main+acc 2",
+  "主+附1+2": "main+acc 1+2",
+  "同一组 · 至多选一个组合": "One group · at most 1",
+  "费用 {{0}}": "Cost {{0}}",
+  "价值 {{0}}": "Value {{0}}",
+  "这一组 · 容量 j": "Group · capacity j",
+  "不选本组": "Skip group",
+  "选组内某个组合": "Pick a combination",
+  "主件和附件都不要": "No main item, no accessories",
+  "枚举组合 c，取 max": "Try each combination c, take max",
+  "组内各组合都从处理本组之前的旧值出发，所以至多选一个组合": "Every combination starts from the old values before this group, so at most one gets picked"
+}

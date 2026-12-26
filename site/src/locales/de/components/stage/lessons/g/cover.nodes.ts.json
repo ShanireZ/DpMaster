@@ -1,0 +1,21 @@
+{
+  "代价 {{0}}": "Kosten {{0}}",
+  "盖住元素 {{0}}。": "Deckt die Elemente {{0}} ab.",
+  "元素 {{0}}": "Element {{0}}",
+  "盖住了": "Abgedeckt",
+  "由选择 {{0}} 盖住。": "Von Auswahl {{0}} abgedeckt.",
+  "拼起来的 A、B 比一次全包的 C 便宜。": "A und B zusammen sind billiger als C, das alles auf einmal abdeckt.",
+  "A 代价 {{0}}": "Kosten A {{0}}",
+  "B 代价 {{0}}": "Kosten B {{0}}",
+  "C 代价 {{0}}": "Kosten C {{0}}",
+  "同一位上只要有一个 1，结果就是 1。": "Steht an dieser Stelle mindestens eine 1, ist das Ergebnis 1.",
+  "半路": "Unterwegs",
+  "dp[0] = 0，什么都没盖。": "dp[0] = 0, noch nichts ist abgedeckt.",
+  "五位全是 1，盖满了。答案就读这一格。": "Alle fünf Bits sind 1, alles ist abgedeckt. In dieser Zelle steht die Antwort.",
+  "还差几位没盖到。": "Ein paar Bits fehlen noch.",
+  "选择 A 盖得到。": "Auswahl A deckt das ab.",
+  "选择 A 管不到。": "Auswahl A deckt das nicht ab.",
+  "位 {{0}}：{{1}}": "Bit {{0}}: {{1}}",
+  "它盖到哪些元素，就把哪几位写成 1。": "Für jedes abgedeckte Element steht an seinem Bit eine 1.",
+  "选择 A，代价 {{0}}": "Auswahl A, Kosten {{0}}"
+}

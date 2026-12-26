@@ -1,0 +1,13 @@
+{
+  "<b>准备</b>：把三角形左对齐，从最底行开始，自底向上填写每格到底部的最大路径和。": "<b>Preparación</b>: se alinea el triángulo a la izquierda y, desde la última fila hacia arriba, se anota en cada celda la suma máxima de un camino hasta abajo.",
+  "<b>最底行</b>：没有下一步，f[{{0}}][{{1}}] 就是自己的数字 <b>{{2}}</b>。": "<b>Última fila</b>: ya no hay siguiente paso, así que f[{{0}}][{{1}}] es su propio número, <b>{{2}}</b>.",
+  "算 f[{{0}}][{{1}}]：自己是 {{2}}，正下方 {{3}} 与右下方 {{4}} 取较大者，合起来是 <b>{{5}}</b>。": "Se calcula f[{{0}}][{{1}}]: su número es {{2}}, y se le suma el mayor entre {{3}} (justo debajo) y {{4}} (abajo a la derecha). En total, <b>{{5}}</b>.",
+  "答案在塔顶：<b>f[1][1] = {{0}}</b>。": "La respuesta está en la cima: <b>f[1][1] = {{0}}</b>.",
+  "第{{0}}行": "Fila {{0}}",
+  "<b>准备</b>：从左上角出发，每步只向右或向下；红格是不能经过的障碍。": "<b>Preparación</b>: se sale de la esquina superior izquierda y solo se avanza a la derecha o hacia abajo. Las celdas rojas son obstáculos: no se puede pasar.",
+  "格 <b>({{0}},{{1}})</b> 是障碍，走不到，路数是 <b>0</b>。": "La celda <b>({{0}},{{1}})</b> es un obstáculo. No se puede llegar a ella: <b>0</b> caminos.",
+  "f[{{0}}][{{1}}]=0\\ (\\text{障碍})": "f[{{0}}][{{1}}]=0\\ (\\text{obstáculo})",
+  "<b>起点 (1,1)</b>：站着不动算 1 条路。": "<b>Salida (1,1)</b>: quedarse quieto cuenta como 1 camino.",
+  "格 <b>({{0}},{{1}})</b>：上方 {{2}} 条 + 左方 {{3}} 条 = <b>{{4}}</b> 条。": "Celda <b>({{0}},{{1}})</b>: {{2}} desde arriba + {{3}} desde la izquierda = <b>{{4}}</b> {{4#camino|caminos}}.",
+  "到达终点的路数是 <b>f[{{0}}][{{1}}] = {{2}}</b>。": "El número de caminos hasta la meta es <b>f[{{0}}][{{1}}] = {{2}}</b>."
+}

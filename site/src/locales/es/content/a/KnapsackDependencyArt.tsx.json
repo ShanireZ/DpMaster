@@ -1,0 +1,19 @@
+{
+  "主件": "Principal",
+  "附件 1": "Accesorio 1",
+  "附件 2": "Accesorio 2",
+  "虚线表示依赖：选附件，必须先选它指向的主件": "Línea discontinua = dependencia: para elegir un accesorio hay que elegir el principal al que apunta",
+  "仅主": "solo princ.",
+  "主+附1": "princ.+acc. 1",
+  "主+附2": "princ.+acc. 2",
+  "主+附1+2": "princ.+acc. 1+2",
+  "同一组 · 至多选一个组合": "Un grupo · máx. 1",
+  "费用 {{0}}": "Costo {{0}}",
+  "价值 {{0}}": "Valor {{0}}",
+  "这一组 · 容量 j": "Grupo · cap. j",
+  "不选本组": "Saltar grupo",
+  "选组内某个组合": "Elegir combinación",
+  "主件和附件都不要": "Ni principal ni accesorios",
+  "枚举组合 c，取 max": "Prueba cada c, toma el max",
+  "组内各组合都从处理本组之前的旧值出发，所以至多选一个组合": "Todas las combinaciones parten de los valores viejos, de antes de este grupo: se elige una como máximo"
+}

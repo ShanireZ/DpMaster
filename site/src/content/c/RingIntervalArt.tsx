@@ -1,6 +1,6 @@
 // 環形區間 DP（斷環為鏈）講解用插圖（on-brand SVG，隨部分強調色變色）。
 
-// 環形石子：n 堆首尾相接，第 n-1 堆與第 0 堆也相鄰——斷點不定。
+// 環形石子：n 堆首尾相接，第 n 堆與第 1 堆也相鄰——斷點不定。
 export function RingSetupFigure() {
   const piles = [3, 9, 3, 4]
   const n = piles.length
@@ -18,7 +18,7 @@ export function RingSetupFigure() {
       <circle cx={cx} cy={cy} r={R} fill="none" stroke="var(--border-strong)" strokeWidth="1.5" strokeDasharray="4 5" />
       {piles.map((p, i) => {
         const { x, y } = pos(i)
-        // 第 n-1 堆與第 0 堆用強調色，凸顯“環上首尾也相鄰”
+        // 第 n 堆與第 1 堆用強調色，凸顯“環上首尾也相鄰”
         const wrap = i === 0 || i === n - 1
         return (
           <g key={i}>
@@ -31,7 +31,7 @@ export function RingSetupFigure() {
               strokeWidth={wrap ? 2.5 : 1.5}
             />
             <text x={x} y={y - 3} textAnchor="middle" fontSize="10.5" fill="var(--text-3)">
-              第 {i} 堆
+              第 {i + 1} 堆
             </text>
             <text x={x} y={y + 13} textAnchor="middle" fontSize="15" className="mono" fill="var(--accent-1)">
               {p}
@@ -46,10 +46,10 @@ export function RingSetupFigure() {
       <g transform="translate(300,40)">
         <rect width="196" height="156" rx="12" fill="var(--surface-2)" stroke="var(--border)" strokeWidth="1.5" />
         <text x="98" y="30" textAnchor="middle" fontSize="12.5" fill="var(--text-1)">和链形唯一的差别</text>
-        <text x="20" y="64" fontSize="12.5" fill="var(--text-2)">· 第 0 堆与第 {n - 1} 堆</text>
+        <text x="20" y="64" fontSize="12.5" fill="var(--text-2)">· 第 1 堆与第 {n} 堆</text>
         <text x="34" y="84" fontSize="12.5" fill="var(--accent-1)">也相邻，可以合并</text>
-        <text x="20" y="116" fontSize="12.5" fill="var(--text-2)">· 最后剩的那一堆，</text>
-        <text x="34" y="136" fontSize="12.5" fill="var(--text-2)">起点断在哪里不定</text>
+        <text x="20" y="116" fontSize="12.5" fill="var(--text-2)">· 从哪里剪开都可以，</text>
+        <text x="34" y="136" fontSize="12.5" fill="var(--text-2)">共有 {n} 种剪法</text>
       </g>
     </svg>
   )
@@ -90,7 +90,7 @@ export function BreakRingFigure() {
           </g>
         )
       })}
-      {/* 剪刀記號：在第 n-1 堆與第 0 堆之間（頂部略偏右） */}
+      {/* 剪刀記號：在第 n 堆與第 1 堆之間（頂部略偏右） */}
       <text x={cx + 2} y={cy - R - 10} textAnchor="middle" fontSize="15" fill="var(--accent-2)">
         ✂
       </text>
@@ -121,7 +121,7 @@ export function BreakRingFigure() {
               {p}
             </text>
             <text x={bw / 2} y="-6" textAnchor="middle" fontSize="9.5" className="mono" fill="var(--text-3)">
-              {i}
+              {i + 1}
             </text>
           </g>
         )
@@ -142,29 +142,29 @@ export function BreakRingFigure() {
         fill="none"
       />
       <text x={bx0 + (bw + gap) * 3 - gap / 2} y="180" textAnchor="middle" fontSize="11" fill="var(--viz-chosen)">
-        窗口 [1, 4]：从第 1 堆起、绕过尾首的一整圈
+        窗口 [2, 5]：从第 2 堆起绕一整圈
       </text>
     </svg>
   )
 }
 
-// 視窗枚舉：2n 鏈上，每個長度為 n 的區間 [i, i+n-1] 對應“從第 i 堆開始的一種斷法”，取其中最優。
+// 視窗枚舉：2n 鏈上，每個長度為 n 的區間 [i, i+n-1] 對應“在第 i 堆前面剪開”，取其中最優。
 export function WindowScanFigure() {
   const n = 4
   const total = 2 * n
   const bw = 40
   const gap = 6
-  const x0 = 40
+  const x0 = 72
   const rowY = (r: number) => 62 + r * 40
-  // 四個視窗起點 i = 0..n-1
+  // 四個視窗，起點 1..n（i 從 0 數起，顯示時加一）
   return (
-    <svg viewBox="0 0 480 254" role="img" aria-label="在 2n 链上枚举所有长度为 n 的窗口">
+    <svg viewBox="0 0 480 276" role="img" aria-label="在 2n 链上枚举所有长度为 n 的窗口">
       {/* 鏈的下標刻度 */}
       {Array.from({ length: total }, (_, i) => (
         <g key={i} transform={`translate(${x0 + i * (bw + gap)},28)`}>
           <rect width={bw} height="26" rx="7" fill="var(--surface-3)" stroke="var(--border-strong)" strokeWidth="1.2" />
           <text x={bw / 2} y="18" textAnchor="middle" fontSize="12" className="mono" fill="var(--text-3)">
-            {i}
+            {i + 1}
           </text>
         </g>
       ))}
@@ -185,19 +185,19 @@ export function WindowScanFigure() {
               strokeWidth="1.5"
             />
             <text x={x + w / 2} y={rowY(i) + 17} textAnchor="middle" fontSize="11.5" className="mono" fill="var(--text-1)">
-              dp[{i}][{i + n - 1}]
+              dp[{i + 1}][{i + n}]
             </text>
             <text x={x0 - 14} y={rowY(i) + 17} textAnchor="end" fontSize="10.5" fill="var(--text-3)">
-              起点 {i}
+              起点 {i + 1}
             </text>
           </g>
         )
       })}
       <text x={x0} y={rowY(n) + 20} fontSize="12" fill="var(--text-2)">
-        环形答案 = min / max 这 <tspan className="mono" fill="var(--accent-1)">n</tspan> 个窗口值
+        环形答案是这 {n} 个窗口值中最好的一个
       </text>
       <text x={x0} y={rowY(n) + 40} fontSize="11" fill="var(--text-3)">
-        （长度超过 n 的窗口会让某堆被合并两次，非法，不枚举）
+        长度超过 {n} 的区间会把同一堆算两次，不枚举
       </text>
     </svg>
   )

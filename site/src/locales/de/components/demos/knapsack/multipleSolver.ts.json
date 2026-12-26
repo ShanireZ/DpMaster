@@ -1,0 +1,5 @@
+{
+  "初始：容量 0…{{0}} 下最大价值都是 <b>0</b>（空背包）。逐件摊开有 <b>{{1}}</b> 件 01 物品，二进制拆分后只有 <b>{{2}}</b> 个打包件。": "Anfang: Für jede Kapazität 0…{{0}} ist der größte Wert <b>0</b> (leerer Rucksack). Stück für Stück wären es <b>{{1}}</b> 0/1-{{1#Gegenstand|Gegenstände}}, nach der Binärzerlegung nur <b>{{2}}</b> {{2#Paket|Pakete}}.",
+  "物品 <b>{{0}}</b>（w={{1}}, v={{2}}）的 <b>{{3}}</b> 包，含 {{4}} 件，重 {{5}}，价值 {{6}}。<b>逆推</b>到 j={{7}}。 {{8}}": "Gegenstand <b>{{0}}</b> (w={{1}}, v={{2}}), <b>{{3}}</b>: {{4}} Stück, Gewicht {{5}}, Wert {{6}}. <b>Absteigend</b>, jetzt bei j={{7}}. {{8}}",
+  "答案 <b>f[{{0}}] = {{1}}</b>：{{2}} 个打包件全部处理完，这是容量 {{3}} 时的最大价值。每种物品取的件数都不超过它的上限。": "Die Antwort ist <b>f[{{0}}] = {{1}}</b>: Alle {{2}} {{2#Paket ist|Pakete sind}} verarbeitet, das ist der größte Wert bei Kapazität {{3}}. Kein Gegenstand wird öfter genommen, als seine Stückzahl erlaubt."
+}

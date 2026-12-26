@@ -1,0 +1,8 @@
+{
+  "首尾是一对": "Ends form a pair",
+  "尾部落单": "Extra letter at the end",
+  "两个字配不上": "Two letters that don't match",
+  "没有一对相同": "No matching pairs",
+  "最长回文子序列推演": "Longest palindromic subsequence demo",
+  "从 {{0}} 里删掉一些字母、不换顺序，最长能剩下 <1>{{1}}</1> 个字母的回文。": "Delete some letters from {{0}} without reordering, and the longest palindrome you can keep has <1>{{1}}</1> {{1#letter|letters}}."
+}

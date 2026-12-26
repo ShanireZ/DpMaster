@@ -44,7 +44,7 @@ export function layoutFrames(size: number, kings: number, layout: number[]): Boa
     activeRow: 0,
     conflictCols: [],
     placed: 0,
-    caption: `目标：在 ${size}×${size} 棋盘放 <b>${kings}</b> 个互不攻击的王。逐行确定每行摆法。`,
+    caption: `目标：在 ${size}×${size} 的棋盘上放 <b>${kings}</b> 个互不攻击的王，逐行决定摆法。`,
   }]
   let placed = 0
   for (let row = 0; row < size; row++) {
@@ -57,8 +57,8 @@ export function layoutFrames(size: number, kings: number, layout: number[]): Boa
       conflictCols: [],
       placed,
       caption: mask === 0
-        ? `第 <b>${row + 1}</b> 行为空（mask=0）。`
-        : `第 <b>${row + 1}</b> 行在第 ${columns.map((column) => column + 1).join('、')} 列放王；行内与相邻行均不冲突。已放 <b>${placed}</b> 个。`,
+        ? `第 <b>${row + 1}</b> 行空着，mask = 0。`
+        : `第 <b>${row + 1}</b> 行在第 ${columns.map((column) => column + 1).join('、')} 列放王，mask = ${mask.toString(2).padStart(size, '0')}（第 1 列写在最右边）。它和上一行不冲突，已放 <b>${placed}</b> 个。`,
     })
   }
   frames.push({
@@ -66,7 +66,7 @@ export function layoutFrames(size: number, kings: number, layout: number[]): Boa
     activeRow: -1,
     conflictCols: [],
     placed,
-    caption: `完成：放满 <b>${kings}</b> 个互不攻击的王，这是其中一种合法布局。`,
+    caption: `<b>${kings}</b> 个王全部放好，互不攻击。这是其中一种合法布局。`,
   })
   return frames
 }

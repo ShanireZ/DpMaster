@@ -1,0 +1,20 @@
+{
+  "点物品放进背包，凑出你认为最大的总价值，再核对最优值。": "Click items to put them in the knapsack. Build the highest total value you can, then check it against the best.",
+  "超重了。当前重量 {{0}}，容量 {{1}}，请先取出一些物品。": "Too heavy. The current weight is {{0}} and the capacity is {{1}}, so take something out first.",
+  "正确，你找到了一组价值为 {{0}} 的最优取法。": "Correct, you found a best choice with value {{0}}.",
+  "正确，你找到了另一组价值同为 {{0}} 的最优取法，不必和星标方案相同。": "Correct, you found a different best choice, also with value {{0}}. It doesn't have to match the starred one.",
+  "最优价值是 {{0}}，你现在 {{1}}，还差 {{2}}。带星标的是其中一种最优选法。": "The best value is {{0}}. You have {{1}}, so you're {{2}} short. The stars mark one of the best choices.",
+  "<1/> 装包大师": "<1/> Pack Master",
+  "容量 {{0}}，自己挑一组，看能不能达到最优值。": "Capacity {{0}}. Pick your own set and see if you can reach the best value.",
+  "货架（点击放入 / 取出）": "Shelf (click to put in / take out)",
+  "重 {{0}}": "Weight {{0}}",
+  "性价比 {{0}}": "Ratio {{0}}",
+  "背包 {{0}}/{{1}}": "Knapsack {{0}}/{{1}}",
+  "超重": "Too heavy",
+  "当前总价值": "Current total value",
+  "贪心<1>（按性价比）</1><2>{{0}}</2>": "Greedy<1> (by ratio)</1><2>{{0}}</2>",
+  "DP 最优 <1>{{0}}</1>": "DP best <1>{{0}}</1>",
+  "这一局贪心没有得到最优，所以需要 DP。": "Greedy didn't find the best value this round, and that's why you need DP.",
+  "星标只是其中一种最优选法。只要不超重、总价值达到最优，就算正确。": "The stars mark just one of the best choices. Any choice within the capacity that reaches the best total value is correct.",
+  "<1/> 核对最优值": "<1/> Check the best value"
+}

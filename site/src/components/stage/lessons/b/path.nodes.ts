@@ -73,13 +73,13 @@ function grid(): StageNode[] {
     ...range(size).flatMap((r) => range(size).map((c) => {
       const value = table[r][c]
       const name = `(${r + 1},${c + 1})`
-      if (r === blocked.r && c === blocked.c) return tagged(node(name, 0, '障碍：谁也到不了，方案数直接钉成 0，也不再往外传。', ['f[2][2] = 0']), '0', 'on', 'invalid')
+      if (r === blocked.r && c === blocked.c) return tagged(node(name, 0, '障碍：没有路能走到这里，路数是 0，也不会往外传。', ['f[2][2] = 0']), '0', 'on', 'invalid')
       if (r === 0 && c === 0) return tagged(node(name, 1, '起点站着不动，也算一条路。', ['f[1][1] = 1']), '1', 'on')
-      const ways = [...(r > 0 ? [{ i: id(r - 1, c), value: table[r - 1][c], from: '上方' }] : []), ...(c > 0 ? [{ i: id(r, c - 1), value: table[r][c - 1], from: '左方' }] : [])]
-      return tagged(node(name, value, '走到这里的路数，是上方和左方的路数相加。', [
+      const ways = [...(r > 0 ? [{ i: id(r - 1, c), value: table[r - 1][c], from: '上方', note: `上方：${table[r - 1][c]} 条` }] : []), ...(c > 0 ? [{ i: id(r, c - 1), value: table[r][c - 1], from: '左方', note: `左方：${table[r][c - 1]} 条` }] : [])]
+      return tagged(node(name, value, '走到这里的路数，等于上方与左方的路数之和，网格外算 0。', [
         `f[${r + 1}][${c + 1}] = ${ways.map((way) => way.from).join(' + ')}`,
         `= ${ways.map((way) => way.value).join(' + ')} = ${value}`,
-      ], ways.map((way) => from(way.i, `${way.from}：${way.value} 条`, way.value > 0))), String(value), 'on', r === size - 1 && c === size - 1 ? 'chosen' : undefined)
+      ], ways.map((way) => from(way.i, way.note, way.value > 0))), String(value), 'on', r === size - 1 && c === size - 1 ? 'chosen' : undefined)
     })),
     tagged(node('没有障碍时', open, '铜圈的高度是无障碍的路数。中间一堵，穿过中心的路全断了。', [`${open} − ${open - table[size - 1][size - 1]} = ${table[size - 1][size - 1]}`]), `无障碍 ${open}`, 'right', 'accent'),
   ]

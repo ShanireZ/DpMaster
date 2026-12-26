@@ -10,6 +10,7 @@ import {
   CONTENT_SIGNAL_HEADER,
   markdownAssetPath,
 } from './src/lib/publicWebContract.ts'
+import { localizedPath, splitLocalePath } from './src/i18n/locales.ts'
 import routeSummaries from './public/route-summaries.json' with { type: 'json' }
 
 const PUBLIC_PATHS = new Set(routeSummaries.routes.map((route) => route.path))
@@ -25,7 +26,13 @@ function mergeVary(headers, value) {
   headers.set('Vary', values.join(', '))
 }
 
-function representationResponse(asset, url, representation, includeBody) {
+/** 公開頁面的語言；網址不是正規寫法（未知路徑、結尾斜線）時回傳 null。 */
+function publicPageLocale(pathname) {
+  const { locale, path } = splitLocalePath(pathname)
+  return PUBLIC_PATHS.has(path) && localizedPath(path, locale.prefix) === pathname ? locale : null
+}
+
+function representationResponse(asset, url, representation, includeBody, locale) {
   const headers = new Headers(asset.headers)
   const canonical = `${routeSummaries.origin}${url.pathname}`
   mergeVary(headers, 'Accept')
@@ -33,9 +40,9 @@ function representationResponse(asset, url, representation, includeBody) {
   headers.set('Content-Signal', CONTENT_SIGNAL_HEADER)
   // 頁面表示都必須重驗證；Markdown 不得因內部 `.md` 副檔名獲得比 HTML 更寬的瀏覽器快取。
   headers.set('Cache-Control', 'public, max-age=0, must-revalidate')
+  headers.set('Content-Language', locale.lang)
   if (representation === 'markdown') {
     headers.set('Content-Type', 'text/markdown; charset=utf-8')
-    headers.set('Content-Language', 'zh-CN')
     headers.set(
       'Link',
       `<${canonical}>; rel="canonical", <${canonical}>; rel="alternate"; type="text/html"`,
@@ -46,7 +53,7 @@ function representationResponse(asset, url, representation, includeBody) {
   return new Response(includeBody ? asset.body : null, { status: asset.status, headers })
 }
 
-async function negotiatedResponse(request, env, url, representation) {
+async function negotiatedResponse(request, env, url, representation, locale) {
   if (representation === null) {
     return new Response(request.method === 'HEAD' ? null : 'Not Acceptable', {
       status: 406,
@@ -61,7 +68,7 @@ async function negotiatedResponse(request, env, url, representation) {
     ? new Request(new URL(markdownAssetPath(url.pathname), url), request)
     : request
   const asset = await env.ASSETS.fetch(assetRequest)
-  return representationResponse(asset, url, representation, request.method !== 'HEAD')
+  return representationResponse(asset, url, representation, request.method !== 'HEAD', locale)
 }
 
 // cloudflare:sockets 只在 Workers 執行環境存在；用惰性動態 import，
@@ -133,15 +140,16 @@ export default {
       const probe = await handleEgressProbe(request, env, { loadConnect })
       if (probe) return probe
     }
-    if (
-      (request.method === 'GET' || request.method === 'HEAD')
-      && PUBLIC_PATHS.has(url.pathname)
-    ) {
+    const locale = request.method === 'GET' || request.method === 'HEAD'
+      ? publicPageLocale(url.pathname)
+      : null
+    if (locale) {
       return negotiatedResponse(
         request,
         env,
         url,
         negotiateRepresentation(request.headers.get('Accept')),
+        locale,
       )
     }
     // 其餘請求交給靜態資源綁定：已知路由命中預繪製 HTML，未知路徑回傳真實 404。

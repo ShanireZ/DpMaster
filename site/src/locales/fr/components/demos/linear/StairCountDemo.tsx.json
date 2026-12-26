@@ -1,0 +1,8 @@
+{
+  "五级台阶": "Cinq marches",
+  "两级，最小的一步": "Deux marches, le plus petit cas",
+  "十二级，越长越快": "Douze marches, ça grimpe vite",
+  "数楼梯推演": "Démo : monter l'escalier",
+  "台阶数 n": "Nombre de marches n",
+  "走到第 {{0}} 级共有 <1>{{1}}</1> 种走法。": "Il y a <1>{{1}}</1> {{1#façon|façons}} d'atteindre la marche {{0}}."
+}

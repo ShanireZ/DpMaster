@@ -36,8 +36,8 @@ function setup(): StageNode[] {
   const ids = picked(word)
   const text = ids.map((i) => word[i]).join('')
   return [
-    ...[...word].map((char, i) => tagged(node(`s[${i}]`, char, ids.includes(i) ? '留在回文子序列里。' : '跳过，不影响其他字的顺序。'), char, 'on', ids.includes(i) ? 'chosen' : undefined)),
-    tagged(node('最长回文子序列', text, '从两端向内两两相同，中间那个独坐。', [`长度 = ${ids.length}`], ids.map((i) => from(i, `s[${i}] = ${word[i]}`))), `${text}，长 ${ids.length}`, 'up', 'accent'),
+    ...[...word].map((char, i) => tagged(node(`s[${i + 1}]`, char, ids.includes(i) ? '留在回文子序列里。' : '跳过，不影响其他字的顺序。'), char, 'on', ids.includes(i) ? 'chosen' : undefined)),
+    tagged(node('最长回文子序列', text, '从两端向内两两相同，中间那个不用配对。', [`长度 = ${ids.length}`], ids.map((i) => from(i, `s[${i + 1}] = ${word[i]}`))), `${text}，长 ${ids.length}`, 'up', 'accent'),
   ]
 }
 

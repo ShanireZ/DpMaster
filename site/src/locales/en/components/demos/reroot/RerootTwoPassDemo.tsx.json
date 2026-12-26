@@ -1,0 +1,19 @@
+{
+  "分叉树": "Branching tree",
+  "一条链": "A single chain",
+  "星形": "Star",
+  "扫帚": "Broom",
+  "换根 DP 推演": "Rerooting DP demo",
+  "这棵树要走多少步": "Steps this tree takes",
+  "每点各跑一遍 BFS，$O(n^2)$": "One BFS from every node, $O(n^2)$",
+  "换根两遍 DFS，$O(n)$": "Two rerooting DFS passes, $O(n)$",
+  "正在处理": "Processing",
+  "值从这里来": "Value comes from here",
+  "换根经过": "Rerooting passes through",
+  "已求出": "Solved",
+  "换根 DP 两遍扫描：第一遍自底向上求子树大小，第二遍顺边换根": "Two scans of rerooting DP: the first computes subtree sizes from the bottom up, the second moves the root along the edges",
+  "每个节点在这一步的状态": "State of every node at this step",
+  "目前的父亲": "Current parent",
+  "距离和 f": "Distance sum f",
+  "换根 DP 两遍扫描逐帧播放": "Step through the two rerooting DP scans"
+}

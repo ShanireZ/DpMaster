@@ -1,0 +1,5 @@
+{
+  "环形石子合并推演": "Démo : fusion de tas de pierres en anneau",
+  "环上的石子，首尾相邻": "Pierres en anneau : le premier et le dernier tas se touchent",
+  "从第 {{0}} 堆起绕一圈最省，代价 <1>{{1}}</1>；如果只当成一排来算，代价是 <2>{{2}}</2>。": "Le tour le moins cher part du tas {{0}} et coûte <1>{{1}}</1>. Si l'on considérait les tas comme une simple rangée, il coûterait <2>{{2}}</2>."
+}

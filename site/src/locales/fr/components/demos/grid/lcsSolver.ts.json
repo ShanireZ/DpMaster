@@ -1,0 +1,7 @@
+{
+  "<b>第 0 行、第 0 列</b>表示空串：任何字符串与空串的公共子序列长度都是 <b>0</b>。": "<b>La ligne 0 et la colonne 0</b> correspondent à la chaîne vide : sa sous-suite commune avec n'importe quelle chaîne a pour longueur <b>0</b>.",
+  "A 的第 {{0}} 位 <b>{{1}}</b> 与 B 的第 {{2}} 位 <b>{{3}}</b> 相等，接在左上答案后，长度变为 <b>{{4}}</b>。": "La lettre {{0}} de A, <b>{{1}}</b>, est égale à la lettre {{2}} de B, <b>{{3}}</b>. On l'ajoute à la réponse de la case en haut à gauche, et la longueur devient <b>{{4}}</b>.",
+  "A 末位 <b>{{0}}</b> ≠ B 末位 <b>{{1}}</b>：上方 {{2}} 与左方 {{3}} 取较大者 <b>{{4}}</b>。": "Dernière lettre de A <b>{{0}}</b> ≠ dernière lettre de B <b>{{1}}</b> : entre {{2}} au-dessus et {{3}} à gauche, on garde le plus grand, <b>{{4}}</b>.",
+  "右下角给出 LCS 长度 <b>{{0}}</b>；沿来路回溯得到一条 LCS：<b>{{1}}</b>。": "La case en bas à droite donne la longueur de la LCS, <b>{{0}}</b>. En remontant le chemin suivi, on trouve une LCS : <b>{{1}}</b>.",
+  "右下角是 <b>0</b>：两串没有公共字符，公共子序列只能是空的。": "La case en bas à droite vaut <b>0</b> : les deux chaînes n'ont aucune lettre commune, leur sous-suite commune est donc vide."
+}

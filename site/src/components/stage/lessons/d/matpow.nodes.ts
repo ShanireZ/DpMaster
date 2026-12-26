@@ -31,8 +31,13 @@ export function states(): { value: number[]; term: number; through: number | nul
   return out
 }
 
+function explain(bit: number, used: boolean): string {
+  if (bit === 0) return used ? '走一步的转移矩阵。这一位是 1，要乘进结果。' : '走一步的转移矩阵。这一位是 0，跳过。'
+  return used ? '前一个自乘一次，步数翻倍。这一位是 1，要乘进结果。' : '前一个自乘一次，步数翻倍。这一位是 0，跳过。'
+}
+
 const powers = (): StageNode[] => steps().map(({ bit, used, power: matrix }) =>
-  node(power(2 ** bit), write(matrix), `${bit === 0 ? '走一步的转移矩阵。' : '前一个自乘一次，步数翻倍。'}${used ? '这一位是 1，要乘进结果。' : '这一位是 0，跳过。'}`,
+  node(power(2 ** bit), write(matrix), explain(bit, used),
     bit === 0 ? [] : [`${power(2 ** (bit - 1))} × ${power(2 ** (bit - 1))} = ${power(2 ** bit)}`], bit === 0 ? [] : [from(bit - 1, `${power(2 ** (bit - 1))} 自乘`)]))
 
 function top(): StageNode[] {
@@ -41,7 +46,7 @@ function top(): StageNode[] {
     ...powers(),
     ...states().map(({ value, term, through }, i, all) => node(
       `[F(${term}), F(${term - 1})]`, value.join(', '),
-      through === null ? '出发时的状态。' : `穿过 ${power(2 ** through)}，一口气前进 ${2 ** through} 步。`,
+      through === null ? '出发时的状态。' : `穿过 ${power(2 ** through)}，一次前进 ${2 ** through} 步。`,
       through === null ? [] : [`${all[i - 1].term} + ${2 ** through} = ${term}`],
       through === null ? [] : [from(count + i - 1, `前一个状态 ${all[i - 1].value.join(', ')}`), from(through, power(2 ** through))],
     )),

@@ -1,0 +1,14 @@
+{
+  "逐项递推要走大约 n 步，n 接近 2⁶³ 时必然超时": "Going term by term takes about n steps, which is sure to time out when n is close to 2⁶³",
+  "旧状态（行向量）": "old state (row vector)",
+  "转移矩阵 M": "transition matrix M",
+  "新状态": "new state",
+  "第一列算出 F(n−1)+F(n−2)=F(n)，第二列把 F(n−1) 原样搬过来": "The first column computes F(n−1)+F(n−2)=F(n); the second column copies F(n−1) unchanged",
+  "乘一次 M 前进一项，乘 M 的 k 次方前进 k 项": "Multiplying by M once moves forward one term; multiplying by M to the power k moves forward k terms",
+  "n = 13 的二进制是 1101，把位为 1 的幂挑出来相乘": "n = 13 is 1101 in binary; pick the powers whose bit is 1 and multiply them",
+  "位{{0}}={{1}}": "bit {{0}}={{1}}",
+  "位移：搬来旧的 a[x-1]": "shift: carries the old a[x-1]",
+  "位移：搬来旧的 a[x-2]": "shift: carries the old a[x-2]",
+  "递推式 a[x] = a[x-1] + a[x-3]，状态有 3 个数，矩阵是 3×3": "The recurrence a[x] = a[x-1] + a[x-3] has a state of 3 numbers, so the matrix is 3×3",
+  "旧状态": "old state"
+}

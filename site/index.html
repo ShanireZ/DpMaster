@@ -14,7 +14,7 @@
         document.querySelector('meta[name="theme-color"]').content =
           dpTheme === 'light' ? '#f4f1ea' : '#0b0a09';
       } catch {}
-      var dpPart = location.pathname.match(/^\/part\/([a-g])(?:\/|$)/);
+      var dpPart = location.pathname.match(/^(?:\/[a-z-]+)?\/part\/([a-g])(?:\/|$)/);
       if (dpPart) document.documentElement.dataset.part = dpPart[1];
     </script>
     <!-- dp-route-head:start -->
@@ -23,6 +23,15 @@
     <meta name="abstract" content="DP大师面向算法学习者，用精讲、逐帧可视化、题目索引和小游戏讲清状态定义、转移顺序与模型迁移。" />
     <meta name="robots" content="index,follow" />
     <link rel="canonical" href="https://dp.round1.cc/" />
+    <link rel="alternate" hreflang="zh-Hans" href="https://dp.round1.cc/" />
+    <link rel="alternate" hreflang="zh-Hant-TW" href="https://dp.round1.cc/zh-tw" />
+    <link rel="alternate" hreflang="en" href="https://dp.round1.cc/en" />
+    <link rel="alternate" hreflang="ja" href="https://dp.round1.cc/ja" />
+    <link rel="alternate" hreflang="ko" href="https://dp.round1.cc/ko" />
+    <link rel="alternate" hreflang="fr" href="https://dp.round1.cc/fr" />
+    <link rel="alternate" hreflang="de" href="https://dp.round1.cc/de" />
+    <link rel="alternate" hreflang="es" href="https://dp.round1.cc/es" />
+    <link rel="alternate" hreflang="x-default" href="https://dp.round1.cc/" />
     <meta property="og:title" content="DP大师 · DP Master" />
     <meta property="og:description" content="DP大师面向算法学习者，用精讲、逐帧可视化、题目索引和小游戏讲清状态定义、转移顺序与模型迁移。" />
     <meta property="og:url" content="https://dp.round1.cc/" />
@@ -37,7 +46,7 @@
     <meta name="twitter:title" content="DP大师 · DP Master" />
     <meta name="twitter:description" content="DP大师面向算法学习者，用精讲、逐帧可视化、题目索引和小游戏讲清状态定义、转移顺序与模型迁移。" />
     <meta name="twitter:image" content="https://dp.round1.cc/og/dpmaster-social.jpg" />
-    <script id="dp-structured-data" type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://dp.round1.cc/#publisher","name":"AzureL蔚澜算法","url":"https://dp.round1.cc","logo":"https://dp.round1.cc/favicon.svg","brand":{"@type":"Brand","name":"DP大师"}},{"@type":"WebSite","@id":"https://dp.round1.cc/#website","name":"DP大师","alternateName":"DP Master","url":"https://dp.round1.cc/","description":"DP大师用精讲、逐帧可视化、题目索引和小游戏讲清动态规划。","inLanguage":"zh-Hans","publisher":{"@id":"https://dp.round1.cc/#publisher"},"potentialAction":{"@type":"SearchAction","target":{"@type":"EntryPoint","urlTemplate":"https://dp.round1.cc/problems?q={search_term_string}"},"query-input":"required name=search_term_string"}},{"@type":"WebPage","@id":"https://dp.round1.cc/#webpage","url":"https://dp.round1.cc/","name":"DP大师 · DP Master","description":"DP大师面向算法学习者，用精讲、逐帧可视化、题目索引和小游戏讲清状态定义、转移顺序与模型迁移。","abstract":"DP大师面向算法学习者，用精讲、逐帧可视化、题目索引和小游戏讲清状态定义、转移顺序与模型迁移。","inLanguage":"zh-Hans","isPartOf":{"@id":"https://dp.round1.cc/#website"},"publisher":{"@id":"https://dp.round1.cc/#publisher"},"isAccessibleForFree":true,"dateModified":"2026-12-26T05:06:42.447Z","image":"https://dp.round1.cc/og/dpmaster-social.jpg"}]}</script>
+    <script id="dp-structured-data" type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://dp.round1.cc/#publisher","name":"AzureL蔚澜算法","url":"https://dp.round1.cc","logo":"https://dp.round1.cc/favicon.svg","brand":{"@type":"Brand","name":"DP大师"}},{"@type":"WebSite","@id":"https://dp.round1.cc/#website","name":"DP大师","alternateName":"DP Master","url":"https://dp.round1.cc/","description":"DP大师用精讲、逐帧可视化、题目索引和小游戏讲清动态规划。","inLanguage":"zh-Hans","publisher":{"@id":"https://dp.round1.cc/#publisher"},"potentialAction":{"@type":"SearchAction","target":{"@type":"EntryPoint","urlTemplate":"https://dp.round1.cc/problems?q={search_term_string}"},"query-input":"required name=search_term_string"}},{"@type":"WebPage","@id":"https://dp.round1.cc/#webpage","url":"https://dp.round1.cc/","name":"DP大师 · DP Master","description":"DP大师面向算法学习者，用精讲、逐帧可视化、题目索引和小游戏讲清状态定义、转移顺序与模型迁移。","abstract":"DP大师面向算法学习者，用精讲、逐帧可视化、题目索引和小游戏讲清状态定义、转移顺序与模型迁移。","inLanguage":"zh-Hans","isPartOf":{"@id":"https://dp.round1.cc/#website"},"publisher":{"@id":"https://dp.round1.cc/#publisher"},"isAccessibleForFree":true,"dateModified":"2026-12-26T06:57:00.823Z","image":"https://dp.round1.cc/og/dpmaster-social.jpg"}]}</script>
 <!-- dp-route-head:end -->
   </head>
   <body>

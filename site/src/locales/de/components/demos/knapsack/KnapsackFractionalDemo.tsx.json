@@ -1,0 +1,16 @@
+{
+  "最后一件切开": "Der letzte wird zerschnitten",
+  "整取差很多": "Nur ganze Stücke: viel schlechter",
+  "刚好不用切": "Geht ohne Schneiden auf",
+  "空{{0}}": "{{0}} frei",
+  "可切": "Teilbar",
+  "整取": "Ganz",
+  "可切分背包推演": "Demo: Fraktionaler Rucksack",
+  "背包容量 C": "Kapazität C",
+  "按 v/w 从高到低装": "Einpacken nach v/w, größtes zuerst",
+  "按单位价值从高到低装": "Einpacken nach Wert pro Gewicht, größter zuerst",
+  "装了多少": "Eingepackte Menge",
+  "得到价值": "Wert dafür",
+  "能切开时贪心得 <1>{{0}}</1>，只能整件取时最多 <2>{{1}}</2>，切开多得 <3>{{2}}</3>。": "Mit Zerschneiden schafft Greedy <1>{{0}}</1>, nur mit ganzen Stücken sind höchstens <2>{{1}}</2> drin. Schneiden bringt <3>{{2}}</3> mehr.",
+  "能切开时贪心得 <1>{{0}}</1>，只能整件取时最多也是 <2>{{1}}</2>，这组数据两者相等。": "Mit Zerschneiden schafft Greedy <1>{{0}}</1>, nur mit ganzen Stücken sind auch höchstens <2>{{1}}</2> drin. Bei diesen Daten ist beides gleich."
+}

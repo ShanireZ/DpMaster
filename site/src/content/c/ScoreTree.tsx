@@ -13,101 +13,109 @@ const CODE_P1040 = `
 #include <iostream>
 using namespace std;
 
-const int N = 35;
 int n;
-long long score[N];              // 每个节点的分数（按中序 1..n 排）
-long long dp[N][N];              // dp[i][j] = 区间[i,j]建成一棵子树的最大加分
-int root[N][N];                  // root[i][j] = 取到最优时选的根，供前序回溯
+long long score[35];             // 每个节点的分数，按中序 1..n 编号
+long long dp[35][35];            // dp[i][j]：区间 [i,j] 建成一棵子树的最大加分
+int root[35][35];                // root[i][j]：取到最大加分时编号最小的根
 
-// 前序遍历输出最优树：根 → 左子树 → 右子树
+// 前序遍历：根 → 左子树 → 右子树
 void preorder(int i, int j)
 {
-    if (i > j) return;           // 空子树，什么都不输出
-    int k = root[i][j];          // 这段区间的最优根
+    if (i > j)
+    {
+        return;                  // 空子树，不输出
+    }
+    int k = root[i][j];
     cout << k << " ";
-    preorder(i, k - 1);          // 左子树 = 区间左半
-    preorder(k + 1, j);          // 右子树 = 区间右半
+    preorder(i, k - 1);
+    preorder(k + 1, j);
 }
 
 int main()
 {
     cin >> n;
     for (int i = 1; i <= n; i++)
-        cin >> score[i];
-
-    for (int i = 1; i <= n; i++) // 区间长度 1：单节点自成子树
     {
-        dp[i][i] = score[i];
+        cin >> score[i];
+        dp[i][i] = score[i];     // 叶子的加分就是自己的分数
         root[i][i] = i;
     }
 
-    for (int len = 2; len <= n; len++)              // ★外层枚举区间长度，由短到长
+    for (int len = 2; len <= n; len++)              // 外层枚举区间长度，由短到长
+    {
         for (int i = 1; i + len - 1 <= n; i++)
         {
             int j = i + len - 1;
-            for (int k = i; k <= j; k++)            // 枚举根 k
+            dp[i][j] = -1;                          // 任何一棵树的加分都大于 -1
+            for (int k = i; k <= j; k++)            // 从小到大枚举根 k
             {
-                // 空子树（k 在端点）的加分记 1：越界即视作 1
-                long long lft = (k - 1 >= i) ? dp[i][k - 1] : 1;
-                long long rgt = (k + 1 <= j) ? dp[k + 1][j] : 1;
+                long long lft = (k > i) ? dp[i][k - 1] : 1;    // 空子树记 1
+                long long rgt = (k < j) ? dp[k + 1][j] : 1;
                 long long cur = lft * rgt + score[k];
-                if (cur > dp[i][j])                 // 取最大，并记下根（相等取更小 k：不覆盖即最小）
+                if (cur > dp[i][j])                 // 严格更大才更新，相等时保留较小的根
                 {
                     dp[i][j] = cur;
                     root[i][j] = k;
                 }
             }
         }
+    }
 
-    cout << dp[1][n] << endl;    // 第一问：最大加分
-    preorder(1, n);              // 第二问：最优树的前序遍历
+    cout << dp[1][n] << endl;    // 第一行：最大加分
+    preorder(1, n);              // 第二行：前序遍历
     cout << endl;
     return 0;
 }`
 
 const CODE_P1880 = `
+#include <algorithm>
 #include <iostream>
 using namespace std;
 
 const int INF = 0x3f3f3f3f;
-int n;
-int a[205];                      // 断环为链：复制一倍成 2n
+int a[205];                      // 断环为链：a[i] 与 a[i+n] 同值，链长 2n
 int pre[205];                    // 前缀和，sum(l..r) = pre[r] - pre[l-1]
 int f[205][205];                 // 最小合并代价
 int g[205][205];                 // 最大合并代价
 
 int main()
 {
+    int n;
     cin >> n;
     for (int i = 1; i <= n; i++)
     {
         cin >> a[i];
-        a[i + n] = a[i];         // 复制一倍
+        a[i + n] = a[i];         // 复制一倍，接成长度 2n 的链
     }
     for (int i = 1; i <= 2 * n; i++)
+    {
         pre[i] = pre[i - 1] + a[i];
+    }
 
-    for (int len = 2; len <= n; len++)              // 长度只到 n（一圈）
+    for (int len = 2; len <= n; len++)          // 长度只算到 n（一整圈）
+    {
         for (int l = 1; l + len - 1 <= 2 * n; l++)
         {
             int r = l + len - 1;
-            int s = pre[r] - pre[l - 1];            // 本区间合并代价 = 区间和
+            int s = pre[r] - pre[l - 1];        // 最后一次合并的代价
             f[l][r] = INF;
             g[l][r] = -INF;
-            for (int k = l; k <= r - 1; k++)        // ★枚举分割点 k（对照：加分树枚举根）
+            for (int k = l; k <= r - 1; k++)    // 枚举分割点 k
             {
                 f[l][r] = min(f[l][r], f[l][k] + f[k + 1][r] + s);
                 g[l][r] = max(g[l][r], g[l][k] + g[k + 1][r] + s);
             }
         }
+    }
 
     int mn = INF, mx = -INF;
-    for (int l = 1; l <= n; l++)                    // 枚举起点，取所有长度为 n 的窗口
+    for (int i = 1; i <= n; i++)                // 枚举 n 个长度为 n 的窗口
     {
-        mn = min(mn, f[l][l + n - 1]);
-        mx = max(mx, g[l][l + n - 1]);
+        mn = min(mn, f[i][i + n - 1]);
+        mx = max(mx, g[i][i + n - 1]);
     }
-    cout << mn << endl << mx << endl;
+    cout << mn << endl;                         // 第一行最小，第二行最大
+    cout << mx << endl;
     return 0;
 }`
 
@@ -115,33 +123,39 @@ export default function ScoreTree() {
   return (
     <>
       <section className="lesson">
-        <h2 className="section-title">加分二叉树：中序固定，怎么建最划算</h2>
+        <h2 className="section-title">加分二叉树：中序固定，怎样建树分数最高</h2>
         <div className="prose">
           <p>
-            换一个和石子合并<strong>神似</strong>、却长着「树」外壳的问题。给 <strong>5 个节点</strong>，分数依次是 <M>{'5,\\ 7,\\ 1,\\ 2,\\ 10'}</M>。
-            要把它们建成一棵<strong>二叉树</strong>，唯一约束是：<strong>中序遍历必须恰好是 <M>{'1,2,3,4,5'}</M></strong>（即节点编号 = 它在中序里的位置）。一棵子树的<strong>加分</strong>这样算——记<strong>左子树加分</strong> <M>{'L'}</M>、<strong>右子树加分</strong> <M>{'R'}</M>、<strong>根分数</strong> <M>{'s'}</M>：
+            有 <strong>5 个节点</strong>，编号 1 到 5，分数依次是 <M>{'5,\\ 7,\\ 1,\\ 2,\\ 10'}</M>。要把它们建成一棵二叉树，唯一的限制是<strong>中序遍历</strong>（先左子树，再根，最后右子树）必须恰好是 <M>{'1,2,3,4,5'}</M>。每棵子树有一个<strong>加分</strong>，规则如下：
           </p>
-          <MB>{'\\text{score}_{\\text{tree}}=L\\times R+s'}</MB>
           <p>
-            并约定<strong>空子树的加分为 <M>{'1'}</M></strong>（乘法里的单位元，不改变乘积）。不同的建树方式，总加分不同——问<strong>整棵树能拿到的最大加分</strong>，还要<strong>输出这棵最优树的前序遍历</strong>。
+            <strong>叶子</strong>的加分就是它自己的分数。其他子树，设左子树加分为 <M>{'L'}</M>，右子树加分为 <M>{'R'}</M>，根的分数为 <M>{'s'}</M>，则
+          </p>
+          <MB>{'\\text{加分}=L\\times R+s'}</MB>
+          <p>
+            如果只有一侧有子树，<strong>空的那一侧按 1 计算</strong>。求整棵树的<strong>最大加分</strong>，并输出这棵树的<strong>前序遍历</strong>（先根，再左子树，最后右子树）。
           </p>
         </div>
         <figure className="figure">
           <Diagram id="c/tree/root" label="中序序列固定，选一个节点作根，序列劈成左右两半"><InorderRootFigure /></Diagram>
-          <figcaption className="figure__cap">中序固定为 1…5。任选一个节点当根（图中选了节点 3）——它<strong>左边</strong>的节点全落进左子树、<strong>右边</strong>的全落进右子树。这就是「枚举根」。</figcaption>
+          <figcaption className="figure__cap">选节点 3 作根，排在它前面的 1、2 都进左子树，排在它后面的 4、5 都进右子树。</figcaption>
         </figure>
         <div className="prose">
           <p>
-            为什么这题绕不开区间？关键在<strong>中序被钉死</strong>了。二叉树的中序是「左 → 根 → 右」，所以一旦某个节点 <M>{'k'}</M> 当了<strong>根</strong>，中序里<strong>排在它前面</strong>的节点必然全在<strong>左子树</strong>、<strong>排在它后面</strong>的全在<strong>右子树</strong>——绝不会交叉。于是「以 <M>{'k'}</M> 为根」就把连续的一段编号 <M>{'[i,j]'}</M> <strong>干净地劈成两段</strong> <M>{'[i,k-1]'}</M> 与 <M>{'[k+1,j]'}</M>，各自又是一棵<strong>更小的子树</strong>。
+            中序是「左、根、右」。节点 <M>{'k'}</M> 作根之后，中序里<strong>在它前面</strong>的节点只能在左子树，<strong>在它后面</strong>的只能在右子树。
+            所以选定根，就把一段编号 <M>{'[i,j]'}</M> 分成 <M>{'[i,k-1]'}</M> 与 <M>{'[k+1,j]'}</M>。继续往下分，得到一个重要事实：<strong>树中每一棵子树的节点，在中序里都是一段连续区间</strong>。
           </p>
         </div>
         <figure className="figure">
           <Diagram id="c/tree/interval" label="一段连续的中序区间恰好对应二叉树的一棵子树"><IntervalSubtreeFigure /></Diagram>
-          <figcaption className="figure__cap">一段连续区间 [i,j] ↔ 一棵子树：钦定根 k 后，[i,k−1] 成左子树、[k+1,j] 成右子树——区间的「劈分」正是树的「拆解」，这就是「区间即子树」。</figcaption>
+          <figcaption className="figure__cap">区间 [2, 4] 可以建成一棵以 3 为根的子树，2 在左，4 在右。同一段区间也可以换别的根，建成别的形状。</figcaption>
         </figure>
         <div className="prose">
           <p>
-            要枚举<strong>所有</strong>合法二叉树？其数量是<strong>卡特兰数</strong>，随 <M>{'n'}</M> 指数爆炸，不可行。但上面那句「一段连续区间恰好是一棵子树」已经把出路点明——这正是区间 DP 的入口，和石子合并同一个模子。
+            反过来要小心：任何一段区间都<strong>可以</strong>建成一棵子树，但在一棵已经确定的树里，并不是每段区间都是子树。例如根是 3 时，<M>{'[2,4]'}</M> 就不会是左子树或右子树。
+          </p>
+          <p>
+            <M>{'n'}</M> 个节点的二叉树有 <M>{'\\tfrac{1}{n+1}\\tbinom{2n}{n}'}</M> 种形状（<strong>卡特兰数</strong>），<M>{'n=30'}</M> 时约 <M>{'3.8\\times10^{15}'}</M> 种，不能逐棵比较。而区间只有 <M>{'n(n+1)/2'}</M> 段，适合用区间 DP。
           </p>
         </div>
       </section>
@@ -150,29 +164,34 @@ export default function ScoreTree() {
         <h2 className="section-title">状态与转移：枚举根，左右子树相乘</h2>
         <div className="prose">
           <p>
-            <strong>定状态。</strong>设 <M>{'dp[i][j]'}</M> 表示：把中序编号 <M>{'i'}</M> 到 <M>{'j'}</M> 这段<strong>连续区间</strong>建成<strong>一棵子树</strong>能拿到的<strong>最大加分</strong>。
-            要把 <M>{'[i,j]'}</M> 建成子树，必须先<strong>钦定它的根</strong>——设根是 <M>{'k'}</M>（<M>{'i\\le k\\le j'}</M>），则左子树是区间 <M>{'[i,k-1]'}</M>、右子树是 <M>{'[k+1,j]'}</M>，两者都是<strong>更短的、已解的子区间</strong>。
+            <strong>状态。</strong>设 <M>{'dp[i][j]'}</M> 表示用中序编号 <M>{'i'}</M> 到 <M>{'j'}</M> 的全部节点建成<strong>一棵</strong>子树，能得到的最大加分。
           </p>
         </div>
         <figure className="figure">
           <Diagram id="c/tree/transition" label="枚举根的转移：左子树乘右子树加根分数，空子树记 1"><ScoreTransFigure /></Diagram>
-          <figcaption className="figure__cap">dp[i][j] 枚举根 k：左子树取 dp[i][k−1]、右子树取 dp[k+1][j]（任一为空则记 1），二者相乘再加上根分数 score[k]。</figcaption>
+          <figcaption className="figure__cap">枚举根 k：左子树取 dp[i][k−1]，右子树取 dp[k+1][j]，空的一侧记 1。两者相乘，再加根的分数 score[k]。</figcaption>
         </figure>
         <div className="prose">
           <p>
-            按加分定义，以 <M>{'k'}</M> 为根时这棵子树的加分是 <M>{'dp[i][k-1]\\times dp[k+1][j]+\\mathrm{score}[k]'}</M>。哪个根最好？<strong>把每个 <M>{'k'}</M> 都试一遍，取最大</strong>：
+            <strong>转移。</strong>每棵树恰好有一个根，按根 <M>{'k'}</M> 分类不重不漏。把每个 <M>{'k'}</M> 试一遍，取最大：
           </p>
-          <MB>{'dp[i][j]=\\max_{i\\le k\\le j}\\big(dp[i][k-1]\\times dp[k+1][j]\\big)+\\mathrm{score}[k]'}</MB>
+          <MB>{'dp[i][j]=\\max_{i\\le k\\le j}\\big(dp[i][k-1]\\times dp[k+1][j]+\\mathrm{score}[k]\\big)\\qquad(i<j)'}</MB>
           <p>
-            这里 <M>{'i>j'}</M> 的<strong>空区间</strong>（当 <M>{'k=i'}</M> 时左子树 <M>{'[i,i-1]'}</M> 就是空、<M>{'k=j'}</M> 时右子树为空）约定 <M>{'dp=1'}</M>：空子树没有节点，乘上 <M>{'1'}</M> 不改变乘积。
-            边界：<M>{'dp[i][i]=\\mathrm{score}[i]'}</M>（单节点自成一棵子树）。答案：<M>{'dp[1][n]'}</M>。
+            <M>{'\\mathrm{score}[k]'}</M> 随 <M>{'k'}</M> 变化，必须写在 <M>{'\\max'}</M> <strong>里面</strong>。这与石子合并不同，那里追加的区间和与 <M>{'k'}</M> 无关，才能提到外面。
           </p>
           <p>
-            和石子合并一样，<M>{'dp[i][j]'}</M> 依赖的都是<strong>更短的子区间</strong>，所以递推必须<strong>按区间长度由短到长</strong>——短子树先算好，长区间枚举根时才有得引用。
+            <strong>边界。</strong><M>{'dp[i][i]=\\mathrm{score}[i]'}</M>，不能用上面的式子算，否则会得到 <M>{'1\\times1+\\mathrm{score}[i]'}</M>，多出 1。空区间（<M>{'i>j'}</M>）记 1。<strong>答案</strong>是 <M>{'dp[1][n]'}</M>。
+          </p>
+          <p>
+            <strong>为什么两侧都取最大就对？</strong>根固定时，左右子树的形状互不影响，加分是 <M>{'L\\times R+\\mathrm{score}[k]'}</M>。所有分数都是正数，所以 <M>{'L,R>0'}</M>，把 <M>{'L'}</M> 或 <M>{'R'}</M> 换得更大，乘积也更大，两侧必须都取最大。
+            如果分数可以为负，两个很小的负数相乘反而很大，只存最大值就不够了，还要同时保存最小值。
+          </p>
+          <p>
+            <strong>顺序。</strong>两侧的区间都更短，按长度由短到长计算即可。
           </p>
         </div>
-        <InfoBox kind="key" title="本质：区间就是子树，分割点就是根">
-          区间 DP 的同一套骨架，在这里换了层皮：石子合并<strong>枚举分割点</strong>把区间拆成左右两段<strong>相加</strong>；加分二叉树<strong>枚举根</strong>把区间拆成左右两棵子树<strong>相乘再加根分</strong>。一句话对上号——<strong>「一段连续区间 ⇔ 一棵子树；区间里选的那个分割点/根 ⇔ 子树的根」</strong>。认出这层对应，就把「建树」这件看似要枚举卡特兰数棵树的事，压成了 <M>{'O(n^2)'}</M> 张三角表格、每格 <M>{'O(n)'}</M> 枚举根。
+        <InfoBox kind="key" title="分割点变成了根">
+          石子合并的分割点落在两堆<strong>之间</strong>，两半合起来是整个区间。加分二叉树的根是区间里的<strong>一个节点</strong>，它自己不属于任何一侧，所以右边从 <M>{'k+1'}</M> 开始，左边到 <M>{'k-1'}</M> 为止，两侧还可能为空。写循环时，这里的边界最容易出错。
         </InfoBox>
       </section>
 
@@ -180,47 +199,47 @@ export default function ScoreTree() {
         <h2 className="section-title">跟着算一遍</h2>
         <div className="prose">
           <p>
-            用开头的例子（分数 <M>{'\\mathrm{score}=[5,7,1,2,10]'}</M>，中序编号 <M>{'1..5'}</M>）走几步，重点盯住<strong>长度由短到长</strong>、以及<strong>空子树记 1</strong>：
+            分数 <M>{'\\mathrm{score}=[5,7,1,2,10]'}</M>，编号 <M>{'1..5'}</M>，按长度由短到长：
           </p>
         </div>
         <div className="steps">
           <div className="step">
-            <span className="step__n">0</span>
-            <div className="step__b">
-              <b>对角线（长度 1）。</b> 每个节点自成一棵子树：<M>{'dp[i][i]=\\mathrm{score}[i]'}</M>，即 <M>{'5,7,1,2,10'}</M>。这是三角表的地基。
-            </div>
-          </div>
-          <div className="step">
             <span className="step__n">1</span>
             <div className="step__b">
-              <b>长度 2</b>，看 <M>{'[1,2]'}</M>（分数 <M>{'5,7'}</M>）：根取 <M>{'1'}</M> → 左空 <M>{'1'}</M>、右 <M>{'dp[2][2]=7'}</M>，加分 <M>{'1\\times7+5=12'}</M>；根取 <M>{'2'}</M> → 左 <M>{'5'}</M>、右空 <M>{'1'}</M>，<M>{'5\\times1+7=12'}</M>。两者都 <M>{'12'}</M>，取 <M>{'dp[1][2]=12'}</M>。
+              <b>长度 1。</b><M>{'dp[i][i]'}</M> 依次是 <M>{'5,7,1,2,10'}</M>。
             </div>
           </div>
           <div className="step">
             <span className="step__n">2</span>
             <div className="step__b">
-              <b>长度 3</b>，看 <M>{'[1,3]'}</M>（分数 <M>{'5,7,1'}</M>，已知 <M>{'dp[2][3]=8'}</M>）：根 <M>{'1'}</M> → <M>{'1\\times dp[2][3]+5=1\\times8+5=13'}</M>；根 <M>{'2'}</M> → <M>{'dp[1][1]\\times dp[3][3]+7=5\\times1+7=12'}</M>；根 <M>{'3'}</M> → <M>{'dp[1][2]\\times1+1=12\\times1+1=13'}</M>。最大是 <M>{'dp[1][3]=13'}</M>；根 <M>{'1'}</M> 与根 <M>{'3'}</M> 打平，按字典序最小取<strong>根 = 节点 1</strong>（详见后文坑）。
+              <b>长度 2。</b><M>{'[1,2]'}</M>：根取 1，左边为空，<M>{'1\\times7+5=12'}</M>；根取 2，右边为空，<M>{'5\\times1+7=12'}</M>。所以 <M>{'dp[1][2]=12'}</M>。同理 <M>{'dp[2][3]=8'}</M>，<M>{'dp[3][4]=3'}</M>，<M>{'dp[4][5]=12'}</M>。长度 2 时，两种根的结果总是两个分数之和。
             </div>
           </div>
           <div className="step">
             <span className="step__n">3</span>
             <div className="step__b">
-              <b>长度 5</b>，整段 <M>{'[1,5]'}</M>：逐个试根，根 = 节点 <M>{'3'}</M> 时 <M>{'dp[1][2]\\times dp[4][5]+1=12\\times12+1=145'}</M> 胜出——<M>{'dp[1][5]=145'}</M>，正是最大加分。别被「节点 3 分数只有 1」骗到：<strong>乘法结构</strong>让它当根反而把左右两个 <M>{'12'}</M> 撑成了 <M>{'144'}</M>。
+              <b>长度 3，看 <M>{'[1,3]'}</M>。</b>根取 1：<M>{'1\\times dp[2][3]+5=13'}</M>。根取 2：<M>{'5\\times1+7=12'}</M>。根取 3：<M>{'dp[1][2]\\times1+1=13'}</M>。最大是 13，根 1 与根 3 并列，记较小的 1。
+            </div>
+          </div>
+          <div className="step">
+            <span className="step__n">4</span>
+            <div className="step__b">
+              <b>长度 5，整段 <M>{'[1,5]'}</M>。</b>长度 4 的区间算法相同。根取 3 时 <M>{'dp[1][2]\\times dp[4][5]+1=12\\times12+1=145'}</M>，比其他根都大。节点 3 的分数最低，但让它作根，两侧的乘积最大。
             </div>
           </div>
         </div>
         <div className="pointer-cue">
           <MousePointerClick size={18} />
-          下面的演示把三角表<strong>按长度一层层填满</strong>，高亮每个 <M>{'dp[i][j]'}</M> 选中的根 <M>{'k'}</M> 及左右子树来源。改改分数，看最优根如何随之跳动。
+          下面的演示按长度填满三角表，标出每个 <M>{'dp[i][j]'}</M> 选中的根和左右子树的来源。改动分数，看最优的根会不会变。
         </div>
       </section>
 
       <section className="lesson">
-        <h2 className="section-title">看三角表一层一层长出来 · 枚举根、左右相乘</h2>
+        <h2 className="section-title">看三角表填满：枚举根，左右相乘</h2>
         <ScoreTreeDemo />
         <div className="prose">
           <p>
-            表是个<strong>上三角</strong>（只有 <M>{'i\\le j'}</M> 才是合法区间）。填表<strong>外层枚举长度 <M>{'\\mathrm{len}=2\\ldots n'}</M>、内层枚举左端点 <M>{'i'}</M>、最内枚举根 <M>{'k'}</M></strong>——三层循环、外层是长度，和几乎所有区间 DP 一个骨架。约 <M>{'O(n^2)'}</M> 个区间、每个枚举 <M>{'O(n)'}</M> 个根，总复杂度 <M>{'O(n^3)'}</M>。加分二叉树的 <M>{'n\\le 30'}</M>，轻松通过。中文伪代码：
+            外层枚举长度，中间枚举左端点，内层枚举根。共 <M>{'O(n^2)'}</M> 个区间，每个试 <M>{'O(n)'}</M> 个根，<strong>时间 <M>{'O(n^3)'}</M>，空间 <M>{'O(n^2)'}</M></strong>。
           </p>
           <pre
             className="mono"
@@ -237,43 +256,50 @@ export default function ScoreTree() {
               whiteSpace: 'pre',
             }}
           >
-{`for 长度 len = 2 … n:            // ★外层枚举区间长度，由短到长
-  for 左端点 i = 1 … n-len+1:
+{`for i = 1 … n:  dp[i][i] = score[i],  root[i][i] = i
+for len = 2 … n:
+  for i = 1 … n-len+1:
     j = i + len - 1
-    for 根 k = i … j:            // 枚举区间 [i,j] 的根
-      左 = (k>i) ? dp[i][k-1] : 1   // 空子树记 1
-      右 = (k<j) ? dp[k+1][j] : 1
-      若 左*右 + score[k] 更大:
-        dp[i][j] = 左*右 + score[k]
-        root[i][j] = k           // 记下根，供前序回溯`}
+    dp[i][j] = -1
+    for k = i … j:
+      L = (k > i) ? dp[i][k-1] : 1
+      R = (k < j) ? dp[k+1][j] : 1
+      if L*R + score[k] > dp[i][j]:
+        dp[i][j] = L*R + score[k]
+        root[i][j] = k`}
           </pre>
         </div>
       </section>
 
       <section className="lesson">
-        <h2 className="section-title">深化：从 root 表前序回溯出整棵树</h2>
+        <h2 className="section-title">从 root 表还原整棵树</h2>
         <div className="prose">
           <p>
-            光有最大加分还不够，本题第二问要<strong>输出最优树的前序遍历</strong>。诀窍是在填表时<strong>顺手记下每个区间选的根</strong>：转移取到最优的那个 <M>{'k'}</M>，存进 <M>{'\\mathrm{root}[i][j]'}</M>。等整张表填完，从<strong>整区间 <M>{'[1,n]'}</M> 出发递归</strong>就能把树还原——先<strong>输出根</strong>、再<strong>递归左子树</strong>、再<strong>递归右子树</strong>：
+            填表时把取到最大值的根存进 <M>{'\\mathrm{root}[i][j]'}</M>。表填完后，从整段 <M>{'[1,n]'}</M> 开始递归：
           </p>
-          <MB>{'\\mathrm{pre}(i,j):\\ k=\\mathrm{root}[i][j];\\ \\text{emit }k;\\ \\mathrm{pre}(i,k-1);\\ \\mathrm{pre}(k+1,j)'}</MB>
           <p>
-            先输出根 <M>{'k'}</M>、再递归左子树 <M>{'[i,k-1]'}</M>、再递归右子树 <M>{'[k+1,j]'}</M>——这正是<strong>前序遍历（根 → 左 → 右）</strong>的定义。空区间 <M>{'i>j'}</M> 直接返回、什么都不输出。
-            这套<strong>「记录决策 + 回溯还原方案」</strong>和石子合并<strong>枚举分割点</strong>是同一路数：石子那里若要还原<strong>合并顺序</strong>，也照样存 <M>{'root[l][r]='}</M> 最优分割点、再递归左右段。区别仅在——加分树记的是<strong>根</strong>、还原出的是<strong>树结构</strong>；石子记的是<strong>分割点</strong>、还原出的是<strong>合并树</strong>。
+            先输出 <M>{'k=\\mathrm{root}[i][j]'}</M>，再处理左边的 <M>{'[i,k-1]'}</M>，最后处理右边的 <M>{'[k+1,j]'}</M>。遇到 <M>{'i>j'}</M> 就返回。输出的顺序是根、左、右，正好是<strong>前序遍历</strong>。每个节点只输出一次，共 <M>{'O(n)'}</M> 步。
+          </p>
+          <p>
+            上面的例子中，<M>{'\\mathrm{root}[1][5]=3'}</M>，左边 <M>{'\\mathrm{root}[1][2]=1'}</M>，右边 <M>{'\\mathrm{root}[4][5]=4'}</M>，得到前序 <M>{'3,1,2,4,5'}</M>。
+          </p>
+          <p>
+            <strong>几棵树并列最优时，怎样得到字典序最小的前序？</strong>每个区间都记<strong>编号最小</strong>的最优根。前序的第一个数就是根，根越小，字典序越小。根相同时，左子树的节点数固定是 <M>{'k-i'}</M>，它的前序占据接下来的 <M>{'k-i'}</M> 个位置，所以先让左边最小，再让右边最小，两边互不影响。对长度归纳，整个序列就是最小的。
           </p>
         </div>
         <div className="pointer-cue">
           <MousePointerClick size={18} />
-          下面把 <M>{'root[i][j]'}</M> 前序回溯出的<strong>最优树</strong>画出来。<strong>点任意节点</strong>，看它这棵子树<strong>对应中序上哪一段连续区间</strong>——「区间即子树」一目了然。
+          下面画出还原的最优树。<strong>点任意节点</strong>，它的子树和中序里对应的那一段会一起亮起来。
         </div>
       </section>
 
       <section className="lesson">
-        <h2 className="section-title">建树演示：区间 ⇔ 子树</h2>
+        <h2 className="section-title">建树演示：每棵子树对应一段区间</h2>
         <ScoreTreeBuildDemo />
-        <InfoBox kind="warn" title="两个常见坑：空子树的 1，和相等时记哪个根">
-          其一，<strong>空子树加分是 <M>{'1'}</M> 不是 <M>{'0'}</M></strong>——它进的是<strong>乘法</strong>，记 0 会把整棵子树的加分抹成 0。写代码时用「越界即取 1」处理端点根（<M>{'k=i'}</M> 或 <M>{'k=j'}</M>）。
-          其二，本题<strong>前序遍历不唯一时要求字典序最小</strong>：枚举 <M>{'k'}</M> 从小到大、且转移用<strong>严格大于</strong> <M>{'>'}</M> 才更新，就能让相等时<strong>保留更小的根</strong>——更小的根当前序第一个，字典序自然更小。
+        <InfoBox kind="warn" title="两个常见错误">
+          <strong>空子树记成 0。</strong>它要参与乘法，记 0 会让根在端点时只剩下根的分数，答案偏小。
+          <br />
+          <strong>并列时记错了根。</strong>从小到大枚举 <M>{'k'}</M>，并且只在<strong>严格大于</strong>时更新，才会留下最小的根。写成大于等于，留下的就是最大的根，加分不变，但前序不同。
         </InfoBox>
       </section>
 
@@ -282,30 +308,36 @@ export default function ScoreTree() {
 
         <ExampleCard pid="P1040" name="[NOIP2003 提高组] 加分二叉树" src="NOIP2003 提高组" diff="普及+/提高">
           <Field k="题意">
-            <M>{'n'}</M> 个节点中序为 <M>{'1..n'}</M>，各带分数。子树加分 = 左子树加分 <M>{'\\times'}</M> 右子树加分 <M>{'+'}</M> 根分数，空树记 <M>{'1'}</M>。求整棵树<strong>最大加分</strong>，并输出<strong>最优树的前序遍历</strong>（多解取字典序最小）。
+            <M>{'n'}</M> 个节点（<M>{'n<30'}</M>）的中序是 <M>{'1..n'}</M>，每个节点有不超过 100 的正整数分数。按本页的规则计算加分，求<strong>最大加分</strong>，并输出<strong>前序遍历</strong>。有多棵最优树时，参考代码输出字典序最小的前序。
           </Field>
-          <Field k="为什么选它（本类型黄金范例）">
-            它是「枚举根区间 DP」最纯正的范本，且把<strong>方案回溯</strong>逼到台前：不仅要 <M>{'dp[1][n]'}</M>，还要<strong>还原整棵树</strong>——必须在转移时记 <M>{'root[i][j]'}</M>、事后前序递归。一题吃透<strong>「区间即子树 + 记录决策回溯」</strong>两件事。
+          <Field k="对应关系">
+            就是本页的模型：<M>{'dp[i][j]=\\max_k\\big(dp[i][k-1]\\cdot dp[k+1][j]+\\mathrm{score}[k]\\big)'}</M>，同时用 <M>{'\\mathrm{root}[i][j]'}</M> 记下根。
           </Field>
-          <Field k="转移 · 复杂度">
-            <M>{'dp[i][j]=\\max_k(dp[i][k-1]\\cdot dp[k+1][j])+\\mathrm{score}[k]'}</M>，空区间记 <M>{'1'}</M>；外层长度、内层左端点、最内根；时间 <M>{'O(n^3)'}</M>，<M>{'n\\le 30'}</M>。分数乘积可能很大，<strong>用 <M>{'\\texttt{long long}'}</M></strong>。
+          <Field k="数据类型">
+            加分由乘法累积，增长很快。题目保证答案不超过 <M>{'4\\times10^9'}</M>，这已经超过 32 位有符号整数的上限，要用 <M>{'\\texttt{long long}'}</M>。
           </Field>
-          <Field k="参考代码（含前序回溯 · ShanireZ 风）">
+          <Field k="复杂度">
+            时间 <M>{'O(n^3)'}</M>，空间 <M>{'O(n^2)'}</M>。
+          </Field>
+          <Field k="参考代码（最大加分与前序遍历）">
             <CodeBlock code={CODE_P1040} luogu="P1040" />
           </Field>
         </ExampleCard>
 
         <ExampleCard pid="P1880" name="[NOI1995] 石子合并" src="NOI1995" diff="提高+/省选-">
           <Field k="题意">
-            <M>{'n'}</M> 堆石子摆成一<strong>环</strong>，每次合并相邻两堆、代价为两堆之和，直到并成一堆。分别求<strong>最小</strong>与<strong>最大</strong>总代价。
+            <M>{'n'}</M> 堆石子摆成一<strong>环</strong>（<M>{'n\\le100'}</M>），每次合并相邻两堆，代价为两堆之和，直到剩下一堆。分别求<strong>最小</strong>与<strong>最大</strong>总代价。
           </Field>
-          <Field k="为什么放这里（同构对照）">
-            拿它和加分二叉树<strong>并置</strong>，是为了看清两者是<strong>同一个区间 DP</strong>：石子<strong>枚举分割点 <M>{'k'}</M></strong>、把 <M>{'[l,r]'}</M> 拆成 <M>{'[l,k]'}</M> 与 <M>{'[k+1,r]'}</M> 两段<strong>相加</strong>再补区间和；加分树<strong>枚举根 <M>{'k'}</M></strong>、把 <M>{'[i,j]'}</M> 拆成 <M>{'[i,k-1]'}</M> 与 <M>{'[k+1,j]'}</M> 两棵子树<strong>相乘</strong>再补根分。<strong>枚举根 ↔ 枚举分割点</strong>，一层皮之隔。
+          <Field k="与加分二叉树对照">
+            合并过程也能画成一棵二叉树：原来的石堆是叶子，每次合并是一个内部节点，最后一次合并是根。加分二叉树的节点就是序列里的元素，石子合并的内部节点则落在两堆之间。
           </Field>
-          <Field k="转移 · 复杂度">
-            <M>{'f/g[l][r]=\\mathrm{opt}(f/g[l][k]+f/g[k+1][r])+\\mathrm{sum}(l,r)'}</M>；断环为链（复制一倍成 <M>{'2n'}</M>）后取所有长度 <M>{'n'}</M> 的窗口；时间 <M>{'O(n^3)'}</M>。详见 <Link to="/part/c/stone" style={{ color: 'var(--accent-2)' }}>石子合并（链形）</Link>一节。
+          <Field k="另一种算法">
+            每堆石子每参与一次合并，就计入代价一次，所以总代价等于 <M>{'\\sum a_i\\times d_i'}</M>，其中 <M>{'d_i'}</M> 是第 <M>{'i'}</M> 堆在合并树里的深度。求最小代价，就是让石子多的堆深度小。
           </Field>
-          <Field k="参考代码（断环为链 · 双问并行）">
+          <Field k="转移与复杂度">
+            枚举分割点，两段相加，再加区间和；断环为链后取所有长度 <M>{'n'}</M> 的窗口，时间 <M>{'O(n^3)'}</M>。推导见<Link to="/part/c/stone" style={{ color: 'var(--accent-2)' }}>石子合并</Link>与<Link to="/part/c/ring" style={{ color: 'var(--accent-2)' }}>环形区间 DP</Link>。
+          </Field>
+          <Field k="参考代码（断环为链，同时求最小与最大）">
             <CodeBlock code={CODE_P1880} luogu="P1880" />
           </Field>
         </ExampleCard>
@@ -316,21 +348,18 @@ export default function ScoreTree() {
         <Exercise
           pid="P1436"
           name="棋盘分割"
-          hint="二维区间递归分割：把棋盘沿横或竖线切成两块，递归下去，求分割成 n 块后各块总分平方和的最小值。状态 dp[次数][x1][y1][x2][y2] 记子矩形，转移枚举每条横/竖切割线——是「枚举分割点」在二维矩形上的推广，记忆化搜索最省事。"
+          hint="把区间换成矩形：每次沿一条横线或竖线切成两块，留下一块，另一块继续切，共得到 n 块，求各块总分平方和的最小值。状态记录切成几块和矩形的四个坐标，枚举第一刀的位置，再枚举留下哪一块。用记忆化搜索最好写。"
         />
         <Exercise
           pid="P1043"
           name="[NOIP2003 普及组] 数字游戏"
-          hint="环形 + 区间划分 DP：数字排成环，切成 m 段求各段和取模再相乘的最大/最小。断环为链后，dp[l][r][k] 记「区间 [l,r] 分成 k 段」的最优，转移枚举最后一段的分割点。取模后可能为负，求最小值时别漏「负负得正」。与加分树同为『区间上枚举一个分界并合并』的区间 DP。"
+          hint="先断环为链，再设 dp[l][r][k] 为区间 [l,r] 分成 k 段的最优乘积，枚举最后一段从哪里开始。每段的和按题意取模后在 0 到 9 之间，C++ 要写成 ((x % 10) + 10) % 10。和加分二叉树一样，因子都不为负，两侧各取最优才正确。"
         />
-        <p className="prose" style={{ maxWidth: 'none', fontSize: '13px', color: 'var(--text-3)', marginTop: 'var(--sp-3)' }}>
-          小字说明：洛谷上与「加分二叉树」<strong>完全同型</strong>（中序固定 + 枚举根 + 乘法加分 + 前序回溯）的原生题目较少，P1040 本身即该型的代表与压卷题。上面两题都是<strong>更广义的「区间上枚举分界」区间 DP</strong>——一个把分割推到二维矩形、一个叠加「分成 k 段」的维度，用来巩固「枚举分割/根 + 按区间递推」的通用手感，而非同题换皮。
-        </p>
       </section>
 
       <div className="pointer-cue">
         <Gamepad2 size={18} />
-        想亲手感受「同一批分数、换个根，总加分差多少」？到 <Link to="/part/c" style={{ color: 'var(--accent-1)', fontWeight: 600 }}>C 部分页</Link>的互动里挑一棵树，再对照 DP 给出的最优。
+        想换一种方式体会分割的顺序？到 <Link to="/part/c" style={{ color: 'var(--accent-1)', fontWeight: 600 }}>C 部分页</Link>的互动里亲手合并石子，再与 DP 给出的最优代价比较。
       </div>
 
     </>

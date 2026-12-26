@@ -122,18 +122,18 @@ export default function BitBoardGame() {
     setTimeout(() => playGameTone({ frequency: 784, duration: 0.16 }, muted), 110)
   }
 
-  let feedback = `在 ${N}×${N} 棋盘上放 ${K} 个王，两两不能相邻（含斜角）。点格子放 / 取。`
+  let feedback = `在 ${N}×${N} 的棋盘上放 ${K} 个王，两两不能相邻，斜角也算相邻。点格子放王，再点一次拿走。`
   let fbClass = ''
   if (hasConflict) {
-    feedback = `有王互相攻击了（红色高亮）——王之间至少要隔一格。挪开冲突的王。`
+    feedback = `红色的王互相攻击了。两个王之间至少要隔一格，挪开其中一个。`
     fbClass = 'bad'
   } else if (win) {
-    feedback = `完成！${K} 个王互不攻击。这只是其中一种布局，点「看方案总数」看看一共有多少种。`
+    feedback = `完成！${K} 个王互不攻击。这是其中一种布局，点「看方案总数」，看看一共有多少种。`
     fbClass = 'win'
   } else if (placed < K) {
-    feedback = `已放 ${placed} / ${K} 个，继续——保持两两不相邻。`
+    feedback = `已放 ${placed} / ${K} 个。继续放，保持两两不相邻。`
   } else if (placed > K) {
-    feedback = `放多了：当前 ${placed} 个，目标是正好 ${K} 个。`
+    feedback = `放多了：现在有 ${placed} 个，目标是恰好 ${K} 个。`
     fbClass = 'bad'
   }
 
@@ -146,7 +146,7 @@ export default function BitBoardGame() {
         <span className="gbb__title">
           <Grid3x3 size={18} /> 棋盘布阵
         </span>
-        <span className="gbb__sub">放满 K 个互不攻击的王</span>
+        <span className="gbb__sub">放 K 个互不攻击的王</span>
         <div className="gbb__diff" role="group" aria-label="难度">
           {DIFF_ORDER.map((d) => (
             <button
@@ -187,7 +187,7 @@ export default function BitBoardGame() {
                         <g transform={`translate(${CELL / 2},${CELL / 2})`}>
                           <circle
                             r={CELL * 0.32}
-                            fill={bad ? 'color-mix(in srgb, var(--viz-invalid) 82%, #000)' : 'var(--grad-accent)'}
+                            fill={bad ? 'color-mix(in srgb, var(--viz-invalid) 82%, #000)' : 'var(--accent-1)'}
                             stroke={bad ? 'var(--viz-invalid)' : 'var(--accent-2)'}
                             strokeWidth={bad ? 2.5 : 1.5}
                           />
@@ -203,7 +203,7 @@ export default function BitBoardGame() {
             </svg>
           </div>
           <div className="gbb__masks">
-            <span className="gbb__masks-lab">各行 mask（二进制）</span>
+            <span className="gbb__masks-lab">各行 mask（二进制，第 1 列在最右）</span>
             <div className="gbb__mask-list">
               {rows.map((m, r) => (
                 <span key={r} className={`gbb__mask${!(m & (m << 1)) ? '' : ' bad'}`}>
@@ -226,7 +226,7 @@ export default function BitBoardGame() {
 
           <div className="gbb__hint">
             <span className="gbb__hint-k">判定原理</span>
-            同一行用 <code>x&amp;(x&lt;&lt;1)</code> 查横向相邻；相邻两行用 <code>x&amp;y</code>、<code>x&amp;(y&lt;&lt;1)</code>、<code>x&amp;(y&gt;&gt;1)</code> 查上下 / 斜角冲突——红色王就是这些位运算查出的攻击对。
+            同一行用 <code>x&amp;(x&lt;&lt;1)</code> 查横向相邻；相邻两行用 <code>x&amp;y</code>、<code>x&amp;(y&lt;&lt;1)</code>、<code>x&amp;(y&gt;&gt;1)</code> 查上下和斜角的冲突。任何一个结果不是 0，就有王互相攻击。
           </div>
 
           <div className="gbb__actions">
@@ -248,7 +248,7 @@ export default function BitBoardGame() {
                 </span>
               </div>
               <div className="gbb__reveal-tip">
-                你找到的是其中 <b>1</b> 种；状压 DP 一次数清了全部 {totalShown} 种——这正是「找一个解」和「数所有解」的差别。
+                摆出一种布局，只说明「放得下」；状压 DP 不必逐一摆出来，就能数清全部 {totalShown} 种。
               </div>
             </div>
           )}

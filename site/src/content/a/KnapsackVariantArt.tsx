@@ -17,7 +17,7 @@ export function OperatorSwapFigure() {
       {/* 左側：不變的轉移骨架 */}
       <g transform="translate(20,66)">
         <rect width="150" height="78" rx="14" fill="var(--surface-3)" stroke="var(--border-strong)" strokeWidth="1.5" />
-        <text x="75" y="26" textAnchor="middle" fontSize="12.5" fill="var(--text-2)">容量骨架（不变）</text>
+        <text x="75" y="26" textAnchor="middle" fontSize="12.5" fill="var(--text-2)">结构不变</text>
         <text x="75" y="52" textAnchor="middle" fontSize="13" className="mono" fill="var(--text-1)">f[j] ⊕ f[j−w]</text>
         <text x="75" y="69" textAnchor="middle" fontSize="11" fill="var(--text-3)">枚举物品 · 逐容量</text>
       </g>
@@ -125,31 +125,31 @@ export function UndoFigure() {
       {/* 上：含全部物品的方案數 g */}
       <g transform="translate(200,10)">
         <rect width="240" height="56" rx="14" fill="color-mix(in srgb, var(--accent-1) 12%, var(--surface-3))" stroke="var(--accent-2)" strokeWidth="1.8" />
-        <text x="120" y="24" textAnchor="middle" fontSize="12.5" fill="var(--text-2)">先算「含全部物品」</text>
-        <text x="120" y="45" textAnchor="middle" fontSize="14" className="mono" fill="var(--text-1)">g[j] = 全集方案数</text>
+        <text x="120" y="24" textAnchor="middle" fontSize="12.5" fill="var(--text-2)">先考虑全部物品</text>
+        <text x="120" y="45" textAnchor="middle" fontSize="14" className="mono" fill="var(--text-1)">g[j] = f[j]</text>
       </g>
       <path d="M320 66 L320 96" stroke="var(--text-3)" strokeWidth="2" markerEnd="url(#un-ar)" />
-      <text x="336" y="86" fontSize="12" fill="var(--viz-invalid)">退掉第 k 件</text>
+      <text x="336" y="86" fontSize="12" fill="var(--viz-invalid)">去掉第 k 件</text>
       {/* 中：逆操作 */}
       <g transform="translate(150,100)">
         <rect width="340" height="52" rx="12" fill="var(--surface-2)" stroke="var(--viz-invalid)" strokeWidth="1.6" />
-        <text x="170" y="22" textAnchor="middle" fontSize="12.5" fill="var(--text-2)">逆操作（正序 j: w → W）</text>
+        <text x="170" y="22" textAnchor="middle" fontSize="12.5" fill="var(--text-2)">撤销（正推，j 从 w 到 W）</text>
         <text x="170" y="43" textAnchor="middle" fontSize="14" className="mono" fill="var(--text-1)">g[j] −= g[j − w]</text>
       </g>
       <path d="M320 152 L320 180" stroke="var(--text-3)" strokeWidth="2" markerEnd="url(#un-ar)" />
       {/* 下：結果 */}
       <g transform="translate(190,182)">
         <rect width="260" height="30" rx="10" fill="var(--surface-3)" stroke="var(--border-strong)" strokeWidth="1.5" />
-        <text x="130" y="20" textAnchor="middle" fontSize="13" className="mono" fill="var(--accent-1)">缺第 k 件时的方案数</text>
+        <text x="130" y="20" textAnchor="middle" fontSize="13" className="mono" fill="var(--accent-1)">没有第 k 件时的方案数</text>
       </g>
       {/* 側注：加是倒序、退是正序 */}
       <g transform="translate(20,104)">
-        <text x="0" y="0" fontSize="11.5" fill="var(--text-3)">加它：</text>
+        <text x="0" y="0" fontSize="11.5" fill="var(--text-3)">加入：</text>
         <path d="M52 -4 L4 -4" stroke="var(--accent-2)" strokeWidth="1.6" markerEnd="url(#un-ar)" />
-        <text x="0" y="18" fontSize="11" className="mono" fill="var(--text-3)">倒序 W→w</text>
-        <text x="0" y="42" fontSize="11.5" fill="var(--viz-invalid)">退它：</text>
+        <text x="0" y="18" fontSize="11" className="mono" fill="var(--text-3)">逆推 W→w</text>
+        <text x="0" y="42" fontSize="11.5" fill="var(--viz-invalid)">去掉：</text>
         <path d="M8 38 L56 38" stroke="var(--viz-invalid)" strokeWidth="1.6" markerEnd="url(#un-back)" />
-        <text x="0" y="60" fontSize="11" className="mono" fill="var(--viz-invalid)">正序 w→W</text>
+        <text x="0" y="60" fontSize="11" className="mono" fill="var(--viz-invalid)">正推 w→W</text>
       </g>
     </svg>
   )

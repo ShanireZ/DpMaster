@@ -1,0 +1,16 @@
+{
+  "全 1 的": "todo unos",
+  "边长 3": "lado 3",
+  "面积 9": "área 9",
+  "左上": "diagonal",
+  "上": "arriba",
+  "当前": "actual",
+  "以 (i,j) 为右下角的正方形由上左左上三格取 min 加一": "El cuadrado con esquina inferior derecha en (i,j) es el mínimo de arriba, izquierda y diagonal, más uno",
+  "最小的邻居": "la vecina menor",
+  "决定边长": "decide el lado",
+  "路径 1": "camino 1",
+  "路径 2": "camino 2",
+  "走了 k 步": "tras k pasos,",
+  "都有 x+y=k": "ambos: x+y=k",
+  "状态：dp[k][x1][x2]": "estado: dp[k][x1][x2]"
+}

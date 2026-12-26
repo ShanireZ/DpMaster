@@ -67,7 +67,7 @@ function ring(): StageNode[] {
   return [
     ...values.map((value, i) => tagged(node(`a[${i + 1}]`, value, i === hole ? '最小的一段，挖掉它。' : '留在绕过首尾的那一段里。'), String(value), 'on', i === hole ? 'invalid' : 'chosen')),
     tagged(node('整圈的和', total, '所有数加起来。', [`${add(values)} = ${total}`], values.map((value, i) => from(i, `a[${i + 1}] = ${value}`))), `整圈 = ${total}`, 'down'),
-    tagged(node('最小子段', least, '把 max 换成 min 再扫一遍就求得出来。', [`minSeg = ${least}`], [from(hole, `a[${hole + 1}] = ${values[hole]}`)]), `minSeg = ${least}`, 'down', 'invalid'),
+    tagged(node('最小子段', least, '把 max 换成 min 再扫一遍，就能求出来。', [`minSeg = ${least}`], [from(hole, `a[${hole + 1}] = ${values[hole]}`)]), `minSeg = ${least}`, 'down', 'invalid'),
     tagged(node('绕首尾的最大段', best, `比不绕圈的 ${plain} 更大。`, ['total − minSeg', `${total} − ${minus(least)} = ${best}`], [from(values.length, `整圈 = ${total}`), from(values.length + 1, `minSeg = ${least}`)]), `${total} − (${least}) = ${best}`, 'up', 'accent'),
   ]
 }

@@ -1,0 +1,23 @@
+{
+  "4×4 放 4 个": "4 auf 4×4",
+  "5×5 只有一种放法": "5×5, nur eine Lösung",
+  "6×6 放满 9 个": "6×6 voll mit 9",
+  "4×4 放不下 5 个": "4×4, für 5 kein Platz",
+  "互不侵犯推演": "Demo: Friedliche Könige",
+  "棋盘边长 N": "Brettgröße N",
+  "放几个王 K": "Anzahl Könige K",
+  "在 {{0}}×{{1}} 的棋盘上放不下 <1>{{2}}</1> 个互不攻击的王。减小 K 或增大 N 再试。": "Auf einem {{0}}×{{1}}-Brett ist kein Platz für <1>{{2}}</1> {{2#König|Könige}}, ohne dass sich zwei bedrohen. Verkleinere K oder vergrößere N und versuch es noch einmal.",
+  "<1/> 当前行": "<1/> Aktuelle Zeile",
+  "<1/> 被上一行的王攻击": "<1/> Von einem König der vorigen Zeile bedroht",
+  "互不侵犯棋盘逐行放置": "Könige Zeile für Zeile auf das Brett setzen",
+  "每一行的摆法": "Aufstellung in jeder Zeile",
+  "行": "Zeile",
+  "王所在的列": "Spalten mit König",
+  "被上一行攻击的列": "Von oben bedrohte Spalten",
+  "不放": "Leer",
+  "无": "Keine",
+  "棋盘布局逐帧播放": "Aufstellung Schritt für Schritt abspielen",
+  "收起方案总数": "Gesamtzahl ausblenden",
+  "看方案总数（状压 DP）": "Gesamtzahl zeigen (Bitmasken-DP)",
+  "{{0}}×{{1}} 放 {{2}} 个互不攻击的王，合法布局共 <1>{{3}}</1> 种，上面演示的是其中一种。": "{{2}} {{2#König|Könige}} auf einem {{0}}×{{1}}-Brett, ohne dass sich zwei bedrohen: Dafür gibt es <1>{{3}}</1> gültige {{3#Aufstellung|Aufstellungen}}. Oben siehst du eine davon."
+}

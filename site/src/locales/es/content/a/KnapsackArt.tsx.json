@@ -1,0 +1,19 @@
+{
+  "物品 {{0}}": "Obj. {{0}}",
+  "背包": "Mochila",
+  "容量 m=8": "Cap. m=8",
+  "第 i 件取或不取的决策分叉": "Decisión para el objeto i: tomar o no tomar",
+  "第 i 件 · 容量 j": "Objeto i · cap. j",
+  "不取": "No tomar",
+  "取（需 j ≥ w）": "Tomar (j ≥ w)",
+  "第 i 件没参与": "El objeto i no participa",
+  "腾出 w，补上价值 v": "Libera w, suma v",
+  "取较大者 = max(两者)": "El mayor = max(ambos)",
+  "逆推 ✓": "Mayor→menor ✓",
+  "正推 ✗": "Menor→mayor ✗",
+  "每种物品可无限次取用的完全背包场景": "Mochila ilimitada: cada objeto se puede tomar cuantas veces quieras",
+  "容量 m=9": "Cap. m=9",
+  "01 背包与完全背包转移来源的对比": "De dónde lee la transición: mochila 0/1 frente a ilimitada",
+  "01 · 取来自上一行": "0/1 · lee la fila anterior",
+  "完全 · 取来自本行": "Ilimitada · lee esta fila"
+}

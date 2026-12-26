@@ -1,0 +1,8 @@
+{
+  "<b>准备</b>：两条路同时从左上角 (0,0) 出发，走了 k 步都在反对角线 x+y=k 上。表格的行、列分别是两条路当前的行号。": "<b>Preparación</b>: los dos caminos salen a la vez de la esquina superior izquierda (0,0). Tras k pasos, los dos están en la antidiagonal x+y=k. Las filas y las columnas de la tabla son la fila actual de cada camino.",
+  "dp[k][x_1][x_2]=\\max_{\\text{四个来源}}dp[k-1][p][q]+\\text{新到格子的权值}": "dp[k][x_1][x_2]=\\max_{\\text{cuatro orígenes}}dp[k-1][p][q]+\\text{valor de las celdas nuevas}",
+  "<b>第 0 步</b>：两条路都在起点 {{0}}，权值 {{1}} 只算一次。": "<b>Paso 0</b>: los dos caminos están en la salida {{0}}, y su valor, {{1}}, se cuenta una sola vez.",
+  "<b>第 {{0}} 步</b>：两条路都在 {{1}}，权值 {{2}} 只算一次。加上上一步的最大值 <b>{{3}}</b>，得到 <b>{{4}}</b>。": "<b>Paso {{0}}</b>: los dos caminos están en {{1}}, y el valor {{2}} se cuenta una sola vez. Con el máximo del paso anterior, <b>{{3}}</b>, queda <b>{{4}}</b>.",
+  "<b>第 {{0}} 步</b>：路径 1 在 {{1}}，路径 2 在 {{2}}，两格的权值合计 {{3}}。加上上一步的最大值 <b>{{4}}</b>，得到 <b>{{5}}</b>。": "<b>Paso {{0}}</b>: el camino 1 está en {{1}} y el camino 2, en {{2}}. Las dos celdas suman {{3}}. Con el máximo del paso anterior, <b>{{4}}</b>, queda <b>{{5}}</b>.",
+  "<b>终点</b>：两条路都到达 ({{0}},{{1}})，合计的最大权值是 <b>{{2}}</b>。": "<b>Meta</b>: los dos caminos llegan a ({{0}},{{1}}), y la suma máxima entre ambos es <b>{{2}}</b>."
+}

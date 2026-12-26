@@ -9,7 +9,7 @@
 
 [English](README.md) | [简体中文](README.zh-CN.md) | [繁體中文(TW)](README.zh-TW.md) | [日本語](README.ja.md)
 
-DpMaster is a Chinese interactive dynamic-programming course for C++ algorithm learners. Its 37 lessons across seven DP families combine explanations, editable demos, family games, code examples, and a searchable Luogu problem index. Learning requires no account.
+DpMaster is an interactive dynamic-programming course for C++ algorithm learners, available in Simplified and Traditional Chinese, English, Japanese, Korean, French, German, and Spanish. Its 37 lessons across seven DP families combine explanations, editable demos, family games, code examples, and a searchable Luogu problem index. Learning requires no account.
 
 [Open the course](https://dp.round1.cc) · [Contributor documentation](docs/index.md) · [Deployment](deploy.md)
 
@@ -29,7 +29,7 @@ Open the local URL printed by Vite. Run `pnpm verify` from `site/` for the compl
 
 The static React/Vite build serves prerendered HTML and an equivalent `text/markdown` representation at each public URL. Interactive demos and games hydrate in the browser. The deployment has one canonical origin, [dp.round1.cc](https://dp.round1.cc), and one Cloudflare Worker.
 
-The [catalog](site/src/data/catalog.ts) owns lesson identity and order. Lesson `ExampleCard` / `Exercise` entries own the problem corpus; [problems.ts](site/src/data/problems.ts) is generated. Teaching content, UI labels, and quoted product titles remain Chinese. Each document uses its intended language consistently; translated editions retain their own languages and navigation.
+The [catalog](site/src/data/catalog.ts) owns lesson identity and order. Lesson `ExampleCard` / `Exercise` entries own the problem corpus; [problems.ts](site/src/data/problems.ts) is generated. Teaching content and UI labels are written in Simplified Chinese and translated through the catalogs in [site/src/locales](docs/engineering/internationalization.md). Each document uses its intended language consistently; translated editions retain their own languages and navigation.
 
 ## License
 

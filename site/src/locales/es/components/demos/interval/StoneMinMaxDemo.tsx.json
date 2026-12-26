@@ -1,0 +1,6 @@
+{
+  "最小与最大合并代价对照": "Costo mínimo y máximo de fusión",
+  "<1/> 最小代价": "<1/> Costo mínimo",
+  "<1/> 最大代价": "<1/> Costo máximo",
+  "整段 <1>dp[1][{{0}}]</1> 的最小代价是 <2>{{1}}</2>，最大代价是 <3>{{2}}</3>，相差 <4>{{3}}</4>。": "Para la fila completa, <1>dp[1][{{0}}]</1>, el costo mínimo es <2>{{1}}</2> y el máximo, <3>{{2}}</3>: una diferencia de <4>{{3}}</4>."
+}

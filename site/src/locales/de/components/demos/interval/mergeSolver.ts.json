@@ -1,0 +1,13 @@
+{
+  "<b>对角线</b>：只剩一个数时只能拿走它，净胜差 dp[l][l]=a[l]。": "<b>Diagonale</b>: Ist nur noch eine Zahl da, musst du sie nehmen. Der Vorsprung ist dp[l][l]=a[l].",
+  "区间 <b>[{{0}},{{1}}]</b>：取左端净胜 {{2}}，取右端净胜 {{3}}。取左端，得 <b>{{4}}</b>。": "Intervall <b>[{{0}},{{1}}]</b>: Das linke Ende nehmen bringt den Vorsprung {{2}}, das rechte {{3}}. Nimm links, das ergibt <b>{{4}}</b>.",
+  "区间 <b>[{{0}},{{1}}]</b>：取左端净胜 {{2}}，取右端净胜 {{3}}。取右端，得 <b>{{4}}</b>。": "Intervall <b>[{{0}},{{1}}]</b>: Das linke Ende nehmen bringt den Vorsprung {{2}}, das rechte {{3}}. Nimm rechts, das ergibt <b>{{4}}</b>.",
+  "先手": "Erster",
+  "后手": "Zweiter",
+  "先手的最大净胜差是 <b>{{0}}</b>。所有数的总和是 {{1}}，所以先手得 <b>{{2}}</b> 分。": "Der größte Vorsprung für den Ersten ist <b>{{0}}</b>. Alle Zahlen zusammen ergeben {{1}}, der Erste bekommt also <b>{{2}}</b> Punkte.",
+  "<b>对角线</b>：单个数本身就是一个数，dp[l][l]=a[l]。后面用 0 表示这段区间合不成一个数。": "<b>Diagonale</b>: Eine einzelne Zahl ist schon eine Zahl, dp[l][l]=a[l]. Ab hier bedeutet 0: Das Intervall lässt sich nicht zu einer Zahl verschmelzen.",
+  "区间 <b>[{{0}},{{1}}]</b> 在 k={{2}} 处分开，两侧都能合成 {{3}}，再并一次得 <b>{{4}}</b>。": "Intervall <b>[{{0}},{{1}}]</b>, getrennt bei k={{2}}: Beide Seiten lassen sich zu {{3}} verschmelzen, einmal weiter verschmelzen ergibt <b>{{4}}</b>.",
+  "区间 <b>[{{0}},{{1}}]</b> 合不成一个数，记 <b>0</b>。各个分割点两侧的值是 {{2}}，没有一对相等且大于 0。": "Intervall <b>[{{0}},{{1}}]</b> lässt sich nicht zu einer Zahl verschmelzen, also <b>0</b> eintragen. An den Trennstellen stehen links und rechts die Werte {{2}}, kein Paar ist gleich und größer als 0.",
+  "所有区间里最大的值是 <b>{{0}}</b>，这就是能得到的最大的数。": "Der größte Wert über alle Intervalle ist <b>{{0}}</b>, und das ist die größte erreichbare Zahl.",
+  "\\text{答案}=\\max_{l\\le r}dp[l][r]={{0}}": "\\text{Antwort}=\\max_{l\\le r}dp[l][r]={{0}}"
+}

@@ -50,8 +50,8 @@
   overflow-x: auto;
   color: var(--text-1);
   font-family: var(--font-mono);
-  font-size: 13px;
-  line-height: 1.78;
+  font-size: 13.5px;
+  line-height: 1.72;
   tab-size: 4;
 }
 .codeblock__code code { white-space: pre; }
@@ -59,3 +59,25 @@
 .tok-fn { color: var(--code-call); }
 .tok-num, .tok-str { color: var(--code-literal); }
 .tok-com { color: var(--text-3); }
+
+.codeblock__code--folded {
+  max-height: 460px;
+  overflow-y: hidden;
+  -webkit-mask-image: linear-gradient(#000 72%, transparent);
+  mask-image: linear-gradient(#000 72%, transparent);
+}
+.codeblock__fold {
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+  width: 100%; min-height: 44px;
+  border-top: 1px solid var(--border);
+  color: var(--text-2); font-size: 13px;
+  transition: color var(--t-fast), background var(--t-fast);
+}
+.codeblock__fold:hover { color: var(--text-1); background: color-mix(in srgb, var(--surface-2) 68%, transparent); }
+.codeblock__fold svg { transition: transform var(--t-fast); }
+.codeblock__fold[aria-expanded='true'] svg { transform: rotate(180deg); }
+
+@media print {
+  .codeblock__code--folded { max-height: none; -webkit-mask-image: none; mask-image: none; }
+  .codeblock__fold { display: none; }
+}

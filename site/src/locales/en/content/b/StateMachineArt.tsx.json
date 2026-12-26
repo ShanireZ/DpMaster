@@ -1,0 +1,20 @@
+{
+  "选一批数使和最大，但<1>相邻两个不能同时选</1>": "Pick numbers for the largest sum, but <1>never two neighbors</1>",
+  "✓ 选": "✓ picked",
+  "选 a1+a3 = 1+3 = 4（最大）": "pick a1+a3 = 1+3 = 4 (largest)",
+  "位置 i−1": "position i−1",
+  "位置 i（a[i]）": "position i (a[i])",
+  "不选 · dp[i−1][0]": "skip · dp[i−1][0]",
+  "继承的旧值": "value carried over",
+  "选 · dp[i−1][1]": "pick · dp[i−1][1]",
+  "不选 · dp[i][0]": "skip · dp[i][0]",
+  "= max(上两态)": "= max(both previous states)",
+  "选 · dp[i][1]": "pick · dp[i][1]",
+  "选 a[i] 时，上一个必须没选": "to pick a[i], the previous one must be skipped",
+  "买入（现金 − price）": "buy (cash − price)",
+  "卖出（现金 + price）": "sell (cash + price)",
+  "继续持有": "keep holding",
+  "继续空仓（冷却停这）": "stay out (cooldown waits here)",
+  "持有": "holding",
+  "未持有": "not holding"
+}

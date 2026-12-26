@@ -1,0 +1,11 @@
+{
+  "凑出 5 有两种": "Deux façons de faire 5",
+  "同样重算不同件": "Même poids, objets différents",
+  "方案很多": "Beaucoup de façons",
+  "一种都凑不出": "Aucune façon",
+  "方案计数推演": "Démo : compter les façons",
+  "物品（每件至多一次）": "Objets (chacun au plus une fois)",
+  "恰好装满 W": "Exactement W",
+  "<1>f[{{0}}] = 0</1>，这些重量怎么选都凑不出 {{1}}。": "<1>f[{{0}}] = 0</1> : avec ces poids, aucun choix ne donne {{1}}.",
+  "<1>f[{{0}}] = {{1}}</1>，恰好装满 {{2}} 的方案有 {{3}} 种，旁边每一道量槽是一种。": "<1>f[{{0}}] = {{1}}</1> : il y a {{3}} {{3#façon|façons}} de remplir exactement {{2}}, une par barre à côté."
+}

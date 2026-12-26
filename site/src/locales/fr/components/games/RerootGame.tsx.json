@@ -1,0 +1,17 @@
+{
+  "点一个节点把它当「集合点」，实时看它到所有其它点的距离和。挑战：找到距离和最小的点，也就是树的重心。": "Cliquez sur un nœud pour en faire le « point de réunion » et voir en direct la somme de ses distances à tous les autres. Le défi : trouver le nœud où cette somme est la plus petite, c'est-à-dire le centroïde de l'arbre.",
+  "正确：节点 {{0}} 的距离和 {{1}} 是全树最小。这棵树有两个最优点，选哪一个都对。": "Exact : la somme des distances du nœud {{0}}, {{1}}, est la plus petite de l'arbre. Cet arbre a deux nœuds optimaux, et les deux réponses sont bonnes.",
+  "正确：节点 {{0}} 的距离和 {{1}} 是全树最小。": "Exact : la somme des distances du nœud {{0}}, {{1}}, est la plus petite de l'arbre.",
+  "最小距离和是 {{0}}，最优点为节点 {{1}}。你选的节点 {{2}} 是 {{3}}，还差 {{4}}。": "La plus petite somme des distances est {{0}}, au nœud {{1}}. Vous avez choisi le nœud {{2}}, qui donne {{3}}, soit {{4}} de trop.",
+  "<1/> 换根巡礼": "<1/> Le tour des racines",
+  "点节点当集合点，找到距离和最小的重心": "Cliquez sur un nœud comme point de réunion et trouvez le centroïde, où la somme des distances est minimale",
+  "树（点节点设为根 · 当前根 = 节点 {{0}}）": "Arbre (cliquez sur un nœud pour en faire la racine · racine actuelle = nœud {{0}})",
+  "点节点把它当集合点，看它到所有其它点的距离和": "Cliquez sur un nœud pour en faire le point de réunion et voir la somme de ses distances à tous les autres",
+  "节点 {{0}} 的距离和": "Somme des distances du nœud {{0}}",
+  "你选 <1>{{0}}</1>": "Vous <1>{{0}}</1>",
+  "DP 最小 <1>{{0}}</1>": "DP min <1>{{0}}</1>",
+  "换根 DP 用<1>两遍 DFS</1> 就能算出全部 {{0}} 个点的距离和，结果已标在图上。逐点各跑一遍则要大约 {{1}}×{{2}} 步。": "Avec la DP par changement de racine, <1>deux DFS</1> suffisent pour calculer la somme des distances des {{0}} nœuds ; les résultats sont sur la figure. Avec un parcours par nœud, il faudrait environ {{1}}×{{2}} étapes.",
+  "<1/> 换一棵树": "<1/> Autre arbre",
+  "<1/> 核对最小值": "<1/> Vérifier le minimum",
+  "已玩 {{0}} 局 · 命中重心 {{1}} 次 · 种子 {{2}}": "{{0}} {{0#partie jouée|parties jouées}} · centroïde trouvé {{1}} fois · graine {{2}}"
+}

@@ -20,7 +20,7 @@ export function GroupSetupFigure() {
             strokeWidth="1.5"
           />
           <g transform="translate(14,-11)">
-            <rect width="56" height="22" rx="11" fill="var(--grad-accent)" />
+            <rect width="56" height="22" rx="11" fill="var(--accent-1)" />
             <text x="28" y="15" textAnchor="middle" fontSize="12" fontWeight="700" fill="var(--text-on-accent)">
               {grp.name}
             </text>
@@ -90,7 +90,7 @@ export function GroupTransitionFigure() {
         <text x="120" y="32" textAnchor="middle" fontSize="14" className="mono" fill="var(--text-1)">取较大者 = max(两者)</text>
       </g>
       <text x="320" y="292" textAnchor="middle" fontSize="11.5" fill="var(--text-3)">
-        两条路都只回看上一行 f[g−1][·]，所以本组至多贡献一件
+        两条路都只看上一行 f[g−1][·]，所以本组至多选一件
       </text>
     </svg>
   )
@@ -143,8 +143,8 @@ export function GroupLoopOrderFigure() {
   }
   return (
     <svg viewBox="0 0 600 192" role="img" aria-label="分组背包容量循环放外层与放内层的对照">
-      {panel(6, true, '容量在组内物品之外', 'for j = m…w:  (倒序)', 'for 组内每件 (w,v):', '一组内各件都基于旧值 → 至多选 1 件')}
-      {panel(316, false, '容量在组内物品之内', 'for 组内每件 (w,v):', 'for j = m…w:  (倒序)', '前一件已更新 f → 同组可再选 → 退化')}
+      {panel(6, true, '容量在组内物品之外', 'for j = m…0:', 'for 组内每件 (w,v):', '组内各件都从旧值出发，至多选 1 件')}
+      {panel(316, false, '容量在组内物品之内', 'for 组内每件 (w,v):', 'for j = m…w:', '前一件已更新 f，同组还能再选')}
     </svg>
   )
 }

@@ -144,8 +144,8 @@ export default function LISChainGame() {
   } else if (revealed) {
     feedback =
       you < dp.length
-        ? `最长长度是 ${dp.length}，你接出了 ${you}，还差 ${dp.length - you}。星标方案只是参考最长链之一。`
-        : `最长长度是 ${dp.length}。星标方案只是参考最长链之一。`
+        ? `最长长度是 ${dp.length}，你接出了 ${you}，还差 ${dp.length - you}。星标标出的是其中一条最长链。`
+        : `最长长度是 ${dp.length}。星标标出的是其中一条最长链。`
   } else if (selOrder.length) {
     feedback = `已接 ${you} 个：${selOrder.map((i) => seq[i]).join(' → ')}。还能往后接更大的数吗？`
   }
@@ -156,7 +156,7 @@ export default function LISChainGame() {
         <span className="game__title">
           <TrendingUp size={18} /> LIS 接龙
         </span>
-        <span className="game__sub">手挑一条最长上升子序列——能追平 DP 吗？</span>
+        <span className="game__sub">亲手接出一条最长上升子序列，看能不能追平 DP</span>
         <div className="game__diff" role="group" aria-label="难度">
           {DIFF_ORDER.map((d) => (
             <button
@@ -240,11 +240,11 @@ export default function LISChainGame() {
               </div>
               {you < dp.length && (
                 <div className="game__compare-tip">
-                  贪心「能接就接」常常不是最长——此刻接哪个，取决于后面还剩什么，这正是要用 DP 的原因。
+                  「能接就接」常常得不到最长的一条。此刻接哪个，取决于后面还剩什么，所以要用 DP。
                 </div>
               )}
               <div className="game__compare-tip">
-                星标只展示参考最长链之一。系统按原下标顺序、严格递增和链长度判定。
+                星标标出的是其中一条最长链。只要按原次序严格递增、长度相同，你的答案就算对。
               </div>
             </div>
           )}

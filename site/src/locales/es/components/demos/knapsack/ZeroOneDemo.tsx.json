@@ -1,0 +1,9 @@
+{
+  "三件物品": "Tres objetos",
+  "刚好装满": "Se llena justo",
+  "全都装不下": "No cabe ninguno",
+  "二维": "2D",
+  "一维逆推": "1D, mayor a menor",
+  "一维正推（错）": "1D, menor a mayor (mal)",
+  "01 背包推演": "Demo de mochila 0/1"
+}

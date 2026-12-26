@@ -176,6 +176,10 @@
 .nav-part__chev { margin-left: auto; color: var(--text-3); transition: transform var(--t-fast); }
 .nav-part.open .nav-part__chev { transform: rotate(90deg); }
 
+/* 換到別的部分時展開；第一次載入就開著的那一組不動。 */
+.nav-types--enter { animation: nav-types-enter 0.28s var(--ease-out); }
+@keyframes nav-types-enter { from { opacity: 0.4; transform: translateY(-8px); } }
+@media (prefers-reduced-motion: reduce) { .nav-types--enter { animation: none; } }
 .nav-types {
   margin: 0 var(--nav-pad-x) var(--sp-3)
     calc(var(--nav-pad-x) + var(--nav-badge-w) + var(--nav-gap));
@@ -230,6 +234,11 @@
   transform: scaleY(0.4);
   transition: opacity var(--t-fast), transform var(--t-med) var(--ease-out);
 }
+/* 拼音文字的課名比漢字長得多：換行顯示全名，不截斷。 */
+:root:not(:lang(zh), :lang(ja)) .shell:not(.shell--sidebar-collapsed) .nav-type__label { overflow: visible; line-height: 1.35; white-space: normal; }
+/* 品牌名本身就是英文的語言，不重複第二行。 */
+:root:not(:lang(zh), :lang(ja)) .nav-part__title { line-height: 1.2; white-space: normal; }
+:root:not(:lang(zh)) .brand__sub { display: none; }
 a.nav-type:hover { color: var(--text-1); transform: translateX(3px); }
 a.nav-type.active { color: var(--text-1); }
 a.nav-type.active::before { opacity: 1; transform: scaleY(1); }
@@ -305,10 +314,9 @@ a.nav-type.active::before { opacity: 1; transform: scaleY(1); }
     border-color var(--t-fast),
     background var(--t-fast);
 }
-.sidebar-collapse span {
-  display: grid;
-  place-items: center;
-}
+.sidebar-collapse svg { transition: rotate 0.28s var(--ease-out); }
+.sidebar-collapse[aria-expanded='false'] svg { rotate: 180deg; }
+.sidebar-collapse:active { scale: 0.92; }
 .sidebar-collapse:hover {
   color: var(--text-1);
   border-color: color-mix(in srgb, var(--accent-1) 48%, var(--border-strong));
@@ -357,9 +365,15 @@ a.nav-type.active::before { opacity: 1; transform: scaleY(1); }
 .crumbs .sep { flex: none; opacity: 0.5; }
 .crumbs .cur { color: var(--text-1); font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .topbar__spacer { flex: 1; }
+/* 手機放不下三層：首頁由選單進入，留下所屬部分和目前課程。 */
+@media (max-width: 640px) {
+  .topbar { gap: 4px; padding-inline: var(--sp-3); }
+  .crumbs--deep > a:first-child,
+  .crumbs--deep > a:first-child + .sep { display: none; }
+}
 
 .icon-btn {
-  width: 38px; height: 38px; border-radius: var(--r-2);
+  flex: none; width: 38px; height: 38px; border-radius: var(--r-2);
   display: grid; place-items: center; color: var(--text-2);
   border: 0;
   background: transparent;
@@ -579,6 +593,7 @@ a.nav-type.active::before { opacity: 1; transform: scaleY(1); }
   .topbar--home { left: 0; }
   .topbar--menu-open .crumbs,
   .topbar--menu-open .topbar__spacer,
+  .topbar--menu-open > .language,
   .topbar--menu-open > .icon-btn:not(.hamburger) {
     opacity: 0;
     pointer-events: none;

@@ -22,7 +22,7 @@ export function InorderRootFigure() {
               width={bw}
               height="64"
               rx="12"
-              fill={isRoot ? 'var(--grad-accent)' : 'var(--surface-3)'}
+              fill={isRoot ? 'var(--accent-1)' : 'var(--surface-3)'}
               stroke={isRoot ? 'var(--accent-2)' : 'var(--border-strong)'}
               strokeWidth={isRoot ? 2.5 : 1.5}
             />
@@ -36,7 +36,7 @@ export function InorderRootFigure() {
         )
       })}
       <text x={x0 + 2.5 * dx - dx / 2} y="20" textAnchor="middle" fontSize="12" fill="var(--text-3)">
-        中序遍历固定为 1 … 5（左根右）
+        中序遍历固定为 1 … 5
       </text>
       {/* 選中根 → 指出「根」 */}
       <path d={`M ${x0 + kRoot * dx + bw / 2} 104 V 122`} stroke="var(--accent-2)" strokeWidth="2" markerEnd="url(#ir-ar)" />
@@ -51,7 +51,7 @@ export function InorderRootFigure() {
         strokeWidth="1.8"
       />
       <text x={x0 + (kRoot * dx) / 2} y="192" textAnchor="middle" fontSize="12" fill="var(--viz-chosen)">
-        左半 → 左子树
+        左边进左子树
       </text>
       {/* 右半括號 */}
       <path
@@ -61,19 +61,19 @@ export function InorderRootFigure() {
         strokeWidth="1.8"
       />
       <text x={x0 + (kRoot + 1.5) * dx + bw / 2 - 6} y="192" textAnchor="middle" fontSize="12" fill="var(--viz-chosen)">
-        右半 → 右子树
+        右边进右子树
       </text>
     </svg>
   )
 }
 
-// ★區間↔子樹：一段連續中序區間 [i,j] 恰好是二叉樹的一棵子樹。
+// 一段連續中序區間 [i,j] 可以建成一棵子樹。
 export function IntervalSubtreeFigure() {
   const x0 = 32
   const dx = 60
   const bw = 44
   const n = 5
-  // 左：中序刻度條，高亮 [2,4]；右：對應子樹（節點 4 為根，覆蓋 2..5 裡的 [2,4] 演示為 [2,4]）
+  // 左：中序刻度條，高亮 [2,4]；右：對應子樹（節點 3 為根）
   const lo = 2
   const hi = 4
   return (
@@ -120,21 +120,20 @@ export function IntervalSubtreeFigure() {
         ⇕
       </text>
       <text x="150" y="200" textAnchor="middle" fontSize="12.5" fill="var(--text-2)">
-        就是这一棵子树
+        可以建成一棵子树
       </text>
 
       {/* 右：對應子樹（節點 3 為根，2 左、4 右——純示意結構） */}
       <g transform="translate(360,0)">
         <text x="110" y="20" textAnchor="middle" fontSize="12.5" fill="var(--text-2)">
-          [2,4] 的一种二叉子树
+          以 3 为根的一种建法
         </text>
         {/* 邊 */}
         <line x1="110" y1="58" x2="60" y2="112" stroke="var(--accent-2)" strokeWidth="2" />
         <line x1="110" y1="58" x2="160" y2="112" stroke="var(--accent-2)" strokeWidth="2" />
-        <line x1="160" y1="130" x2="200" y2="176" stroke="var(--accent-2)" strokeWidth="2" />
         {/* 根 3 */}
         <g transform="translate(110,42)">
-          <circle r="18" fill="var(--grad-accent)" stroke="var(--accent-2)" strokeWidth="2" />
+          <circle r="18" fill="var(--accent-1)" stroke="var(--accent-2)" strokeWidth="2" />
           <text y="5" textAnchor="middle" fontSize="14" fontWeight="700" fill="var(--text-on-accent)">3</text>
         </g>
         {/* 左子 2 */}
@@ -185,7 +184,7 @@ export function ScoreTransFigure() {
           左子树 [i, k−1] 的最大加分
         </text>
         <text x="112" y="45" textAnchor="middle" fontSize="14" className="mono" fill="var(--text-1)">
-          dp[i][k−1]（空则记 1）
+          dp[i][k−1]，空则记 1
         </text>
       </g>
       {/* 右子樹 */}
@@ -195,7 +194,7 @@ export function ScoreTransFigure() {
           右子树 [k+1, j] 的最大加分
         </text>
         <text x="112" y="45" textAnchor="middle" fontSize="14" className="mono" fill="var(--text-1)">
-          dp[k+1][j]（空则记 1）
+          dp[k+1][j]，空则记 1
         </text>
       </g>
       <path d="M180 178 L300 214" stroke="var(--text-3)" strokeWidth="2" markerEnd="url(#sc-ar)" />

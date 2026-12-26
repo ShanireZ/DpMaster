@@ -1,0 +1,19 @@
+{
+  "节点 {{0}}": "node {{0}}",
+  "中序遍历固定为 1 … 5": "inorder fixed as 1 … 5",
+  "选它作根": "choose it as root",
+  "左边进左子树": "left part → left subtree",
+  "右边进右子树": "right part → right subtree",
+  "中序序列上一段连续区间": "a contiguous interval of the inorder",
+  "区间 [2, 4]": "interval [2, 4]",
+  "可以建成一棵子树": "can form one subtree",
+  "以 3 为根的一种建法": "one way to build it, with root 3",
+  "左": "left",
+  "右": "right",
+  "区间 [i, j] 建成一棵子树": "build interval [i, j] into one subtree",
+  "枚举根 k：左半 [i,k−1] 作左子树，右半 [k+1,j] 作右子树": "try every root k: left part [i,k−1] is the left subtree, right part [k+1,j] the right subtree",
+  "左子树 [i, k−1] 的最大加分": "best bonus of left subtree [i, k−1]",
+  "dp[i][k−1]，空则记 1": "dp[i][k−1], or 1 if empty",
+  "右子树 [k+1, j] 的最大加分": "best bonus of right subtree [k+1, j]",
+  "dp[k+1][j]，空则记 1": "dp[k+1][j], or 1 if empty"
+}

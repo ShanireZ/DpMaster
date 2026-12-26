@@ -1,0 +1,21 @@
+{
+  "代价 {{0}}": "Cost {{0}}",
+  "盖住元素 {{0}}。": "Covers elements {{0}}.",
+  "元素 {{0}}": "Element {{0}}",
+  "盖住了": "Covered",
+  "由选择 {{0}} 盖住。": "Covered by choice {{0}}.",
+  "拼起来的 A、B 比一次全包的 C 便宜。": "A and B together are cheaper than C, which covers everything at once.",
+  "A 代价 {{0}}": "A cost {{0}}",
+  "B 代价 {{0}}": "B cost {{0}}",
+  "C 代价 {{0}}": "C cost {{0}}",
+  "同一位上只要有一个 1，结果就是 1。": "If either one has a 1 in this position, the result is 1.",
+  "半路": "Midway",
+  "dp[0] = 0，什么都没盖。": "dp[0] = 0, nothing covered.",
+  "五位全是 1，盖满了。答案就读这一格。": "All five bits are 1, so everything is covered. The answer is in this cell.",
+  "还差几位没盖到。": "Some bits aren't covered yet.",
+  "选择 A 盖得到。": "Choice A covers it.",
+  "选择 A 管不到。": "Choice A doesn't cover it.",
+  "位 {{0}}：{{1}}": "Bit {{0}}: {{1}}",
+  "它盖到哪些元素，就把哪几位写成 1。": "Write a 1 in the bit of every element it covers.",
+  "选择 A，代价 {{0}}": "Choice A, cost {{0}}"
+}

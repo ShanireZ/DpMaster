@@ -1,0 +1,9 @@
+{
+  "为每一格计算以它为右下角的最大全 1 正方形边长。上、左、左上三格的最小值决定能撑多大。": "Pour chaque case, on calcule le côté du plus grand carré de 1 dont elle est le coin en bas à droite. Le minimum des cases au-dessus, à gauche et en haut à gauche décide jusqu'où il peut grandir.",
+  "格子 <b>({{0}})</b> 是 0，不能当全 1 正方形的右下角。": "La case <b>({{0}})</b> vaut 0 : elle ne peut pas être le coin en bas à droite d'un carré de 1.",
+  "格子 <b>({{0}})</b> 在第一行或第一列，边长为 <b>1</b>。": "La case <b>({{0}})</b> est sur la première ligne ou la première colonne : le côté vaut <b>1</b>.",
+  "格子 <b>({{0}})</b>：上 {{1}}、左 {{2}}、左上 {{3}}，取最小值再加 1，得到 <b>{{4}}</b>。": "Case <b>({{0}})</b> : {{1}} au-dessus, {{2}} à gauche, {{3}} en haut à gauche. On prend le minimum, plus 1, soit <b>{{4}}</b>.",
+  "全表最大边长是 <b>{{0}}</b>，面积为 <b>{{1}}</b>。": "Le plus grand côté du tableau est <b>{{0}}</b>, l'aire vaut <b>{{1}}</b>.",
+  "\\text{面积}={{0}}^2={{1}}": "\\text{aire}={{0}}^2={{1}}",
+  "列": "Colonne"
+}

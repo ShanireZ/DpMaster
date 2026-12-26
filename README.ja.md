@@ -9,7 +9,7 @@
 
 [English](README.md) | [简体中文](README.zh-CN.md) | [繁體中文(TW)](README.zh-TW.md) | [日本語](README.ja.md)
 
-DpMaster は C++ でアルゴリズムを学ぶ人のための、中国語の対話型動的計画法コースです。七つの DP 分野にわたる 37 レッスンで、解説、編集可能なデモ、分野別ゲーム、コード例、検索可能な Luogu の問題索引を提供します。学習にアカウントは不要です。
+DpMaster は、C++ でアルゴリズムを学ぶ人のためのインタラクティブな動的計画法コースです。簡体字中国語、繁体字中国語、英語、日本語、韓国語、フランス語、ドイツ語、スペイン語で読めます。七つの DP 分野にわたる 37 レッスンで、解説、編集可能なデモ、分野別ゲーム、コード例、検索可能な Luogu の問題索引を提供します。学習にアカウントは不要です。
 
 [コースを開く](https://dp.round1.cc) · [貢献者向けドキュメント](docs/index.md) · [デプロイ](deploy.md)
 
@@ -29,7 +29,7 @@ Vite が表示するローカル URL を開きます。完全なローカル検�
 
 React/Vite の静的ビルドは各公開 URL に事前レンダリングした HTML と等価な `text/markdown` 表現を提供します。対話型デモとゲームはブラウザーでハイドレーションされます。デプロイ先は単一の正規オリジン [dp.round1.cc](https://dp.round1.cc) と一つの Cloudflare Worker です。
 
-[カタログ](site/src/data/catalog.ts)がレッスンの識別子と順序を管理します。各レッスンの `ExampleCard` / `Exercise` が問題データの正本で、[problems.ts](site/src/data/problems.ts) は生成ファイルです。教材、UI ラベル、引用する製品名は中国語のままです。各文書はその言語で統一し、翻訳版もそれぞれの言語とナビゲーションを維持します。
+[カタログ](site/src/data/catalog.ts)がレッスンの識別子と順序を管理します。各レッスンの `ExampleCard` / `Exercise` が問題データの正本で、[problems.ts](site/src/data/problems.ts) は生成ファイルです。教材と UI の文章は簡体字中国語で書き、ほかの言語には[翻訳カタログ](docs/engineering/internationalization.md)で対応します。各文書はその言語で統一し、翻訳版もそれぞれの言語とナビゲーションを維持します。
 
 ## ライセンス
 

@@ -27,7 +27,7 @@ function top(): StageNode[] {
     const took = fits && old[x - a][y - b] + v === value && value > old[x][y]
     return node(`第 ${layer + 1} 件后 dp[${x}][${y}]`, value, took
       ? `取第 ${layer + 1} 件：两种费用同时扣掉 ${a} 和 ${b}。`
-      : fits ? `不取第 ${layer + 1} 件更好。` : `费用不够，装不下第 ${layer + 1} 件。`, [
+      : fits ? `取第 ${layer + 1} 件不会更好，保持原值。` : `费用不够，装不下第 ${layer + 1} 件。`, [
       `dp[${x}][${y}] = max(dp[${x}][${y}]${fits ? `, dp[${x - a}][${y - b}] + ${v}` : ''})`,
       `= max(${old[x][y]}${fits ? `, ${old[x - a][y - b]} + ${v}` : ''}) = ${value}`,
     ], layer === 0 ? [] : [
@@ -70,7 +70,7 @@ function decision(): StageNode[] {
   return [
     tagged(node(`旧 dp[${x - a}][${y - b}]`, source, `A 退 ${a} 格，同时 B 退 ${b} 格。`, [`${x} − ${a} = ${x - a}`, `${y} − ${b} = ${y - b}`]), `dp[x−a][y−b] = ${source}`, 'up', 'chosen'),
     tagged(node(`旧 dp[${x}][${y}]`, stay, '不取这一件，两种费用都不动。'), `dp[x][y] = ${stay}`, 'down'),
-    tagged(node('这一件', `+${v}`, '取它就补上它的价值。', [`a = ${a}`, `b = ${b}`, `v = ${v}`]), `+${v}`, 'up', 'chosen'),
+    tagged(node('这一件', `+${v}`, '取它就加上它的价值。', [`a = ${a}`, `b = ${b}`, `v = ${v}`]), `+${v}`, 'up', 'chosen'),
     tagged(node(`新 dp[${x}][${y}]`, value, '两条路取较大的一条。', [
       `dp[${x}][${y}] = max(dp[${x}][${y}], dp[${x - a}][${y - b}] + ${v})`,
       `= max(${stay}, ${source} + ${v}) = ${value}`,

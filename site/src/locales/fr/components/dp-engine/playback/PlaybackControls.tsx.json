@@ -1,0 +1,19 @@
+{
+  "逐帧播放控制": "Commandes de lecture",
+  "播放中": "Lecture en cours",
+  "已暂停": "En pause",
+  "{{0}}，第 {{1}} 步，共 {{2}} 步，{{3}} 倍速": "{{0}}, étape {{1}} sur {{2}}, vitesse ×{{3}}",
+  "重置": "Recommencer",
+  "重置（Home）": "Recommencer (Début)",
+  "上一步": "Étape précédente",
+  "上一步（←）": "Étape précédente (←)",
+  "暂停": "Pause",
+  "播放": "Lecture",
+  "{{0}}（空格）": "{{0}} (Espace)",
+  "下一步": "Étape suivante",
+  "下一步（→）": "Étape suivante (→)",
+  "进度": "Progression",
+  "第 {{0}} 步，共 {{1}} 步": "Étape {{0}} sur {{1}}",
+  "速度": "Vitesse",
+  "速度 {{0}} 倍": "Vitesse ×{{0}}"
+}

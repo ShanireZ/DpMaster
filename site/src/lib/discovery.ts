@@ -1,8 +1,11 @@
 import { BRAND } from '../config/site.ts'
+import { LOCALE, siteUrl } from '../i18n/locale.ts'
 import type { SiteConfig } from '../config/site.ts'
 import { PARTS } from '../data/catalog.ts'
+import { LOCALES, localizedPath } from '../i18n/locales.ts'
 import { getPageMeta } from './pageMeta.ts'
 import { PUBLIC_PATHS } from './publicRoutes.ts'
+import { languageAlternates } from './seoHead.ts'
 import { CONTENT_SIGNAL_HEADER } from './publicWebContract.ts'
 
 function xml(value: string): string {
@@ -83,21 +86,23 @@ export function generateDiscoveryFiles(
   })
   const byPath = new Map(summaries.map((entry) => [entry.path, entry]))
   const pick = (path: string) => byPath.get(path)
-  const sitemapSummaries = [...summaries].sort((left, right) => {
-    const leftUrl = left.url ?? `${site.origin}${left.path}`
-    const rightUrl = right.url ?? `${site.origin}${right.path}`
-    return leftUrl < rightUrl ? -1 : leftUrl > rightUrl ? 1 : 0
-  })
+  // 八種語言共用一份 sitemap；每個網址都列出其他語言的同一頁。
+  const sitemapEntries = LOCALES.flatMap((locale) => summaries.map((entry) => ({
+    ...entry,
+    loc: `${site.origin}${localizedPath(entry.path, locale.prefix)}`,
+  }))).sort((left, right) => (left.loc < right.loc ? -1 : left.loc > right.loc ? 1 : 0))
   const readyLessonCount = PARTS.flatMap((part) =>
     part.types.filter((type) => type.status === 'ready'),
   ).length
 
   const sitemap = [
     '<?xml version="1.0" encoding="UTF-8"?>',
-    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
-    ...sitemapSummaries.flatMap((entry) => [
+    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">',
+    ...sitemapEntries.flatMap((entry) => [
       '  <url>',
-      `    <loc>${xml(entry.url ?? `${site.origin}${entry.path}`)}</loc>`,
+      `    <loc>${xml(entry.loc)}</loc>`,
+      ...languageAlternates(entry.path, site.origin).map(({ hreflang, href }) => (
+        `    <xhtml:link rel="alternate" hreflang="${hreflang}" href="${xml(href)}" />`)),
       ...(entry.lastModified ? [`    <lastmod>${entry.lastModified}</lastmod>`] : []),
       '  </url>',
     ]),
@@ -123,11 +128,12 @@ export function generateDiscoveryFiles(
     '',
     `> ${BRAND.name}面向算法学习者，包含 ${PARTS.length} 个 DP 家族、${readyLessonCount} 门课程、逐帧可视化、题目索引和互动小游戏。`,
     '',
-    `- 站点：${site.origin}/`,
-    `- 内容语言：${site.language}`,
+    `- 站点：${siteUrl(site.origin, '/')}`,
+    `- 内容语言：${LOCALE.lang}`,
+    `- 其他语言：${LOCALES.filter((locale) => locale.prefix !== LOCALE.prefix).map((locale) => `[${locale.name}](${site.origin}${localizedPath('/', locale.prefix)})`).join(' · ')}`,
     `- 发布者：${BRAND.owner}`,
     '- 访问门槛：无账号、无登录、无付费墙，打开网页即可阅读全部内容',
-    `- 站内检索：${site.origin}/problems?q=关键词`,
+    `- 站内检索：${siteUrl(site.origin, '/problems')}?q=关键词`,
     `- 公开内容信号：${CONTENT_SIGNAL_HEADER}`,
     '- 内容协商：在同一 URL 请求 `text/markdown` 可读取无浏览器交互噪音的 Markdown 表示',
     '',

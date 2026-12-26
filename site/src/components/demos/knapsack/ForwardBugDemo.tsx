@@ -76,8 +76,9 @@ export default function ForwardBugDemo() {
         onSelect={setSelected}
       />
       <p className="demo-console__result">
-        逆推 <b className="ok">f[{cap}] = {finalValue(reverse, cap)}</b>，只装 1 件；正推 <b className="bad">f[{cap}] = {wrong}</b>
-        {times > 1 ? <>，同一件被装了 <b className="bad">{times}</b> 次。</> : '，容量不够重复装，两边碰巧一样。'}
+        {times > 1
+          ? <>逆推 <b className="ok">f[{cap}] = {finalValue(reverse, cap)}</b>，只装 1 件；正推 <b className="bad">f[{cap}] = {wrong}</b>，同一件被装了 <b className="bad">{times}</b> 次。</>
+          : <>逆推 <b className="ok">f[{cap}] = {finalValue(reverse, cap)}</b>，正推 <b className="bad">f[{cap}] = {wrong}</b>。容量放不下第二件，所以两边碰巧一样。</>}
       </p>
     </DemoConsole>
   )

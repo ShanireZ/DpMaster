@@ -60,7 +60,7 @@ For changes to Markdown navigation or guides, also check local files/fragments, 
 
 The release process is in [deploy.md](../../deploy.md). These checks require the corresponding release and message-send authorization:
 
-- Open the home page and a deep link on `https://dp.round1.cc`; confirm self-canonical metadata, no hreflang, valid structured data, and one visible heading. Lesson titles retain the Chinese `课程名 · 家族名 · DP大师` product format.
+- Open the home page and a deep link on `https://dp.round1.cc`; confirm self-canonical metadata, `hreflang` links for eight languages plus `x-default`, valid structured data, and one visible heading. Repeat on one deep link of each language: `<html lang>`, title, and text match the prefix, and the language switch leads to the same lesson.
 - Send HTML and `text/markdown` GET and HEAD requests, plus an unacceptable media type; confirm 200 selections and 406, `Vary: Accept`, alternate/canonical links, and `Content-Signal: search=yes, ai-train=yes, ai-input=yes`.
 - Confirm representation-specific ETag/cache isolation. The Worker preserves asset validators; final HTML injection can remove its ETag, while Markdown retains its own validator. Keep established edge injection enabled.
 - Alternate representations through the final edge to detect cache crossover. Direct `/_representations/` requests return 404.

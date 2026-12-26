@@ -1,0 +1,5 @@
+{
+  "状态不可达 · 页面越界": "Unreachable state · Page out of bounds",
+  "你请求的状态不在 DP 表的可达集合里。": "The state you asked for is not in the reachable part of the DP table.",
+  "<1/> 回到 dp[0][0]": "<1/> Back to dp[0][0]"
+}

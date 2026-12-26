@@ -1,0 +1,12 @@
+{
+  "上排是原数组 <b>a[]</b>（只读参照），下排 <b>dp[i]</b> 表示「<b>以 a[i] 结尾</b>的最大子段和」。每一步在接续与另起之间取较大者。": "Oben steht das ursprüngliche Array <b>a[]</b> (nur zum Nachsehen). Unten ist <b>dp[i]</b> die „maximale Summe eines Teilarrays, das <b>bei a[i] endet</b>“. In jedem Schritt zählt der größere Wert aus Fortsetzen und Neuanfang.",
+  "同一套 Kadane，只把 <b>max 换成 min</b>：mn[i] 是「以 a[i] 结尾的<b>最小</b>子段和」。": "Derselbe Kadane, nur mit <b>min statt max</b>: mn[i] ist die „<b>minimale</b> Summe eines Teilarrays, das bei a[i] endet“.",
+  "起点 <b>i=1</b>：第一个数只能自己成一段，{{0}}[1] = a[1] = <b>{{1}}</b>。": "Start bei <b>i=1</b>: Die erste Zahl kann nur allein ein Teilarray bilden, {{0}}[1] = a[1] = <b>{{1}}</b>.",
+  "i={{0}}：接续得 dp[{{1}}]+a[{{2}}] = <b>{{3}}</b>，另起得 a[{{4}}] = <b>{{5}}</b>，取<b>较大</b>的，dp[{{6}}]=<b>{{7}}</b>。": "i={{0}}: Fortsetzen ergibt dp[{{1}}]+a[{{2}}] = <b>{{3}}</b>, neu anfangen ergibt a[{{4}}] = <b>{{5}}</b>. Der <b>größere</b> Wert zählt, dp[{{6}}]=<b>{{7}}</b>.",
+  "i={{0}}：接续得 mn[{{1}}]+a[{{2}}] = <b>{{3}}</b>，另起得 a[{{4}}] = <b>{{5}}</b>，取<b>较小</b>的，mn[{{6}}]=<b>{{7}}</b>。": "i={{0}}: Fortsetzen ergibt mn[{{1}}]+a[{{2}}] = <b>{{3}}</b>, neu anfangen ergibt a[{{4}}] = <b>{{5}}</b>. Der <b>kleinere</b> Wert zählt, mn[{{6}}]=<b>{{7}}</b>.",
+  "扫完。答案是 dp[] 里的<b>最大值</b> <b>{{0}}</b>，那一段在 i={{1}} 处结尾。": "Fertig durchlaufen. Die Antwort ist das <b>Maximum</b> in dp[], <b>{{0}}</b>. Das zugehörige Teilarray endet bei i={{1}}.",
+  "最小子段和是 <b>{{0}}</b>，恰好是整个数组。去掉它就一个数都不剩，所以<b>没有</b>跨首尾的候选值。": "Die minimale Teilarray-Summe ist <b>{{0}}</b>, und das ist genau das ganze Array. Nimmst du es weg, bleibt keine Zahl übrig. Über den Rand gibt es also <b>keinen</b> Kandidaten.",
+  "最小子段和是 <b>{{0}}</b>，那一段在 i={{1}} 处结尾。总和是 {{2}}，跨首尾的候选值是 <b>{{3}}</b>。": "Die minimale Teilarray-Summe ist <b>{{0}}</b>, dieses Teilarray endet bei i={{1}}. Die Gesamtsumme ist {{2}}, der Kandidat über den Rand also <b>{{3}}</b>.",
+  "\\min_i mn[i]={{0}}=\\text{总和}": "\\min_i mn[i]={{0}}=\\text{Gesamtsumme}",
+  "\\text{总和}-\\min_i mn[i]={{0}}-({{1}})={{2}}": "\\text{Gesamtsumme}-\\min_i mn[i]={{0}}-({{1}})={{2}}"
+}

@@ -31,7 +31,7 @@ int main()
     }
 
     for (int t = 1; t <= mx; t++)               // ★外层：逐组
-        for (int j = m; j >= 0; j--)            // ★中层：容量倒序（在组内物品之外）
+        for (int j = m; j >= 0; j--)            // ★中层：容量逆推（在组内物品之外）
             for (int k = 1; k <= cnt[t]; k++)   // ★内层：枚举本组每一件
             {
                 int i = idx[t][k];
@@ -47,27 +47,25 @@ export default function KnapsackGroup() {
   return (
     <>
       <section className="lesson">
-        <h2 className="section-title">当物品被「分了组」</h2>
+        <h2 className="section-title">当物品被分成几组</h2>
         <div className="prose">
           <p>
-            先看一个具体场景：有 <strong>2 组</strong>物品，一个容量 <M>{'m=6'}</M> 的背包。组 1 里放着两件
-            <M>{'(w,v)=(2,3),(3,4)'}</M>，组 2 里放着两件 <M>{'(2,2),(4,5)'}</M>。规则多了一条硬约束，
-            <strong>每一组里至多挑一件</strong>（也可以一件都不挑），组与组之间互不影响。目标仍是不超重的前提下让<strong>总价值最大</strong>。
+            看一个例子：有 <strong>2 组</strong>物品，背包容量 <M>{'m=6'}</M>。组 1 是
+            <M>{'(w,v)=(2,3),(3,4)'}</M>，组 2 是 <M>{'(2,2),(4,5)'}</M>。
+            <strong>每组至多选一件</strong>，也可以一件都不选。组与组之间互不影响。目标是在不超重的前提下让<strong>总价值最大</strong>。
           </p>
         </div>
         <figure className="figure">
           <Diagram id="a/group/setup" label="物品被分成若干组，每组至多选一件"><GroupSetupFigure /></Diagram>
-          <figcaption className="figure__cap">2 组物品，组内互斥：每组至多取一件，组 1 里 (2,3) 与 (3,4) 只能二选一或都不选。</figcaption>
+          <figcaption className="figure__cap">2 组物品，每组至多取一件。例如组 1 的 (2,3) 与 (3,4) 只能选其中一件，或者都不选。</figcaption>
         </figure>
         <div className="prose">
           <p>
-            为什么不能把它当普通 01 背包，把 4 件一股脑丢进去做？因为 01 背包允许「组 1 的两件<strong>同时拿</strong>」，
-            <M>{'(2,3)+(3,4)'}</M> 重 5、价值 7，它会毫不犹豫地收下。可分组规则里这是<strong>非法</strong>的：同一组内互斥。
-            普通 01 背包<strong>压根不知道「组」的存在</strong>，自然管不住「一组只能出一件」。
+            不能把 4 件物品直接交给 01 背包：它会同时拿走组 1 的两件，重 5、价值 7，而这违反了规则。01 背包的状态里没有「组」。
           </p>
           <p>
-            那把每组「挑哪一件、或不挑」的所有搭配枚举出来呢？<M>{'g'}</M> 组、每组约 <M>{'c'}</M> 种选择，就是 <M>{'c^g'}</M> 种组合，
-            又回到指数爆炸。分组背包的思路，是把这层组内的互斥，<strong>直接焊进背包的转移里</strong>，让「组」成为 DP 的阶段。
+            枚举每组选哪一件也不行：<M>{'G'}</M> 组、每组 <M>{'c'}</M> 件，加上「不选」，共有 <M>{'(c+1)^G'}</M> 种搭配。
+            办法是<strong>让每一组成为 DP 的一个阶段</strong>，一次决定这一组选哪一件。
           </p>
         </div>
       </section>
@@ -76,31 +74,32 @@ export default function KnapsackGroup() {
         <h2 className="section-title">状态与转移：以「组」为阶段</h2>
         <div className="prose">
           <p>
-            <strong>定状态。</strong>设 <M>{'f[g][j]'}</M> 表示：<strong>只在前 <M>{'g'}</M> 组里挑选（每组至多一件）、总重量不超过 <M>{'j'}</M></strong> 时的最大价值。
-            和 01 背包最大的不同在<strong>阶段的粒度</strong>：01 里一个阶段决断「第 <M>{'i'}</M> <strong>件</strong>取不取」，分组里一个阶段决断「第 <M>{'g'}</M> <strong>组</strong>，不选，还是选组内的哪一件」。
+            <strong>定状态。</strong>设 <M>{'f[g][j]'}</M> 表示：<strong>只在前 <M>{'g'}</M> 组里挑选，每组至多一件，总重量不超过 <M>{'j'}</M></strong> 时的最大价值。
+            01 背包的一个阶段决定一<strong>件</strong>物品取不取；这里的一个阶段决定一<strong>组</strong>：不选，还是选组内的哪一件。
           </p>
         </div>
         <figure className="figure">
           <Diagram id="a/group/transition" label="分组背包一格 f[g][j] 的两条转移路径"><GroupTransitionFigure /></Diagram>
-          <figcaption className="figure__cap">每格 f[g][j] 有两条路：不选本组，继承上一行；或在组内枚举第 k 件取 max。两条路都只回看上一行，本组至多出一件。</figcaption>
+          <figcaption className="figure__cap">每格 f[g][j] 有两类来源：不选本组，沿用上一行；或者在组内枚举第 k 件，取其中最大的。两类都只看上一行，所以本组至多选一件。</figcaption>
         </figure>
         <div className="prose">
           <p>
-            <strong>不选第 <M>{'g'}</M> 组</strong>：本组一件都不拿，前 <M>{'g'}</M> 组的最优就等于前 <M>{'g-1'}</M> 组在同容量 <M>{'j'}</M> 下的最优，即 <M>{'f[g-1][j]'}</M>。
+            <strong>不选第 <M>{'g'}</M> 组</strong>：最优值等于前 <M>{'g-1'}</M> 组在同一容量下的最优值 <M>{'f[g-1][j]'}</M>。
           </p>
           <p>
-            <strong>选第 <M>{'g'}</M> 组里的某一件 <M>{'k'}</M></strong>（需装得下 <M>{'j\\ge w_k'}</M>）：腾出 <M>{'w_k'}</M>，剩下的 <M>{'j-w_k'}</M> 留给前 <M>{'g-1'}</M> 组去最优，再加上这件的价值 <M>{'v_k'}</M>，即 <M>{'f[g-1][j-w_k]+v_k'}</M>。
-            究竟选组内哪一件？<strong>把每一件都试一遍，取最好的那件</strong>。
+            <strong>选第 <M>{'g'}</M> 组的第 <M>{'k'}</M> 件</strong>（要求 <M>{'j\\ge w_k'}</M>）：剩下的容量 <M>{'j-w_k'}</M> 留给前 <M>{'g-1'}</M> 组，价值是 <M>{'f[g-1][j-w_k]+v_k'}</M>。
+            不知道哪一件最好，就<strong>把每一件都试一遍</strong>。
           </p>
-          <p>合起来，就是<strong>转移方程</strong>，注意第二项里那个对组内物品的 <M>{'\\max'}</M>：</p>
-          <MB>{'f[g][j]=\\max\\Big(\\,f[g-1][j],\\ \\max_{k\\,\\in\\,g,\\ w_k\\le j}\\big(f[g-1][j-w_k]+v_k\\big)\\Big)'}</MB>
+          <MB>{'f[g][j]=\\max\\Big(\\,f[g-1][j],\\ \\max_{k\\,\\in\\,\\text{第 } g \\text{ 组},\\ w_k\\le j}\\big(f[g-1][j-w_k]+v_k\\big)\\Big)'}</MB>
           <p>
-            边界：<M>{'f[0][j]=0'}</M>（一组都不考虑，价值为 0）。答案：<M>{'f[G][m]'}</M>。
-            对比 01 背包 <M>{'f[i][j]=\\max(f[i-1][j],\\ f[i-1][j-w_i]+v_i)'}</M>，分组只是把「取这一件」换成了「<strong>在组内挑最好的一件</strong>」，多套了一层组内的 <M>{'\\max'}</M>。
+            边界是 <M>{'f[0][j]=0'}</M>，答案是 <M>{'f[G][m]'}</M>，其中 <M>{'G'}</M> 是组数。每件物品在每个容量下只试一次，所以时间是 <M>{'O(nm)'}</M>，<M>{'n'}</M> 是<strong>所有组的物品总数</strong>，与分成几组无关。
+          </p>
+          <p>
+            <strong>为什么正确。</strong>一种合法选法在第 <M>{'g'}</M> 组里，要么一件不选，要么恰好选了某个第 <M>{'k'}</M> 件，这些情形不重不漏。选了第 <M>{'k'}</M> 件时，把它拿掉，剩下的是前 <M>{'g-1'}</M> 组、容量 <M>{'j-w_k'}</M> 的合法选法，价值不超过 <M>{'f[g-1][j-w_k]'}</M>。反过来，右边每个候选值都有真实选法能达到。对 <M>{'g'}</M> 归纳即可。
           </p>
         </div>
-        <InfoBox kind="key" title="本质">
-          分组背包是 01 背包的<strong>自然推广</strong>：把决策的粒度从「一件」抬升到「一组」。两项候选<strong>都从上一行 <M>{'f[g-1][\\cdot]'}</M> 取值</strong>，这一句就锁死了「每组至多一件」：因为一件都还没往本行写，组内不管试多少件，用的都是「本组尚未出手」的旧值。
+        <InfoBox kind="key" title="互斥是怎样保证的">
+          所有候选都从<strong>上一行 <M>{'f[g-1][\\cdot]'}</M></strong> 取值，而上一行里没有本组的任何物品。所以不管组内试了多少件，最后进入 <M>{'f[g][j]'}</M> 的至多一件。每组只有一件物品时，方程就是 01 背包。
         </InfoBox>
       </section>
 
@@ -108,38 +107,38 @@ export default function KnapsackGroup() {
         <h2 className="section-title">跟着算一遍</h2>
         <div className="prose">
           <p>
-            用开头的例子（组 1 = <M>{'(2,3),(3,4)'}</M>，组 2 = <M>{'(2,2),(4,5)'}</M>，容量 6）走几步，把方程「跑起来」，重点盯住<strong>每组只出一件</strong>：
+            用开头的例子：组 1 是 <M>{'(2,3),(3,4)'}</M>，组 2 是 <M>{'(2,2),(4,5)'}</M>，容量 6。
           </p>
         </div>
         <div className="steps">
           <div className="step">
             <span className="step__n">0</span>
             <div className="step__b">
-              <b>初始化第 0 行。</b> 一组都不考虑，任何容量下价值都是 0：<M>{'f[0][0..6]=0'}</M>。整张表的地基。
+              <b>初始化第 0 行。</b> 一组都不考虑，任何容量下价值都是 0：<M>{'f[0][0..6]=0'}</M>。
             </div>
           </div>
           <div className="step">
             <span className="step__n">1</span>
             <div className="step__b">
-              <b>处理组 1</b>（含 <M>{'(2,3),(3,4)'}</M>）。看容量 5：不选本组 = <M>{'f[0][5]=0'}</M>；选 <M>{'(2,3)'}</M> = <M>{'f[0][3]+3=3'}</M>；选 <M>{'(3,4)'}</M> = <M>{'f[0][2]+4=4'}</M>。三者取最大 → <M>{'f[1][5]=4'}</M>。第 1 行整体为 <M>{'0,0,3,4,4,4,4'}</M>。
+              <b>处理组 1。</b>看容量 5：不选本组是 <M>{'f[0][5]=0'}</M>；选 <M>{'(2,3)'}</M> 是 <M>{'f[0][3]+3=3'}</M>；选 <M>{'(3,4)'}</M> 是 <M>{'f[0][2]+4=4'}</M>。取最大，<M>{'f[1][5]=4'}</M>。第 1 行是 <M>{'0,0,3,4,4,4,4'}</M>。
             </div>
           </div>
           <div className="step">
             <span className="step__n">2</span>
             <div className="step__b">
-              <b>处理组 2</b>（含 <M>{'(2,2),(4,5)'}</M>），看容量 6：不选本组 = <M>{'f[1][6]=4'}</M>；选 <M>{'(2,2)'}</M> = <M>{'f[1][4]+2=4+2=6'}</M>；选 <M>{'(4,5)'}</M> = <M>{'f[1][2]+5=3+5=8'}</M>。取最大 → <M>{'f[2][6]=8'}</M>。
+              <b>处理组 2。</b>看容量 6：不选本组是 <M>{'f[1][6]=4'}</M>；选 <M>{'(2,2)'}</M> 是 <M>{'f[1][4]+2=4+2=6'}</M>；选 <M>{'(4,5)'}</M> 是 <M>{'f[1][2]+5=3+5=8'}</M>。取最大，<M>{'f[2][6]=8'}</M>。
             </div>
           </div>
           <div className="step">
             <span className="step__n">3</span>
             <div className="step__b">
-              <b>读答案。</b> <M>{'f[2][6]=8'}</M>，它来自「组 1 选 <M>{'(2,3)'}</M> + 组 2 选 <M>{'(4,5)'}</M>」，重 <M>{'2+4=6'}</M>、价值 <M>{'3+5=8'}</M>。<strong>每组恰好一件</strong>，正是分组规则下的最优。
+              <b>读答案，并找回选法。</b><M>{'f[2][6]=8\\ne f[1][6]=4'}</M>，说明组 2 选了一件，逐件核对，是 <M>{'(4,5)'}</M>，回到 <M>{'f[1][2]=3'}</M>；它又不等于 <M>{'f[0][2]=0'}</M>，核对后是组 1 的 <M>{'(2,3)'}</M>。总重 <M>{'2+4=6'}</M>，总价值 <M>{'3+5=8'}</M>。
             </div>
           </div>
         </div>
         <div className="pointer-cue">
           <MousePointerClick size={18} />
-          下面的演示会把整张表<strong>逐格填满</strong>，高亮每格「跳过本组」与「选组内某件」两个来源。改改组、件或容量，看表实时重算。
+          下面的演示会把整张表<strong>逐格填满</strong>，高亮每格的两个来源：不选本组，以及组内最好的那一件。改改组、物品或容量试试。
         </div>
       </section>
 
@@ -149,11 +148,10 @@ export default function KnapsackGroup() {
       </section>
 
       <section className="lesson">
-        <h2 className="section-title">压成一维：三重循环，与那道循环顺序的坎</h2>
+        <h2 className="section-title">压成一维：三重循环的次序</h2>
         <div className="prose">
           <p>
-            和 01 背包一样，转移只用到<strong>上一行</strong> <M>{'f[g-1][\\cdot]'}</M>，于是可以卷成一维 <M>{'f[j]'}</M> 就地更新。
-            但组内多了一层枚举，一维写法的循环<strong>套三层</strong>，顺序有讲究：
+            转移只用到<strong>上一行</strong> <M>{'f[g-1][\\cdot]'}</M>，所以可以只留一维 <M>{'f[j]'}</M>，在原地更新，空间 <M>{'O(m)'}</M>。这时三层循环的次序很重要：
           </p>
           <pre
             className="mono"
@@ -171,19 +169,20 @@ export default function KnapsackGroup() {
             }}
           >
 {`for 组 g = 1 … G:
-  for j = m downto 0:        // ★容量倒序，在组内枚举之外
+  for j = m downto 0:        // ★容量逆推，在组内枚举之外
     for 组内每件 (w, v):
-      f[j] = max( f[j], f[j − w] + v )`}
+      if j ≥ w:
+        f[j] = max( f[j], f[j − w] + v )`}
           </pre>
           <p>
-            记住这个骨架的关键：<strong>容量循环 <M>{'j'}</M> 必须在「组内物品枚举」的外层</strong>，而且照旧<strong>倒序</strong>。
-            这样一来，处理组 <M>{'g'}</M> 时，无论组内枚举到第几件，<M>{'f[j-w]'}</M> 用的都是<strong>本组还没动过的旧值</strong>（即上一行的值），组内各件都在「本组尚未出手」的同一起点上竞争，自然只会有<strong>一件</strong>胜出被计入。
+            <strong>证明它正确。</strong>处理第 <M>{'g'}</M> 组、即将计算 <M>{'f[j]'}</M> 时，下标小于 <M>{'j'}</M> 的格还没有更新，都是第 <M>{'g-1'}</M> 行的值。
+            只要 <M>{'w\\ge1'}</M>，每一件读到的 <M>{'f[j-w]'}</M> 都是上一行的旧值，里面没有本组的物品。组内各件都从旧值出发，再取最大，正好就是二维方程。
           </p>
         </div>
         <figure className="figure">
           <Diagram id="a/group/order" label="分组背包容量循环放外层与放内层的对照"><GroupLoopOrderFigure /></Diagram>
           <figcaption className="figure__cap">
-            左：容量 j 在组内物品之外，组内各件都基于旧值，每组至多选 1 件（正确）。右：容量 j 被塞进组内物品里层，前一件已改 f[j]，同组下一件又叠上去，一组能选出多件，退化成「组内可重复取」（错误）。
+            左：容量 j 在组内物品之外，组内各件都从旧值出发，每组至多选 1 件，正确。右：容量 j 在组内物品之内，前一件更新过 f 之后，同组的下一件又加上去，一组可能选出多件，错误。
           </figcaption>
         </figure>
       </section>
@@ -210,36 +209,49 @@ export default function KnapsackGroup() {
             }}
           >
 {`for 组 g = 1 … G:
-  for 组内每件 (w, v):        // ✗ 组内枚举跑到了外层
-    for j = m downto 0:
+  for 组内每件 (w, v):        // ✗ 组内枚举在容量之外
+    for j = m downto w:
       f[j] = max( f[j], f[j − w] + v )`}
           </pre>
           <p>
-            这时组内每一件都<strong>各自独立地跑一遍完整的倒序背包</strong>。第一件更新完 <M>{'f[\\cdot]'}</M> 后，第二件是在<strong>「第一件已经装进去」的结果上</strong>继续做，于是同一组的两件<strong>可以被同时选中</strong>。
-            这恰好退化成「把这一组当作若干件<strong>各自独立的 01 物品</strong>」，组内互斥的约束彻底失效。
+            这正是 01 背包的写法：每件物品各做一轮逆推。第二件物品读到的 <M>{'f[j-w]'}</M> 可能已经含有第一件，于是同组的两件<strong>可以被同时选中</strong>，分组的限制完全失效。
           </p>
           <p>
-            用开头组 1 <M>{'(2,3),(3,4)'}</M>、容量 5 验一下错法：先跑 <M>{'(2,3)'}</M> 得 <M>{'f[5]=3'}</M>；再跑 <M>{'(3,4)'}</M> 时 <M>{'f[5]=\\max(3,\\ f[2]+4)=\\max(3,3+4)=7'}</M>，
-            <M>{'f[2]=3'}</M> 里<strong>已经含了 <M>{'(2,3)'}</M></strong>，于是 7 = 两件相加。可正确答案（组内至多一件）只该是 <M>{'4'}</M>。一层循环放错位置，答案就从 4 涨成了 7。
+            只用组 1 的 <M>{'(2,3),(3,4)'}</M>，容量 5。先处理 <M>{'(2,3)'}</M>，得到 <M>{'f[2]=f[5]=3'}</M>；再处理 <M>{'(3,4)'}</M>，<M>{'f[5]=\\max(3,\\ f[2]+4)=\\max(3,\\ 7)=7'}</M>。
+            这里的 <M>{'f[2]=3'}</M> <strong>已经含有 <M>{'(2,3)'}</M></strong>，所以 7 是两件之和。正确答案是 4。
           </p>
         </div>
-        <InfoBox kind="warn" title="记死：容量循环夹在「组」与「组内件」之间">
-          三重循环的正序是 <strong>组 → 容量(倒序) → 组内件</strong>。容量循环<strong>既不能</strong>提到最外（那样组与组之间会串味），<strong>也不能</strong>沉到最里（那样组内会多选）。它必须<strong>正好夹在中间</strong>。这和 01 背包
-          <Link to="/part/a/01" style={{ color: 'var(--accent-2)' }}>「必须倒序」</Link>是同一个「用干净旧值」的道理，只是把粒度从「每件一次」升到了「每组一次」。
+        <InfoBox kind="warn" title="次序是：组，容量逆推，组内物品">
+          容量放到<strong>最里层</strong>，同组会选出多件，答案可能偏大。容量放到<strong>最外层</strong>并逆推也不对：算 <M>{'f[j]'}</M> 时，所有更小的容量都还是初值 0，结果整个背包只装得下一件，答案可能偏小；开头的例子会得到 5，而不是 8。
+          如果有重量为 0 的物品，<M>{'f[j-w]'}</M> 就是当前格自己，可能已经含有同组物品，应先把旧值存下来再比较。
         </InfoBox>
       </section>
 
       <section className="lesson">
-        <h2 className="section-title">并排看：一层循环放错，答案就涨了</h2>
+        <h2 className="section-title">并排看两种次序</h2>
         <div className="prose">
           <p>
-            道理讲完，不如让两种顺序<strong>同跑一遍并排对照</strong>。默认就是本节手算的那组：单独一组 <M>{'(2,3),(3,4)'}</M>、容量 5。
-            左边把<strong>容量倒序放在组内件之外</strong>，组内两件都基于「本组未动过」的旧值竞争，只有一件胜出，<M>{'f[5]=4'}</M>；
-            右边把<strong>容量倒序沉进组内件里层</strong>，第二件在「第一件已装进去」的结果上继续叠，两件被同时计入，<M>{'f[5]=7'}</M>。
-            单步走到右侧 <M>{'j=5'}</M> 那一格，会看到来源列被标红：那正是「同组两件叠在一起」的瞬间。改改 w / v 或再加一组，看这 <M>{'4'}</M> 与 <M>{'7'}</M> 的差随之变化。
+            默认就是上面手算的那一组：<M>{'(2,3),(3,4)'}</M>，容量 5。左边是正确次序，<M>{'f[5]=4'}</M>；右边把容量放进里层，<M>{'f[5]=7'}</M>。
+            右边走到 <M>{'j=5'}</M> 时，来源格会标成红色，那里已经装了同组的另一件。可以改改 <M>{'w,v'}</M>，或者再加一组。
           </p>
         </div>
         <GroupOrderContrastDemo />
+      </section>
+
+      <section className="lesson">
+        <h2 className="section-title">变形：每组必须恰好选一件</h2>
+        <div className="prose">
+          <p>
+            有的题要求每组<strong>必须选一件</strong>。这时「不选本组」不再合法，要把 <M>{'f[g-1][j]'}</M> 从候选里去掉：
+          </p>
+          <MB>{'f[g][j]=\\max_{k\\,\\in\\,\\text{第 } g \\text{ 组},\\ w_k\\le j}\\big(f[g-1][j-w_k]+v_k\\big)'}</MB>
+          <p>
+            没有任何候选时，<M>{'f[g][j]=-\\infty'}</M>，表示这个容量下无法满足要求。容量仍是「不超过」，所以 <M>{'f[0][j]=0'}</M> 不变。
+          </p>
+          <p>
+            用一维数组时要特别小心：<M>{'f[j]'}</M> 里的旧值代表「不选本组」，不能参与比较。先用一个临时变量从 <M>{'-\\infty'}</M> 开始，把组内各件比完，再覆盖 <M>{'f[j]'}</M>。
+          </p>
+        </div>
       </section>
 
       <section className="lesson">
@@ -250,25 +262,29 @@ export default function KnapsackGroup() {
             背包容量 <M>{'m'}</M>，<M>{'n'}</M> 件物品，每件给出重量 <M>{'a_i'}</M>、价值 <M>{'b_i'}</M> 和<strong>所在组号</strong> <M>{'c_i'}</M>。同一组至多取一件，求最大价值。
           </Field>
           <Field k="为什么选它">
-            分组背包最纯净的<strong>裸模板</strong>：读入后按组号归集，直接套三重循环骨架。没有任何抽象包装，是把「组 → 容量倒序 → 组内件」这个顺序<strong>肌肉记忆</strong>下来的最佳一题。
+            这是分组背包的<strong>模板题</strong>：读入后按组号归类，直接写三重循环。组号不一定按顺序给出，所以要先归类再做 DP。
           </Field>
           <Field k="转移 · 复杂度">
-            <M>{'f[j]=\\max(f[j],\\ f[j-a_i]+b_i)'}</M>，外层枚举组、中层 <M>{'j'}</M> 倒序、内层枚举组内件；时间 <M>{'O(nm)'}</M>。
+            <M>{'f[j]=\\max(f[j],\\ f[j-a_i]+b_i)'}</M>，外层枚举组，中层 <M>{'j'}</M> 逆推，内层枚举组内物品；时间 <M>{'O(nm)'}</M>。
           </Field>
-          <Field k="参考代码（标准三重循环）">
+          <Field k="参考代码（三重循环）">
             <CodeBlock code={CODE_P1757} luogu="P1757" />
           </Field>
         </ExampleCard>
 
         <ExampleCard pid="P5322" name="[BJOI2019] 排兵布阵" src="BJOI2019" diff="提高+/省选-">
           <Field k="题意">
-            <M>{'S'}</M> 位对手、<M>{'n'}</M> 座城池、你有 <M>{'m'}</M> 名士兵，要把兵力分配到各城。在某城派出严格<strong>多于对手 2 倍</strong>的兵力即击败该对手，击败第 <M>{'i'}</M> 城的对手得 <M>{'i'}</M> 分（对每位对手分别结算）。求最高总分。
+            有 <M>{'S'}</M> 位对手、<M>{'n'}</M> 座城池，你有 <M>{'m'}</M> 名士兵。你只能用同一套兵力分配与每位对手比较。在第 <M>{'i'}</M> 座城，你的兵力<strong>严格大于</strong>某位对手兵力的 2 倍，就从这位对手得到 <M>{'i'}</M> 分。求最高总分。
           </Field>
           <Field k="状态设计（把城池抽象成组）">
-            <strong>每座城池 = 一组</strong>。把该城 <M>{'S'}</M> 位对手在此城的守军<strong>从小到大排序</strong>记为 <M>{'c_1\\le c_2\\le\\dots\\le c_S'}</M>，则「同时击败守军最少的前 <M>{'k'}</M> 名对手」构成组内第 <M>{'k'}</M> 件<strong>物品</strong>：击败一名需严格多于其守军 2 倍，同时击败前 <M>{'k'}</M> 名只需压过其中门槛最高的一位，故<strong>体积</strong> = <M>{'2c_k+1'}</M>（排序后 <M>{'c_k'}</M> 即前 <M>{'k'}</M> 名里的最大守军），<strong>价值</strong> = <M>{'k\\times i'}</M>（击败 <M>{'k'}</M> 名、城池编号 <M>{'i'}</M>）。一组内至多选一件，恰好对应「在这座城要么不争、要么争到前 <M>{'k'}</M> 名」。
+            <strong>每座城池是一组。</strong>把 <M>{'S'}</M> 位对手在这座城的兵力从小到大排成 <M>{'c_1\\le c_2\\le\\dots\\le c_S'}</M>。派 <M>{'2c_k+1'}</M> 名士兵，就恰好足以胜过前 <M>{'k'}</M> 位。
+            于是组内第 <M>{'k'}</M> 件物品的<strong>重量是 <M>{'2c_k+1'}</M></strong>，<strong>价值是 <M>{'k\\times i'}</M></strong>。派出的兵力介于两档之间没有好处，所以只需考虑这 <M>{'S'}</M> 档，或者不派兵。每座城只能选一档，正好是「每组至多一件」。
+          </Field>
+          <Field k="复杂度">
+            共 <M>{'nS'}</M> 件物品、容量 <M>{'m'}</M>，时间 <M>{'O(nSm)'}</M>，空间 <M>{'O(m+nS)'}</M>。
           </Field>
           <Field k="为什么选它">
-            较新的省选题，示范分组背包的<strong>建模功夫</strong>：真正的难点不是转移，而是<strong>看出「城池是组、击败前 k 名是组内物品」</strong>。转移仍是标准三重循环骨架（见 P1757），代码只需换掉组内物品的「体积/价值」定义。
+            难点不在转移，而在<strong>看出城池是组、「胜过前 <M>{'k'}</M> 位」是组内物品</strong>。写代码时，把 P1757 的重量和价值换成上面的定义即可。
           </Field>
         </ExampleCard>
       </section>
@@ -276,23 +292,23 @@ export default function KnapsackGroup() {
       <section className="lesson exercises">
         <h2 className="section-title">练习</h2>
         <p className="prose" style={{ maxWidth: 'none', fontSize: '13.5px', color: 'var(--text-3)', marginBottom: 'var(--sp-4)' }}>
-          说明：纯分组背包的洛谷原生题目池较窄，更多「组内互斥」的进阶练习并入 <Link to="/part/a/dep" style={{ color: 'var(--accent-2)' }}>有依赖的背包</Link> 与 <Link to="/part/f" style={{ color: 'var(--accent-2)' }}>F 树上背包</Link>。下面两题分别从「依赖归约」与「裸模板复现」两头夯实基础。
+          第一题把主件与附件的关系转成分组，会在<Link to="/part/a/dep" style={{ color: 'var(--accent-2)' }}>有依赖的背包</Link>详细讲。依赖关系是一棵树时，见 <Link to="/part/f" style={{ color: 'var(--accent-2)' }}>F 树形 DP</Link>。
         </p>
         <Exercise
           pid="P1064"
           name="[NOIP2006 提高组] 金明的预算方案"
-          hint="主件-附件的依赖可归约为分组背包：把「一个主件 + 它的若干附件」的所有合法组合（仅主 / 主+附1 / 主+附2 / 主+附1+2）打包成同一组的组内物品，组内至多选一件。也属有依赖背包，做承接。"
+          hint="每个主件连同它的附件是一组，组内物品是所有合法搭配：只买主件、主件加附件 1、主件加附件 2、主件加两个附件。每组至多选一种搭配。"
         />
         <Exercise
           pid="P1757"
           name="通天之分组背包"
-          hint="学完回来独立复现三重循环骨架：外层组、中层容量倒序、内层组内件。不看题解默写一遍，巩固「组内至多一件」为何要靠循环顺序保证。"
+          hint="不看参考代码再写一遍：外层枚举组，中层容量逆推，内层枚举组内物品。写完后把中、内两层对调，用自己的小数据看答案会怎样变。"
         />
       </section>
 
       <div className="pointer-cue">
         <Gamepad2 size={18} />
-        到 <Link to="/part/a" style={{ color: 'var(--accent-1)', fontWeight: 600 }}>A 部分页的「装包大师」</Link>挑物品时留意：若把清单按「同一栏里只能拿一件」重新分栏，你面对的就是分组背包，组内互斥，正是它区别于 01 背包的那一笔。
+        <span>回到 <Link to="/part/a" style={{ color: 'var(--accent-1)', fontWeight: 600 }}>A 部分页的「装包大师」</Link>，把清单里的宝物两两分成一组，规定每组至多拿一件，再找一次最优选法。</span>
       </div>
 
     </>

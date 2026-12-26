@@ -1,0 +1,14 @@
+{
+  "跨过首尾更好": "Mieux en passant par la jonction",
+  "首尾各一大块": "Un gros morceau à chaque bout",
+  "不用跨首尾": "Pas besoin de faire le tour",
+  "全是正数": "Que des positifs",
+  "全是负数": "Que des négatifs",
+  "环形最大子段对照": "Sous-tableau maximal circulaire : les deux cas",
+  "环形数组 a，首尾相接": "Tableau circulaire a, la fin touche le début",
+  "不跨首尾：求最大子段": "Sans la jonction : le sous-tableau maximal",
+  "跨过首尾：求最小子段": "Avec la jonction : le sous-tableau minimal",
+  "全是正数，整圈 <1>{{0}}</1> 就是最大，不必绕。": "Tous les nombres sont positifs : le tour complet, <1>{{0}}</1>, est le maximum. Inutile de passer par la jonction.",
+  "全是负数，跨首尾的算法等于一个数都不选，不合题意。答案是最大的那一个数 <1>{{0}}</1>。": "Tous les nombres sont négatifs : passer par la jonction reviendrait à ne rien prendre, ce qui est interdit. La réponse est le plus grand nombre seul, <1>{{0}}</1>.",
+  "不跨首尾 <1>{{0}}</1>，跨过首尾 {{1}} − ({{2}}) = <2>{{3}}</2>，答案 <3>{{4}}</3>。": "Sans la jonction : <1>{{0}}</1>. Avec la jonction : {{1}} − ({{2}}) = <2>{{3}}</2>. Réponse : <3>{{4}}</3>."
+}

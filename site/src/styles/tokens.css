@@ -63,10 +63,15 @@
   --code-literal: #8fc1d4;
 
   /* ---------- 字體 ---------- */
-  --font-display: 'Space Grotesk', 'Noto Sans SC', ui-sans-serif, system-ui, sans-serif;
-  --font-body: 'Noto Sans SC', 'Microsoft YaHei', ui-sans-serif, system-ui, sans-serif;
+  /* 漢字字形依語言不同，字體必須跟著 <html lang> 換；下方 :lang() 覆寫 --font-script。 */
+  --font-script: 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei';
+  --font-display: 'Space Grotesk', var(--font-script), ui-sans-serif, system-ui, sans-serif;
+  --font-body: var(--font-script), ui-sans-serif, system-ui, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, 'Cascadia Code', 'Consolas',
-    'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', monospace; /* 中文字先給黑體，否則 Windows 會退到點陣宋體 */
+    var(--font-script), monospace; /* 中文字先給黑體，否則 Windows 會退到點陣宋體 */
+
+  /* 標題字距：漢字本來就是等寬方塊，收太緊會黏在一起；拉丁文字在下方 :lang() 另設。 */
+  --track-title: -0.02em;
 
   /* ---------- 間距刻度 ---------- */
   --sp-1: 4px;  --sp-2: 8px;  --sp-3: 12px; --sp-4: 16px;
@@ -171,3 +176,13 @@
 [data-part='e'] { --accent-1: var(--e-1); --accent-2: var(--e-2); --grad-accent: var(--grad-e); }
 [data-part='f'] { --accent-1: var(--f-1); --accent-2: var(--f-2); --grad-accent: var(--grad-f); }
 [data-part='g'] { --accent-1: var(--g-1); --accent-2: var(--g-2); --grad-accent: var(--grad-g); }
+
+/* ---------- 各語言字體 ---------- */
+:root:lang(zh-Hant) { --font-script: 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei'; }
+:root:lang(ja) { --font-script: 'Noto Sans JP', 'Hiragino Sans', 'Yu Gothic UI', 'Meiryo'; }
+:root:lang(ko) { --font-script: 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic'; }
+/* 拉丁文字用系統內文字體：Space Grotesk 適合標題，長文讀起來偏硬。 */
+:root:lang(en), :root:lang(fr), :root:lang(de), :root:lang(es) {
+  --font-script: system-ui, -apple-system, 'Segoe UI', 'Roboto';
+  --track-title: -0.03em;
+}

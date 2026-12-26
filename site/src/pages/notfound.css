@@ -76,7 +76,7 @@
   font-family: var(--font-display);
   font-weight: 700;
   font-size: clamp(116px, 25vw, 320px);
-  letter-spacing: -0.045em;
+  letter-spacing: var(--track-title);
   margin: var(--sp-2) 0;
 }
 .nf__code span {

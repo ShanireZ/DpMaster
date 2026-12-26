@@ -1,0 +1,13 @@
+{
+  "从最省的地方剪开": "An der günstigsten Stelle geschnitten",
+  "从头剪开，不够省": "Am Anfang geschnitten, zu teuer",
+  "剪在两个大堆之间": "Zwischen zwei großen Haufen geschnitten",
+  "断环为链推演": "Demo: Den Ring aufschneiden",
+  "选一堆当起点": "Wähl einen Haufen als Start",
+  "每个起点的窗口与代价": "Fenster und Kosten für jeden Start",
+  "窗口": "Fenster",
+  "石子": "Steine",
+  "最小代价": "Min. Kosten",
+  "窗口 [{{0}}, {{1}}] 的最小代价是 <1>{{2}}</1>，没有别的窗口比它更省。": "Fenster [{{0}}, {{1}}] kostet mindestens <1>{{2}}</1>, kein anderes Fenster ist billiger.",
+  "窗口 [{{0}}, {{1}}] 的最小代价是 <1>{{2}}</1>，而最省的窗口只要 <2>{{3}}</2>。": "Fenster [{{0}}, {{1}}] kostet mindestens <1>{{2}}</1>, das billigste Fenster nur <2>{{3}}</2>."
+}

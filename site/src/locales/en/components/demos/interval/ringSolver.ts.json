@@ -1,0 +1,8 @@
+{
+  "<b>断环为链</b>：把 {{0}} 堆复制一倍，接成长度 {{1}} 的链。对角线 dp[l][l]=0。": "<b>Turn the ring into a line</b>: duplicate the {{0}} piles to make a row of length {{1}}. On the diagonal, dp[l][l]=0.",
+  "区间 <b>[{{0}},{{1}}]</b>：在 k={{2}} 处断开时，两半代价之和最小，是 {{3}}。加上区间和 {{4}}，得 <b>{{5}}</b>。": "Interval <b>[{{0}},{{1}}]</b>: splitting at k={{2}} gives the smallest total for the two halves, {{3}}. Add the interval sum {{4}} to get <b>{{5}}</b>.",
+  "区间 <b>[{{0}},{{1}}]</b>：在 k={{2}} 处断开时，两半代价之和最大，是 {{3}}。加上区间和 {{4}}，得 <b>{{5}}</b>。": "Interval <b>[{{0}},{{1}}]</b>: splitting at k={{2}} gives the largest total for the two halves, {{3}}. Add the interval sum {{4}} to get <b>{{5}}</b>.",
+  "{{0}}<br>它恰好绕环一圈，是一个窗口。": "{{0}}<br>It goes around the ring exactly once, so it's a window.",
+  "比较 {{0}} 个窗口，最小的从第 {{1}} 堆开始，<b>环形答案是 {{2}}</b>。": "Comparing all {{0}} windows, the smallest starts at pile {{1}}. <b>The answer for the ring is {{2}}</b>.",
+  "比较 {{0}} 个窗口，最大的从第 {{1}} 堆开始，<b>环形答案是 {{2}}</b>。": "Comparing all {{0}} windows, the largest starts at pile {{1}}. <b>The answer for the ring is {{2}}</b>."
+}

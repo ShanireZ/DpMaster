@@ -1,0 +1,19 @@
+{
+  "删": "Entf",
+  "去掉一个字符 r": "Ein Zeichen entfernen: r",
+  "插": "Einf",
+  "补上一个字符 s": "Ein Zeichen einfügen: s",
+  "改": "Ers",
+  "替换一个字符 a→o": "Ein Zeichen ersetzen: a→o",
+  "改/匹配": "Ers/gleich",
+  "取三者最小": "Minimum der drei",
+  "普通": "Einfach",
+  "删 = 1": "Entf = 1",
+  "插 = 1": "Einf = 1",
+  "改 = 1": "Ers = 1",
+  "带权": "Gewichtet",
+  "删 = k(空位)": "Entf = k (Lücke)",
+  "插 = k(空位)": "Einf = k (Lücke)",
+  "改 = |A[i]−B[j]|": "Ers = |A[i]−B[j]|",
+  "普通版每步记 1；带权版按字符的差异记代价": "Einfach: 1 pro Schritt. Gewichtet: Kosten je nach Unterschied der Zeichen"
+}

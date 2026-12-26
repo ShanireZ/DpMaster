@@ -34,7 +34,8 @@ int cnt;                     // 打包件总数
 int main()
 {
     int sh, sm, eh, em, n;              // 起止时刻 h:m 与樱花种数
-    scanf("%d:%d %d:%d %d", &sh, &sm, &eh, &em, &n);
+    char colon;                         // 读掉时刻中间的冒号
+    cin >> sh >> colon >> sm >> eh >> colon >> em >> n;
     int T = (eh - sh) * 60 + (em - sm); // 总时长（分钟）= 背包容量
 
     for (int i = 1; i <= n; i++)
@@ -42,14 +43,14 @@ int main()
         int w, v, p;                    // 花时间、美观度、件数上限 P
         cin >> w >> v >> p;
 
-        if (p == 0)                     // ★P=0：无限件 → 完全背包，正序
+        if (p == 0)                     // ★P=0：无限件，完全背包，正推
         {
             for (int j = w; j <= T; j++)
                 f[j] = max(f[j], f[j - w] + v);
         }
-        else                            // ★P>0：有限 P 件 → 多重，二进制拆分成打包件
+        else                            // ★P>0：至多 P 件，二进制拆分成打包件
         {
-            int k = 1;                  // 1,2,4,… 各捆一包，余数单独成包
+            int k = 1;                  // 1,2,4,… 株各捆一包，余数单独成包
             while (k < p)
             {
                 cnt++;
@@ -67,7 +68,7 @@ int main()
         }
     }
 
-    for (int i = 1; i <= cnt; i++)      // 有限件的打包件统一当 01 物品，逆序
+    for (int i = 1; i <= cnt; i++)      // 打包件当作 01 物品，逆推
         for (int j = T; j >= w2[i]; j--)
             f[j] = max(f[j], f[j - w2[i]] + v2[i]);
 
@@ -82,8 +83,8 @@ using namespace std;
 
 const int INF = 1e9;
 int val[105], c[105];        // 第 i 种硬币面值、付款端持有数量
-int fpay[100005];            // 付款端：凑「≥ 目标」的最少枚数（多重）
-int fchg[100005];            // 找零端：凑「恰好」的最少枚数（完全）
+int fpay[100005];            // 付款端：恰好付出 j 元的最少枚数（多重）
+int fchg[100005];            // 找零端：恰好找回 j 元的最少枚数（完全）
 
 int main()
 {
@@ -93,10 +94,10 @@ int main()
     for (int i = 1; i <= n; i++) { cin >> val[i]; mx = max(mx, val[i]); }
     for (int i = 1; i <= n; i++)   cin >> c[i];
 
-    int LIM = T + mx * mx;              // 付款可枚举到的上界（经典界）
+    int LIM = T + mx * mx;              // 付款不必超过这个上界，证明见正文
     for (int j = 1; j <= LIM; j++) fpay[j] = fchg[j] = INF;
 
-    // 付款端：硬币有限 → 多重背包，二进制拆分后逆序，求最少枚数
+    // 付款端：硬币有限，是多重背包，二进制拆分后逆推，求最少枚数
     for (int i = 1; i <= n; i++)
     {
         int rest = c[i], k = 1;
@@ -111,7 +112,7 @@ int main()
         }
     }
 
-    // 找零端：店家硬币无限 → 完全背包，正序，求最少枚数
+    // 找零端：店家硬币无限，是完全背包，正推，求最少枚数
     for (int i = 1; i <= n; i++)
         for (int j = val[i]; j <= LIM; j++)
             if (fchg[j - val[i]] != INF)
@@ -133,87 +134,90 @@ export default function KnapsackMixed() {
         <h2 className="section-title">同一道题里，三种「件数」并存</h2>
         <div className="prose">
           <p>
-            前三类背包各自只管一种「件数」：<Link to="/part/a/01" style={{ color: 'var(--accent-2)' }}>01 背包</Link>每种<strong>恰一件</strong>、
-            <Link to="/part/a/complete" style={{ color: 'var(--accent-2)' }}>完全背包</Link>每种<strong>无限件</strong>、
-            <Link to="/part/a/multiple" style={{ color: 'var(--accent-2)' }}>多重背包</Link>每种<strong>有限 <M>{'m'}</M> 件</strong>。
-            可现实里的一道题，常常<strong>三种物品混在一起</strong>：有的只有一件、有的管够、有的限量。这就是<strong>混合背包</strong>。
+            前三课各管一种件数规则：<Link to="/part/a/01" style={{ color: 'var(--accent-2)' }}>01 背包</Link>每种<strong>至多一件</strong>，
+            <Link to="/part/a/complete" style={{ color: 'var(--accent-2)' }}>完全背包</Link>每种<strong>无限件</strong>，
+            <Link to="/part/a/multiple" style={{ color: 'var(--accent-2)' }}>多重背包</Link>每种<strong>至多 <M>{'m'}</M> 件</strong>。
+            如果一道题里<strong>三种物品都有</strong>，就是<strong>混合背包</strong>。本课用 <M>{'W'}</M> 表示容量，<M>{'m'}</M> 只表示件数上限。
           </p>
         </div>
         <figure className="figure">
           <Diagram id="a/mixed/setup" label="三件物品分别可取一件、无限件、有限件，进入同一个背包"><MixedSetupFigure /></Diagram>
-          <figcaption className="figure__cap">同一个背包，三件物品件数属性不同：物品 1 只有一件（×1）、物品 2 无限（×∞）、物品 3 限 m 件（×m），要在一次 DP 里全部装下。</figcaption>
+          <figcaption className="figure__cap">同一个背包，三种物品的件数规则不同：物品 1 只有一件（×1），物品 2 无限件（×∞），物品 3 最多 m 件（×m）。</figcaption>
         </figure>
         <div className="prose">
           <p>
-            先看个小例子体会一下「为什么要分派」。容量 <M>{'m=9'}</M>，物品 1 是 <strong>01 件</strong> <M>{'(w,v)=(2,3)'}</M>，物品 2 是<strong>完全件</strong> <M>{'(3,4)'}</M>。
-            物品 1 至多拿一次，物品 2 却能反复拿。如果对它俩用<strong>同一套循环方向</strong>，必然有一个出错，
-            要么把只有一件的物品 1 反复塞（当成了完全），要么把管够的物品 2 也锁死成一件（当成了 01）。
+            先取前两种物品，容量 <M>{'W=8'}</M>：物品 1 是 01 件 <M>{'(w,v)=(2,3)'}</M>，物品 2 是完全件 <M>{'(3,4)'}</M>。
+            如果对它俩用<strong>同一个循环方向</strong>，必有一个出错：都正推，只有一件的物品 1 会被取多次；都逆推，物品 2 只能取一件。
           </p>
           <p>
-            难点不在「想出新方程」，混合背包<strong>没有新方程</strong>。难点在于：不同物品的<strong>件数属性不同</strong>，
-            必须<strong>逐件判断它属于哪一类，再套用那一类的转移方式</strong>。这份「看属性、选方式」的对照，就是这一节的主角，<strong>分派表</strong>。
+            所以混合背包<strong>没有新方程</strong>，要做的是<strong>逐种判断件数规则，再选用对应的转移方式</strong>。
           </p>
         </div>
       </section>
 
       <section className="lesson">
-        <h2 className="section-title">状态不变，靠「循环方向」分派</h2>
+        <h2 className="section-title">状态不变，按件数规则选转移方式</h2>
         <div className="prose">
           <p>
-            <strong>状态照旧。</strong>还是那条一维滚动数组：<M>{'f[j]'}</M> 表示容量不超过 <M>{'j'}</M> 时能取得的最大价值。
-            转移也照旧，就是那句熟得不能再熟的：
+            <M>{'f[j]'}</M> 表示容量不超过 <M>{'j'}</M> 时的最大价值，初值全为 0。三类物品用的是同一个数组和同一个式子：
           </p>
           <MB>{'f[j]=\\max\\big(f[j],\\ f[j-w]+v\\big)'}</MB>
-          <p>
-            三类物品<strong>共用这一格 <M>{'f[j]'}</M>、共用这一句转移</strong>。它们唯一的差别，是<strong>怎么遍历容量 <M>{'j'}</M></strong>，回想前几节反复强调的那件事：
-          </p>
+          <p>差别只在<strong>怎样遍历容量 <M>{'j'}</M></strong>：</p>
         </div>
         <figure className="figure">
           <Diagram id="a/mixed/dispatch" label="件数属性到循环方向的分派表，三者落在同一套转移上"><DispatchFigure /></Diagram>
-          <figcaption className="figure__cap">分派表：看这件的件数属性，就用对应的转移方式，01 倒序、完全正序、多重先二进制拆包再逐包倒序。三条路最终都写同一格 f[j]。</figcaption>
+          <figcaption className="figure__cap">看这一种物品的件数规则，选用对应的转移方式：01 逆推，完全正推，多重先做二进制拆分再逐包逆推。三条路写的是同一个 f 数组。</figcaption>
         </figure>
         <div className="prose">
           <p>
-            <strong>为什么方向就能决定物种？</strong>算 <M>{'f[j]'}</M> 要用到 <M>{'f[j-w]'}</M>：
+            <strong>01 件逆推</strong>（<M>{'j'}</M> 从 <M>{'W'}</M> 到 <M>{'w'}</M>）：算 <M>{'f[j]'}</M> 时，<M>{'f[j-w]'}</M> 还没被本件更新，所以本件至多计入一次。
           </p>
           <p>
-            <strong>01（恰一件）→ 倒序</strong>（<M>{'j:m\\to w'}</M>）：此刻 <M>{'f[j-w]'}</M> 还没被<strong>本件</strong>动过，是「这件还没进来」的干净旧值，于是本件至多被计入一次。
+            <strong>完全件正推</strong>（<M>{'j'}</M> 从 <M>{'w'}</M> 到 <M>{'W'}</M>）：算 <M>{'f[j]'}</M> 时，<M>{'f[j-w]'}</M> 已经更新过，里面可能含有这种物品，所以能一取再取。
           </p>
           <p>
-            <strong>完全（无限件）→ 正序</strong>（<M>{'j:w\\to m'}</M>）：此刻 <M>{'f[j-w]'}</M> <strong>可能已经含了本件</strong>，于是同一件能被<strong>反复叠加</strong>，正好表达「无限次」。
-          </p>
-          <p>
-            <strong>多重（有限件）→ 先拆再倒序</strong>：把 <M>{'m'}</M> 件<strong>二进制拆</strong>成 <M>{'1,2,4,\\dots'}</M> 与余数几个「打包件」，每个打包件当一件普通 01 物品<strong>倒序</strong>处理。
-            拆分保证「取 0…<M>{'m'}</M> 件」的每种可能都能凑出，倒序保证每个包至多用一次，合起来就是「不超过 <M>{'m'}</M> 件」。
+            <strong>多重件先拆再逆推</strong>：把 <M>{'m'}</M> 件拆成 <M>{'1,2,4,\\dots'}</M> 和余数几个包，每包当作一件 01 物品。拆分保证 0 到 <M>{'m'}</M> 件都能凑出，逆推保证每包至多用一次。
           </p>
         </div>
-        <InfoBox kind="key" title="本质 · 三类物品能同题混装，因为它们落在同一维 f[j] 上">
-          混合背包不是一个新算法，而是前三节的<strong>拼装</strong>。既然 01、完全、多重<strong>最终都归结为同一句 <M>{'f[j]=\\max(f[j],f[j-w]+v)'}</M></strong>，
-          就完全可以在<strong>同一个 <M>{'f[j]'}</M></strong> 上，对每件物品<strong>按其件数属性选择遍历方向 / 是否拆包</strong>，一件件叠加处理。谁先谁后都不影响结果，因为每件都只依赖「它进来之前」的 <M>{'f'}</M>。
-        </InfoBox>
+        <h3 className="section-title">为什么可以混着处理，次序也不影响答案</h3>
+        <div className="prose">
+          <p>
+            不管走哪条分支，处理完一种物品后，数组都从旧值 <M>{'f'}</M> 变成
+          </p>
+          <MB>{'f^{\\text{新}}[j]=\\max_{c\\ \\text{允许},\\ cw\\le j}\\big(f[j-cw]+cv\\big)'}</MB>
+          <p>
+            其中「允许」的件数 <M>{'c'}</M>：01 件是 0 或 1，完全件是任意非负整数，多重件是 0 到 <M>{'m'}</M>。前三课分别证明了各自的循环算出的就是这个式子。
+          </p>
+          <p>
+            逐种套用这个式子，最后的 <M>{'f[W]'}</M> 就是在<strong>所有「每种取允许的件数、总重不超过 <M>{'W'}</M>」的组合</strong>中取最大值。这个组合的集合与先处理哪一种无关，所以<strong>物品的次序可以任意调换</strong>。
+            但处理某一种时，内层的循环方向不能换。
+          </p>
+        </div>
       </section>
 
       <section className="lesson">
         <h2 className="section-title">分派的骨架长这样</h2>
         <div className="prose">
-          <p>把分派表落成代码，主循环就是「逐件物品，看属性走对应分支」：</p>
+          <p>写成代码，就是逐种物品判断规则，走对应的分支：</p>
           <pre className="mono" style={preMono}>
-{`for 每件物品 (kind, w, v, m):
-    if kind == 01:                 // 恰一件
-        for j = W downto w:        //   倒序
+{`for 每种物品 (kind, w, v, m):
+    if kind == 01:                 // 至多一件
+        for j = W downto w:        //   逆推
             f[j] = max(f[j], f[j−w] + v)
     elif kind == 完全:              // 无限件
-        for j = w to W:            //   正序
+        for j = w to W:            //   正推
             f[j] = max(f[j], f[j−w] + v)
-    else kind == 多重:              // 有限 m 件
-        把 m 二进制拆成若干「打包件」(cnt·w, cnt·v)
-        for 每个打包件 (w', v'):
-            for j = W downto w':   //   逐包倒序（当 01 物品）
+    else:                          // 多重：至多 m 件
+        把 m 二进制拆分成若干个包 (cnt·w, cnt·v)
+        for 每个包 (w', v'):
+            for j = W downto w':   //   逐包逆推
                 f[j] = max(f[j], f[j−w'] + v')`}
           </pre>
           <p>
-            三条分支的循环体<strong>一字不差</strong>，区别只在 <M>{'j'}</M> 的方向与多重那一步的<strong>拆包</strong>。
-            把它们串在一个大循环里，一维 <M>{'f[j]'}</M> 就地累积，处理完全部物品，<M>{'f[W]'}</M> 就是答案。这正是混合背包的定义式。
+            所有物品处理完，<M>{'f[W]'}</M> 就是答案。01 件和完全件各花 <M>{'O(W)'}</M>，多重件花 <M>{'O(W\\log m)'}</M>；空间 <M>{'O(W)'}</M>。
+          </p>
+          <p>
+            三种规则换成求方案数时要小心：多重件的二进制拆分会重复计数，要改成枚举件数或用前缀和。
           </p>
         </div>
       </section>
@@ -222,47 +226,47 @@ export default function KnapsackMixed() {
         <h2 className="section-title">跟着算一遍：一件 01 + 一件完全</h2>
         <div className="prose">
           <p>
-            用开头的例子，物品 1 是 <strong>01 件</strong> <M>{'(2,3)'}</M>、物品 2 是<strong>完全件</strong> <M>{'(3,4)'}</M>，容量 8。把两件<strong>先后</strong>落到同一维 <M>{'f'}</M> 上：
+            用开头的例子：物品 1 是 01 件 <M>{'(2,3)'}</M>，物品 2 是完全件 <M>{'(3,4)'}</M>，容量 8。
           </p>
         </div>
         <div className="steps">
           <div className="step">
             <span className="step__n">0</span>
             <div className="step__b">
-              <b>初始化。</b> 空背包，<M>{'f[0..8]=0'}</M>。三类物品共用这同一条一维数组。
+              <b>初始化。</b> 空背包，<M>{'f[0..8]=0'}</M>。
             </div>
           </div>
           <div className="step">
             <span className="step__n">1</span>
             <div className="step__b">
-              <b>处理物品 1（01 件）</b>，<strong>倒序</strong> <M>{'j:8\\to 2'}</M>：每格 <M>{'f[j]=\\max(f[j],f[j-2]+3)'}</M>，来源都是旧值 0。这一行变成 <M>{'0,0,3,3,3,3,3,3,3'}</M>，因为倒序，这件<strong>只被计入一次</strong>。
+              <b>处理物品 1（01 件）</b>，<M>{'j'}</M> 从 8 <strong>逆推</strong>到 2：每格 <M>{'f[j]=\\max(f[j],f[j-2]+3)'}</M>，来源都是旧值 0。数组变成 <M>{'0,0,3,3,3,3,3,3,3'}</M>，这件只计入一次。
             </div>
           </div>
           <div className="step">
             <span className="step__n">2</span>
             <div className="step__b">
-              <b>处理物品 2（完全件）</b>，<strong>正序</strong> <M>{'j:3\\to 8'}</M>。到 <M>{'f[6]=\\max(3,\\ f[3]+4)'}</M>，而 <M>{'f[3]'}</M> 此刻<strong>已被本件更新为 4</strong>，故 <M>{'f[6]=4+4=8'}</M>，同一件完全物品<strong>被叠了两次</strong>（装了 2 个），正是「无限件」想要的。
+              <b>处理物品 2（完全件）</b>，<M>{'j'}</M> 从 3 <strong>正推</strong>到 8。先得到 <M>{'f[3]=\\max(3,\\ f[0]+4)=4'}</M>；到 <M>{'j=6'}</M> 时，<M>{'f[6]=\\max(3,\\ f[3]+4)=\\max(3,\\ 4+4)=8'}</M>，物品 2 取了 2 件。
             </div>
           </div>
           <div className="step">
             <span className="step__n">3</span>
             <div className="step__b">
-              <b>读答案。</b> 继续到 <M>{'f[8]=\\max(3,\\ f[5]+4)'}</M>，<M>{'f[5]=7'}</M>（= 01 件 3 + 一个完全件 4），故 <M>{'f[8]=7+4=11'}</M>。对应「01 件一个 + 完全件两个」：重 <M>{'2+3+3=8'}</M>、价值 <M>{'3+4+4=11'}</M>。<strong>01 只出一次、完全反复出</strong>，两种约束在同一维里各得其所。
+              <b>读答案。</b> <M>{'f[5]=\\max(3,\\ f[2]+4)=7'}</M>，是物品 1 一件加物品 2 一件；<M>{'f[8]=\\max(3,\\ f[5]+4)=11'}</M>，又加一件物品 2。总重 <M>{'2+3+3=8'}</M>，总价值 <M>{'3+4+4=11'}</M>。
             </div>
           </div>
         </div>
         <figure className="figure">
-          <Diagram id="a/mixed/trace" label="同一维 f 数组先被 01 件倒序处理，再被完全件正序处理"><MixedTraceFigure /></Diagram>
-          <figcaption className="figure__cap">同一条 f 数组的两次快照：上行是 01 件倒序处理后（每格至多含一件），下行再被完全件正序处理，高亮格为被完全件抬升的位置，f[8] 一路涨到 11。</figcaption>
+          <Diagram id="a/mixed/trace" label="同一个 f 数组先用 01 件逆推更新，再用完全件正推更新"><MixedTraceFigure /></Diagram>
+          <figcaption className="figure__cap">同一个 f 数组的两次快照：上行是处理完 01 件之后，下行是再处理完完全件之后。高亮格是被完全件更新过的位置，f[8] 从 3 变成 11。</figcaption>
         </figure>
         <div className="pointer-cue">
           <MousePointerClick size={18} />
-          下面的演示可以给每件物品<strong>切换件数属性</strong>（01 / 完全 / 多重），看它们在同一维 <M>{'f[j]'}</M> 上逐格填、每步标注「本件按哪种处理」。改改类型、<M>{'w,v,m'}</M> 或容量试试。
+          下面的演示可以给每种物品<strong>切换件数规则</strong>（01 / 完全 / 多重），看它们怎样逐格更新同一个 <M>{'f[j]'}</M>。改改规则、<M>{'w,v,m'}</M> 或容量试试。
         </div>
       </section>
 
       <section className="lesson">
-        <h2 className="section-title">看三类物品落进同一维 f</h2>
+        <h2 className="section-title">看三类物品更新同一个 f</h2>
         <KnapsackMixedDemo />
       </section>
 
@@ -270,24 +274,22 @@ export default function KnapsackMixed() {
         <h2 className="section-title">一个统一写法：把 01 并进多重</h2>
         <div className="prose">
           <p>
-            实战里，「01」其实是「多重」的<strong>特例</strong>，恰一件，就是件数上限 <M>{'m=1'}</M> 的多重物品（二进制拆分后只有<strong>一个 <M>{'\\times1'}</M> 包</strong>，逆序一遍，与 01 分毫不差）。
-            于是分派只需<strong>两条分支</strong>就够：
+            01 件就是件数上限 <M>{'m=1'}</M> 的多重件：二进制拆分后只有一个 <M>{'\\times1'}</M> 包，逆推一遍，与 01 背包完全相同。所以只要<strong>两条分支</strong>：
           </p>
           <pre className="mono" style={preMono}>
-{`for 每件物品 (w, v, p):        // p = 件数：0 表示无限
-    if p == 0:                 // 无限 → 完全，正序
+{`for 每种物品 (w, v, p):        // p = 件数，0 表示无限
+    if p == 0:                 // 无限件：正推
         for j = w to W: f[j] = max(f[j], f[j−w] + v)
-    else:                      // p ≥ 1（含 p==1 的“恰一件”）
-        把 p 二进制拆包，各包当 01 物品逆序处理`}
+    else:                      // p ≥ 1，包括 p == 1
+        把 p 二进制拆分，每个包当作 01 物品逆推`}
           </pre>
           <p>
-            这正是例题 <strong>P1833 樱花</strong> 的标准写法：题面用 <M>{'P_i'}</M> 编码件数，<M>{'P_i=1'}</M> 是 01、<M>{'0<P_i<\\infty'}</M> 是多重、<M>{'P_i=0'}</M> 是完全。
-            按 <M>{'P_i'}</M> 一分派，三类樱花就在同一维 <M>{'f'}</M> 上算完了。
+            例题 P1833 就是这样编码的：<M>{'P_i=0'}</M> 是完全件，<M>{'P_i=1'}</M> 是 01 件，<M>{'P_i\\ge2'}</M> 是多重件。
           </p>
         </div>
-        <InfoBox kind="warn" title="常见陷阱 · 别把方向记反 / 别忘拆多重">
-          混合背包最容易翻车的两处：其一，<strong>把完全件写成倒序</strong>（它就退化成 01，无限件变一件），或<strong>把 01 件写成正序</strong>（它就被反复取，答案虚高），方向必须随件数属性走。
-          其二，<strong>多重件忘了二进制拆分</strong>，直接当完全（正序）会超取、直接当 01（一个包倒序）会漏取。拿不准时回看 <Link to="/part/a/01" style={{ color: 'var(--accent-2)' }}>01</Link> / <Link to="/part/a/complete" style={{ color: 'var(--accent-2)' }}>完全</Link> / <Link to="/part/a/multiple" style={{ color: 'var(--accent-2)' }}>多重</Link> 三页的方向依据。
+        <InfoBox kind="warn" title="三种常见错误">
+          <strong>完全件写成逆推</strong>：每种最多取一件，答案可能偏小。<strong>01 件写成正推</strong>：同一件被取多次，答案可能偏大。
+          <strong>多重件没有拆分</strong>：直接正推会超出件数上限，只逆推一遍又最多取一件。
         </InfoBox>
       </section>
 
@@ -296,18 +298,18 @@ export default function KnapsackMixed() {
 
         <ExampleCard pid="P1833" name="樱花" src="洛谷原生" diff="普及/提高-">
           <Field k="题意">
-            给定赏花起止时刻（得总时长 <M>{'T'}</M> 作容量），<M>{'n'}</M> 种樱花各有观赏耗时 <M>{'w_i'}</M>、美观度 <M>{'v_i'}</M> 和株数 <M>{'P_i'}</M>。求 <M>{'T'}</M> 时间内最大美观度。
+            给定赏花的起止时刻，算出总时长 <M>{'T'}</M> 作为容量。<M>{'n'}</M> 种樱花各有观赏耗时 <M>{'w_i'}</M>、美观度 <M>{'v_i'}</M> 和可观赏次数 <M>{'P_i'}</M>（0 表示不限次数），求 <M>{'T'}</M> 时间内的最大总美观度。
           </Field>
-          <Field k="对应关系（一题三类俱全）">
-            件数由 <M>{'P_i'}</M> 编码：<M>{'P_i=1'}</M> → <strong>01</strong>（恰一株）、<M>{'0<P_i<\\infty'}</M> → <strong>多重</strong>（有限株）、<M>{'P_i=0'}</M> → <strong>完全</strong>（无限株）。三类落在同一维 <M>{'f'}</M> 上，是混合背包<strong>定义式</strong>最标准的一题。
+          <Field k="对应关系">
+            每种樱花是一种物品，耗时是重量，美观度是价值，次数规则由 <M>{'P_i'}</M> 决定，三类都可能出现。
           </Field>
           <Field k="为什么选它">
-            它把「按件数属性分派」摆到明面上，读入时看一眼 <M>{'P_i'}</M> 就知道走哪条分支。用<strong>「01 并进多重」的两分支统一写法</strong>最省心：<M>{'P_i=0'}</M> 走完全正序，其余一律二进制拆包逆序。
+            读入 <M>{'P_i'}</M> 就知道走哪条分支，正好练习上面的两分支写法。参考代码先处理所有无限件，把有限件的包攒到最后再逆推。这样做是对的，因为次序不影响答案。
           </Field>
           <Field k="转移 · 复杂度">
-            完全支 <M>{'f[j]=\\max(f[j],f[j-w_i]+v_i)'}</M> 正序；有限支拆包后逐包逆序。时间 <M>{'O\\!\\big(T\\cdot(n_\\infty+\\sum\\log P_i)\\big)'}</M>。
+            无限件正推，有限件拆分后逐包逆推。设 <M>{'n_0'}</M> 是无限件的种数，时间 <M>{'O\\!\\big(T\\cdot(n_0+\\sum_{P_i>0}\\log (P_i+1))\\big)'}</M>，空间 <M>{'O(T+\\sum\\log P_i)'}</M>。
           </Field>
-          <Field k="参考代码（按 P 分派 · 两分支统一写法）">
+          <Field k="参考代码（两分支写法）">
             <CodeBlock code={CODE_P1833} luogu="P1833" />
           </Field>
         </ExampleCard>
@@ -317,14 +319,23 @@ export default function KnapsackMixed() {
             商品价格 <M>{'T'}</M>。你手上第 <M>{'i'}</M> 种硬币有<strong>有限枚</strong>；店家找零的硬币<strong>无限枚</strong>。你付出若干、店家找回若干，求这笔交易<strong>经手硬币总数最少</strong>。
           </Field>
           <Field k="对应关系（两个背包合成）">
-            <strong>付款端</strong>：自己的硬币有限 → <strong>多重背包</strong>，求「凑出金额 <M>{'j\\ge T'}</M> 的最少枚数」<M>{'fpay[j]'}</M>（二进制拆分，逆序，<M>{'\\min'}</M> 计数）。
-            <strong>找零端</strong>：店家硬币无限 → <strong>完全背包</strong>，求「凑出金额 <M>{'j'}</M> 的最少枚数」<M>{'fchg[j]'}</M>（正序，<M>{'\\min'}</M>）。答案 <M>{'\\min_{j\\ge T}\\big(fpay[j]+fchg[j-T]\\big)'}</M>。
+            <strong>付款端</strong>：自己的硬币有限，是<strong>多重背包</strong>，<M>{'p[j]'}</M> 表示恰好付出 <M>{'j'}</M> 元的最少枚数。
+            <strong>找零端</strong>：店家的硬币无限，是<strong>完全背包</strong>，<M>{'q[j]'}</M> 表示恰好找回 <M>{'j'}</M> 元的最少枚数。
+            两者都是「恰好」，所以 <M>{'p[0]=q[0]=0'}</M>，其余初值为 <M>{'+\\infty'}</M>。付出 <M>{'j'}</M> 元就要找回 <M>{'j-T'}</M> 元，答案是 <M>{'\\min_{j\\ge T}\\big(p[j]+q[j-T]\\big)'}</M>。代码里的 <code>fpay</code>、<code>fchg</code> 就是 <M>{'p'}</M>、<M>{'q'}</M>。
           </Field>
           <Field k="为什么选它">
-            混合背包的另一副面孔：不是一个背包里混三类物品，而是<strong>多重与完全两个背包各算一半再拼</strong>。练的是「识别哪端有限、哪端无限，各上对应背包」的分派眼力。超付上界取 <M>{'T+\\max(val)^2'}</M> 是经典结论。
+            它不是把三类物品混在一个背包里，而是<strong>多重和完全两个背包各算一半，再合起来</strong>。练的是判断哪一边有限、哪一边无限。
+          </Field>
+          <Field k="付款为什么不用超过 T+V²">
+            设 <M>{'V'}</M> 是最大面值。取一个枚数最少的方案，重新安排交钱和找钱的先后，记录「已付减去已找」的差 <M>{'s'}</M>，从 0 开始：<M>{'s\\le0'}</M> 时付一枚，<M>{'s>0'}</M> 时找一枚，直到找零全部找完。
+            <M>{'s'}</M> 始终在 <M>{'-(V-1)'}</M> 到 <M>{'V'}</M> 之间，共 <M>{'2V'}</M> 种取值。同一个值若出现两次，中间付的和找的金额相等，可以一起去掉，枚数更少，矛盾。所以最多走 <M>{'2V-1'}</M> 步。
+          </Field>
+          <Field k="由步数得到上界">
+            如果找钱的步数不超过 <M>{'V-1'}</M>，找零总额不超过 <M>{'(V-1)V'}</M>。否则付钱的步数不超过 <M>{'V-1'}</M>，付出不超过 <M>{'(V-1)V'}</M>，再加上 <M>{'s\\ge-(V-1)'}</M>，找零总额不超过 <M>{'(V-1)V+(V-1)=V^2-1'}</M>。两种情形都小于 <M>{'V^2'}</M>，所以付款只需考虑到 <M>{'T+V^2'}</M>。
           </Field>
           <Field k="转移 · 复杂度">
-            付款 <M>{'fpay[j]=\\min(fpay[j],fpay[j-c\\,val]+c)'}</M>；找零 <M>{'fchg[j]=\\min(fchg[j],fchg[j-val]+1)'}</M>。时间约 <M>{'O\\!\\big((T+\\max val^2)\\cdot(n+\\sum\\log c_i)\\big)'}</M>。
+            付款：含 <M>{'c'}</M> 枚、面值 <M>{'a'}</M> 的一包，<M>{'p[j]=\\min(p[j],\\ p[j-ca]+c)'}</M>，逆推。找零：<M>{'q[j]=\\min(q[j],\\ q[j-a]+1)'}</M>，正推。
+            时间 <M>{'O\\!\\big((T+V^2)\\cdot(n+\\sum\\log c_i)\\big)'}</M>，其中 <M>{'c_i'}</M> 是第 <M>{'i'}</M> 种硬币的枚数。
           </Field>
           <Field k="参考代码（付款多重 + 找零完全）">
             <CodeBlock code={CODE_P2851} luogu="P2851" />
@@ -335,23 +346,23 @@ export default function KnapsackMixed() {
       <section className="lesson exercises">
         <h2 className="section-title">练习</h2>
         <p className="prose" style={{ maxWidth: 'none', fontSize: '13.5px', color: 'var(--text-3)', marginBottom: 'var(--sp-4)' }}>
-          说明：纯「三类物品同题混装」的洛谷原生题目池很窄，真正综合的题多半把混合骨架藏进更大的模型里。因此这里用<strong>各分支的代表题</strong>组合覆盖：先用一道纯完全、一道纯有限件，把混合骨架的两条支路分别练熟，再回头做上面的 P1833 就水到渠成。
+          直接考「三类物品混在一起」的题不多。下面两道分别练无限件和有限件，做完再回头写 P1833。
         </p>
         <Exercise
           pid="P1616"
           name="疯狂的采药"
-          hint="混合骨架的『完全』分支：草药可无限次采，先把它当纯完全背包正推练手，f[j]=max(f[j],f[j−w]+v)，j 从 w 到 T 正序。注意 f 与答案可能超 int，开 long long。"
+          hint="无限件分支：每种草药可采无限次，f[j]=max(f[j],f[j−w]+v)，j 从 w 正推到 T。数组要开到 10⁷，答案会超过 int，用 long long。"
         />
         <Exercise
           pid="P1077"
           name="[NOIP2012 普及组] 摆花"
-          hint="混合骨架的『有限件（多重）』分支，且是计数版：f[j] 表示前几种花恰好摆 j 盆的方案数，每种不超过 a_i 盆；把 max 换成累加，那一维件数可用前缀和优化掉。"
+          hint="有限件分支的计数版：f[j] 表示前几种花恰好摆 j 盆的方案数，每种不超过 a_i 盆，把 max 换成累加。不能用二进制拆分，应枚举件数或用前缀和。"
         />
       </section>
 
       <div className="pointer-cue">
         <Gamepad2 size={18} />
-        回 <Link to="/part/a" style={{ color: 'var(--accent-1)', fontWeight: 600 }}>A 部分页的「装包大师」</Link>时，试着给每件宝物先贴个标签：这件只有一件、那件成箱、另一件管够，混合背包做的就是这道「逐件分派」的分诊，再把三条支路各自转移。
+        <span>回到 <Link to="/part/a" style={{ color: 'var(--accent-1)', fontWeight: 600 }}>A 部分页的「装包大师」</Link>，试着给每件宝物指定一种件数规则，再说出它该逆推、正推还是先拆分。</span>
       </div>
 
     </>

@@ -1,0 +1,21 @@
+{
+  "人都在一角": "Alle in einer Ecke",
+  "每点都是 1 人": "1 Person pro Knoten",
+  "链尾住得最多": "Am Kettenende wohnen die meisten",
+  "星形，中间没几人": "Stern, in der Mitte kaum jemand",
+  "{{0}} 人": "{{0}} {{0#Person|Personen}}",
+  "换根距离和推演": "Demo: Distanzsumme mit Rerooting",
+  "每个点住多少人，选一行当集合点": "Leute pro Knoten. Wähl eine Zeile als Treffpunkt",
+  "人数": "Leute",
+  "点节点把它设为集合点，看总路程": "Klick auf einen Knoten, um ihn zum Treffpunkt zu machen, und sieh dir den Gesamtweg an",
+  "集合点": "Treffpunkt",
+  "总路程最短，或往那边更省": "Kürzester Gesamtweg oder günstigere Richtung",
+  "其它点": "Andere Knoten",
+  "从节点 {{0}} 拎起来时，每个点的人数与总路程": "Leute und Gesamtweg für jeden Knoten, der Baum hängt an Knoten {{0}}",
+  "总路程 f": "Gesamtweg f",
+  "往它挪的变化": "Änderung beim Verschieben dorthin",
+  "在节点 {{0}} 集合，总路程是 <1>{{1}}</1>，已经最短。": "Mit Treffpunkt {{0}} ist der Gesamtweg <1>{{1}}</1>, kürzer geht es nicht.",
+  "在节点 {{0}} 集合，总路程是 <1>{{1}}</1>，最短可以到 <2>{{2}}</2>。": "Mit Treffpunkt {{0}} ist der Gesamtweg <1>{{1}}</1>, möglich sind <2>{{2}}</2>.",
+  "总人数 {{0}}，每个孩子那边都不超过一半，往哪边挪都不会更省。": "Insgesamt {{0}} {{0#Person|Personen}}, und auf keiner Kindseite ist mehr als die Hälfte. Verschieben bringt also in keiner Richtung etwas.",
+  "往节点 {{0}} 挪：那边有 {{1}} 人，变化是 {{2}} − 2×{{3}} = <1>{{4}}</1>，更省。": "Zu Knoten {{0}} verschieben: Dort {{1#ist|sind}} {{1}} {{1#Person|Personen}}, die Änderung ist {{2}} − 2×{{3}} = <1>{{4}}</1>, also kürzer."
+}

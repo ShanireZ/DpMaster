@@ -1,0 +1,19 @@
+{
+  "DP大师面向算法学习者，用精讲、逐帧可视化、题目索引和小游戏讲清状态定义、转移顺序与模型迁移。": "DP Master teaches state definitions, transition order, and how to carry a model over to new problems, with in-depth lessons, step-by-step visualizations, a problem index, and mini-games.",
+  "通用方法论 · {{0}}": "General Method · {{0}}",
+  "用状态设计、转移方程、计算顺序、空间优化和调试清单，建立可复用的动态规划解题方法。": "Build a dynamic programming method you can reuse, from state design, recurrences, computation order, space optimization, and a debugging checklist.",
+  "题目索引 · {{0}}": "Problem Index · {{0}}",
+  "按 DP 家族、课程、难度和关键词检索教程中的例题与练习，快速定位对应的洛谷题目和学习路径。": "Search the worked examples and practice problems by DP family, lesson, difficulty, or keyword, and jump to the matching Luogu problem and learning path.",
+  "正文算法仪器标本场 · {{0}}": "Lesson Figure and Demo Gallery · {{0}}",
+  "DP大师内部正文图版与 Demo 共享组件评审场。": "DP Master's internal review page for lesson figures and shared demo components.",
+  "正文算法仪器标本场": "Lesson Figure and Demo Gallery",
+  "首页": "Home",
+  "{{0}}：{{1}}通过 {{2}} 门系统课程、逐帧演示和互动游戏建立完整知识谱系。": "{{0}}: {{1}} Learn the whole family through {{2}} structured {{2#lesson|lessons}}, step-by-step demos, and interactive games.",
+  "、": ", ",
+  "{{0}}本部分有 {{1}} 门课：{{2}}，每门都有逐步演示和配套题目。": "{{0}} This part has {{1}} {{1#lesson|lessons}}: {{2}}. Each one comes with a step-by-step demo and matching problems.",
+  "{{0}}是{{1}}「{{2}}」家族课程：{{3}}。通过状态定义、转移推导、可编辑演示和配套题目掌握这一类 DP。": "{{0}} is a lesson in the \"{{2}}\" family on {{1}}: {{3}}. Master this type of DP through state definitions, derived transitions, editable demos, and matching problems.",
+  "页面未找到 · {{0}}": "Page Not Found · {{0}}",
+  "该页面不在{{0}}当前的课程目录中，请返回首页、家族目录或题目索引继续学习动态规划。": "This page isn't in the current {{0}} lesson catalog. Go back to the home page, a DP family, or the problem index to keep learning dynamic programming.",
+  "请求的页面不在当前课程目录中。": "The page you requested isn't in the current lesson catalog.",
+  "页面未找到": "Page not found"
+}

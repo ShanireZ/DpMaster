@@ -1,0 +1,17 @@
+{
+  "矩阵快速幂推演": "Demo de exponenciación rápida de matrices",
+  "指数 n": "Exponente n",
+  "正在看的位": "Bit actual",
+  "乘进结果的幂": "Potencia que entra",
+  "M 的 {{0}} 次方，从低位到高位": "M elevado a {{0}}, del bit más bajo al más alto",
+  "位": "Bit",
+  "倍增的幂": "Potencia duplicada",
+  "矩阵": "Matriz",
+  "结果": "Resultado",
+  "矩阵快速幂逐帧播放": "Reproducir la exponenciación rápida paso a paso",
+  "从 M 开始。": "Se empieza con M.",
+  "M<1>{{0}}</1> 自乘得到 M<2>{{1}}</2>。": "M<1>{{0}}</1> por sí misma da M<2>{{1}}</2>.",
+  "第 {{0}} 位是 <1>1</1>，乘进结果。": "El bit {{0}} es <1>1</1>: se multiplica en el resultado.",
+  "第 {{0}} 位是 <1>0</1>，结果不变。": "El bit {{0}} es <1>0</1>: el resultado no cambia.",
+  "M<1>{{0}}</1> 左上角是 F({{1}}) = <2>{{2}}</2>。快速幂做 <3>{{3}}</3> 次矩阵乘法，逐个连乘要 <4>{{4}}</4> 次。": "La esquina superior izquierda de M<1>{{0}}</1> es F({{1}}) = <2>{{2}}</2>. La exponenciación rápida hace <3>{{3}}</3> {{3#multiplicación|multiplicaciones}} de matrices; multiplicar una por una pide <4>{{4}}</4>."
+}

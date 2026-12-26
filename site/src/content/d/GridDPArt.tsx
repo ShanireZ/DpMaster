@@ -136,23 +136,17 @@ export function SquareTransitionFigure() {
           strokeWidth="1.5"
         />
         <text x="75" y="23" textAnchor="middle" fontSize="12" fill="var(--text-2)">
-          取三者最短板
+          取三者最小
         </text>
         <text x="75" y="42" textAnchor="middle" fontSize="13.5" className="mono" fill="var(--text-1)">
           min(·) + 1
         </text>
       </g>
       <text x="20" y="100" fontSize="12.5" fill="var(--text-2)">
-        任一方向
+        最小的邻居
       </text>
       <text x="20" y="118" fontSize="12.5" fill="var(--text-2)">
-        缺一格，
-      </text>
-      <text x="20" y="136" fontSize="12.5" fill="var(--text-2)">
-        正方形就
-      </text>
-      <text x="20" y="154" fontSize="12.5" fill="var(--text-2)">
-        撑不起来
+        决定边长
       </text>
     </svg>
   )
@@ -227,16 +221,13 @@ export function TwoPathFigure() {
           路径 2
         </text>
         <text y="74" fontSize="12.5" fill="var(--text-1)">
-          两条路同步走，
+          走了 k 步
         </text>
         <text y="94" fontSize="12.5" fill="var(--text-1)">
-          走了 k 步都停在
-        </text>
-        <text y="114" fontSize="12.5" fill="var(--text-1)">
-          反对角线 x+y=k 上
+          都有 x+y=k
         </text>
         <text y="140" fontSize="12" fill="var(--text-3)">
-          状态压成 dp[k][x1][x2]
+          状态：dp[k][x1][x2]
         </text>
       </g>
     </svg>

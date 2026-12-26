@@ -1,0 +1,17 @@
+{
+  "四个点": "Quatre points",
+  "先近后远会绕路": "Le plus proche d'abord : un détour",
+  "五个点": "Cinq points",
+  "两个拼起来更省": "Deux choix réunis, moins cher",
+  "一个全包更省": "Un seul choix, moins cher",
+  "互相重叠": "Choix qui se recouvrent",
+  "元素 3 没人管": "Personne ne couvre l'élément 3",
+  "母集 1011": "S = 1011",
+  "只有两个元素": "Deux éléments seulement",
+  "四个全在": "Les quatre éléments",
+  "3×4 空网格": "Grille 3×4 vide",
+  "中间挖掉一格": "Une case retirée",
+  "4×4，有 6 种": "4×4, 6 façons",
+  "4×5 带两个障碍": "4×5 avec deux obstacles",
+  "3×3 铺不成": "3×3, impossible"
+}

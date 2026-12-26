@@ -51,6 +51,10 @@ export function coverTable(choices: Choice[]): VizModel {
     formula: 'dp[0]=0',
   }]
   let table: readonly number[] = start
+  const outcome = (before: number, updated: boolean) => {
+    if (!updated) return `已有更省或一样的 ${before}，不更新。`
+    return before < 0 ? '这是第一次盖到这个集合，记下来。' : `比原来的 ${before} 省，更新。`
+  }
   for (const event of run.events) {
     table = event.table
     const [from, to] = [place(event.covered), place(event.next)]
@@ -65,7 +69,7 @@ export function coverTable(choices: Choice[]): VizModel {
         kind: 'tracks',
         rows: [shelf('已盖 S', event.covered, width, 'plain'), shelf(`选择 ${letter(event.choice)}`, cover, width, 'current'), shelf('按位或', event.next, width, 'chosen')],
       },
-      caption: `已盖 ${binary(event.covered, width)}，再用<b>选择 ${letter(event.choice)}</b>：${binary(event.covered, width)} | ${binary(cover, width)} = <b>${binary(event.next, width)}</b>，代价 ${event.candidate - price}+${price}=<b>${event.candidate}</b>，${event.updated ? (event.before < 0 ? '第一次盖到' : `比原来的 ${event.before} 省，更新`) : `不优于 ${event.before}`}。`,
+      caption: `已盖 ${binary(event.covered, width)}，再用<b>选择 ${letter(event.choice)}</b>：${binary(event.covered, width)} | ${binary(cover, width)} = <b>${binary(event.next, width)}</b>，代价 ${event.candidate - price}+${price}=<b>${event.candidate}</b>。${outcome(event.before, event.updated)}`,
       formula: `dp[S\\,|\\,c_{${letter(event.choice)}}]=\\min(\\cdot,\\,${event.candidate - price}+${price})`,
     })
   }

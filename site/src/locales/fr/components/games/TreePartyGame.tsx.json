@@ -1,0 +1,21 @@
+{
+  "小公司": "Petite entreprise",
+  "中型公司": "Entreprise moyenne",
+  "大集团": "Grand groupe",
+  "点员工把他请来舞会，凑最大欢乐值，但不能同时请一对直接上下级。完成后核对最优值。": "Cliquez sur les employés pour les inviter au bal. Visez la plus grande joie totale, mais n'invitez jamais une personne avec son chef direct. Ensuite, comparez avec l'optimum.",
+  "冲突！有直接上下级同时被选中（高亮成红色），先取消其中一个。": "Conflit ! Une personne et son chef direct sont invités tous les deux (en rouge). Retirez d'abord l'un des deux.",
+  "正确！你找到了一组欢乐值为 {{0}} 的最优邀请方案。": "Exact ! Vous avez trouvé une liste d'invités optimale, avec une joie de {{0}}.",
+  "正确！你找到了另一组欢乐值同为 {{0}} 的最优邀请方案，不必和星标方案相同。": "Exact ! Vous avez trouvé une autre liste d'invités optimale, elle aussi avec une joie de {{0}}. Pas besoin qu'elle soit identique à celle marquée d'étoiles.",
+  "最优欢乐值是 {{0}}，你现在 {{1}}，还差 {{2}}。星标方案只是参考最优解之一。": "La joie maximale est {{0}}. Vous en êtes à {{1}}, il manque {{2}}. La liste marquée d'étoiles n'est que l'une des solutions optimales.",
+  "<1/> 舞会邀请": "<1/> Invitations au bal",
+  "点员工组队，别请一对直接上下级": "Cliquez sur les employés pour composer la liste, sans jamais inviter quelqu'un avec son chef direct",
+  "公司树，点员工加入舞会独立集": "Arbre de l'entreprise : cliquez sur un employé pour l'ajouter à l'ensemble indépendant du bal",
+  "<1/> 已邀请": "<1/> Invité",
+  "<1/> 上下级冲突": "<1/> Conflit avec le chef",
+  "<1/> 参考最优请法之一": "<1/> L'une des solutions optimales",
+  "当前欢乐值": "Joie actuelle",
+  "当前欢乐值（有冲突）": "Joie actuelle (avec conflit)",
+  "总是先请欢乐值最高的人，不一定最优：放弃一位上司，可能换来好几个下属到场。": "Toujours inviter la personne la plus joyeuse n'est pas forcément optimal : renoncer à un chef permet parfois d'inviter plusieurs de ses subordonnés.",
+  "星标只展示参考最优解之一。系统按上下级约束和欢乐总值判定。": "Les étoiles ne montrent que l'une des solutions optimales. Votre réponse est jugée sur la règle du chef direct et sur la joie totale.",
+  "<1/> 换公司": "<1/> Autre entreprise"
+}

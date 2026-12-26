@@ -1,5 +1,5 @@
+import { useState } from 'react'
 import type { CSSProperties } from 'react'
-import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { NavLink, useMatch } from 'react-router-dom'
 import { BookOpen, Library } from 'lucide-react'
 import { PARTS } from '../../data/catalog'
@@ -9,7 +9,7 @@ import { SIDEBAR_COPY } from '../../config/sidebar-copy.ts'
 export default function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
   const match = useMatch('/part/:pid/*')
   const activePid = match?.params.pid
-  const reduceMotion = useReducedMotion()
+  const [firstPid] = useState(activePid)
 
   return (
     <div className="sidebar-inner">
@@ -44,44 +44,36 @@ export default function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
                 <span className="nav-part__title">{p.title}</span>
               </NavLink>
 
-              <AnimatePresence initial={false}>
-                {open && (
-                  <motion.div
-                    className="nav-types"
-                    initial={reduceMotion ? false : { height: 0, opacity: 0, y: -8 }}
-                    animate={{ height: 'auto', opacity: 1, y: 0 }}
-                    exit={reduceMotion ? { height: 0 } : { height: 0, opacity: 0, y: -6 }}
-                    transition={reduceMotion ? { duration: 0 } : { duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
-                  >
-                    {p.types.map((t, index) => {
-                      const compactCode = String(index + 1).padStart(2, '0')
-                      return t.status === 'ready' ? (
-                        <NavLink
-                          key={t.slug}
-                          to={`/part/${p.id}/${t.slug}`}
-                          className={({ isActive }) => `nav-type${isActive ? ' active' : ''}`}
-                          onClick={onNavigate}
-                          aria-label={t.title}
-                          title={t.title}
-                        >
-                          <span className="nav-type__label">{t.title}</span>
-                          <span className="nav-type__compact" aria-hidden="true">
-                            {compactCode}
-                          </span>
-                        </NavLink>
-                      ) : (
-                        <span key={t.slug} className="nav-type planned" title={t.title}>
-                          <span className="nav-type__label">{t.title}</span>
-                          <span className="nav-type__compact" aria-hidden="true">
-                            {compactCode}
-                          </span>
-                          <span className="nav-type__tag">待建</span>
-                        </span>
-                      )
-                    })}
-                  </motion.div>
-                )}
-              </AnimatePresence>
+              {open && (
+                <div className={`nav-types${p.id === firstPid ? '' : ' nav-types--enter'}`}>
+                {p.types.map((t, index) => {
+                  const compactCode = String(index + 1).padStart(2, '0')
+                  return t.status === 'ready' ? (
+                    <NavLink
+                      key={t.slug}
+                      to={`/part/${p.id}/${t.slug}`}
+                      className={({ isActive }) => `nav-type${isActive ? ' active' : ''}`}
+                      onClick={onNavigate}
+                      aria-label={t.title}
+                      title={t.title}
+                    >
+                      <span className="nav-type__label">{t.title}</span>
+                      <span className="nav-type__compact" aria-hidden="true">
+                        {compactCode}
+                      </span>
+                    </NavLink>
+                  ) : (
+                    <span key={t.slug} className="nav-type planned" title={t.title}>
+                      <span className="nav-type__label">{t.title}</span>
+                      <span className="nav-type__compact" aria-hidden="true">
+                        {compactCode}
+                      </span>
+                      <span className="nav-type__tag">待建</span>
+                    </span>
+                  )
+                })}
+                </div>
+              )}
             </div>
           )
         })}

@@ -1,0 +1,17 @@
+{
+  "<b>起点</b>：还没有考虑任何数，两个状态都填 0。": "<b>Start</b>: Noch keine Zahl betrachtet, beide Zustände sind 0.",
+  "位置 <b>{{0}}</b>，不选：上一个位置的两个状态 {{1}} 与 {{2}} 取较大者 <b>{{3}}</b>。": "Position <b>{{0}}</b>, nicht nehmen: Von den beiden Zuständen der vorigen Position, {{1}} und {{2}}, zählt der größere, also <b>{{3}}</b>.",
+  "位置 <b>{{0}}</b>，选：只能从上一个位置的「不选」转来，加上 {{1}} 得 <b>{{2}}</b>。": "Position <b>{{0}}</b>, nehmen: Das geht nur, wenn die vorige Zahl nicht genommen wurde. Plus {{1}} ergibt <b>{{2}}</b>.",
+  "最后一个位置的两个状态取较大者，答案是 <b>{{0}}</b>。": "Der größere der beiden Zustände an der letzten Position ist die Antwort: <b>{{0}}</b>.",
+  "选": "Mit",
+  "起": "Start",
+  "买": "Kauf",
+  "卖": "Verkauf",
+  "<b>开盘前</b>：手里没有股票，空仓是 <b>0</b>；还没买过，持有不可能，记作 <b>−∞</b>（表里留空）。": "<b>Vor dem ersten Tag</b>: Du hast keine Aktie, „ohne Aktie“ ist also <b>0</b>. Gekauft hast du noch nichts, deshalb ist „mit Aktie“ unmöglich, geschrieben als <b>−∞</b> (in der Tabelle leer).",
+  "第 <b>{{0}}</b> 天，股价 <b>{{1}}</b>，空仓：不动是 {{2}}，卖出是 {{3}} + {{4}}，取较大者 <b>{{5}}</b>。": "Tag <b>{{0}}</b>, Kurs <b>{{1}}</b>, ohne Aktie: Nichts tun ergibt {{2}}, verkaufen ergibt {{3}} + {{4}}. Der größere Wert zählt, also <b>{{5}}</b>.",
+  "第 <b>{{0}}</b> 天，持有：不动是 {{1}}；昨天若卖出，今天还不能买，所以买入要用<b>前天</b>的空仓，是 {{2}} − {{3}}。取较大者 <b>{{4}}</b>。": "Tag <b>{{0}}</b>, mit Aktie: Nichts tun ergibt {{1}}. Nach einem Verkauf gestern darfst du heute nicht kaufen. Beim Kauf zählt deshalb der Wert „ohne Aktie“ von <b>vorgestern</b>, das ergibt {{2}} − {{3}}. Der größere Wert zählt, also <b>{{4}}</b>.",
+  "第 <b>{{0}}</b> 天，持有：不动是 {{1}}，用昨天的空仓买入是 {{2}} − {{3}}，取较大者 <b>{{4}}</b>。": "Tag <b>{{0}}</b>, mit Aktie: Nichts tun ergibt {{1}}, kaufen vom gestrigen Wert „ohne Aktie“ aus ergibt {{2}} − {{3}}. Der größere Wert zählt, also <b>{{4}}</b>.",
+  "最后手里还留着股票只会少赚，所以答案取<b>空仓</b>的 <b>{{0}}</b>。": "Wer am Ende noch eine Aktie hat, verdient nur weniger. Die Antwort ist also der Wert <b>ohne Aktie</b>: <b>{{0}}</b>.",
+  "空仓": "ohne Aktie",
+  "前": "Vor"
+}

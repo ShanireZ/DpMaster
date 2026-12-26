@@ -92,15 +92,13 @@ export function cost2D(items: C2Item[], A: number, B: number, mode: C2Mode = 'va
       const addLabel = count ? '1' : String(v)
       const itemDesc = count ? `a=${a}, b=${b}` : `a=${a}, b=${b}, v=${v}`
       caption =
-        `装入 <b>物品 ${i + 1}</b>（${itemDesc}）：凡是费用1 ≥ ${a} 且费用2 ≥ ${b} 的格，都拿 ` +
-        `dp[x−${a}][y−${b}]+${addLabel} 与原值比较、取较大者。共 <b>${changed.length}</b> 个格被抬升。` +
-        `以格 <b>(x=${rep.x}, y=${rep.y})</b> 为例：由 dp[${rep.x - a}][${rep.y - b}]+${addLabel} = <b>${rep.to}</b> 胜过原值 <b>${rep.from}</b>。`
+        `装入 <b>物品 ${i + 1}</b>（${itemDesc}）：凡是费用1 ≥ ${a} 且费用2 ≥ ${b} 的格，都用 dp[x−${a}][y−${b}]+${addLabel} 与原值比较，取较大者。共有 <b>${changed.length}</b> 格变大。以格 <b>(x=${rep.x}, y=${rep.y})</b> 为例：dp[${rep.x - a}][${rep.y - b}]+${addLabel} = <b>${rep.to}</b>，大于原值 <b>${rep.from}</b>。`
       formula = `dp[${rep.x}][${rep.y}]=\\max(${rep.from},\\ ${rep.to - add}+${addLabel})=${rep.to}`
     } else {
       const itemDesc = count ? `a=${a}, b=${b}` : `a=${a}, b=${b}, v=${v}`
       caption =
-        `装入 <b>物品 ${i + 1}</b>（${itemDesc}）：没有格能因它变大（要么装不下、要么不划算），整表不变。`
-      formula = `dp[x][y]\\ \\text{unchanged}`
+        `装入 <b>物品 ${i + 1}</b>（${itemDesc}）：没有一格变大，整张表不变。`
+      formula = `dp[x][y]\\text{ 保持不变}`
     }
 
     frames.push({ values: snap(), states, arrows, active: null, caption, formula, prop: shown })
@@ -112,7 +110,7 @@ export function cost2D(items: C2Item[], A: number, B: number, mode: C2Mode = 'va
     values: snap(),
     states: fin,
     caption: count
-      ? `答案在右下角 <b>dp[${A}][${B}] = ${run.result.value}</b>，两种费用分别不超过 A=${A}、B=${B} 时最多能装 <b>${run.result.value}</b> 件（价值恒 1，故最大价值就是最多件数）。`
+      ? `答案在右下角 <b>dp[${A}][${B}] = ${run.result.value}</b>，两种费用分别不超过 A=${A}、B=${B} 时最多能装 <b>${run.result.value}</b> 件。每件价值当作 1，最大价值就是最多件数。`
       : `答案在右下角 <b>dp[${A}][${B}] = ${run.result.value}</b>，两种费用分别不超过 A=${A}、B=${B} 时能取得的最大价值。`,
     formula: `dp[${A}][${B}]=${run.result.value}`,
     prop: prop(packs[B][A]),

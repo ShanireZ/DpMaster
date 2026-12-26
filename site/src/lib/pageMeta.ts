@@ -1,4 +1,5 @@
 import { BRAND, SITE, SITE_ORIGIN } from '../config/site.ts'
+import { siteUrl } from '../i18n/locale.ts'
 import type { SiteConfig } from '../config/site.ts'
 import { getLesson, getPart } from '../data/catalog.ts'
 import { getLessonEditorial } from '../data/editorial.ts'
@@ -64,10 +65,6 @@ export function normalizePathname(pathname: string): string {
   return path.length > 1 ? path.replace(/\/$/, '') : '/'
 }
 
-function href(origin: string, path: string): string {
-  return `${origin}${path}`
-}
-
 function meta(
   site: SiteConfig,
   path: string,
@@ -89,7 +86,7 @@ function meta(
     title,
     description,
     summary: options.summary ?? description,
-    canonical: href(site.origin, path),
+    canonical: siteUrl(site.origin, path),
     ogType,
     routeKind,
     indexable: true,
@@ -173,7 +170,7 @@ export function getPageMeta(
         'website',
         {
           summary:
-            `${part.title}学习路径以“${part.tagline}”为主线，串联 ${part.types.length} 门课程的状态模型、转移顺序、可视化验证与配套题目。`,
+            `${part.tagline}本部分有 ${part.types.length} 门课：${part.types.map((type) => type.title).join('、')}，每门都有逐步演示和配套题目。`,
           teaches: part.types.map((type) => type.title),
           dateModified: lastModified,
         },

@@ -1,0 +1,11 @@
+{
+  "去掉第 3 件": "Gegenstand 3 entfernen",
+  "去掉就凑不出": "Ohne ihn geht es nicht mehr",
+  "去掉也没影响": "Ohne ihn ändert sich nichts",
+  "去掉一件物品推演": "Demo: Einen Gegenstand entfernen",
+  "全部物品": "Alle Gegenstände",
+  "去掉哪一件": "Welchen entfernen?",
+  "第 {{0}} 件 · w={{1}}": "Gegenstand {{0}} · w={{1}}",
+  "全部物品 <1>f[{{0}}] = {{1}}</1>；没有第 {{2}} 件时 <2>g[{{3}}] = {{4}}</2>，去掉了用到它的 <3>{{5}}</3> 种方案。": "Mit allen Gegenständen: <1>f[{{0}}] = {{1}}</1>. Ohne Gegenstand {{2}}: <2>g[{{3}}] = {{4}}</2>. Weggefallen {{5#ist|sind}} <3>{{5}}</3> {{5#Möglichkeit, die|Möglichkeiten, die}} ihn {{5#benutzt|benutzen}}.",
+  "全部物品 <1>f[{{0}}] = {{1}}</1>；没有第 {{2}} 件时 <2>g[{{3}}] = {{4}}</2>。恰好装满 {{5}} 的方案都没有用到它，所以前后一样。": "Mit allen Gegenständen: <1>f[{{0}}] = {{1}}</1>. Ohne Gegenstand {{2}}: <2>g[{{3}}] = {{4}}</2>. Keine Möglichkeit, genau {{5}} zu füllen, benutzt ihn. Deshalb ändert sich nichts."
+}

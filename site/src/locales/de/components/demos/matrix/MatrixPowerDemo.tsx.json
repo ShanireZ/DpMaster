@@ -1,0 +1,17 @@
+{
+  "矩阵快速幂推演": "Demo: Matrixpotenzierung",
+  "指数 n": "Exponent n",
+  "正在看的位": "Aktuelles Bit",
+  "乘进结果的幂": "Eingerechnete Potenz",
+  "M 的 {{0}} 次方，从低位到高位": "M hoch {{0}}, vom niedrigsten zum höchsten Bit",
+  "位": "Bit",
+  "倍增的幂": "Quadrierte Potenz",
+  "矩阵": "Matrix",
+  "结果": "Ergebnis",
+  "矩阵快速幂逐帧播放": "Matrixpotenzierung Schritt für Schritt abspielen",
+  "从 M 开始。": "Start mit M.",
+  "M<1>{{0}}</1> 自乘得到 M<2>{{1}}</2>。": "M<1>{{0}}</1> mal sich selbst ergibt M<2>{{1}}</2>.",
+  "第 {{0}} 位是 <1>1</1>，乘进结果。": "Bit {{0}} ist <1>1</1>, also ins Ergebnis hineinmultiplizieren.",
+  "第 {{0}} 位是 <1>0</1>，结果不变。": "Bit {{0}} ist <1>0</1>, das Ergebnis bleibt gleich.",
+  "M<1>{{0}}</1> 左上角是 F({{1}}) = <2>{{2}}</2>。快速幂做 <3>{{3}}</3> 次矩阵乘法，逐个连乘要 <4>{{4}}</4> 次。": "Links oben in M<1>{{0}}</1> steht F({{1}}) = <2>{{2}}</2>. Schnelle Potenzierung braucht <3>{{3}}</3> {{3#Matrixmultiplikation|Matrixmultiplikationen}}, einzeln nacheinander wären es <4>{{4}}</4>."
+}

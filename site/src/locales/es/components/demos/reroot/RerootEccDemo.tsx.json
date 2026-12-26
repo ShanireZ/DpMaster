@@ -1,0 +1,19 @@
+{
+  "从端点拎起来": "Colgado de un extremo",
+  "从中心拎起来": "Colgado del centro",
+  "星形的一角": "Una punta de la estrella",
+  "链的一头": "Un extremo de la cadena",
+  "偏心距推演": "Demo de excentricidad",
+  "从哪个点拎起来": "De qué nodo se cuelga",
+  "点节点把树从它拎起来，看最远的点有多远": "Pulsa un nodo para colgar el árbol de él y ver a qué distancia queda el nodo más lejano",
+  "拎起来的点": "Nodo del que cuelga",
+  "最远的一支": "Rama más larga",
+  "中心": "Centro",
+  "固定根为节点 1 时，每个点向下与向上的最长链": "Cadena más larga hacia abajo y hacia arriba de cada nodo, con el nodo 1 como raíz fija",
+  "向下 down": "Abajo: down",
+  "向上 up": "Arriba: up",
+  "偏心距 e": "Excentricidad e",
+  "从节点 {{0}} 拎起来，树垂 <1>{{1}}</1> 层，已经最少，它就是中心。": "Colgado del nodo {{0}}, el árbol baja <1>{{1}}</1> {{1#nivel|niveles}}. Es el mínimo, así que ese nodo es el centro.",
+  "从节点 {{0}} 拎起来，树垂 <1>{{1}}</1> 层；从中心拎起来只垂 <2>{{2}}</2> 层。": "Colgado del nodo {{0}}, el árbol baja <1>{{1}}</1> {{1#nivel|niveles}}; colgado del centro, solo <2>{{2}}</2>.",
+  "以节点 1 为固定根，向下最长 {{0}}、向上最长 {{1}}，取大的：e = max({{2}}, {{3}}) = <1>{{4}}</1>。直径是最大的偏心距 {{5}}。": "Con el nodo 1 como raíz fija, lo más largo hacia abajo es {{0}} y hacia arriba, {{1}}. Queda el mayor: e = max({{2}}, {{3}}) = <1>{{4}}</1>. El diámetro es la excentricidad más grande, {{5}}."
+}

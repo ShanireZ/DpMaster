@@ -1,0 +1,8 @@
+{
+  "件数不够装满": "Pas assez d'exemplaires pour remplir",
+  "六件拆成三包": "Six exemplaires en trois paquets",
+  "多重背包推演": "Démo : sac à dos borné",
+  "物品（各有件数上限）": "Objets (chacun en nombre limité)",
+  "件数 m": "Exemplaires m",
+  "逐件摊开要做 <1>{{0}}</1> 轮 01 逆推；二进制拆分只要 <2>{{1}}</2> 轮，答案相同。": "Traiter les exemplaires un par un demande <1>{{0}}</1> {{0#passage 0/1|passages 0/1}} en décroissant. Avec la décomposition binaire, <2>{{1}}</2> {{1#suffit|suffisent}}, et la réponse est la même."
+}

@@ -1,0 +1,3 @@
+{
+  "用取樣點的位移求坡度；直接對高度取螢幕導數會變成一塊一塊的 2×2 方格。": "La pendiente sale del desplazamiento de los puntos de muestra; derivar la altura en pantalla deja bloques de 2×2."
+}

@@ -1,0 +1,19 @@
+{
+  "从端点拎起来": "Hung from an endpoint",
+  "从中心拎起来": "Hung from the center",
+  "星形的一角": "One tip of a star",
+  "链的一头": "One end of a chain",
+  "偏心距推演": "Eccentricity demo",
+  "从哪个点拎起来": "Node to hang the tree from",
+  "点节点把树从它拎起来，看最远的点有多远": "Click a node to hang the tree from it and see how far away the farthest node is",
+  "拎起来的点": "Hung from here",
+  "最远的一支": "Farthest branch",
+  "中心": "Center",
+  "固定根为节点 1 时，每个点向下与向上的最长链": "Longest chains down and up from each node, with node 1 as the fixed root",
+  "向下 down": "Down",
+  "向上 up": "Up",
+  "偏心距 e": "Eccentricity e",
+  "从节点 {{0}} 拎起来，树垂 <1>{{1}}</1> 层，已经最少，它就是中心。": "Hung from node {{0}}, the tree is <1>{{1}}</1> {{1#level|levels}} deep. That's the minimum, so this node is the center.",
+  "从节点 {{0}} 拎起来，树垂 <1>{{1}}</1> 层；从中心拎起来只垂 <2>{{2}}</2> 层。": "Hung from node {{0}}, the tree is <1>{{1}}</1> {{1#level|levels}} deep. Hung from the center, it's only <2>{{2}}</2>.",
+  "以节点 1 为固定根，向下最长 {{0}}、向上最长 {{1}}，取大的：e = max({{2}}, {{3}}) = <1>{{4}}</1>。直径是最大的偏心距 {{5}}。": "With node 1 as the fixed root, the longest chain is {{0}} going down and {{1}} going up. Take the larger: e = max({{2}}, {{3}}) = <1>{{4}}</1>. The diameter is the largest eccentricity, {{5}}."
+}

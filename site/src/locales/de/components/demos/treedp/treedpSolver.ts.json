@@ -1,0 +1,8 @@
+{
+  "叶子 <b>{{0}}</b>：不选为 <b>0</b>，选择为点权 <b>{{1}}</b>。": "Blatt <b>{{0}}</b>: Nicht nehmen ergibt <b>0</b>, nehmen ergibt das Knotengewicht <b>{{1}}</b>.",
+  "节点 <b>{{0}}</b> 合并孩子：不选得 <b>{{1}}</b>，选择得 <b>{{2}}</b>。": "Knoten <b>{{0}}</b> führt seine Kinder zusammen: Nicht nehmen ergibt <b>{{1}}</b>, nehmen ergibt <b>{{2}}</b>.",
+  "叶子 <b>{{0}}</b>：放警卫要 <b>{{1}}</b>；没有孩子能看住它；等父亲要 <b>0</b>。": "Blatt <b>{{0}}</b>: Eine Wache kostet <b>{{1}}</b>. Es hat kein Kind, das es schützen könnte. Auf den Elternknoten warten kostet <b>0</b>.",
+  "节点 <b>{{0}}</b>：放警卫要 <b>{{1}}</b>，被孩子看住要 <b>{{2}}</b>，等父亲要 <b>{{3}}</b>。": "Knoten <b>{{0}}</b>: Eine Wache kostet <b>{{1}}</b>, der Schutz durch ein Kind <b>{{2}}</b>, auf den Elternknoten warten <b>{{3}}</b>.",
+  "叶子 <b>{{0}}</b>：down=<b>{{1}}</b>，过点链=<b>{{2}}</b>。": "Blatt <b>{{0}}</b>: down=<b>{{1}}</b>, Kette durch den Knoten=<b>{{2}}</b>.",
+  "节点 <b>{{0}}</b> 的孩子链里，最长两条是 {{1}}、{{2}}：down=<b>{{3}}</b>，过点链=<b>{{4}}</b>。": "Die zwei längsten Ketten von den Kindern von Knoten <b>{{0}}</b> sind {{1}} und {{2}}: down=<b>{{3}}</b>, Kette durch den Knoten=<b>{{4}}</b>."
+}

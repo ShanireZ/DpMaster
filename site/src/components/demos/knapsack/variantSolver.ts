@@ -32,8 +32,7 @@ export function countKnapsack(items: CountItem[], W: number): VizModel {
     values: snap(),
     states: settled(snap()),
     caption:
-      `初始：<b>f[0]=1</b>（凑出容量 0 有唯一一种方案，空方案），其余 f[j]=<b>0</b>（还没有物品可用，凑不出来）。` +
-      `这一步取代了最优 DP 里的「全 0」地基。`,
+      `初始：<b>f[0]=1</b>，凑出 0 只有一种方案，就是什么都不选；其余 f[j]=<b>0</b>，没有物品时凑不出正数。`,
     formula: 'f[0]=1,\\ f[j]=0\\ (j>0)',
     prop: waysProp(ways[W], weights, W),
   })
@@ -52,12 +51,11 @@ export function countKnapsack(items: CountItem[], W: number): VizModel {
       states[key(0, j - w)] = grew ? 'chosen' : 'source'
       states[key(0, j)] = 'current'
 
-      const caption =
-        `物品 <b>${i + 1}</b>（w=${w}）· <b>倒序</b> j=${j}：把「不含它、凑出 ${j - w} 的方案」接上它，` +
-        `f[${j}] <b>+=</b> f[${j - w}]=<b>${add}</b> → f[${j}] 从 <b>${old}</b> 变为 <b>${now}</b>` +
-        `${grew ? '' : '（f[' + (j - w) + ']=0，暂无新方案，保持不变）'}。`
+      const caption = grew
+        ? `物品 <b>${i + 1}</b>（w=${w}），<b>逆推</b>到 j=${j}。凑出 ${j - w} 的 <b>${add}</b> 种方案各加上它，就凑出 ${j}，f[${j}] 从 <b>${old}</b> 变为 <b>${now}</b>。`
+        : `物品 <b>${i + 1}</b>（w=${w}），<b>逆推</b>到 j=${j}。f[${j - w}]=0，没有新方案，f[${j}] 保持 <b>${now}</b>。`
       // ★formula 內禁中文，純符號表達「+=」這一步
-      const formula = `f[${j}]\\mathrel{+}=f[${j - w}]=${old}+${add}=${now}`
+      const formula = `f[${j}]\\gets f[${j}]+f[${j - w}]=${old}+${add}=${now}`
       frames.push({ values: snap(), states, active: { r: 0, c: j }, arrows, caption, formula, prop: waysProp(ways[j], weights, j, (_, item) => (item === i ? 'current' : undefined)) })
   }
 
@@ -67,8 +65,7 @@ export function countKnapsack(items: CountItem[], W: number): VizModel {
     values: snap(),
     states: fin,
     caption:
-      `答案 <b>f[${W}] = ${run.result.count}</b>：恰好装满容量 ${W} 的方案共 <b>${run.result.count}</b> 种。` +
-      `全程没有一次 max，只有一层层累加，把每种能凑出 ${W} 的组合数了个遍。`,
+      `答案 <b>f[${W}] = ${run.result.count}</b>：恰好装满容量 ${W} 的方案共 <b>${run.result.count}</b> 种。`,
     formula: `f[${W}]=${run.result.count}`,
     prop: waysProp(ways[W], weights, W),
   })

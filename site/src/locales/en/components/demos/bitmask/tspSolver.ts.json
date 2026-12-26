@@ -1,0 +1,8 @@
+{
+  "<b>起点</b>：dp[{{0}}][0]=0，只走过点 0，停在点 0。": "<b>Start</b>: dp[{{0}}][0]=0. Only point 0 has been visited, and we're standing on it.",
+  "比原来的小，更新。": "That's smaller than the old value, so update.",
+  "已有的 {{0}} 不比它大，不更新。": "The existing {{0}} is no larger, so no update.",
+  "从 dp[{{0}}][{{1}}]=<b>{{2}}</b> 走向点 <b>{{3}}</b>：候选 {{4}}+{{5}}=<b>{{6}}</b>。{{7}}": "From dp[{{0}}][{{1}}]=<b>{{2}}</b>, go to point <b>{{3}}</b>: candidate {{4}}+{{5}}=<b>{{6}}</b>. {{7}}",
+  "走遍 {{0}} 个点，最短路程是 <b>{{1}}</b>，路线是 {{2}}。": "The shortest way to visit all {{0}} points is <b>{{1}}</b>, along {{2}}.",
+  "停在{{0}}": "At {{0}}"
+}

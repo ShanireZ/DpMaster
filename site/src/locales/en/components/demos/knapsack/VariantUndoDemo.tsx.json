@@ -1,0 +1,11 @@
+{
+  "去掉第 3 件": "Remove item 3",
+  "去掉就凑不出": "Impossible once it's removed",
+  "去掉也没影响": "Removing it changes nothing",
+  "去掉一件物品推演": "Removing an item demo",
+  "全部物品": "All items",
+  "去掉哪一件": "Which one to remove",
+  "第 {{0}} 件 · w={{1}}": "Item {{0}} · w={{1}}",
+  "全部物品 <1>f[{{0}}] = {{1}}</1>；没有第 {{2}} 件时 <2>g[{{3}}] = {{4}}</2>，去掉了用到它的 <3>{{5}}</3> 种方案。": "With all items, <1>f[{{0}}] = {{1}}</1>. Without item {{2}}, <2>g[{{3}}] = {{4}}</2>. That removes the <3>{{5}}</3> {{5#way|ways}} that used it.",
+  "全部物品 <1>f[{{0}}] = {{1}}</1>；没有第 {{2}} 件时 <2>g[{{3}}] = {{4}}</2>。恰好装满 {{5}} 的方案都没有用到它，所以前后一样。": "With all items, <1>f[{{0}}] = {{1}}</1>. Without item {{2}}, <2>g[{{3}}] = {{4}}</2>. No way of filling exactly {{5}} uses it, so nothing changes."
+}

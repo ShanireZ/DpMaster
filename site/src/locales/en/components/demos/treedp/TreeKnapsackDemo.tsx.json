@@ -1,0 +1,17 @@
+{
+  "{{0}} 条枝": "{{0}} {{0#branch|branches}}",
+  "树上背包推演": "Tree knapsack demo",
+  "保留几条枝 Q": "Branches to keep, Q",
+  "每条枝上的苹果": "Apples on each branch",
+  "枝": "Branch",
+  "苹果": "Apples",
+  "苹果树，点节点看它的小背包表": "Apple tree. Click a node to see its small knapsack table",
+  "正在看的节点": "Selected node",
+  "保留的枝": "Branch kept",
+  "剪掉的枝": "Branch cut",
+  "每个节点的小背包表 f[u][j]": "Small knapsack table f[u][j] for each node",
+  "留 {{0}} 条枝，最多 <1>{{1}}</1> 个苹果：{{2}}": "Keeping {{0}} {{0#branch|branches}} gives at most <1>{{1}}</1> {{1#apple|apples}}: {{2}}",
+  "节点 {{0}} 的子树有 {{1}} 条枝。通向它的枝被剪掉了，它的表没有用上。": "The subtree of node {{0}} has {{1}} {{1#branch|branches}}. The branch leading to it was cut, so its table isn't used.",
+  "整棵树有 {{0}} 条枝，留下 {{1}} 条，得到 f[1][{{2}}] = <1>{{3}}</1>。": "The whole tree has {{0}} {{0#branch|branches}}. Keeping {{1}} gives f[1][{{2}}] = <1>{{3}}</1>.",
+  "节点 {{0}} 的子树有 {{1}} 条枝。最优方案分给它 {{2}} 条，得到 f[{{3}}][{{4}}] = <1>{{5}}</1>；父亲还要先花 1 条接通它，再加 {{6}} 个。": "The subtree of node {{0}} has {{1}} {{1#branch|branches}}. The best plan gives it {{2}}, for f[{{3}}][{{4}}] = <1>{{5}}</1>. The parent also spends 1 branch to reach it, which adds {{6}} {{6#apple|apples}}."
+}

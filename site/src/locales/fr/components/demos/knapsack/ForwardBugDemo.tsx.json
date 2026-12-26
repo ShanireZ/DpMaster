@@ -1,0 +1,11 @@
+{
+  "同一件装了三次": "Le même objet pris trois fois",
+  "物品越轻错得越多": "Plus l'objet est léger, plus l'erreur est grande",
+  "容量不够重复装": "Pas la place de le reprendre",
+  "逆推与正推对照": "Boucle décroissante et croissante comparées",
+  "只有一件物品": "Un seul objet",
+  "<1/> 逆推": "<1/> Décroissant",
+  "<1/> 正推": "<1/> Croissant",
+  "逆推 <1>f[{{0}}] = {{1}}</1>，只装 1 件；正推 <2>f[{{2}}] = {{3}}</2>，同一件被装了 <3>{{4}}</3> 次。": "En décroissant : <1>f[{{0}}] = {{1}}</1>, l'objet est pris une seule fois. En croissant : <2>f[{{2}}] = {{3}}</2>, le même objet est pris <3>{{4}}</3> fois.",
+  "逆推 <1>f[{{0}}] = {{1}}</1>，正推 <2>f[{{2}}] = {{3}}</2>。容量放不下第二件，所以两边碰巧一样。": "En décroissant : <1>f[{{0}}] = {{1}}</1> ; en croissant : <2>f[{{2}}] = {{3}}</2>. Un deuxième exemplaire ne rentre pas : l'égalité est un hasard."
+}

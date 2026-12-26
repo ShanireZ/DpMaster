@@ -1,0 +1,19 @@
+{
+  "至多一件": "Höchstens 1",
+  "无限件": "Unbegrenzt",
+  "有限件": "Begrenzt",
+  "同一个背包": "Ein Rucksack",
+  "容量 W=9": "Kapazität W=9",
+  "01（至多一件）": "0/1 (höchstens 1)",
+  "逆推一遍": "Einmal absteigend",
+  "完全（无限件）": "Unbeschränkt (beliebig)",
+  "正推一遍": "Einmal aufsteigend",
+  "多重（有限件）": "Beschränkt (begrenzt)",
+  "二进制拆分后逐包逆推": "Binär zerlegen, dann absteigend",
+  "拆成 log 个包": "In log Pakete zerlegt",
+  "物品的件数规则": "Regel für die Stückzahl",
+  "对应的转移方式": "Passender Übergang",
+  "三条路最终都写同一格：": "Alle schreiben hierhin:",
+  "01 件后": "Nach 0/1",
+  "完全件后": "+ unbeschr."
+}

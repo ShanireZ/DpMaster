@@ -1,0 +1,21 @@
+{
+  "人都在一角": "Tout le monde dans un coin",
+  "每点都是 1 人": "1 personne par nœud",
+  "链尾住得最多": "Le bout de la chaîne est le plus peuplé",
+  "星形，中间没几人": "Étoile, presque personne au centre",
+  "{{0}} 人": "{{0}} {{0#pers.|pers.}}",
+  "换根距离和推演": "Démo : somme des distances et changement de racine",
+  "每个点住多少人，选一行当集合点": "Habitants de chaque nœud ; choisissez une ligne comme point de réunion",
+  "人数": "Personnes",
+  "点节点把它设为集合点，看总路程": "Cliquez sur un nœud pour en faire le point de réunion et voir le trajet total",
+  "集合点": "Point de réunion",
+  "总路程最短，或往那边更省": "Trajet total minimal, ou côté plus avantageux",
+  "其它点": "Autres nœuds",
+  "从节点 {{0}} 拎起来时，每个点的人数与总路程": "Personnes et trajet total de chaque nœud, l'arbre étant suspendu au nœud {{0}}",
+  "总路程 f": "Trajet total f",
+  "往它挪的变化": "Variation si l'on y va",
+  "在节点 {{0}} 集合，总路程是 <1>{{1}}</1>，已经最短。": "Avec une réunion au nœud {{0}}, le trajet total est de <1>{{1}}</1> : c'est déjà le minimum.",
+  "在节点 {{0}} 集合，总路程是 <1>{{1}}</1>，最短可以到 <2>{{2}}</2>。": "Avec une réunion au nœud {{0}}, le trajet total est de <1>{{1}}</1>. Le minimum possible est <2>{{2}}</2>.",
+  "总人数 {{0}}，每个孩子那边都不超过一半，往哪边挪都不会更省。": "Il y a {{0}} {{0#personne|personnes}} en tout. Aucun enfant n'en a plus de la moitié de son côté : se déplacer n'apporterait rien.",
+  "往节点 {{0}} 挪：那边有 {{1}} 人，变化是 {{2}} − 2×{{3}} = <1>{{4}}</1>，更省。": "Vers le nœud {{0}} : il y a {{1}} {{1#personne|personnes}} de ce côté, la variation est {{2}} − 2×{{3}} = <1>{{4}}</1>, donc on y gagne."
+}

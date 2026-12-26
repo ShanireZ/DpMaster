@@ -1,0 +1,13 @@
+{
+  "直径推演": "Demo: Durchmesser",
+  "每个点的权": "Gewicht jedes Knotens",
+  "树的带权直径，后序推演": "Gewichteter Durchmesser eines Baums, Demo in Postorder",
+  "拐弯点": "Knick",
+  "其它孩子": "Andere Kinder",
+  "直径": "Durchmesser",
+  "最深的两条链": "Zwei tiefste Ketten",
+  "每个点在这一步的向下链与过点链": "Kette nach unten und Kette durch den Knoten in diesem Schritt",
+  "过点最长": "Längste hindurch",
+  "直径逐帧播放": "Durchmesser Schritt für Schritt abspielen",
+  "直径 {{0}}，在节点 {{1}} 拐弯，总和 {{2}} = <1>{{3}}</1>": "Der Durchmesser ist {{0}} mit dem Knick in Knoten {{1}}, die Summe ist {{2}} = <1>{{3}}</1>"
+}

@@ -1,0 +1,14 @@
+{
+  "跨过首尾更好": "Über den Rand ist besser",
+  "首尾各一大块": "Vorne und hinten ein großes Stück",
+  "不用跨首尾": "Rand nicht nötig",
+  "全是正数": "Alles positiv",
+  "全是负数": "Alles negativ",
+  "环形最大子段对照": "Maximale Teilarray-Summe im Ring, beide Fälle",
+  "环形数组 a，首尾相接": "Ringförmiges Array a, Ende und Anfang verbunden",
+  "不跨首尾：求最大子段": "Ohne den Rand: maximales Teilarray suchen",
+  "跨过首尾：求最小子段": "Über den Rand: minimales Teilarray suchen",
+  "全是正数，整圈 <1>{{0}}</1> 就是最大，不必绕。": "Alles ist positiv, der ganze Ring mit <1>{{0}}</1> ist schon das Maximum. Über den Rand musst du nicht gehen.",
+  "全是负数，跨首尾的算法等于一个数都不选，不合题意。答案是最大的那一个数 <1>{{0}}</1>。": "Alles ist negativ. Der Weg über den Rand würde heißen, gar keine Zahl zu nehmen, und das ist nicht erlaubt. Die Antwort ist die größte einzelne Zahl, <1>{{0}}</1>.",
+  "不跨首尾 <1>{{0}}</1>，跨过首尾 {{1}} − ({{2}}) = <2>{{3}}</2>，答案 <3>{{4}}</3>。": "Ohne den Rand <1>{{0}}</1>, über den Rand {{1}} − ({{2}}) = <2>{{3}}</2>, Antwort <3>{{4}}</3>."
+}

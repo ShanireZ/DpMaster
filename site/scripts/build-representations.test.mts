@@ -3,8 +3,9 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import test from 'node:test'
+import { JSDOM } from 'jsdom'
 
-import { checkMarkdownRepresentations } from './check-html.mts'
+import { checkMarkdownRepresentations, untranslatedText } from './check-html.mts'
 import { renderMarkdownRepresentation } from './markdown-representation.mts'
 
 function write(root: string, relative: string, content: string) {
@@ -184,4 +185,12 @@ test('the build gate rejects an unresolved same-origin Markdown link', () => {
   } finally {
     rmSync(dir, { recursive: true, force: true })
   }
+})
+
+test('a translated page may not show leftover source text', () => {
+  const page = (body: string) => new JSDOM(`<html><body>${body}</body></html>`).window.document
+  assert.deepEqual(untranslatedText(page('<p>State</p><button aria-label="播放"></button>'), 'en'), ['播放'])
+  assert.deepEqual(untranslatedText(page('<div class="language"><a lang="ja">日本語</a></div>'), 'en'), [])
+  assert.deepEqual(untranslatedText(page('<p>状態を決める</p>'), 'ja'), [])
+  assert.deepEqual(untranslatedText(page('<p>状态转移</p>'), 'zh-Hant'), ['状态转移'])
 })

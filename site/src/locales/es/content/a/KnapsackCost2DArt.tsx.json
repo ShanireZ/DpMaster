@@ -1,0 +1,15 @@
+{
+  "双约束背包": "Mochila, 2 límites",
+  "费用1 ≤ A=4": "Costo 1 ≤ A=4",
+  "费用2 ≤ B=4": "Costo 2 ≤ B=4",
+  "一维费用 · dp[j]": "Un costo · dp[j]",
+  "一条约束：一个下标 j": "Un límite: un índice j",
+  "+1 维": "+1 dimensión",
+  "二维费用 · dp[x][y]": "Dos costos · dp[x][y]",
+  "两条约束：一对下标 (x, y)": "Dos límites: un par (x, y)",
+  "第 i 件 · 费用1 x · 费用2 y": "Objeto i · costos x, y",
+  "取（需 x ≥ a 且 y ≥ b）": "Tomar (x ≥ a, y ≥ b)",
+  "第 i 件不装入": "No tomar el objeto i",
+  "= dp[x][y]（旧值）": "= dp[x][y] (viejo)",
+  "两种费用一起扣，加上价值 v": "Resta los dos costos, suma v"
+}

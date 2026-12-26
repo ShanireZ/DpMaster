@@ -1,0 +1,10 @@
+{
+  "{{0}}的课程": "Leçons : {{0}}",
+  "从此开始：{{0}}": "Commencez ici : {{0}}",
+  "从此开始 <1/>": "Commencez ici <1/>",
+  "七种<1>状态空间</1>": "Sept <1>espaces d'états</1>",
+  "{{0}} 门课程沿七个 DP 家族展开，从状态含义进入，沿转移路径抵达答案。": "{{0}} {{0#leçon|leçons}} réparties en sept familles de DP. On part du sens de l'état et on suit les transitions jusqu'à la réponse.",
+  "<1/>滚动或左右拖动浏览": "<1/>Faites défiler ou glissez latéralement",
+  "七个家族": "Les sept familles",
+  "{{0}}：{{1}}": "{{0}} : {{1}}"
+}

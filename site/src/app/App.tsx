@@ -1,4 +1,5 @@
 import { BrowserRouter } from 'react-router-dom'
+import { LOCALE } from '../i18n/locale.ts'
 import { StaticLessonContentProvider } from './StaticLessonContentContext.tsx'
 import type { StaticLessonContents } from './StaticLessonContent.ts'
 import { StaticFamilyArtProvider } from '../components/art/StaticFamilyArtContext.tsx'
@@ -16,7 +17,7 @@ export default function App({
   views?: RouteViews
 }) {
   return (
-    <BrowserRouter>
+    <BrowserRouter basename={LOCALE.prefix || '/'}>
       <StaticFamilyArtProvider modules={initialFamilyArt}>
         <StaticLessonContentProvider contents={initialLessonContents}>
           <AppContent views={views ?? CLIENT_ROUTE_VIEWS} />

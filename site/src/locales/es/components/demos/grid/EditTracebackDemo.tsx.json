@@ -1,0 +1,20 @@
+{
+  "改一个，删两个": "Cambiar una, borrar dos",
+  "只删不改": "Solo borrar",
+  "留": "Dejar",
+  "操作": "Operación",
+  "编辑操作回溯": "Reconstruir las ediciones",
+  "把 {{0}} 变成 {{1}} 的操作": "Operaciones para convertir {{0}} en {{1}}",
+  "第几位": "Posición",
+  "A 的字": "Letra de A",
+  "B 的字": "Letra de B",
+  "—": "—",
+  "编辑操作逐帧播放": "Reproducir las ediciones paso a paso",
+  "两串对齐后共 {{0}} 位，从左到右逐位看。": "Una vez alineadas, las dos cadenas ocupan {{0}} {{0#posición|posiciones}}. Se miran una por una, de izquierda a derecha.",
+  "删掉 {{0}}，目前还是空串。": "Se borra {{0}}. Por ahora la cadena sigue vacía.",
+  "留下 {{0}}，已经得到 {{1}}。": "Se deja {{0}}. Ya tenemos {{1}}.",
+  "删掉 {{0}}，已经得到的仍是 {{1}}。": "Se borra {{0}}. Seguimos teniendo {{1}}.",
+  "插入 {{0}}，已经得到 {{1}}。": "Se inserta {{0}}. Ya tenemos {{1}}.",
+  "把 {{0}} 改成 {{1}}，已经得到 {{2}}。": "Se cambia {{0}} por {{1}}. Ya tenemos {{2}}.",
+  "需要改动的共有 <1>{{0}}</1> 位，正好是编辑距离。": "Hay que tocar <1>{{0}}</1> {{0#posición|posiciones}} en total: justo la distancia de edición."
+}

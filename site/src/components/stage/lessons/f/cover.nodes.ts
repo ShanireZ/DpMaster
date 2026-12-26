@@ -9,6 +9,9 @@ export const DATA = {
   pick: 0,
 }
 export const COLOURS = ['红', '绿', '蓝']
+const LEFT = ['左孩子涂红', '左孩子涂绿', '左孩子涂蓝']
+const RIGHT = ['右孩子涂红', '右孩子涂绿', '右孩子涂蓝']
+const PARENT = ['父亲涂红', '父亲涂绿', '父亲涂蓝']
 
 export function solve() {
   return solveTreeDominatingSet(buildRootedTree(DATA.parent, DATA.cost))
@@ -47,8 +50,8 @@ function top(): StageNode[] {
 function states(): StageNode[] {
   return [
     tagged(node('dp[u][0]', undefined, 'u 自己放警卫，孩子三种状态随便挑最省的。', ['dp[u][0] = c[u] + Σ min(dp[c][0], dp[c][1], dp[c][2])']), '① 自己放警卫', 'down', 'chosen'),
-    tagged(node('dp[u][1]', undefined, 'u 没有警卫，至少一个孩子放了。', ['在 dp[u][2] 上，把一个孩子抬成放警卫']), '② 孩子看住它', 'down', 'source'),
-    tagged(node('dp[u][2]', undefined, 'u 没有警卫，孩子也都没有，只能指望父亲。', ['dp[u][2] = Σ min(dp[c][0], dp[c][1])']), '③ 等父亲来看', 'down', 'invalid'),
+    tagged(node('dp[u][1]', undefined, 'u 没有警卫，至少一个孩子放了。', ['dp[u][1] = dp[u][2] + min(dp[c][0] − min(dp[c][0], dp[c][1]))']), '② 孩子看住它', 'down', 'source'),
+    tagged(node('dp[u][2]', undefined, 'u 没有警卫，也不要求它已被看住，留给父亲负责。', ['dp[u][2] = Σ min(dp[c][0], dp[c][1])']), '③ 等父亲来看', 'down', 'invalid'),
   ]
 }
 
@@ -69,12 +72,11 @@ function colour(): StageNode[] {
   const { pick } = DATA
   const { rows, pairs } = greens()
   const [a, b] = pairs[pick]
-  const names = ['左孩子', '右孩子']
   return [
-    ...[0, 1].flatMap((side) => rows[side].map((value, c) => tagged(node(`${names[side]}涂${COLOURS[c]}`, value, '它的子树里最多几个绿点，先备好。'), `${COLOURS[c]} ${value}`, 'down', c === [a, b][side] ? 'source' : undefined))),
+    ...[0, 1].flatMap((side) => rows[side].map((value, c) => tagged(node([LEFT, RIGHT][side][c], value, '它的子树里最多几个绿点，先备好。'), `${COLOURS[c]} ${value}`, 'down', c === [a, b][side] ? 'source' : undefined))),
     ...rows[2].map((value, c) => {
       const [x, y] = pairs[c]
-      return tagged(node(`父亲涂${COLOURS[c]}`, value, '孩子的颜色要避开父亲，两个孩子也要不同色。', [`${c === 1 ? 1 : 0} + ${rows[0][x]} + ${rows[1][y]} = ${value}`], [from(x, `左孩子涂${COLOURS[x]}：${rows[0][x]}`), from(3 + y, `右孩子涂${COLOURS[y]}：${rows[1][y]}`)]), `${COLOURS[c]} ${value}`, 'up', c === pick ? 'chosen' : undefined)
+      return tagged(node(PARENT[c], value, '孩子的颜色要避开父亲，两个孩子也要不同色。', [`${c === 1 ? 1 : 0} + ${rows[0][x]} + ${rows[1][y]} = ${value}`], [from(x, `${LEFT[x]}：${rows[0][x]}`), from(3 + y, `${RIGHT[y]}：${rows[1][y]}`)]), `${COLOURS[c]} ${value}`, 'up', c === pick ? 'chosen' : undefined)
     }),
   ]
 }

@@ -63,7 +63,7 @@ export function Cost2DDimensionFigure() {
       <text x="290" y="56" textAnchor="middle" fontSize="11.5" fill="var(--accent-1)">+1 维</text>
 
       {/* 右：二維費用，dp[x][y] 是一張平面 */}
-      <text x="470" y="22" textAnchor="middle" fontSize="12.5" fontWeight="600" fill="var(--accent-1)">二维费用 · dp[x][y]</text>
+      <text x="437" y="22" textAnchor="middle" fontSize="12.5" fontWeight="600" fill="var(--accent-1)">二维费用 · dp[x][y]</text>
       {Array.from({ length: 4 }, (_, y) =>
         Array.from({ length: 4 }, (_, x) => (
           <g key={`t${x}-${y}`} transform={`translate(${356 + x * 42},${40 + y * 42})`}>
@@ -78,7 +78,7 @@ export function Cost2DDimensionFigure() {
           </g>
         )),
       )}
-      <text x="470" y="228" textAnchor="middle" fontSize="11.5" fill="var(--text-3)">两条约束：一对下标 (x, y)</text>
+      <text x="437" y="219" textAnchor="middle" fontSize="11.5" fill="var(--text-3)">两条约束：一对下标 (x, y)</text>
     </svg>
   )
 }
@@ -103,12 +103,12 @@ export function Cost2DDecisionFigure() {
       <text x="404" y="86" fontSize="12.5" fill="var(--text-2)">取（需 x ≥ a 且 y ≥ b）</text>
       <g transform="translate(28,104)">
         <rect width="230" height="66" rx="12" fill="var(--surface-2)" stroke="var(--border-strong)" strokeWidth="1.5" />
-        <text x="115" y="27" textAnchor="middle" fontSize="13" fill="var(--text-1)">第 i 件没参与</text>
+        <text x="115" y="27" textAnchor="middle" fontSize="13" fill="var(--text-1)">第 i 件不装入</text>
         <text x="115" y="49" textAnchor="middle" fontSize="14" className="mono" fill="var(--text-1)">= dp[x][y]（旧值）</text>
       </g>
       <g transform="translate(376,104)">
         <rect width="248" height="66" rx="12" fill="var(--surface-2)" stroke="var(--border-strong)" strokeWidth="1.5" />
-        <text x="124" y="27" textAnchor="middle" fontSize="13" fill="var(--text-1)">两种费用一起扣，补价值 v</text>
+        <text x="124" y="27" textAnchor="middle" fontSize="13" fill="var(--text-1)">两种费用一起扣，加上价值 v</text>
         <text x="124" y="49" textAnchor="middle" fontSize="13.5" className="mono" fill="var(--text-1)">= dp[x−a][y−b] + v</text>
       </g>
       <path d="M143 170 L300 226" stroke="var(--text-3)" strokeWidth="2" markerEnd="url(#c2t-ar)" />

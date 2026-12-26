@@ -1,0 +1,6 @@
+{
+  "最小与最大合并代价对照": "Kleinste und größte Kosten im Vergleich",
+  "<1/> 最小代价": "<1/> Kleinste Kosten",
+  "<1/> 最大代价": "<1/> Größte Kosten",
+  "整段 <1>dp[1][{{0}}]</1> 的最小代价是 <2>{{1}}</2>，最大代价是 <3>{{2}}</3>，相差 <4>{{3}}</4>。": "Für die ganze Reihe, <1>dp[1][{{0}}]</1>, sind die kleinsten Kosten <2>{{1}}</2> und die größten <3>{{2}}</3>, der Unterschied ist <4>{{3}}</4>."
+}

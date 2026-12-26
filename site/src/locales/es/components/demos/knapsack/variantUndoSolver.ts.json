@@ -1,0 +1,15 @@
+{
+  "<b>第一步：考虑全部 {{0}} 件物品。</b>初值 <b>f[0]=1</b>，其余 f[j]=0，下面逐件逆推累加，得到方案数 f[j]。": "<b>Paso 1: considerar todos los objetos ({{0}}).</b> Se empieza con <b>f[0]=1</b> y los demás f[j]=0, y se van sumando los objetos uno por uno, de mayor a menor, hasta tener el número de formas f[j].",
+  "加入物品 <b>{{0}}</b>（w={{1}}），<b>逆推</b>到 j={{2}}。加上 f[{{3}}]=<b>{{4}}</b>，f[{{5}}] 从 <b>{{6}}</b> 变为 <b>{{7}}</b>。": "Se añade el objeto <b>{{0}}</b> (w={{1}}), <b>de mayor a menor</b>, ahora en j={{2}}. Se suma f[{{3}}]=<b>{{4}}</b> y f[{{5}}] pasa de <b>{{6}}</b> a <b>{{7}}</b>.",
+  "加入物品 <b>{{0}}</b>（w={{1}}），<b>逆推</b>到 j={{2}}。来源 f[{{3}}]=0，f[{{4}}] 保持 <b>{{5}}</b>。": "Se añade el objeto <b>{{0}}</b> (w={{1}}), <b>de mayor a menor</b>, ahora en j={{2}}. El origen f[{{3}}]=0, así que f[{{4}}] se queda en <b>{{5}}</b>.",
+  "<b>全部 {{0}} 件都考虑完了</b>，<b>f[{{1}}]={{2}}</b>。接下来求没有第 <b>{{3}}</b> 件（w={{4}}）时的方案数，不必重算，只要减去用到它的方案。": "<b>Ya se consideraron todos los objetos ({{0}})</b>: <b>f[{{1}}]={{2}}</b>. Ahora buscamos el número de formas sin el objeto <b>{{3}}</b> (w={{4}}). No hace falta volver a empezar: basta con restar las formas que lo usan.",
+  "第 {{0}} 件的重量 {{1}} 超过容量 {{2}}，没有方案用到它，所以 g[j] 与 f[j] 完全相同。": "El objeto {{0}} pesa {{1}}, más que la capacidad {{2}}. Ninguna forma lo usa, así que g[j] y f[j] son idénticos.",
+  "<b>第二步：把 f 复制到 g</b>，只在 g 上修改。要去掉第 <b>{{0}}</b> 件（w={{1}}），就从小到大做 g[j] −= g[j−w]。<strong>j 从 {{2}} 正推到 {{3}}</strong>，因为减去的 g[j−w] 必须已经不含这一件。": "<b>Paso 2: copiar f en g</b> y modificar solo g. Para quitar el objeto <b>{{0}}</b> (w={{1}}) se hace g[j] −= g[j−w] de menor a mayor. <strong>j sube de {{2}} a {{3}}</strong>, porque el g[j−w] que restas ya no debe contener este objeto.",
+  "去掉第 <b>{{0}}</b> 件（w={{1}}），<b>正推</b>到 j={{2}}。用到它的方案有 g[{{3}}]=<b>{{4}}</b> 种，g[{{5}}] 从 <b>{{6}}</b> 减为 <b>{{7}}</b>。": "Se quita el objeto <b>{{0}}</b> (w={{1}}), <b>de menor a mayor</b>, ahora en j={{2}}. Las formas que lo usan son g[{{3}}]=<b>{{4}}</b>, así que g[{{5}}] baja de <b>{{6}}</b> a <b>{{7}}</b>.",
+  "去掉第 <b>{{0}}</b> 件（w={{1}}），<b>正推</b>到 j={{2}}。g[{{3}}]=0，没有方案用到它，g[{{4}}] 保持 <b>{{5}}</b>。": "Se quita el objeto <b>{{0}}</b> (w={{1}}), <b>de menor a mayor</b>, ahora en j={{2}}. g[{{3}}]=0: ninguna forma lo usa y g[{{4}}] se queda en <b>{{5}}</b>.",
+  "例如容量 {{0}}：f[{{1}}]=<b>{{2}}</b>，g[{{3}}]=<b>{{4}}</b>，少掉的是<strong>用到第 {{5}} 件</strong>的那些方案。": "Por ejemplo, con capacidad {{0}}: f[{{1}}]=<b>{{2}}</b> y g[{{3}}]=<b>{{4}}</b>. Las que faltan son las formas que <strong>usan el objeto {{5}}</strong>.",
+  "这里每个容量的方案数都没有改变。": "Aquí el número de formas no cambia con ninguna capacidad.",
+  "<b>完成。</b>上行 f[j] 是全部物品的方案数，下行 g[j] 是<strong>没有第 {{0}} 件</strong>的方案数。 {{1}} 去掉一件只要 <b>O(m)</b> 时间。": "<b>Listo.</b> La fila de arriba, f[j], cuenta las formas con todos los objetos; la de abajo, g[j], las formas <strong>sin el objeto {{0}}</strong>. {{1}} Quitar un objeto cuesta solo <b>O(m)</b>.",
+  "f 全部": "f: todos",
+  "g 缺 {{0}}": "g: sin {{0}}"
+}

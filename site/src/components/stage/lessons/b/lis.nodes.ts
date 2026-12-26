@@ -56,7 +56,7 @@ function decision(): StageNode[] {
   const first = before.findIndex(({ length }) => length === most)
   return [
     ...before.map(({ value, length }, i) => tagged(node(`结尾是 ${value}`, length, `以 ${value} 结尾的最长链有 ${length} 个数，石片有几层就有多长。`, [`${value} < ${now}，可以接`]), `${value}：dp=${length}`, 'up', i === first ? 'chosen' : 'source')),
-    tagged(node(`结尾是 ${now}`, most + 1, `左边比 ${now} 小的数都能接，挑链最长的那个，再加上自己。`, [
+    tagged(node(`结尾是 ${now}`, most + 1, `左边比 ${now} 小的数都能接，挑链最长的那个，再加上自己。并列时任选一个。`, [
       'dp[i] = max(dp[j]) + 1',
       `= max(${before.map(({ length }) => length).join(', ')}) + 1 = ${most + 1}`,
     ], before.map(({ value, length }, i) => from(i, `结尾是 ${value}：${length}`, i === first))), `${now}：${most}+1=${most + 1}`, 'up', 'accent'),
@@ -70,7 +70,7 @@ function patience(): StageNode[] {
     ...append.tails.map((value, k) => tagged(node(`tails[${k + 1}]`, value, `长度为 ${k + 1} 的上升链，最小的结尾。`), String(value))),
     tagged(node('追加', append.x, `${append.x} 比末尾的 ${append.tails.at(-1)} 大，接在最后，长度加一。`, [`${append.x} > ${append.tails.at(-1)}`, `长度 ${append.tails.length} + 1 = ${append.tails.length + 1}`], [from(append.tails.length - 1, `末尾是 ${append.tails.at(-1)}`)]), `追加 ${append.x}`, 'up', 'chosen'),
     ...replace.tails.map((value, k) => tagged(node(`tails[${k + 1}]`, value, k === hit ? `第一个不小于 ${replace.x} 的位置，被换下来。` : `长度为 ${k + 1} 的上升链，最小的结尾。`), String(value), 'on', k === hit ? 'invalid' : undefined)),
-    tagged(node('替换', replace.x, `${replace.x} 换掉 ${replace.tails[hit]}：长度不变，结尾更小，后面更容易接。`, [`第一个 ≥ ${replace.x} 的是 ${replace.tails[hit]}`, `tails[${hit + 1}] = ${replace.x}`], [from(append.tails.length + 1 + hit, `换下 ${replace.tails[hit]}`)]), `换成 ${replace.x}`, 'up', 'accent'),
+    tagged(node('替换', replace.x, `${replace.x} 换掉 ${replace.tails[hit]}：总长度不变，这一格的结尾更小，后面更容易接。`, [`第一个 ≥ ${replace.x} 的是 ${replace.tails[hit]}`, `tails[${hit + 1}] = ${replace.x}`], [from(append.tails.length + 1 + hit, `换下 ${replace.tails[hit]}`)]), `换成 ${replace.x}`, 'up', 'accent'),
   ]
 }
 

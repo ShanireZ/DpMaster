@@ -1,0 +1,13 @@
+{
+  "容量 W=10": "Capacité W=10",
+  "×余6": "×reste 6",
+  "一种物品，件数上限 <1>m=13</1> → 拆成 4 个「打包件」": "Un type d'objet, au plus <1>m=13</1> exemplaires → 4 paquets",
+  "{{0}} 件": "{{0}} ex.",
+  "任选若干包相加，能凑出的件数恰好是": "En additionnant des paquets, on obtient",
+  "1+2+4 覆盖 0…7；再加余数包 6，就能凑出 6…13。用 <1>⌈log₂14⌉=4</1> 包代替 13 件。": "1+2+4 couvre 0…7 ; avec le paquet du reste, 6, on obtient 6…13. <1>⌈log₂14⌉=4</1> paquets remplacent 13 exemplaires.",
+  "两种物品：件数上限 <1>7</1> 与 <2>15</2>": "Deux types : au plus <1>7</1> et <2>15</2> exemplaires",
+  "朴素": "Naïf",
+  "二进制": "Binaire",
+  "22 轮": "22 passages",
+  "7 轮": "7 passages"
+}

@@ -1,0 +1,16 @@
+{
+  "每步只能走向": "À chaque pas, on va",
+  "正下方或右下方": "↓ ou ↘",
+  "高亮路 3→6→8 = 17（最大）": "Chemin en surbrillance 3→6→8 = 17 (max.)",
+  "当前 · 第 i 行第 j 列": "ici · ligne i, col. j",
+  "正下方": "en dessous",
+  "右下方": "en bas à droite",
+  "同列往下走一步": "un pas en bas, même col.",
+  "斜着往右下走一步": "un pas en diagonale ↘",
+  "a[i][j] + max(两个下方)": "a[i][j] + max(2 du dessous)",
+  "列{{0}}": "C{{0}}",
+  "行{{0}}": "L{{0}}",
+  "每格 =": "chaque case =",
+  "上方 + 左方": "haut + gauche",
+  "障碍格清零": "obstacles à 0"
+}

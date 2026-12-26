@@ -36,19 +36,28 @@ int main()
 {
     cin >> n >> m;
     for (int i = 1; i <= n; i++)
+    {
         for (int j = 1; j <= m; j++)
+        {
             cin >> g[i][j];
+        }
+    }
 
     int ans = 0;
     for (int i = 1; i <= n; i++)
+    {
         for (int j = 1; j <= m; j++)
         {
-            if (g[i][j] == 1)                       // 0 格当不了右下角，f 保持 0
-                f[i][j] = min(min(f[i - 1][j], f[i][j - 1]), f[i - 1][j - 1]) + 1; // ★上/左/左上取 min
-            ans = max(ans, f[i][j]);                // 全表最大边长
+            if (g[i][j] == 1)                       // 0 格不能当右下角，f 保持 0
+            {
+                // 上、左、左上三格取最小值，再加 1
+                f[i][j] = min(min(f[i - 1][j], f[i][j - 1]), f[i - 1][j - 1]) + 1;
+            }
+            ans = max(ans, f[i][j]);                // 右下角可能在任何位置
         }
+    }
 
-    cout << ans << endl;                            // 题目要边长；面积则输出 ans*ans
+    cout << ans << endl;                            // 题目要边长，不是面积
     return 0;
 }
 // TAG: 矩阵DP 最大正方形 二维状态`
@@ -60,39 +69,50 @@ using namespace std;
 
 int m, n;                        // m 行 n 列
 int a[55][55];
-// 按步数压维：dp[k][x1][x2]，列号 y = k - x 自动定出。两条路同步从 (1,1) 走到 (m,n)。
-int f[105][55][55];
+int f[105][55][55];              // f[k][x1][x2]：两条路都走到 x+y=k，行号分别为 x1、x2
 
 int main()
 {
     cin >> m >> n;
     for (int i = 1; i <= m; i++)
+    {
         for (int j = 1; j <= n; j++)
+        {
             cin >> a[i][j];
+        }
+    }
 
-    int steps = m + n;           // 从 (1,1) 到 (m,n) 共走 (m-1)+(n-1) 步，k 从 2 到 m+n
-    // 初始：k=2 时两条路都在 (1,1)，同格只算一次
-    f[2][1][1] = a[1][1];
-
-    for (int k = 3; k <= steps; k++)                 // 逐条反对角线推进
+    f[2][1][1] = a[1][1];        // 下标从 1 开始，起点 (1,1) 满足 x+y=2
+    for (int k = 3; k <= m + n; k++)                 // 逐条反对角线推进
+    {
         for (int x1 = 1; x1 <= m; x1++)
         {
             int y1 = k - x1;
-            if (y1 < 1 || y1 > n) continue;
+            if (y1 < 1 || y1 > n)
+            {
+                continue;                            // 列号越界，这个状态不存在
+            }
             for (int x2 = 1; x2 <= m; x2++)
             {
                 int y2 = k - x2;
-                if (y2 < 1 || y2 > n) continue;
-                // 上一步：每条路来自「上方 x-1」或「左方 x 不变」，四种组合取 max
+                if (y2 < 1 || y2 > n)
+                {
+                    continue;
+                }
+                // 每条路来自上方（行号减 1）或左方（行号不变），共四种组合
                 int best = max(max(f[k - 1][x1 - 1][x2 - 1], f[k - 1][x1 - 1][x2]),
                                max(f[k - 1][x1][x2 - 1], f[k - 1][x1][x2]));
-                int add = a[x1][y1] + a[x2][y2];
-                if (x1 == x2) add -= a[x1][y1];      // ★两路同格，权值只算一次
+                int add = a[x1][y1];
+                if (x1 != x2)
+                {
+                    add += a[x2][y2];                // 不在同一格，才加第二份
+                }
                 f[k][x1][x2] = best + add;
             }
         }
+    }
 
-    cout << f[steps][m][m] << endl;                  // 两路都到 (m,n)：x1=x2=m
+    cout << f[m + n][m][m] << endl;                  // 两条路都到达 (m,n)
     return 0;
 }
 // TAG: 矩阵DP 双线程 传纸条 按步压维`
@@ -100,37 +120,38 @@ int main()
 const CODE_P1719 = `
 #include <iostream>
 #include <algorithm>
-#include <cstring>
 using namespace std;
 
 int n;
-int s[130][130];                 // s[i][j]：前 i 行、第 j 列的列前缀和（按行累积）
+int s[130][130];                 // s[i][j]：第 j 列前 i 行的和
 
 int main()
 {
     cin >> n;
     for (int i = 1; i <= n; i++)
+    {
         for (int j = 1; j <= n; j++)
         {
             int x;
             cin >> x;
-            s[i][j] = s[i - 1][j] + x;              // ★只压「列方向」的前缀和
+            s[i][j] = s[i - 1][j] + x;              // 只沿列方向累加
         }
+    }
 
-    int ans = -0x3f3f3f3f;
-    for (int top = 1; top <= n; top++)              // 枚举子矩形的上边界行
-        for (int bot = top; bot <= n; bot++)        // 枚举下边界行
+    int ans = -0x3f3f3f3f;                          // 可能全是负数，不能从 0 开始
+    for (int top = 1; top <= n; top++)              // 枚举上边界
+    {
+        for (int bot = top; bot <= n; bot++)        // 枚举下边界
         {
-            // 把 top..bot 这几行压成一维：第 j 列的和 = s[bot][j] - s[top-1][j]
-            // 对这个一维数组跑一次最大子段和（Kadane），即得跨这段行的最优子矩形
-            int cur = 0;
+            int cur = 0;                            // 以当前列结尾的最大子段和
             for (int j = 1; j <= n; j++)
             {
-                int col = s[bot][j] - s[top - 1][j];
-                cur = max(col, cur + col);          // Kadane：要么另起，要么接上一段
+                int col = s[bot][j] - s[top - 1][j];    // 第 j 列在 top..bot 行的和
+                cur = max(col, cur + col);          // 从这一列重新开始，或接在前面后面
                 ans = max(ans, cur);
             }
         }
+    }
 
     cout << ans << endl;
     return 0;
@@ -141,64 +162,75 @@ export default function GridDP() {
   return (
     <>
       <section className="lesson">
-        <h2 className="section-title">当状态住进「行 × 列」的格子里</h2>
+        <h2 className="section-title">状态是一个格子：最大正方形</h2>
         <div className="prose">
           <p>
-            <Link to="/part/b/path" style={{ color: 'var(--accent-2)' }}>B 部分的路径型入门</Link> 已经让我们在网格上走过一次——数字三角形、过河卒，都是「从一格走到相邻一格」。
-            这一节把镜头正式对准<strong>二维坐标上的 DP</strong>：状态不再是一条链上的 <M>{'f[i]'}</M>，而是一整张表 <M>{'dp[i][j]'}</M>，下标 <M>{'(i,j)'}</M> 就是<strong>第 <M>{'i'}</M> 行第 <M>{'j'}</M> 列</strong>那个格子。
+            <Link to="/part/b/path" style={{ color: 'var(--accent-2)' }}>B 部分的路径型</Link>已经在网格上走过：从一格走到相邻的一格，数路径或求最优路径。
+            这一节讲另外两种网格 DP。第一种的状态不是路径，而是<strong>以某一格为角的图形</strong>；第二种要让<strong>两条路径一起决策</strong>。
           </p>
           <p>
-            <strong>先划清和 B 路径型的边界：</strong>「在网格上数路径条数」这一路（过河卒 <M>{'f[i][j]=f[i-1][j]+f[i][j-1]'}</M>、障碍清零）本质仍是<strong>路径计数</strong>，入门与例题都放在 <Link to="/part/b/path" style={{ color: 'var(--accent-2)' }}>B 路径型的过河卒 P1002</Link>；
-            本页不再重复计数那一面，而是专注二维状态本身的<strong>「形态」</strong>——一格的答案由它<strong>左 / 上 / 左上邻格</strong>的答案「长」出来（最大正方形），以及一张网格上<strong>两条路径联合决策</strong>（传纸条）。
-          </p>
-          <p>
-            网格 DP 的通用套路只有一句话：<strong>算一格，只回看它的几个「邻居来源」</strong>。因为每步只能往固定方向走，任何一格 <M>{'(i,j)'}</M> 的最后一步，
-            都只可能从<strong>上方</strong> <M>{'(i-1,j)'}</M>、<strong>左方</strong> <M>{'(i,j-1)'}</M>，或<strong>左上方</strong> <M>{'(i-1,j-1)'}</M> 这几格接上来。把「谁能接过来」想清楚，转移就成形了。
+            先看第一种。给一张 0/1 矩阵，1 是可用的格子，0 是空洞，求<strong>全由 1 组成的最大正方形</strong>。
           </p>
         </div>
         <figure className="figure">
           <Diagram id="d/setup" label="0/1 矩阵中最大的全 1 正方形"><GridSetupFigure /></Diagram>
           <figcaption className="figure__cap">
-            本节主问题——「最大正方形」：一张 0/1 矩阵，1 是可用格、0 是空洞，要找出<strong>全由 1 组成的最大正方形</strong>。图中最大的是一个 3×3 块，边长 3、面积 9。
+            这张 4 行 5 列的矩阵里，最大的全 1 正方形占第 2 到 4 行、第 2 到 4 列，边长 3，面积 9。
           </figcaption>
         </figure>
         <div className="prose">
           <p>
-            为什么不直接暴力？枚举正方形的<strong>左上角 + 边长</strong>再逐格检查是否全 1，最坏是 <M>{'O(n^2m^2)'}</M> 甚至更糟——网格一大就崩。
-            网格 DP 的思路，是给<strong>每一格</strong>算一个「以它为角能撑起多大的正方形」，让相邻格子的答案<strong>互相接力</strong>，把重复检查压成一次填表。下面就把这个 <M>{'dp[i][j]'}</M> 定出来。
+            设矩阵有 <M>{'n'}</M> 行 <M>{'m'}</M> 列。直接枚举左上角和边长，再逐格检查，共有 <M>{'O(nm\\cdot\\min(n,m))'}</M> 个正方形，每个最多检查 <M>{'\\min(n,m)^2'}</M> 格，最坏 <M>{'O(nm\\cdot\\min(n,m)^3)'}</M>。<M>{'n=m=100'}</M> 时上界是 <M>{'10^{10}'}</M>。
+            这些正方形大量重叠，同一格被反复检查。只要给每一格记住一个数，就能一次扫完。
           </p>
         </div>
       </section>
 
       <section className="lesson">
-        <h2 className="section-title">最大正方形：三格取 min，短板说了算</h2>
+        <h2 className="section-title">转移：三格取最小，再加一</h2>
         <div className="prose">
           <p>
-            <strong>定状态。</strong>设 <M>{'dp[i][j]'}</M> 表示：<strong>以 <M>{'(i,j)'}</M> 为<u>右下角</u>、全部由 1 组成的最大正方形的边长</strong>。
-            为什么钉死「右下角」？因为一个正方形有四个角，但只有<strong>右下角</strong>能同时「看见」它左边、上边、左上的邻居——正好对应网格 DP 的三个来源，转移最顺。
+            <strong>状态。</strong>设 <M>{'dp[i][j]'}</M> 为<strong>以第 <M>{'i'}</M> 行第 <M>{'j'}</M> 列为右下角</strong>的最大全 1 正方形的边长，<M>{'g[i][j]'}</M> 是矩阵里的数，行列都从 1 编号。
           </p>
           <p>
-            若 <M>{'(i,j)'}</M> 本身是 <M>{'0'}</M>，它当不了任何全 1 正方形的右下角，直接 <M>{'dp[i][j]=0'}</M>。
-            若它是 <M>{'1'}</M>，能撑多大？关键洞察：<strong>以 <M>{'(i,j)'}</M> 为右下角的正方形，等价于它的上、左、左上三个方向都能撑起「至少一样大」的正方形</strong>——任一方向短一截，整体就被拖小。于是取三者的<strong>最短板</strong>再加自己这一层：
+            <M>{'g[i][j]=0'}</M> 时，这一格不能属于全 1 正方形，<M>{'dp[i][j]=0'}</M>。<M>{'g[i][j]=1'}</M> 时，看上、左、左上三个邻居：
           </p>
         </div>
         <figure className="figure">
           <Diagram id="d/square" label="以 (i,j) 为右下角的正方形由上、左、左上三格取 min 加一"><SquareTransitionFigure /></Diagram>
           <figcaption className="figure__cap">
-            以 (i,j) 为右下角的正方形，被上 dp[i−1][j]、左 dp[i][j−1]、左上 dp[i−1][j−1] 三个方向共同「顶住」——取三者最短板 +1。任一方向缺一格，正方形就撑不起来。
+            上、左、左上三格的边长里，最小的那个决定当前格能撑多大，再加上当前格所在的一行一列，边长多 1。
           </figcaption>
         </figure>
         <div className="prose">
-          <p>合起来就是<strong>转移方程</strong>：</p>
           <MB>{'dp[i][j]=\\begin{cases}\\min\\big(dp[i-1][j],\\ dp[i][j-1],\\ dp[i-1][j-1]\\big)+1, & g[i][j]=1\\\\[4pt] 0, & g[i][j]=0\\end{cases}'}</MB>
           <p>
-            <strong>边界</strong>在首行、首列：上方或左方越界，正方形最多 <M>{'1\\times1'}</M>，故 <M>{'g[i][j]=1'}</M> 时 <M>{'dp[i][j]=1'}</M>。
-            <strong>答案</strong>不在某个固定角落，而是<strong>全表最大的 <M>{'dp[i][j]'}</M></strong>（它的平方即最大面积）——因为正方形的右下角可能落在任何位置。
+            <strong>证明。</strong>设 <M>{'g[i][j]=1'}</M>，三个邻居的最小值为 <M>{'t'}</M>，要证 <M>{'dp[i][j]=t+1'}</M>。
+          </p>
+          <p>
+            <strong>不会更大。</strong>如果以 <M>{'(i,j)'}</M> 为右下角有一个边长 <M>{'s'}</M> 的全 1 正方形，那么在它里面，以上、左、左上三格为右下角，都能取出边长 <M>{'s-1'}</M> 的全 1 正方形。所以三个邻居的值都至少是 <M>{'s-1'}</M>，即 <M>{'s\\le t+1'}</M>。
+          </p>
+          <p>
+            <strong>一定能达到。</strong>三个邻居各有一个边长 <M>{'t'}</M> 的全 1 正方形。它们加上 <M>{'(i,j)'}</M> 这一格，恰好盖满以 <M>{'(i,j)'}</M> 为右下角、边长 <M>{'t+1'}</M> 的正方形，所以里面全是 1。
+          </p>
+          <p>
+            <strong>左上不能省。</strong>大正方形的左上角 <M>{'(i-t,\\,j-t)'}</M> 只有左上邻居的正方形能盖到。例如 <M>{'2\\times2'}</M> 的矩阵只有左上角是 0，右下角的上、左邻居都是 1，如果只看这两个，就会误算成 2。
+          </p>
+          <p>
+            <strong>边界。</strong>第 1 行和第 1 列没有完整的三个邻居，边长最多是 1，所以 <M>{'dp[i][j]=g[i][j]'}</M>。在外面补一圈 0，就能和其他格用同一个式子。
+          </p>
+          <p>
+            <strong>顺序与答案。</strong>三个来源都在上一行或同一行的左边，从上到下、从左到右计算即可。最大正方形的右下角可能在任何位置，所以答案是<strong>整张表的最大值</strong>，不是 <M>{'dp[n][m]'}</M>。
+          </p>
+          <p>
+            <strong>代价。</strong>时间 <M>{'O(nm)'}</M>，空间 <M>{'O(nm)'}</M>。每行只用到上一行，只保留两行就能把空间降到 <M>{'O(m)'}</M>。
+          </p>
+          <p>
+            <strong>顺便能数出全 1 正方形的总数。</strong>以某一格为右下角的全 1 正方形，边长可以是 <M>{'1,2,\\dots,dp[i][j]'}</M>，恰好 <M>{'dp[i][j]'}</M> 个，所以总数就是整张表的和。
           </p>
         </div>
-        <InfoBox kind="key" title="本质 · 短板决定边长">
-          「以我为右下角的正方形」能有多大，取决于<strong>上、左、左上三个邻居里最弱的那个</strong>：只要有一个方向撑不到 <M>{'k'}</M>，我就凑不出 <M>{'k+1'}</M> 的正方形。
-          这个 <M>{'\\min(\\cdot)+1'}</M> 把「逐格检查一个二维区域是否全 1」压成了 <M>{'O(nm)'}</M> 一次扫描——<strong>二维状态最经典的一记</strong>：一格的答案，由它左上三邻的答案接力而来。
+        <InfoBox kind="warn" title="换成矩形就不能这样做">
+          正方形只需要一个数，就能说清以某格为右下角的全部可行形状：边长不超过它的都可行。矩形的长和宽可以各自变化，高而窄与矮而宽互相不能代替，一个数记不下来。求最大全 1 矩形要换算法，常用每一格向上连续 1 的个数，再配合单调栈。
         </InfoBox>
       </section>
 
@@ -206,41 +238,38 @@ export default function GridDP() {
         <h2 className="section-title">跟着算一遍</h2>
         <div className="prose">
           <p>
-            用引入图那张矩阵的<strong>左上一角</strong>走几步（行列都从 0 编号）。第 0 行原样落地 <M>{'1,0,1,1,0'}</M>，我们从第 1 行往里填：
+            用开头那张矩阵，行列从 1 编号。
           </p>
         </div>
         <div className="steps">
           <div className="step">
-            <span className="step__n">0</span>
-            <div className="step__b">
-              <b>首行落地。</b> 第 0 行没有上方，能撑的正方形最多 <M>{'1\\times1'}</M>：格是 1 就记 1、是 0 就记 0 → <M>{'dp[0]=1,0,1,1,0'}</M>。首列同理。这是整张表的地基。
-            </div>
-          </div>
-          <div className="step">
             <span className="step__n">1</span>
             <div className="step__b">
-              <b>算 <M>{'dp[1][1]'}</M></b>（本身 <M>{'g=1'}</M>）。三来源：上 <M>{'dp[0][1]=0'}</M>、左 <M>{'dp[1][0]=1'}</M>、左上 <M>{'dp[0][0]=1'}</M>，最短板是 <M>{'0'}</M>，
-              于是 <M>{'dp[1][1]=0+1=1'}</M>——上方那个 0 把它死死压成了 <M>{'1'}</M>。
+              <b>第 1 行照抄。</b>矩阵第 1 行是 <M>{'1,0,1,1,0'}</M>，<M>{'dp'}</M> 的第 1 行也是 <M>{'1,0,1,1,0'}</M>。
             </div>
           </div>
           <div className="step">
             <span className="step__n">2</span>
             <div className="step__b">
-              <b>算 <M>{'dp[1][3]'}</M></b>（<M>{'g=1'}</M>）。三来源：上 <M>{'dp[0][3]=1'}</M>、左 <M>{'dp[1][2]=1'}</M>、左上 <M>{'dp[0][2]=1'}</M>，最短板 <M>{'1'}</M>，
-              <M>{'dp[1][3]=1+1=2'}</M>——三邻都够到 1，于是这里长出一个 <M>{'2\\times2'}</M> 正方形。
+              <b>算 <M>{'dp[2][2]'}</M>。</b>上 <M>{'dp[1][2]=0'}</M>，左 <M>{'dp[2][1]=1'}</M>，左上 <M>{'dp[1][1]=1'}</M>，最小是 0，所以 <M>{'dp[2][2]=0+1=1'}</M>。上方的空洞限制了它。
             </div>
           </div>
           <div className="step">
             <span className="step__n">3</span>
             <div className="step__b">
-              <b>一路推到 <M>{'dp[3][3]'}</M></b>。此时它的上、左、左上分别是 <M>{'2,2,2'}</M>，最短板 <M>{'2'}</M>，<M>{'dp[3][3]=2+1=3'}</M>——
-              全表最大值就是这个 <strong>3</strong>，对应那个 <M>{'3\\times3'}</M> 全 1 块，面积 <M>{'9'}</M>。
+              <b>算 <M>{'dp[2][4]'}</M>。</b>上 <M>{'dp[1][4]=1'}</M>，左 <M>{'dp[2][3]=1'}</M>，左上 <M>{'dp[1][3]=1'}</M>，最小是 1，所以 <M>{'dp[2][4]=1+1=2'}</M>，这里有一个 <M>{'2\\times2'}</M> 的全 1 正方形。
+            </div>
+          </div>
+          <div className="step">
+            <span className="step__n">4</span>
+            <div className="step__b">
+              <b>算到 <M>{'dp[4][4]'}</M>。</b>上、左、左上都是 2，所以 <M>{'dp[4][4]=2+1=3'}</M>。这是整张表的最大值，边长 3，面积 9。右下角和边长都知道了，正方形的位置也就确定了。
             </div>
           </div>
         </div>
         <div className="pointer-cue">
           <MousePointerClick size={18} />
-          下面的演示会把整张 <M>{'dp'}</M> 表<strong>逐格填满</strong>，高亮每格的上 / 左 / 左上三来源并标出最短板。<strong>点矩阵里的格子可翻转 0↔1</strong>，看最大正方形实时重算。
+          下面的演示逐格填表，并标出每一格的三个来源和其中最小的一个。<strong>点矩阵里的格子可以翻转 0 和 1</strong>，看看结果怎样变化。
         </div>
       </section>
 
@@ -250,56 +279,68 @@ export default function GridDP() {
       </section>
 
       <section className="lesson">
-        <h2 className="section-title">深化 · 双线程：两条路一起走</h2>
+        <h2 className="section-title">两条路一起走：双线程 DP</h2>
         <div className="prose">
           <p>
-            <strong>先说和 B 路径型的分工：</strong>双线程的<strong>四维朴素写法</strong>（<M>{'dp[x_1][y_1][x_2][y_2]'}</M>）已在 <Link to="/part/b/path" style={{ color: 'var(--accent-2)' }}>B 路径型</Link> 里随方格取数带出——那边侧重<strong>路径 DP 入门</strong>、顺手把四维摆出来；
-            本页不再重复四维怎么来，而是专注<strong>把它压成三维 <M>{'dp[k][x_1][x_2]'}</M></strong>，这正是「网格二维状态 + 压维」这一专章的重心。
+            第二种问题：网格每格有一个<strong>不为负</strong>的权值，两条路都从左上角走到右下角，每步只能向右或向下。同一格被两条路经过，权值<strong>只算一次</strong>。求两条路合计能得到的最大权值。
           </p>
           <p>
-            网格 DP 的第二条主线，是<strong>同一张网格上有两条路径要一起规划</strong>——经典模型「<strong>传纸条</strong>」：两位同学分别从<strong>左上角</strong>出发、只能<strong>向右或向下</strong>，各自走到<strong>右下角</strong>，
-            每格有一个好感度权值，问两条路径<strong>合计能收集的最大权值和</strong>（同一格被两条路都经过时，权值<strong>只算一次</strong>）。
+            <strong>先走一条最优的，再走第二条，行不行？</strong>不行。看这张 3 行 3 列的网格：第 1 行 <M>{'0,0,1'}</M>，第 2 行 <M>{'1,1,2'}</M>，第 3 行 <M>{'0,1,0'}</M>。最好的一条路是走第 2 行，得 <M>{'1+1+2=4'}</M>，剩下的 1 分在右上角和下边中间，第二条路只能拿到一个，合计 5。
+            如果一条路走上边再向下，得 <M>{'1+2=3'}</M>；另一条走 <M>{'1,1,1'}</M>，也得 3，合计 6。单独最优的一条，不一定属于最优的一对。
           </p>
           <p>
-            为什么不能「先跑一条最优路，再跑第二条」？因为两条路会<strong>互相影响</strong>：第一条把高权值的格子占了，第二条就只能退而求其次——分开贪心必然错。正确做法是让<strong>两条路同时决策</strong>，
-            状态一口气记住<strong>两条路各自的位置</strong>：<M>{'dp[x_1][y_1][x_2][y_2]'}</M>，四维，转移从两条路各自的「上 / 左」共 <M>{'4'}</M> 种组合取 max（这正是 <Link to="/part/b/path" style={{ color: 'var(--accent-2)' }}>B 路径型</Link> 里方格取数的四维写法）。
+            所以要让两条路<strong>同时走</strong>，状态里记住两个位置。直接记录是四维的 <M>{'dp[x_1][y_1][x_2][y_2]'}</M>。让两条路<strong>步数相同</strong>，就能少记一维。
           </p>
           <p>
-            四维能<strong>压成三维</strong>。注意一个约束：两条路<strong>同步推进</strong>——走了同样多步的两条右/下路径，<strong>行号 + 列号必然相等</strong>，即 <M>{'x_1+y_1=x_2+y_2=k'}</M>（都落在<strong>反对角线</strong> <M>{'x+y=k'}</M> 上）。
-            既然列号能由 <M>{'y=k-x'}</M> 反推，就不必单独存它，状态压成 <M>{'dp[k][x_1][x_2]'}</M>：
+            这一节把左上角记作 <M>{'(0,0)'}</M>。每走一步，行号与列号之和加 1，所以走了 <M>{'k'}</M> 步，一定有 <M>{'x+y=k'}</M>，两条路落在同一条<strong>反对角线</strong>上。列号由 <M>{'y=k-x'}</M> 算出，不用存。
           </p>
         </div>
         <figure className="figure">
           <Diagram id="d/paths" label="两条路径同步推进，走 k 步都落在反对角线上"><TwoPathFigure /></Diagram>
           <figcaption className="figure__cap">
-            两条路径同步从左上走到右下：走了 k 步时，两条路都落在反对角线 x+y=k 上。只需记两条路当前的行号 x1、x2，列号 y=k−x 自动定出——四维 dp 压成三维 dp[k][x1][x2]。
+            两条路各走 3 步，都停在反对角线 x+y=3 上。只记两个行号 x1、x2，列号由步数算出。
           </figcaption>
         </figure>
         <div className="prose">
           <p>
-            转移：从 <M>{'k-1'}</M> 层推到 <M>{'k'}</M> 层，每条路上一步要么来自<strong>上方</strong>（<M>{'x'}</M> 减 1）、要么来自<strong>左方</strong>（<M>{'x'}</M> 不变、<M>{'y'}</M> 减 1），两条路组合出 <M>{'4'}</M> 种来源取 max，再加上两条路当前所站两格的权值。<strong>关键一处：若两条路走到<u>同一格</u></strong>（<M>{'x_1=x_2'}</M>，此时 <M>{'y'}</M> 也相等），那格权值<strong>只能加一次</strong>：
+            <strong>状态。</strong><M>{'dp[k][x_1][x_2]'}</M>：两条路都走了 <M>{'k'}</M> 步，分别停在第 <M>{'x_1'}</M>、<M>{'x_2'}</M> 行，此时合计的最大权值。
           </p>
-          <MB>{'dp[k][x_1][x_2]=\\max_{4\\text{ prev}}dp[k-1]+a[x_1][y_1]+a[x_2][y_2]-[\\,x_1=x_2\\,]\\cdot a[x_1][y_1]'}</MB>
-          <p>把这套三维推进写成中文伪代码：</p>
+          <p>
+            <strong>转移。</strong>每条路的上一步来自上方（行号减 1）或左方（行号不变），两条路共 <M>{'2\\times2=4'}</M> 种组合，不重不漏：
+          </p>
+          <MB>{'dp[k][x_1][x_2]=\\max_{\\substack{p\\in\\{x_1-1,\\,x_1\\}\\\\ q\\in\\{x_2-1,\\,x_2\\}}}dp[k-1][p][q]+w'}</MB>
+          <MB>{'w=\\begin{cases}a[x_1][y_1], & x_1=x_2\\\\[4pt] a[x_1][y_1]+a[x_2][y_2], & x_1\\ne x_2\\end{cases}'}</MB>
+          <p>
+            <strong>为什么只比较同一步的位置就能去重？</strong>一格 <M>{'(x,y)'}</M> 只能在第 <M>{'x+y'}</M> 步到达。两条路如果都经过它，一定是在同一步，也就是 <M>{'x_1=x_2'}</M> 的时候。所以不会漏掉先后经过同一格的情况。
+          </p>
+          <p>
+            <strong>边界与答案。</strong><M>{'dp[0][0][0]=a[0][0]'}</M>，越界的位置跳过。共 <M>{'R'}</M> 行 <M>{'C'}</M> 列时，答案是 <M>{'dp[R+C-2][R-1][R-1]'}</M>。
+          </p>
           <pre className="mono" style={preMono}>
-{`# 双线程 / 传纸条：两条路同步从 (0,0) 走到 (R-1,C-1)
-dp[0][0] = a[0][0]                 # k=0，两条路都在起点，同格只算一次
-for k = 1 … (R-1)+(C-1):          # 逐条反对角线
-  for x1 in 合法行, x2 in 合法行:    # y1=k-x1, y2=k-x2（越界跳过）
-    best = max over (路1 来自上/左) × (路2 来自上/左)   # 共 4 种
-    add  = a[x1][y1] + a[x2][y2]
-    if x1 == x2: add -= a[x1][y1]  # ★两路撞同格，权值只算一次
-    dp[k][x1][x2] = best + add
-answer = dp[最后一层][R-1][R-1]     # 两条路都到右下角`}
+{`dp[0][0][0] = a[0][0]
+for k = 1 … R+C-2:
+  for x1 = 0 … R-1:
+    for x2 = 0 … R-1:
+      y1 = k - x1,  y2 = k - x2
+      if y1 或 y2 不在 0 … C-1:  跳过
+      best = 四个来源 dp[k-1][x1-1 或 x1][x2-1 或 x2] 的最大值
+      w = a[x1][y1]
+      if x1 != x2:  w = w + a[x2][y2]
+      dp[k][x1][x2] = best + w`}
           </pre>
+          <p>
+            <strong>代价。</strong>时间 <M>{'O((R+C)R^2)'}</M>。每层只用到上一层，滚动后空间是 <M>{'O(R^2)'}</M>。四维写法的时间和空间都是 <M>{'O(R^2C^2)'}</M>。
+          </p>
+          <p>
+            <strong>路更多时。</strong>三条路就记三个行号，每多一条，状态数乘 <M>{'R'}</M>，来源的组合数乘 2。条数再多就算不动了，要改用最小费用流。
+          </p>
         </div>
-        <InfoBox kind="key" title="双线程要诀 · 同步推进 + 同格去重">
-          「两条路径联合决策」的通法：让两条路<strong>同步走</strong>（步数相同），把<strong>两条路的位置<u>拼进同一个状态</u></strong>一起转移，绝不各自贪心。
-          由「同步」得到 <M>{'x_1+y_1=x_2+y_2=k'}</M>，可省掉一维压成 <M>{'dp[k][x_1][x_2]'}</M>；而两路可能<strong>重合</strong>，凡 <M>{'x_1=x_2'}</M> 的格子记得<strong>扣掉一次重复权值</strong>。这两条一立，从「两条路」到「多条路」都是同一副骨架。
+        <InfoBox kind="warn" title="权值可以为负时">
+          题目权值不为负，所以把不存在的状态留成 0 也不会出错：真实状态的值都不小于 0。如果权值可以为负，不存在的状态必须设成负无穷，否则取最大值时会从不可能的位置转移过来。
         </InfoBox>
         <div className="pointer-cue">
           <MousePointerClick size={18} />
-          下面的演示把 <M>{'dp[k][x_1][x_2]'}</M> 摆成一张<strong>行 = 路1 行号、列 = 路2 行号</strong>的表，<strong>逐层 <M>{'k'}</M></strong> 填格；对角线上（<M>{'x_1=x_2'}</M>）的格子正是「两路撞在一起、权值去重」的地方。改网格权值或大小，看最大权值和实时重算。
+          下面的演示逐层画出 <M>{'dp[k][x_1][x_2]'}</M>，<strong>行是路径 1 的行号，列是路径 2 的行号</strong>。主对角线上 <M>{'x_1=x_2'}</M>，两条路在同一格，权值只加一次。
         </div>
       </section>
 
@@ -313,49 +354,51 @@ answer = dp[最后一层][R-1][R-1]     # 两条路都到右下角`}
 
         <ExampleCard pid="P1387" name="最大正方形" src="洛谷原生" diff="普及/提高-">
           <Field k="题意">
-            给定 <M>{'n\\times m'}</M> 的 0/1 矩阵，求<strong>只含 1 的最大正方形</strong>的边长（边长平方即面积）。
+            给一个 <M>{'n\\times m'}</M> 的 0/1 矩阵（<M>{'n,m\\le100'}</M>），求只含 1 的最大正方形的<strong>边长</strong>。
           </Field>
           <Field k="对应关系">
-            本节主问题的<strong>裸模板</strong>。状态 <M>{'f[i][j]'}</M> = 以 <M>{'(i,j)'}</M> 为右下角的最大全 1 正方形边长，答案取全表最大 <M>{'f'}</M>。
+            就是本页的模型。代码用数组 <M>{'f'}</M> 表示正文的 <M>{'dp'}</M>，下标从 1 开始，第 0 行和第 0 列默认是 0，不用单独处理边界。
           </Field>
-          <Field k="转移 · 复杂度">
-            <M>{'f[i][j]=\\min(f[i-1][j],\\ f[i][j-1],\\ f[i-1][j-1])+1'}</M>（<M>{'g[i][j]=1'}</M> 时），否则 <M>{'0'}</M>；一次扫描 <M>{'O(nm)'}</M>。
+          <Field k="复杂度">
+            时间和空间都是 <M>{'O(nm)'}</M>。
           </Field>
-          <Field k="参考代码（三格取 min）">
+          <Field k="参考代码（三格取最小）">
             <CodeBlock code={CODE_P1387} luogu="P1387" />
           </Field>
         </ExampleCard>
 
         <ExampleCard pid="P1006" name="[NOIP2008 提高组] 传纸条" src="NOIP2008 提高组" diff="普及+/提高">
           <Field k="题意">
-            <M>{'m\\times n'}</M> 网格每格有一个好感度，两张纸条各从左上角走到右下角（只走右 / 下），两条路径<strong>不重叠</strong>，求两条路径好感度之和的最大值。
+            <M>{'m'}</M> 行 <M>{'n'}</M> 列的网格（<M>{'2\\le m,n\\le50'}</M>），每格有一个 0 到 100 的好感度。一张纸条从左上角传到右下角，另一张传回来，除起点和终点外，同一格<strong>不能用两次</strong>。求好感度之和的最大值。
           </Field>
-          <Field k="状态设计（双线程 / 按步压维）">
-            让两条路<strong>同步推进</strong>：走了 <M>{'k'}</M> 步都落在反对角线 <M>{'x+y=k'}</M> 上，状态压成 <M>{'f[k][x_1][x_2]'}</M>（列号 <M>{'y=k-x'}</M> 反推）。
-            转移从两条路各自的「上 / 左」共 <M>{'4'}</M> 种组合取 max；两路<strong>撞在同格</strong>（<M>{'x_1=x_2'}</M>）时权值只算一次——这道自然逼你把「重叠去重」写进转移。
+          <Field k="对应关系">
+            传回来的路线倒过来看，也是从左上角走到右下角，所以就是两条路同时走。代码的下标从 1 开始，起点满足 <M>{'x+y=2'}</M>，因此代码里的 <M>{'k'}</M> 等于步数加 2。
           </Field>
-          <Field k="为什么选它">
-            <strong>双线程 DP 的标杆题</strong>：真正的门槛不是转移，而是想到「<strong>两条路必须同时决策、位置一起进状态</strong>」，以及用「同步推进」把四维压成三维。学会它，方格取数、后续多路径问题都是同一副骨架。
+          <Field k="题目禁止重复，为什么可以允许重合？">
+            因为重合时只算一次，而好感度不为负，允许重合不会让答案变大。假设两条路在中间某一格重合，一条从上方进、向右出，另一条从左方进、向下出。让第一条改走这一格<strong>右上方</strong>的格子，它仍然连通，不再重合，而重合的格子还在第二条路上，总和只会不变或增加。连续重合好几格时，把整段一起向右上平移；重合段连着起点或终点时，因为行列都不少于 2，也总能让一条路错开。所以最大值一定能由两条不重合的路取到。
           </Field>
-          <Field k="参考代码（按步压维 dp[k][x1][x2]）">
+          <Field k="复杂度">
+            时间 <M>{'O((m+n)m^2)'}</M>，不到 30 万次；空间同阶，可以滚动到 <M>{'O(m^2)'}</M>。
+          </Field>
+          <Field k="参考代码（按步数压成三维）">
             <CodeBlock code={CODE_P1006} luogu="P1006" />
           </Field>
         </ExampleCard>
 
         <ExampleCard pid="P1719" name="最大加权矩形" src="洛谷原生" diff="普及+/提高">
           <Field k="题意">
-            给定 <M>{'n\\times n'}</M> 的整数权值矩阵（权值可正可负），求一个子矩形，使其中所有元素之<strong>和最大</strong>，输出这个最大和。
+            给一个 <M>{'n\\times n'}</M> 的整数矩阵（<M>{'n\\le120'}</M>，元素可正可负），求元素和最大的<strong>非空</strong>子矩形，输出这个和。
           </Field>
-          <Field k="对应关系（二维子矩阵，非路径计数）">
-            这是网格 DP 的<strong>另一副招牌形态</strong>：不再是「走路径」，而是「圈一块二维区域求最优」。做法是把<strong>一维最大子段和（Kadane）升到二维</strong>——枚举子矩形的<strong>上、下两行边界</strong>，把这两行之间<strong>每一列的和</strong>压成一个一维数组，对它跑一次最大子段和，即得跨这段行的最优子矩形。
+          <Field k="降成一维">
+            固定上边界 <M>{'top'}</M> 和下边界 <M>{'bot'}</M>，把这几行的每一列压成一个数。选左右边界，就变成在一维数组里选一段连续的数，求<strong>最大子段和</strong>。每个子矩形恰好对应一组上下边界和一段列，所以不会漏。
           </Field>
-          <Field k="转移 · 复杂度">
-            列前缀和 <M>{'s[i][j]'}</M> 把「取 <M>{'top..bot'}</M> 行、第 <M>{'j'}</M> 列的和」压成 <M>{'s[bot][j]-s[top-1][j]'}</M>；对该一维数组 Kadane：<M>{'cur=\\max(col,\\ cur+col)'}</M>。枚举 <M>{'O(n^2)'}</M> 对行边界，每次 <M>{'O(n)'}</M> 扫列，合计 <M>{'O(n^3)'}</M>。
+          <Field k="转移">
+            <M>{'s[i][j]'}</M> 是第 <M>{'j'}</M> 列前 <M>{'i'}</M> 行的和，第 <M>{'j'}</M> 列在这几行的和是 <M>{'v_j=s[bot][j]-s[top-1][j]'}</M>。设 <M>{'cur_j'}</M> 为以第 <M>{'j'}</M> 列结尾的最大子段和，则 <M>{'cur_j=\\max(v_j,\\ cur_{j-1}+v_j)'}</M>：要么从这一列重新开始，要么接上前面。
           </Field>
-          <Field k="为什么选它">
-            补齐 D 的<strong>二维<u>区域</u>视角</strong>（与「最大正方形」的二维<u>状态</u>递推互补），并把「一维经典算法升到二维」这个网格 DP 的常用手法讲透——<strong>与 B 路径型完全无重叠</strong>：那边是网格上「走路径」，这边是网格上「圈矩形」。
+          <Field k="复杂度">
+            <M>{'O(n^2)'}</M> 对上下边界，每对扫 <M>{'O(n)'}</M> 列，时间 <M>{'O(n^3)'}</M>，空间 <M>{'O(n^2)'}</M>。
           </Field>
-          <Field k="参考代码（列前缀和 + Kadane 升维）">
+          <Field k="参考代码（列前缀和与最大子段和）">
             <CodeBlock code={CODE_P1719} luogu="P1719" />
           </Field>
         </ExampleCard>
@@ -366,24 +409,13 @@ answer = dp[最后一层][R-1][R-1]     # 两条路都到右下角`}
         <Exercise
           pid="P1736"
           name="创意吃鱼法"
-          hint="最大正方形的变体（对角线版）：在 01 矩阵里找一个正方形，其某条对角线全是 1、其余格全是 0，求最长对角线。设 f[i][j] 为以 (i,j) 为右下角的合法正方形边长，转移 f[i][j]=min(f[i-1][j-1], 左侧连续 0 长, 上方连续 0 长)+1；两条对角线方向各扫一遍。仍是「左/上/左上邻格接力」的二维状态，与最大正方形同族。"
+          hint="最大正方形的变体：正方形的一条对角线全是 1，其余格子全是 0，求对角线最长多少。设 f[i][j] 为以 (i,j) 为右下角、对角线从左上到右下的最大边长。g[i][j]=1 时，f[i][j]=min(f[i-1][j-1], 左边连续 0 的个数, 上边连续 0 的个数)+1。另一个方向的对角线，把矩阵左右翻转后再算一遍。"
         />
         <Exercise
           pid="P2701"
           name="[USACO5.3] 巨大的牛棚 Big Barn"
-          hint="最大正方形的裸应用：N×N 农场里有若干棵树，求不含任何树的最大正方形边长。把「有树」当 0、「空地」当 1，转移就是 f[i][j]=min(f[i-1][j], f[i][j-1], f[i-1][j-1])+1，答案取全表最大——与本页 P1387 同一副模具，换了层皮。"
+          hint="在有若干棵树的方形农场里，求不含树的最大正方形边长。把有树的格子当 0，空地当 1，就是最大正方形。"
         />
-        <p
-          className="prose"
-          style={{
-            maxWidth: 'none',
-            fontSize: '13.5px',
-            color: 'var(--text-3)',
-            marginTop: 'var(--sp-4)',
-          }}
-        >
-          说明：<strong>纯二维网格状态</strong>（非路径计数）的洛谷原生题池并不宽——「网格上数路径」那一类已归到 <Link to="/part/b/path" style={{ color: 'var(--accent-2)' }}>B 路径型</Link>，此处只收本页招牌的「二维状态形态」题。上面两道都是最大正方形的直系变体；若想再练二维<u>区域</u>那一路，例题 <strong>P1719 最大加权矩形</strong> 可不看参考代码回炉默写（枚举行边界 + 每列压一维跑 Kadane）。
-        </p>
       </section>
 
     </>

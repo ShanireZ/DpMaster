@@ -35,7 +35,7 @@ export function MultipleSetupFigure() {
         />
         <path d="M72 10 Q72 -8 100 -8 Q128 -8 128 10" fill="none" stroke="var(--accent-2)" strokeWidth="2.5" />
         <text x="100" y="60" textAnchor="middle" fontSize="14" fill="var(--text-1)">背包</text>
-        <text x="100" y="86" textAnchor="middle" fontSize="15" className="mono" fill="var(--accent-1)">容量 m=10</text>
+        <text x="100" y="86" textAnchor="middle" fontSize="15" className="mono" fill="var(--accent-1)">容量 W=10</text>
       </g>
     </svg>
   )
@@ -87,15 +87,14 @@ export function BinarySplitFigure() {
         </g>
       ))}
       <text x="24" y="132" fontSize="12" fill="var(--text-2)">
-        任选若干包相加，恰好能凑出
+        任选若干包相加，能凑出的件数恰好是
       </text>
-      <g transform="translate(215,120)">
+      <g transform="translate(262,118)">
         <rect width="150" height="20" rx="10" fill="color-mix(in srgb, var(--viz-chosen) 15%, var(--surface-3))" stroke="var(--viz-chosen)" strokeWidth="1.4" />
         <text x="75" y="14" textAnchor="middle" fontSize="12" className="mono" fill="var(--text-1)">0, 1, 2, …, 13</text>
       </g>
-      <text x="380" y="132" fontSize="12" fill="var(--text-2)">中任意件数</text>
       <text x="24" y="162" fontSize="11" fill="var(--text-3)">
-        1+2+4 覆盖 0…7；再叠加余数 6，平移补齐 8…13。用 <tspan className="mono" fill="var(--accent-1)">⌈log⌉≈4</tspan> 个包代替 13 次枚举。
+        1+2+4 覆盖 0…7；再加余数包 6，就能凑出 6…13。用 <tspan className="mono" fill="var(--accent-1)">⌈log₂14⌉=4</tspan> 包代替 13 件。
       </text>
     </svg>
   )
@@ -135,10 +134,10 @@ export function NaiveVsBinaryFigure() {
       </text>
       {bar(binary, rowY(1), 'var(--viz-chosen)')}
       <text x={bx + naive * (bw + gap) + 8} y={rowY(0) + 20} fontSize="12" className="mono" fill="var(--viz-invalid)">
-        22 次
+        22 轮
       </text>
       <text x={bx + binary * (bw + gap) + 8} y={rowY(1) + 20} fontSize="12" className="mono" fill="var(--viz-chosen)">
-        7 次
+        7 轮
       </text>
     </svg>
   )

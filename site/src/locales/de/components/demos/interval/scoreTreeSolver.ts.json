@@ -1,0 +1,7 @@
+{
+  "<b>对角线（区间长度 1）</b>：单个节点就是一片叶子，加分等于自己的分数。空子树按 1 计算。": "<b>Diagonale (Intervalllänge 1)</b>: Ein einzelner Knoten ist ein Blatt, sein Bonus ist die eigene Punktzahl. Ein leerer Teilbaum zählt als 1.",
+  "dp[i][i]=\\text{分数}[i]": "dp[i][i]=\\text{Punkte}[i]",
+  "根": "Wurzel",
+  "区间 <b>[{{0}},{{1}}]</b> 的每个节点都试着当根，加分依次是 {{{2}}}。最大的是 <b>{{3}}</b>，根取节点 {{4}}。": "Im Intervall <b>[{{0}},{{1}}]</b> ist jeder Knoten einmal die Wurzel, die Boni sind der Reihe nach {{{2}}}. Der größte ist <b>{{3}}</b> mit Knoten {{4}} als Wurzel.",
+  "答案在<b>右上角 dp[1][{{0}}] = {{1}}</b>。沿着记下的根往下走，就能还原最优二叉树。": "Die Antwort steht <b>rechts oben: dp[1][{{0}}] = {{1}}</b>. Folge den gespeicherten Wurzeln nach unten, dann bekommst du den besten Binärbaum zurück."
+}

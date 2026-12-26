@@ -1,0 +1,16 @@
+{
+  "第 {{0}} 堆": "Haufen {{0}}",
+  "环": "Ring",
+  "和链形唯一的差别": "Nur das ist anders",
+  "· 第 1 堆与第 {{0}} 堆": "· Auch Haufen 1 und {{0}}",
+  "也相邻，可以合并": "darfst du zusammenlegen",
+  "· 从哪里剪开都可以，": "· Schneiden geht überall:",
+  "共有 {{0}} 种剪法": "{{0}} {{0#Schnitt|Schnitte}} möglich",
+  "任选一处剪开": "irgendwo aufschneiden",
+  "原始 n 堆": "die n Haufen",
+  "复制的 n 堆": "Kopie der n Haufen",
+  "窗口 [2, 5]：从第 2 堆起绕一整圈": "Fenster [2, 5]: ab Haufen 2 einmal herum",
+  "起点 {{0}}": "Start {{0}}",
+  "环形答案是这 {{0}} 个窗口值中最好的一个": "Antwort für den Ring: das Beste aus {{0}} {{0#Fenster|Fenstern}}",
+  "长度超过 {{0}} 的区间会把同一堆算两次，不枚举": "Länger als {{0}} würde denselben Haufen doppelt zählen, das lässt du weg"
+}

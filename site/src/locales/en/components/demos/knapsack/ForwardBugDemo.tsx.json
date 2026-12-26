@@ -1,0 +1,11 @@
+{
+  "同一件装了三次": "Same item packed three times",
+  "物品越轻错得越多": "The lighter the item, the bigger the error",
+  "容量不够重复装": "Too little room to repeat",
+  "逆推与正推对照": "Backward vs. forward loop",
+  "只有一件物品": "Just one item",
+  "<1/> 逆推": "<1/> Backward",
+  "<1/> 正推": "<1/> Forward",
+  "逆推 <1>f[{{0}}] = {{1}}</1>，只装 1 件；正推 <2>f[{{2}}] = {{3}}</2>，同一件被装了 <3>{{4}}</3> 次。": "Backward: <1>f[{{0}}] = {{1}}</1>, packed only once. Forward: <2>f[{{2}}] = {{3}}</2>, with the same item packed <3>{{4}}</3> {{4#time|times}}.",
+  "逆推 <1>f[{{0}}] = {{1}}</1>，正推 <2>f[{{2}}] = {{3}}</2>。容量放不下第二件，所以两边碰巧一样。": "Backward: <1>f[{{0}}] = {{1}}</1>. Forward: <2>f[{{2}}] = {{3}}</2>. There's no room for a second copy, so the two happen to agree."
+}

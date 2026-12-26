@@ -15,13 +15,19 @@ const KINDS: { k: 'all' | 'example' | 'exercise'; label: string }[] = [
   { k: 'exercise', label: '练习' },
 ]
 
-function diffTier(d: string): string {
-  if (!d) return 'none'
-  if (d.includes('入门')) return 't1'
-  if (d.includes('省选') || d.includes('NOI')) return 't4'
-  if (d.includes('提高')) return 't3'
-  if (d.includes('普及')) return 't2'
-  return 't2'
+/** 洛谷難度逐一對應色階；整個字串比對，翻譯後才不會認錯。 */
+const DIFFICULTY_TIERS: ReadonlyArray<readonly [difficulty: string, tier: string]> = [
+  ['入门', 't1'],
+  ['普及-', 't2'],
+  ['普及/提高-', 't3'],
+  ['普及+/提高', 't3'],
+  ['提高+/省选-', 't4'],
+  ['省选/NOI-', 't4'],
+  ['NOI/NOI+/CTSC', 't4'],
+]
+
+function diffTier(difficulty: string): string {
+  return DIFFICULTY_TIERS.find(([name]) => name === difficulty)?.[1] ?? 'none'
 }
 
 export default function ProblemsPage() {
@@ -141,44 +147,38 @@ export default function ProblemsPage() {
         {filtered.length > PAGE_SIZE && ` · 第 ${page} / ${totalPages} 页`}
       </div>
 
-      <AnimatedContent
-        key={`${part}-${kind}-${deferredQ}-${page}`}
-        distance={10}
-        delay={0.02}
-      >
-        <div className="problems-list">
-          {visible.map((p, i) => (
-            <div className="prob" key={`${p.pid}-${p.part}-${p.slug}-${i}`}>
-            <a
-              className="prob__pid"
-              href={`https://www.luogu.com.cn/problem/${p.pid}`}
-              target="_blank"
-              rel="noreferrer"
-              onClick={() => trackAnalyticsEvent({
-                event: 'problem_outbound',
-                path: '/problems',
-                metadata: { problem: p.pid, part: p.part },
-              })}
-            >
-              {p.pid} <ExternalLink size={12} />
-            </a>
-            <span className="prob__name">{p.name}</span>
-            {p.diff && (
-              <span className="prob__diff" data-tier={diffTier(p.diff)}>
-                {p.diff}
-              </span>
-            )}
-            <Link className="prob__type" to={`/part/${p.part}/${p.slug}`}>
-              {p.partTitle} · {p.typeTitle}
-            </Link>
-            <span className={`prob__kind prob__kind--${p.kind}`}>
-              {p.kind === 'example' ? '例题' : '练习'}
+      <div className="problems-list">
+        {visible.map((p, i) => (
+          <div className="prob" key={`${p.pid}-${p.part}-${p.slug}-${i}`}>
+          <a
+            className="prob__pid"
+            href={`https://www.luogu.com.cn/problem/${p.pid}`}
+            target="_blank"
+            rel="noreferrer"
+            onClick={() => trackAnalyticsEvent({
+              event: 'problem_outbound',
+              path: '/problems',
+              metadata: { problem: p.pid, part: p.part },
+            })}
+          >
+            {p.pid} <ExternalLink size={12} />
+          </a>
+          <span className="prob__name">{p.name}</span>
+          {p.diff && (
+            <span className="prob__diff" data-tier={diffTier(p.diff)}>
+              {p.diff}
             </span>
-            </div>
-          ))}
-          {filtered.length === 0 && <div className="problems-empty">没有匹配的题目。</div>}
-        </div>
-      </AnimatedContent>
+          )}
+          <Link className="prob__type" to={`/part/${p.part}/${p.slug}`}>
+            {p.partTitle} · {p.typeTitle}
+          </Link>
+          <span className={`prob__kind prob__kind--${p.kind}`}>
+            {p.kind === 'example' ? '例题' : '练习'}
+          </span>
+          </div>
+        ))}
+        {filtered.length === 0 && <div className="problems-empty">没有匹配的题目。</div>}
+      </div>
 
       {filtered.length > PAGE_SIZE && (
         <nav className="problems-pagination" aria-label="题库分页">

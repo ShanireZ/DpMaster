@@ -88,7 +88,7 @@ export default function BoardDemo() {
     >
       {!layout ? (
         <div className="bm__note bm__note--warn">
-          在 {N}×{N} 的棋盘上放不下 <b>{K}</b> 个互不攻击的王（K 太大）——减小 K 或增大 N 再试。
+          在 {N}×{N} 的棋盘上放不下 <b>{K}</b> 个互不攻击的王。减小 K 或增大 N 再试。
         </div>
       ) : (
         <>
@@ -128,7 +128,7 @@ export default function BoardDemo() {
                           />
                           {hasKing && (
                             <g transform={`translate(${CELL / 2},${CELL / 2})`}>
-                              <circle r={CELL * 0.3} fill="var(--grad-accent)" stroke="var(--accent-2)" strokeWidth="1.5" />
+                              <circle r={CELL * 0.3} fill="var(--accent-1)" stroke="var(--accent-2)" strokeWidth="1.5" />
                               <text y="4" textAnchor="middle" fontSize="14" fontWeight="700" fill="var(--text-on-accent)">
                                 ♔
                               </text>
@@ -177,7 +177,7 @@ export default function BoardDemo() {
             </button>
             {showCount && total != null && (
               <span className="bm__count-out">
-                {N}×{N} 放 {K} 个互不攻击的王，合法布局共 <b>{total}</b> 种（演示只展示了其中一种）。
+                {N}×{N} 放 {K} 个互不攻击的王，合法布局共 <b>{total}</b> 种，上面演示的是其中一种。
               </span>
             )}
           </div>

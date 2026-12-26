@@ -57,7 +57,7 @@ Keep high-resolution sources separate from compressed production AVIF. Artwork c
 
 Journey art and lesson links share one composition. Below 900px, use two-column document flow; below 700px, use one column. Hide secondary structure on narrow screens while retaining complete titles, summaries, sequence, and actions. Do not crop meaningful endpoints or force page-level horizontal scrolling.
 
-The family specifications link to desktop light/dark and mobile concept references. These are design comparisons; existing Chinese labels are product-content examples. Production rendering stays in the art modules and semantic DOM.
+The family specifications link to desktop light/dark and mobile concept references. These are design comparisons; their Chinese labels are examples from the source language. Production rendering stays in the art modules and semantic DOM.
 
 ## Lesson instruments
 

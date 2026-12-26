@@ -78,7 +78,7 @@ export default function RerootTwoPassDemo() {
     const distOn = f.distKnown[id]
     if (isActive) {
       return {
-        fill: 'var(--grad-accent)',
+        fill: 'var(--accent-1)',
         stroke: 'var(--accent-1)',
         strokeWidth: 3,
         textFill: 'var(--text-on-accent)',

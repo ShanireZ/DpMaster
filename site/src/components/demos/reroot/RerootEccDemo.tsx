@@ -80,7 +80,9 @@ export default function RerootEccDemo() {
         }}
       />
       <p className="demo-console__result">
-        从节点 {picked + 1} 拎起来，树垂 <b className={isCenter ? 'ok' : 'bad'}>{ecc[picked]}</b> 层{isCenter ? '，不能再短了，它就是中心。' : <>；从中心拎起来只垂 <b className="ok">{radius}</b> 层。</>}
+        {isCenter
+          ? <>从节点 {picked + 1} 拎起来，树垂 <b className="ok">{ecc[picked]}</b> 层，已经最少，它就是中心。</>
+          : <>从节点 {picked + 1} 拎起来，树垂 <b className="bad">{ecc[picked]}</b> 层；从中心拎起来只垂 <b className="ok">{radius}</b> 层。</>}
       </p>
       <p className="demo-console__result">
         以节点 1 为固定根，向下最长 {down1[picked]}、向上最长 {up[picked]}，取大的：e = max({down1[picked]}, {up[picked]}) = <b>{ecc[picked]}</b>。直径是最大的偏心距 {diameter}。

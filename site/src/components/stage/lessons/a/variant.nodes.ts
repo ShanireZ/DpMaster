@@ -35,10 +35,10 @@ function top(): StageNode[] {
 
 function operators(): StageNode[] {
   return [
-    tagged(node('容量骨架', undefined, '枚举物品、逐个容量，读 f[j] 和 f[j−w]，这部分三种问题完全相同。', ['f[j] = f[j] ⊕ f[j−w]']), 'f[j] ⊕ f[j−w]', 'down', 'accent'),
-    tagged(node('max', '最优价值', '取的那一路再加上 v，两路留较大的。', ['f[j] = max(f[j], f[j−w] + v)'], [from(0, '同一副骨架')]), 'max 最优价值', 'up'),
-    tagged(node('+', '方案数', '取与不取是两类不同的方案，相加。', ['f[j] = f[j] + f[j−w]'], [from(0, '同一副骨架')]), '+ 方案数', 'up'),
-    tagged(node('||', '是否可行', '有一路走得通就行。', ['f[j] = f[j] || f[j−w]'], [from(0, '同一副骨架')]), '|| 可不可行', 'up'),
+    tagged(node('共同的结构', undefined, '枚举物品、逐个容量，读 f[j] 和 f[j−w]，这部分三种问题完全相同。', ['f[j] = f[j] ⊕ f[j−w]']), 'f[j] ⊕ f[j−w]', 'down', 'accent'),
+    tagged(node('max', '最优价值', '取的那一路再加上 v，两路留较大的。', ['f[j] = max(f[j], f[j−w] + v)'], [from(0, '枚举方式相同')]), 'max 最优价值', 'up'),
+    tagged(node('+', '方案数', '取与不取是两类不同的方案，相加。', ['f[j] = f[j] + f[j−w]'], [from(0, '枚举方式相同')]), '+ 方案数', 'up'),
+    tagged(node('||', '是否可行', '有一路走得通就行。', ['f[j] = f[j] || f[j−w]'], [from(0, '枚举方式相同')]), '|| 可不可行', 'up'),
   ]
 }
 
@@ -66,11 +66,11 @@ function undo(): StageNode[] {
   const n = all.length
   return [
     ...all.map((value, j) => tagged(node(`全部物品 f[${j}]`, value, `三件都参与时，恰好装到 ${j} 的取法数。`), String(value))),
-    ...less.map((value, j) => tagged(node(`缺第 3 件 g[${j}]`, value, j < w ? '第 3 件本来就装不下，不用退。' : '从小到大退：g[j−w] 已经是退干净的值，减掉它就只剩不含这一件的取法。', j < w ? [`g[${j}] = ${value}`] : [
+    ...less.map((value, j) => tagged(node(`缺第 3 件 g[${j}]`, value, j < w ? '第 3 件本来就装不下，不用减。' : '从小到大计算：g[j−w] 已经不含第 3 件，减掉它，就只剩不含这一件的取法。', j < w ? [`g[${j}] = ${value}`] : [
       `g[${j}] = f[${j}] − g[${j - w}]`,
       `${all[j]} − ${less[j - w]} = ${value}`,
     ], [from(j, `原来的 ${all[j]}`), ...(j < w ? [] : [from(n + j - w, `含第 3 件的有 g[${j - w}] = ${less[j - w]} 种`)])]), String(value), 'on', j < w ? undefined : 'accent')),
-    tagged(node('第 3 件', `w=${w}`, '加它的时候倒序，退它的时候正序，方向正好相反。'), `退掉 w=${w}`, 'up', 'invalid'),
+    tagged(node('第 3 件', `w=${w}`, '加入时逆推，去掉时正推，方向相反。'), `去掉 w=${w}`, 'up', 'invalid'),
   ]
 }
 

@@ -1,0 +1,19 @@
+{
+  "空背包，价值 0。": "Sac vide, valeur 0.",
+  "两种物品都放不下。": "Aucun des deux objets ne rentre.",
+  "最后放进去的是物品 {{0}}。它的来源在同一行，那里可能已经装过它，所以能再装一次。": "Le dernier objet mis dans le sac est l'objet {{0}}. Sa source est sur la même ligne et le contient peut-être déjà : on peut donc le reprendre.",
+  "放物品 {{0}}：f[{{1}}] = {{2}}，再加 {{3}}": "Mettre l'objet {{0}} : f[{{1}}] = {{2}}, plus {{3}}",
+  "要多少有多少。只拿它的话，容量 {{0}} 装得下 {{1}} 件。": "On en a autant qu'on veut. En ne prenant que lui, une capacité de {{0}} en contient {{1}}.",
+  "限制只来自容量，不来自件数。": "La seule limite est la capacité, pas la quantité.",
+  "上一行：还没考虑第 i 种，里面一定没有它。": "Ligne du dessus : l'objet i n'a pas encore été considéré, il ne peut pas y être.",
+  "不取第 i 种，原样照搬。": "Sans l'objet i, on recopie tel quel.",
+  "01 背包 f[i][j]": "Sac 0/1 f[i][j]",
+  "取的来源在上一行，所以第 i 件至多装一次。": "Quand on le prend, la source est sur la ligne du dessus : l'objet i est pris au plus une fois.",
+  "取：来自上一行": "Pris : ligne du dessus",
+  "01：看上一行": "0/1 : ligne du dessus",
+  "本行：第 i 种已经考虑过，里面可能已经装了它。": "Cette ligne : l'objet i a déjà été considéré, il est peut-être déjà dans le sac.",
+  "完全背包 f[i][j]": "Sac illimité f[i][j]",
+  "取的来源就在本行，所以同一种能一件接一件地装。": "Quand on le prend, la source est sur cette même ligne : on peut donc reprendre le même objet, encore et encore.",
+  "取：来自本行": "Pris : cette ligne",
+  "完全：看本行": "Illimité : cette ligne"
+}

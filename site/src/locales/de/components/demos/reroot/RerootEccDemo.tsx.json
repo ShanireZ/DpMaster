@@ -1,0 +1,19 @@
+{
+  "从端点拎起来": "An einem Endpunkt aufgehängt",
+  "从中心拎起来": "Am Zentrum aufgehängt",
+  "星形的一角": "Eine Spitze des Sterns",
+  "链的一头": "Ein Ende der Kette",
+  "偏心距推演": "Demo: Exzentrizität",
+  "从哪个点拎起来": "An welchem Knoten aufhängen?",
+  "点节点把树从它拎起来，看最远的点有多远": "Klick auf einen Knoten, um den Baum daran aufzuhängen, und sieh nach, wie weit der fernste Knoten weg ist",
+  "拎起来的点": "Hier aufgehängt",
+  "最远的一支": "Weitester Ast",
+  "中心": "Zentrum",
+  "固定根为节点 1 时，每个点向下与向上的最长链": "Längste Ketten nach unten und oben für jeden Knoten, feste Wurzel ist Knoten 1",
+  "向下 down": "Nach unten: down",
+  "向上 up": "Nach oben: up",
+  "偏心距 e": "Exzentrizität e",
+  "从节点 {{0}} 拎起来，树垂 <1>{{1}}</1> 层，已经最少，它就是中心。": "An Knoten {{0}} aufgehängt, reicht der Baum <1>{{1}}</1> {{1#Ebene|Ebenen}} tief. Weniger geht nicht, der Knoten ist also das Zentrum.",
+  "从节点 {{0}} 拎起来，树垂 <1>{{1}}</1> 层；从中心拎起来只垂 <2>{{2}}</2> 层。": "An Knoten {{0}} aufgehängt, reicht der Baum <1>{{1}}</1> {{1#Ebene|Ebenen}} tief, am Zentrum aufgehängt nur <2>{{2}}</2>.",
+  "以节点 1 为固定根，向下最长 {{0}}、向上最长 {{1}}，取大的：e = max({{2}}, {{3}}) = <1>{{4}}</1>。直径是最大的偏心距 {{5}}。": "Mit Knoten 1 als fester Wurzel ist die längste Kette nach unten {{0}} und nach oben {{1}}. Die größere zählt: e = max({{2}}, {{3}}) = <1>{{4}}</1>. Der Durchmesser ist die größte Exzentrizität, {{5}}."
+}

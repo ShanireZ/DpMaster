@@ -1,7 +1,30 @@
 import { JSDOM } from 'jsdom'
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
+import { LOCALES } from '../src/i18n/locales.ts'
+import type { LocaleId } from '../src/i18n/locales.ts'
 import { markdownAssetRelativePath } from '../src/lib/publicWebContract.ts'
+
+/** Markdown 只有這三處文字不是來自頁面本身；依頁面的 lang 取用。 */
+const WORDS: Record<LocaleId, { figure: string; stop: string; original: string }> = {
+  'zh-Hans': { figure: '图示：', stop: '。', original: '在原页面查看完整互动内容' },
+  'zh-Hant': { figure: '圖示：', stop: '。', original: '到原頁面看完整的互動內容' },
+  en: { figure: 'Figure: ', stop: '. ', original: 'Open the interactive version of this page' },
+  ja: { figure: '図：', stop: '。', original: '元のページでインタラクティブな内容を見る' },
+  ko: { figure: '그림: ', stop: '. ', original: '원래 페이지에서 인터랙티브 버전 보기' },
+  fr: { figure: 'Figure : ', stop: '. ', original: 'Ouvrir la version interactive de cette page' },
+  de: { figure: 'Abbildung: ', stop: '. ', original: 'Interaktive Version dieser Seite öffnen' },
+  es: { figure: 'Figura: ', stop: '. ', original: 'Abrir la versión interactiva de esta página' },
+}
+
+function wordsFor(document: Document) {
+  const lang = document.documentElement.lang
+  return WORDS[LOCALES.find((locale) => locale.lang === lang)?.id ?? 'zh-Hans']
+}
+
+export function originalPageLink(document: Document, canonical: string): string {
+  return `[${wordsFor(document).original}](${canonical})`
+}
 
 const SKIPPED_TAGS = new Set([
   'button',
@@ -20,6 +43,7 @@ const SKIPPED_TAGS = new Set([
 interface RenderContext {
   canonical: string
   lastHeadingLevel: number
+  words: { figure: string; stop: string }
 }
 
 interface MarkdownRepresentationInput {
@@ -34,7 +58,7 @@ interface MarkdownRepresentationTarget extends MarkdownRepresentationInput {
 }
 
 function compact(value: string): string {
-  return value.replaceAll('\u00a0', ' ').replace(/\s+/g, ' ').trim()
+  return value.replaceAll('\u2060', '').replaceAll('\u00a0', ' ').replace(/\s+/g, ' ').trim()
 }
 
 function renderChildren(element: Element, context: RenderContext): string {
@@ -52,8 +76,8 @@ function renderFigure(element: Element, context: RenderContext): string {
   const image = element.querySelector('img[alt]:not([alt=""])')
   const caption = compact(element.querySelector('figcaption')?.textContent ?? '')
   const label = compact(visual?.getAttribute('aria-label') ?? image?.getAttribute('alt') ?? '')
-  const description = [label, caption].filter(Boolean).join(label && caption ? '。' : '')
-  if (description) return `\n\n> 图示：${description}\n\n`
+  const description = [label, caption].filter(Boolean).join(/[.。！？!?]$/.test(label) ? context.words.stop.replace(/^[.。]/, '') : context.words.stop)
+  if (description) return `\n\n> ${context.words.figure}${description}\n\n`
   return renderChildren(element, context)
 }
 
@@ -145,7 +169,7 @@ function renderNode(node: Node, context: RenderContext): string {
   }
   if (tag === 'svg' || element.getAttribute('role') === 'img') {
     const label = compact(element.getAttribute('aria-label') ?? '')
-    return label ? `\n\n> 图示：${label}\n\n` : ''
+    return label ? `\n\n> ${context.words.figure}${label}\n\n` : ''
   }
   if (tag === 'summary') return `\n\n**${compact(renderChildren(element, context))}**\n\n`
 
@@ -161,13 +185,13 @@ export function renderMarkdownRepresentation({ html, canonical, summary }: Markd
   const main = document.querySelector('main')
   if (!main) throw new Error(`Prerendered route ${canonical} is missing <main>`)
 
-  const body = renderNode(main, { canonical, lastHeadingLevel: 0 })
+  const body = renderNode(main, { canonical, lastHeadingLevel: 0, words: wordsFor(document) })
     .replace(/[ \t]+\n/g, '\n')
     .replace(/\n[ \t]+/g, '\n')
     .replace(/\n{3,}/g, '\n\n')
     .trim()
   const summaryBlock = summary ? `> ${compact(summary)}\n\n` : ''
-  return `${summaryBlock}${body}\n\n---\n\n[在原页面查看完整互动内容](${canonical})\n`
+  return `${summaryBlock}${body}\n\n---\n\n${originalPageLink(document, canonical)}\n`
 }
 
 export function writeMarkdownRepresentation({

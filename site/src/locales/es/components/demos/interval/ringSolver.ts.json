@@ -1,0 +1,8 @@
+{
+  "<b>断环为链</b>：把 {{0}} 堆复制一倍，接成长度 {{1}} 的链。对角线 dp[l][l]=0。": "<b>Cortar el anillo</b>: se duplican los {{0}} montones y queda una fila de longitud {{1}}. En la diagonal, dp[l][l]=0.",
+  "区间 <b>[{{0}},{{1}}]</b>：在 k={{2}} 处断开时，两半代价之和最小，是 {{3}}。加上区间和 {{4}}，得 <b>{{5}}</b>。": "Intervalo <b>[{{0}},{{1}}]</b>: al cortar en k={{2}}, la suma de los costos de las dos mitades es la mínima, {{3}}. Con la suma del intervalo, {{4}}, queda <b>{{5}}</b>.",
+  "区间 <b>[{{0}},{{1}}]</b>：在 k={{2}} 处断开时，两半代价之和最大，是 {{3}}。加上区间和 {{4}}，得 <b>{{5}}</b>。": "Intervalo <b>[{{0}},{{1}}]</b>: al cortar en k={{2}}, la suma de los costos de las dos mitades es la máxima, {{3}}. Con la suma del intervalo, {{4}}, queda <b>{{5}}</b>.",
+  "{{0}}<br>它恰好绕环一圈，是一个窗口。": "{{0}}<br>Da justo una vuelta al anillo: es una ventana.",
+  "比较 {{0}} 个窗口，最小的从第 {{1}} 堆开始，<b>环形答案是 {{2}}</b>。": "Se comparan las {{0}} ventanas y la mínima empieza en el montón {{1}}. <b>La respuesta del anillo es {{2}}</b>.",
+  "比较 {{0}} 个窗口，最大的从第 {{1}} 堆开始，<b>环形答案是 {{2}}</b>。": "Se comparan las {{0}} ventanas y la máxima empieza en el montón {{1}}. <b>La respuesta del anillo es {{2}}</b>."
+}

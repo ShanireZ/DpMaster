@@ -1,0 +1,16 @@
+{
+  "最后一件切开": "On coupe le dernier objet",
+  "整取差很多": "Objets entiers : bien moins bon",
+  "刚好不用切": "Rien à couper",
+  "空{{0}}": "{{0}} libre",
+  "可切": "Sécable",
+  "整取": "Entier",
+  "可切分背包推演": "Démo : sac à dos fractionnaire",
+  "背包容量 C": "Capacité du sac C",
+  "按 v/w 从高到低装": "Remplissage par v/w décroissant",
+  "按单位价值从高到低装": "Remplissage par valeur par unité de poids décroissante",
+  "装了多少": "Quantité prise",
+  "得到价值": "Valeur obtenue",
+  "能切开时贪心得 <1>{{0}}</1>，只能整件取时最多 <2>{{1}}</2>，切开多得 <3>{{2}}</3>。": "Si l'on peut couper, le glouton obtient <1>{{0}}</1>. Avec des objets entiers, le maximum est <2>{{1}}</2>. Couper rapporte <3>{{2}}</3> de plus.",
+  "能切开时贪心得 <1>{{0}}</1>，只能整件取时最多也是 <2>{{1}}</2>，这组数据两者相等。": "Si l'on peut couper, le glouton obtient <1>{{0}}</1>. Avec des objets entiers, le maximum est aussi <2>{{1}}</2> : les deux sont égaux avec ces données."
+}

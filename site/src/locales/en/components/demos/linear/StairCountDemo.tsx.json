@@ -1,0 +1,8 @@
+{
+  "五级台阶": "Five steps",
+  "两级，最小的一步": "Two steps, the smallest case",
+  "十二级，越长越快": "Twelve steps, growing fast",
+  "数楼梯推演": "Stair counting demo",
+  "台阶数 n": "Number of steps n",
+  "走到第 {{0}} 级共有 <1>{{1}}</1> 种走法。": "There {{1#is|are}} <1>{{1}}</1> {{1#way|ways}} to reach step {{0}}."
+}

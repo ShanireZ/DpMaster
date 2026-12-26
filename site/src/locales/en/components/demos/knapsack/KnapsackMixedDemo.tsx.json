@@ -1,0 +1,10 @@
+{
+  "完全": "Unbounded",
+  "多重": "Bounded",
+  "一件 01、一种完全": "One 0/1, one unbounded",
+  "三类各一种": "One of each kind",
+  "多重件拆包": "Bounded item in bundles",
+  "混合背包推演": "Mixed knapsack demo",
+  "类型": "Type",
+  "01 件逆推，完全件正推，多重件拆分后逐包逆推，更新的是同一个 f[j]。这组物品一共要做 <1>{{0}}</1> 轮。": "0/1 items loop backward, unbounded items loop forward, and bounded items are split into bundles that each loop backward. They all update the same f[j]. This set of items takes <1>{{0}}</1> {{0#pass|passes}} in total."
+}

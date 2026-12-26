@@ -1,0 +1,20 @@
+{
+  "依次点相邻的两堆，把它们合成一堆，代价是两堆之和。合到只剩一堆，看总代价能不能达到最小。": "Cliquez sur deux tas voisins pour les réunir : le coût est la somme des deux. Continuez jusqu'à n'avoir plus qu'un tas, et voyez si votre coût total est minimal.",
+  "已选中左起第 {{0}} 堆，有 {{1}} 颗石子。再点它旁边的一堆就会合并。": "Le tas {{0}} à partir de la gauche est choisi ({{1}} {{1#pierre|pierres}}). Cliquez sur un tas voisin pour les fusionner.",
+  "你的总代价是 {{0}}，已经达到最小。总代价相同的其他合并顺序也同样正确。": "Votre coût total est {{0}}, et c'est le minimum. Tout autre ordre de fusion de même coût est tout aussi juste.",
+  "最小总代价是 {{0}}，你的是 {{1}}，多了 {{2}}。换一种合并顺序再试试。": "Le coût total minimal est {{0}}. Le vôtre est {{1}}, soit {{2}} de trop. Essayez un autre ordre de fusion.",
+  "还没有合并完，剩 {{0}} 堆。最小总代价是 {{1}}。": "Ce n'est pas fini : il reste {{0}} tas. Le coût total minimal est {{1}}.",
+  "已经合成一堆，你的总代价是 {{0}}。可以核对它是不是最小。": "Il ne reste qu'un tas, et votre coût total est {{0}}. Vous pouvez vérifier si c'est le minimum.",
+  "<1/> 合并石子": "<1/> Fusionner les pierres",
+  "自己选合并顺序，让总代价最小": "Choisissez vous-même l'ordre des fusions pour un coût total minimal",
+  "已经合成一堆": "Un seul tas : terminé",
+  "还剩 {{0}} 堆石子，点相邻的两堆合并": "Il reste {{0}} tas ; cliquez sur deux tas voisins pour les fusionner",
+  "由 {{0}} 堆合成": "Formé de {{0}} tas",
+  "原始石子": "Pierres de départ",
+  "原始": "Départ",
+  "已累计代价": "Coût cumulé",
+  "贪心<1>{{0}}</1>": "Glouton<1>{{0}}</1>",
+  "贪心每次合并和最小的相邻两堆，这一组石子它没有得到最小总代价。": "Le glouton fusionne toujours les deux tas voisins de plus petite somme. Avec ces pierres, il n'atteint pas le coût total minimal.",
+  "贪心每次合并和最小的相邻两堆，这一组石子它恰好得到了最小总代价，但换一组就不一定。": "Le glouton fusionne toujours les deux tas voisins de plus petite somme. Avec ces pierres, il tombe sur le coût total minimal, mais ce ne sera pas forcément le cas avec d'autres.",
+  "<1/> 撤销一步": "<1/> Annuler une étape"
+}

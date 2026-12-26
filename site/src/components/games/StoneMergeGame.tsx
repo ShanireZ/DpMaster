@@ -186,20 +186,20 @@ export default function StoneMergeGame() {
   }
 
   let feedback =
-    '点两堆相邻石子把它们并成一堆，代价 = 两堆之和，累加到总代价。并到只剩一堆，看能否追平 DP 的最小总代价。'
+    '依次点相邻的两堆，把它们合成一堆，代价是两堆之和。合到只剩一堆，看总代价能不能达到最小。'
   let fbClass = ''
   if (firstSel !== null && !done) {
-    feedback = `已选中第 ${firstSel + 1} 堆（值 ${heaps[firstSel].value}）——再点它左边或右边相邻的一堆完成合并。`
+    feedback = `已选中左起第 ${firstSel + 1} 堆，有 ${heaps[firstSel].value} 颗石子。再点它旁边的一堆就会合并。`
   }
   if (win) {
-    feedback = `正确！你的总代价 ${cost}，达到了 DP 求得的最小合并代价。其它达到同一总代价的合法合并顺序也同样正确。`
+    feedback = `你的总代价是 ${cost}，已经达到最小。总代价相同的其他合并顺序也同样正确。`
     fbClass = 'win'
   } else if (revealed) {
     feedback = done
-      ? `DP 最小是 ${dpMin}，你的总代价 ${cost}，还差 ${cost - dpMin}。合并顺序不同，总代价就不同——这正是区间 DP 要解决的。`
-      : `还没并完（剩 ${heaps.length} 堆）。DP 最小合并代价是 ${dpMin}，把石子并到只剩一堆再来对照吧。`
+      ? `最小总代价是 ${dpMin}，你的是 ${cost}，多了 ${cost - dpMin}。换一种合并顺序再试试。`
+      : `还没有合并完，剩 ${heaps.length} 堆。最小总代价是 ${dpMin}。`
   } else if (done) {
-    feedback = `并完了！你的总代价 ${cost}。核对一下它是否已经达到最小值。`
+    feedback = `已经合成一堆，你的总代价是 ${cost}。可以核对它是不是最小。`
   }
 
   return (
@@ -208,7 +208,7 @@ export default function StoneMergeGame() {
         <span className="game__title">
           <Layers size={18} /> 合并石子
         </span>
-        <span className="game__sub">手选合并顺序——总代价能压到 DP 最小吗？</span>
+        <span className="game__sub">自己选合并顺序，让总代价最小</span>
         <div className="game__diff" role="group" aria-label="难度">
           {DIFF_ORDER.map((d) => (
             <button
@@ -235,7 +235,7 @@ export default function StoneMergeGame() {
       <div className="game__body gsm__body">
         <div>
           <div className="game__shelf-label">
-            石子（点相邻两堆合并 · {done ? '已并成一堆' : `剩 ${heaps.length} 堆`}）
+            {done ? '已经合成一堆' : `还剩 ${heaps.length} 堆石子，点相邻的两堆合并`}
           </div>
           <div className="gsm__row">
             {heaps.map((h, i) => {
@@ -260,7 +260,7 @@ export default function StoneMergeGame() {
                 >
                   <span className="gsm__val">{h.value}</span>
                   <span className="gsm__src">
-                    {h.src.length > 1 ? `${h.src.length} 颗` : `第 ${h.src[0] + 1} 颗`}
+                    {h.src.length > 1 ? `由 ${h.src.length} 堆合成` : `第 ${h.src[0] + 1} 堆`}
                   </span>
                 </button>
               )
@@ -285,7 +285,7 @@ export default function StoneMergeGame() {
             <div className="game__compare">
               <div className="game__compare-row">
                 <span className="game__cmp game__cmp--greedy">
-                  贪心<span className="game__cmp-note">（每次并最小相邻两堆）</span>
+                  贪心
                   <b>{greedy}</b>
                 </span>
                 <span className="game__cmp game__cmp--you">
@@ -296,13 +296,9 @@ export default function StoneMergeGame() {
                 </span>
               </div>
               <div className="game__compare-tip">
-                本题越小越好。
                 {greedyWorse
-                  ? '注意贪心（总挑最小相邻两堆）在这组也没压到最小——因为只能并相邻堆，此刻并哪对取决于全局，这正是要用区间 DP 的原因。'
-                  : '这组贪心恰好也达到了最小，但它未必总是最优——只能并相邻堆时，最优要靠区间 DP 枚举所有断点。'}
-              </div>
-              <div className="game__compare-tip">
-                系统只比较合并是否合法以及总代价是否最小，不要求使用某一条固定合并顺序。
+                  ? '贪心每次合并和最小的相邻两堆，这一组石子它没有得到最小总代价。'
+                  : '贪心每次合并和最小的相邻两堆，这一组石子它恰好得到了最小总代价，但换一组就不一定。'}
               </div>
             </div>
           )}

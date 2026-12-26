@@ -67,17 +67,17 @@ export default function PalindromeInsertDemo() {
         table={{
           caption: `把 ${chars.join('')} 补成 ${palindrome}`,
           head: ['第几步', '左端', '右端', '做法', '插入'],
-          rows: steps.map(({ i, j, matched, insertChar, insertSide }, k) => [k + 1, chars[i], chars[j], matched ? '相同，锁住' : `在${insertSide === 'left' ? '左' : '右'}边补 ${insertChar}`, matched ? 0 : 1]),
+          rows: steps.map(({ i, j, matched, insertChar, insertSide }, k) => [k + 1, chars[i], chars[j], matched ? '两端相同，配成一对' : insertSide === 'left' ? `在左边补 ${insertChar}` : `在右边补 ${insertChar}`, matched ? 0 : 1]),
         }}
       />
-      <InstrumentRail player={player} label="最少插入逐帧播放" />
+      <InstrumentRail player={player} label="最少插入推演播放" />
       <p className="demo-console__result">
-        {now
-          ? now.matched
-            ? <>两端都是 {chars[now.i]}，锁住这一对。</>
-            : <>{chars[now.i]} 和 {chars[now.j]} 不同，在{now.insertSide === 'left' ? '左' : '右'}边补一个 <b className="ok">{now.insertChar}</b>。</>
-          : <>从两端往中间走，共 {steps.length} 步。</>}
-        {' '}最少插入 <b className="ok">{insertCount}</b> 个，正好是长度 {chars.length} 减最长回文子序列 {lps}。
+        {now === undefined && <>从两端往中间走，共 {steps.length} 步。</>}
+        {now?.matched && <>两端都是 {chars[now.i]}，配成一对。</>}
+        {now?.insertSide === 'left' && <>左端 {chars[now.i]} 和右端 {chars[now.j]} 不同，在左边补一个 <b className="ok">{now.insertChar}</b>。</>}
+        {now?.insertSide === 'right' && <>左端 {chars[now.i]} 和右端 {chars[now.j]} 不同，在右边补一个 <b className="ok">{now.insertChar}</b>。</>}
+        <br />
+        最少插入 <b className="ok">{insertCount}</b> 个：总长 {chars.length}，减去最长回文子序列的长度 {lps}。
       </p>
     </DemoConsole>
   )

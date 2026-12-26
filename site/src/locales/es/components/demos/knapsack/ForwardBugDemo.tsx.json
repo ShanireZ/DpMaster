@@ -1,0 +1,11 @@
+{
+  "同一件装了三次": "El mismo objeto entra tres veces",
+  "物品越轻错得越多": "Cuanto más ligero, mayor el error",
+  "容量不够重复装": "No hay sitio para repetir",
+  "逆推与正推对照": "De mayor a menor frente a de menor a mayor",
+  "只有一件物品": "Un solo objeto",
+  "<1/> 逆推": "<1/> Mayor a menor",
+  "<1/> 正推": "<1/> Menor a mayor",
+  "逆推 <1>f[{{0}}] = {{1}}</1>，只装 1 件；正推 <2>f[{{2}}] = {{3}}</2>，同一件被装了 <3>{{4}}</3> 次。": "De mayor a menor: <1>f[{{0}}] = {{1}}</1>, con una sola copia. De menor a mayor: <2>f[{{2}}] = {{3}}</2>, y el mismo objeto entra <3>{{4}}</3> {{4#vez|veces}}.",
+  "逆推 <1>f[{{0}}] = {{1}}</1>，正推 <2>f[{{2}}] = {{3}}</2>。容量放不下第二件，所以两边碰巧一样。": "De mayor a menor: <1>f[{{0}}] = {{1}}</1>. De menor a mayor: <2>f[{{2}}] = {{3}}</2>. No hay capacidad para una segunda copia, y por eso coinciden de casualidad."
+}

@@ -1,0 +1,21 @@
+{
+  "警卫": "Wache",
+  "看住": "Geschützt",
+  "放 {{0}}": "Wache {{0}}",
+  "孩 {{0}}": "Kind {{0}}",
+  "等 {{0}}": "wartet {{0}}",
+  "最小支配集推演": "Demo: Kleinste dominierende Menge",
+  "每个点放警卫的造价": "Kosten einer Wache an jedem Knoten",
+  "造价": "Kosten",
+  "树上最小支配集，三状态后序推演": "Kleinste dominierende Menge im Baum, Demo mit drei Zuständen in Postorder",
+  "被警卫看住": "Von einer Wache geschützt",
+  "放了警卫": "Hier steht eine Wache",
+  "正在结算": "Wird berechnet",
+  "孩子的值": "Werte der Kinder",
+  "每个点三种局面的最小造价": "Kleinste Kosten der drei Fälle für jeden Knoten",
+  "放警卫": "Wache hier",
+  "孩子看住": "Kind schützt",
+  "等父亲": "Wartet auf Elternknoten",
+  "支配集逐帧播放": "Dominierende Menge Schritt für Schritt abspielen",
+  "根不能等父亲：min({{0}}, {{1}}) = <1>{{2}}</1>。警卫放在节点 {{3}}，造价 {{4}} = {{5}}": "Die Wurzel kann nicht auf einen Elternknoten warten: min({{0}}, {{1}}) = <1>{{2}}</1>. Wachen stehen auf Knoten {{3}}, Kosten {{4}} = {{5}}"
+}

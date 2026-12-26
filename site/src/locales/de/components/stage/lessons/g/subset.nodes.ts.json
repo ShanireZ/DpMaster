@@ -1,0 +1,23 @@
+{
+  "第 {{0}} 个子集": "Teilmenge Nr. {{0}}",
+  "从 S 自己开始。": "Start ist S selbst.",
+  "减 1 再与 S 按位与，跳过不属于 S 的位。": "Zieh 1 ab und verknüpf das Ergebnis per bitweisem Und mit S. So überspringst du alle Bits, die nicht zu S gehören.",
+  "最大的子集是 S 自己。": "Die größte Teilmenge ist S selbst.",
+  "中间几个数含有 S 没有的位，一步跨过。": "Die Zahlen dazwischen enthalten Bits, die S nicht hat, sie werden in einem Schritt übersprungen.",
+  "正好小 1。": "Genau 1 kleiner.",
+  "只能是 0": "Immer 0",
+  "在 S 里，子集可以要，也可以不要。": "Gehört zu S, eine Teilmenge darf es enthalten oder auch nicht.",
+  "不在 S 里，任何子集这一位都是 0。": "Gehört nicht zu S, dieses Bit ist in jeder Teilmenge 0.",
+  "位 {{0}}：可选": "Bit {{0}}: frei",
+  "位 {{0}}：锁住": "Bit {{0}}: gesperrt",
+  "用过 {{0}}": "Benutzt {{0}}",
+  "数字 {{0}}": "Ziffern {{0}}",
+  "主维：哪些数字已经排进去。": "Hauptdimension: welche Ziffern schon gesetzt sind.",
+  "余数 {{0}}": "Rest {{0}}",
+  "附加维：拼到现在的数除以 4 余几。": "Zusatzdimension: der Rest der bisher gebildeten Zahl bei Division durch 4.",
+  "余{{0}}": "R {{0}}",
+  "再接上数字 {{0}}。": "Jetzt kommt die Ziffer {{0}} dazu.",
+  "余数 0 就是能整除。": "Rest 0 heißt teilbar.",
+  "除以 {{0}} 余 {{1}}。": "Geteilt durch {{0}} bleibt Rest {{1}}.",
+  "余 {{0}} 的 {{1}} 种": "{{1}} mit Rest {{0}}"
+}

@@ -1,0 +1,16 @@
+{
+  "取左端": "por la izquierda",
+  "取右端": "por la derecha",
+  "两人轮流拿，每回合只能从<1>一端</1>取走一个数，区间从两端收缩。": "Se turnan; en cada turno se toma un número de <1>un extremo</1> y el intervalo se encoge por los lados.",
+  "面对区间 [l, r]": "te toca [l, r]",
+  "拿走左端 a[l]": "tomas a[l], a la izquierda",
+  "拿走右端 a[r]": "tomas a[r], a la derecha",
+  "对手接手子区间 [l+1, r]": "al rival le queda [l+1, r]",
+  "对手接手子区间 [l, r−1]": "al rival le queda [l, r−1]",
+  "取两者中较大的": "te quedas con el mayor",
+  "第 1 步": "Paso 1",
+  "并": "unir",
+  "第 2 步": "Paso 2",
+  "1 ≠ 3，无法再并": "1 ≠ 3, ya no se pueden unir",
+  "只有<1>相邻且相等</1>的两个数才能合并，合并后的数大 1。": "Solo se unen dos números <1>vecinos e iguales</1>, y el resultado vale 1 más."
+}

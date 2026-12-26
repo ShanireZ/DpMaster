@@ -1,0 +1,12 @@
+{
+  "<b>第 0 行</b>：一件物品都不考虑时，任何容量下最大价值都是 <b>0</b>。": "<b>Row 0</b>: before any item is considered, the maximum value is <b>0</b> at every capacity.",
+  "物品 <b>{{0}}</b>（w={{1}}, v={{2}}）· 容量 <b>{{3}}</b>：不取 = f[{{4}}][{{5}}] = <b>{{6}}</b>；取 = f[{{7}}][{{8}}]+{{9}} = <b>{{10}}</b> → 取较大者 <b>{{11}}</b>。": "Item <b>{{0}}</b> (w={{1}}, v={{2}}) · capacity <b>{{3}}</b>: skip = f[{{4}}][{{5}}] = <b>{{6}}</b>; take = f[{{7}}][{{8}}]+{{9}} = <b>{{10}}</b> → keep the larger, <b>{{11}}</b>.",
+  "物品 <b>{{0}}</b>（w={{1}}）· 容量 <b>{{2}}</b>：装不下（{{3}} &lt; {{4}}），只能不取 = <b>{{5}}</b>。": "Item <b>{{0}}</b> (w={{1}}) · capacity <b>{{2}}</b>: it doesn't fit ({{3}} &lt; {{4}}), so you have to skip it = <b>{{5}}</b>.",
+  "答案在右下角 <b>f[{{0}}][{{1}}] = {{2}}</b>，考虑全部 {{3}} 件、容量 {{4}} 时的最大价值。": "The answer is in the bottom-right corner, <b>f[{{0}}][{{1}}] = {{2}}</b>: the maximum value over all {{3}} {{3#item|items}} at capacity {{4}}.",
+  "物品 <b>{{0}}</b>（w={{1}}, v={{2}}），<b>正推</b>到 j={{3}}。": "Item <b>{{0}}</b> (w={{1}}, v={{2}}), going <b>forward</b>, now at j={{3}}.",
+  "物品 <b>{{0}}</b>（w={{1}}, v={{2}}），<b>逆推</b>到 j={{3}}。": "Item <b>{{0}}</b> (w={{1}}, v={{2}}), going <b>backward</b>, now at j={{3}}.",
+  " <span class=\"bad\">f[{{0}}] 本轮已被物品 {{1}} 更新过，所以物品 {{2}} 被<b>重复计入</b>。这就是 01 背包不能正推的原因。</span>": " <span class=\"bad\">f[{{0}}] was already updated by item {{1}} in this pass, so item {{2}} is <b>counted twice</b>. That's why the 0/1 knapsack can't loop forward.</span>",
+  "正推得到 <b>f[{{0}}] = {{1}}</b>。如果它比逆推的结果大，就是有物品被重复取了。": "Going forward gives <b>f[{{0}}] = {{1}}</b>. If that's larger than the backward result, some item was taken more than once.",
+  "完全背包答案 <b>f[{{0}}] = {{1}}</b>：正推让同一种物品可以取多次。": "The unbounded knapsack answer is <b>f[{{0}}] = {{1}}</b>: going forward lets the same item be taken many times.",
+  "逆推答案 <b>f[{{0}}] = {{1}}</b>：每件至多取一次。": "The backward answer is <b>f[{{0}}] = {{1}}</b>: each item is taken at most once."
+}

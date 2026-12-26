@@ -1,0 +1,17 @@
+{
+  "矩阵快速幂推演": "Matrix fast exponentiation demo",
+  "指数 n": "Exponent n",
+  "正在看的位": "Current bit",
+  "乘进结果的幂": "Power multiplied in",
+  "M 的 {{0}} 次方，从低位到高位": "M to the power {{0}}, from the lowest bit to the highest",
+  "位": "Bit",
+  "倍增的幂": "Doubled power",
+  "矩阵": "Matrix",
+  "结果": "Result",
+  "矩阵快速幂逐帧播放": "Step through matrix fast exponentiation",
+  "从 M 开始。": "Start with M.",
+  "M<1>{{0}}</1> 自乘得到 M<2>{{1}}</2>。": "Squaring M<1>{{0}}</1> gives M<2>{{1}}</2>.",
+  "第 {{0}} 位是 <1>1</1>，乘进结果。": "Bit {{0}} is <1>1</1>, so multiply it into the result.",
+  "第 {{0}} 位是 <1>0</1>，结果不变。": "Bit {{0}} is <1>0</1>, so the result stays the same.",
+  "M<1>{{0}}</1> 左上角是 F({{1}}) = <2>{{2}}</2>。快速幂做 <3>{{3}}</3> 次矩阵乘法，逐个连乘要 <4>{{4}}</4> 次。": "The top-left entry of M<1>{{0}}</1> is F({{1}}) = <2>{{2}}</2>. Fast exponentiation takes <3>{{3}}</3> matrix {{3#multiplication|multiplications}}. Multiplying one by one takes <4>{{4}}</4>."
+}

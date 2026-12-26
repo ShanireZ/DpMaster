@@ -1,0 +1,11 @@
+.rise-in { animation: rise-in 0.42s var(--ease-out); }
+@keyframes rise-in { from { transform: translateY(10px); } }
+
+.magnet,
+.magnet__body { display: inline-flex; }
+.magnet__body { transition: translate 0.32s var(--ease-out); }
+
+@media (prefers-reduced-motion: reduce) {
+  .rise-in { animation: none; }
+  .magnet__body { translate: none !important; }
+}

@@ -1,0 +1,9 @@
+{
+  "DP 状态表；使用方向键或滚动查看完整表格": "Tabla de estados de la DP. Usa las flechas del teclado o desplázate para verla completa",
+  "DP 状态表横向位置": "Posición horizontal en la tabla de estados de la DP",
+  "<1/> 当前计算": "<1/> Se calcula ahora",
+  "<1/> 依赖来源": "<1/> Origen",
+  "<1/> 被选转移": "<1/> Transición elegida",
+  "<1/> 已确定": "<1/> Definitivo",
+  "DP 表格逐帧播放": "Reproducir la tabla de la DP paso a paso"
+}

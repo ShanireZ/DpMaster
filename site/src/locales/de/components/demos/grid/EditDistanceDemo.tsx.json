@@ -1,0 +1,8 @@
+{
+  "三种操作都可能": "Alle drei Operationen möglich",
+  "只差一个字": "Nur ein Zeichen anders",
+  "两串一样": "Beide Strings gleich",
+  "头删尾插": "Vorne löschen, hinten einfügen",
+  "编辑距离推演": "Demo: Editierdistanz",
+  "把 {{0}} 变成 {{1}}，最少 <1>{{2}}</1> 步。": "Um {{0}} in {{1}} zu verwandeln, brauchst du mindestens <1>{{2}}</1> {{2#Schritt|Schritte}}."
+}

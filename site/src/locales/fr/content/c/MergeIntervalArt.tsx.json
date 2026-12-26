@@ -1,0 +1,16 @@
+{
+  "取左端": "à gauche",
+  "取右端": "à droite",
+  "两人轮流拿，每回合只能从<1>一端</1>取走一个数，区间从两端收缩。": "À tour de rôle, chacun prend un nombre à <1>un seul bout</1> ; l'intervalle se réduit des deux côtés.",
+  "面对区间 [l, r]": "face à l'intervalle [l, r]",
+  "拿走左端 a[l]": "prendre à gauche a[l]",
+  "拿走右端 a[r]": "prendre à droite a[r]",
+  "对手接手子区间 [l+1, r]": "à l'adversaire : [l+1, r]",
+  "对手接手子区间 [l, r−1]": "à l'adversaire : [l, r−1]",
+  "取两者中较大的": "on garde le plus grand",
+  "第 1 步": "Étape 1",
+  "并": "fusion",
+  "第 2 步": "Étape 2",
+  "1 ≠ 3，无法再并": "1 ≠ 3, plus de fusion",
+  "只有<1>相邻且相等</1>的两个数才能合并，合并后的数大 1。": "Seuls deux <1>voisins égaux</1> fusionnent, en un nombre plus grand de 1."
+}

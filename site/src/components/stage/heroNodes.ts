@@ -304,14 +304,14 @@ function stoneNodes(): StageNode[] {
   const { costs, splits } = solveStoneMerge(values)
   const last = values.length - 1
   const k = splits[0][last]
-  const half = (left: number, right: number, side: string) => node(`dp[${left + 1}][${right + 1}]`, costs[left][right]!, `${side}先单独并成一堆的最小代价。`, [], (
+  const half = (left: number, right: number, meaning: string) => node(`dp[${left + 1}][${right + 1}]`, costs[left][right]!, meaning, [], (
     Array.from({ length: right - left + 1 }, (_, i) => from(left + i, `第 ${left + i + 1} 堆：${values[left + i]}`))
   ))
   const parts = [costs[0][k]!, costs[k + 1][last]!, sum(values)]
   return [
     ...values.map((size, i) => node(`第 ${i + 1} 堆`, size, i <= k ? '切开后归左段。' : '切开后归右段。', [`dp[${i + 1}][${i + 1}] = 0`])),
-    half(0, k, '左段'),
-    half(k + 1, last, '右段'),
+    half(0, k, '左段先单独并成一堆的最小代价。'),
+    half(k + 1, last, '右段先单独并成一堆的最小代价。'),
     node(`dp[1][${last + 1}]`, costs[0][last]!, `最后一次合并在第 ${k + 1} 堆后面切开最省。`, [
       `dp[1][${last + 1}] = dp[1][${k + 1}] + dp[${k + 2}][${last + 1}] + sum(1..${last + 1})`,
       `= ${add(parts)} = ${costs[0][last]}`,
@@ -345,7 +345,9 @@ function gridNodes(): StageNode[] {
     ]
     const least = Math.min(...around.map((cell) => dp(cell.r, cell.c)))
     const winner = around.findIndex((cell) => dp(cell.r, cell.c) === least)
-    return node(name, dp(r, c), `以这一格为右下角的最大全 1 正方形边长。${r === 0 || c === 0 ? '它贴着边界，最多是 1。' : '被三个方向里最短的那个限制。'}`, [
+    return node(name, dp(r, c), r === 0 || c === 0
+      ? '以这一格为右下角的最大全 1 正方形边长。它贴着边界，最多是 1。'
+      : '以这一格为右下角的最大全 1 正方形边长。它被三个方向里最短的那个限制。', [
       `${name} = min(上, 左, 左上) + 1`,
       `= min(${around.map((cell) => dp(cell.r, cell.c)).join(', ')}) + 1 = ${dp(r, c)}`,
     ], around.flatMap((cell, k) => (cell.r < 0 || cell.c < 0 ? [] : [
@@ -361,16 +363,16 @@ function basicNodes(): StageNode[] {
   const { sz, dist } = solveRerootDistance(tree)
   return parent.map((up, id) => {
     const kids = tree.children[id]
-    return node(`节点 ${id + 1}`, `sz ${sz[id]} · ans ${dist[id]}`, up < 0
-      ? '第一遍收齐全部子树大小，根的答案直接得到。'
-      : '第一遍自下而上收子树大小，第二遍从父亲换根得到答案。', [
+    return node(`节点 ${id + 1}`, `sz ${sz[id]} · f ${dist[id]}`, up < 0
+      ? '第一遍收齐全部子树大小，根的距离和直接得到。'
+      : '第一遍自下而上收子树大小，第二遍从父亲换根得到距离和。', [
       `sz[${id + 1}] = ${add([1, ...kids.map((child) => sz[child])])}${kids.length > 0 ? ` = ${sz[id]}` : ''}`,
       ...(up < 0 ? [] : [
-        `ans[${id + 1}] = ans[${up + 1}] + n − 2 × sz[${id + 1}]`,
+        `f[${id + 1}] = f[${up + 1}] + n − 2 × sz[${id + 1}]`,
         `= ${dist[up]} + ${count} − 2 × ${sz[id]} = ${dist[id]}`,
       ]),
     ], [
-      ...(up < 0 ? [] : [from(up, `第二遍：ans[${up + 1}] = ${dist[up]}`)]),
+      ...(up < 0 ? [] : [from(up, `第二遍：f[${up + 1}] = ${dist[up]}`)]),
       ...kids.map((child) => from(child, `第一遍：sz[${child + 1}] = ${sz[child]}`, false)),
     ])
   })
@@ -384,7 +386,7 @@ function selectNodes(): StageNode[] {
     const kids = tree.children[id]
     const u = id + 1
     return node(`节点 ${u}`, `不选 ${dp0[id]} · 选 ${dp1[id]}`, kids.length === 0
-      ? `${chosen.has(id) ? '选中' : '没有选中'}。叶子没有孩子，选它就得到自己的权。`
+      ? chosen.has(id) ? '选中。叶子没有孩子，选它就得到自己的权。' : '没有选中。叶子没有孩子，选它就得到自己的权。'
       : chosen.has(id) ? '选中。它的孩子都只能取「不选」的值。' : '没有选中。它的孩子选或不选都可以。', kids.length === 0
       ? [`f[${u}][0] = 0`, `f[${u}][1] = w[${u}] = ${weight[id]}`]
       : [

@@ -1,0 +1,7 @@
+{
+  "<b>对角线（区间长度 1）</b>：单个节点就是一片叶子，加分等于自己的分数。空子树按 1 计算。": "<b>Diagonal (longitud 1)</b>: un nodo solo es una hoja y su puntuación son sus propios puntos. Un subárbol vacío cuenta como 1.",
+  "dp[i][i]=\\text{分数}[i]": "dp[i][i]=\\text{puntos}[i]",
+  "根": "Raíz",
+  "区间 <b>[{{0}},{{1}}]</b> 的每个节点都试着当根，加分依次是 {{{2}}}。最大的是 <b>{{3}}</b>，根取节点 {{4}}。": "Se prueba como raíz cada nodo del intervalo <b>[{{0}},{{1}}]</b>. Las puntuaciones son, en orden, {{{2}}}. La mayor es <b>{{3}}</b>, con el nodo {{4}} como raíz.",
+  "答案在<b>右上角 dp[1][{{0}}] = {{1}}</b>。沿着记下的根往下走，就能还原最优二叉树。": "La respuesta está en la <b>esquina superior derecha: dp[1][{{0}}] = {{1}}</b>. Si bajas siguiendo las raíces anotadas, reconstruyes el árbol binario óptimo."
+}

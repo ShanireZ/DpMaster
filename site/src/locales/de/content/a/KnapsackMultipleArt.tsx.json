@@ -1,0 +1,13 @@
+{
+  "容量 W=10": "Kapazität W=10",
+  "×余6": "×6 Rest",
+  "一种物品，件数上限 <1>m=13</1> → 拆成 4 个「打包件」": "Eine Sorte, Limit <1>m=13</1> → in 4 Pakete zerlegt",
+  "{{0}} 件": "{{0}} Stück",
+  "任选若干包相加，能凑出的件数恰好是": "Beliebige Pakete addiert ergeben genau",
+  "1+2+4 覆盖 0…7；再加余数包 6，就能凑出 6…13。用 <1>⌈log₂14⌉=4</1> 包代替 13 件。": "1+2+4 ergibt 0…7, mit dem Restpaket 6 kommt 6…13 dazu. <1>⌈log₂14⌉=4</1> Pakete statt 13 Stück.",
+  "两种物品：件数上限 <1>7</1> 与 <2>15</2>": "Zwei Sorten mit Limit <1>7</1> und <2>15</2>",
+  "朴素": "Naiv",
+  "二进制": "Binär",
+  "22 轮": "22 Runden",
+  "7 轮": "7 Runden"
+}

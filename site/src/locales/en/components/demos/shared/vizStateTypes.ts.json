@@ -1,0 +1,11 @@
+{
+  "来源": "Source",
+  "参与当前转移的依赖状态": "A state the current transition depends on",
+  "正在计算或观察的状态": "The state being computed or examined",
+  "确定 / 最优": "Final / best",
+  "已进入当前最优解或确定结果": "Part of the current best solution, or already final",
+  "已处理": "Processed",
+  "已经扫描、当前不再活跃的状态": "Already scanned and no longer active",
+  "非法": "Invalid",
+  "越界、冲突或不可达状态": "Out of bounds, conflicting, or unreachable"
+}

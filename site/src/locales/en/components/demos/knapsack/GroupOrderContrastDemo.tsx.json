@@ -1,0 +1,10 @@
+{
+  "同组两件都被选": "Two picked from one group",
+  "两组都多选了": "Both groups over-picked",
+  "容量小，看不出错": "Too small to show the bug",
+  "分组背包循环次序对照": "Loop order in the grouped knapsack",
+  "<1/> 组 → 容量 → 组内物品": "<1/> Group → capacity → items in the group",
+  "<1/> 组 → 组内物品 → 容量": "<1/> Group → items in the group → capacity",
+  "正确次序 <1>f[{{0}}] = {{1}}</1>，每组至多一件；对调之后 <2>f[{{2}}] = {{3}}</2>，同组选了多件，多算了 <3>{{4}}</3>。": "Correct order: <1>f[{{0}}] = {{1}}</1>, at most one item per group. Swapped: <2>f[{{2}}] = {{3}}</2>, with several items from one group, which is <3>{{4}}</3> too much.",
+  "正确次序 <1>f[{{0}}] = {{1}}</1>，对调之后 <2>f[{{2}}] = {{3}}</2>。这组数据里，同组多选没有让结果变大，两边碰巧一样。": "Correct order: <1>f[{{0}}] = {{1}}</1>. Swapped: <2>f[{{2}}] = {{3}}</2>. With this data, picking extra items from a group doesn't raise the result, so the two happen to agree."
+}

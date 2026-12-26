@@ -1,0 +1,8 @@
+{
+  "集合覆盖推演": "Démo : couverture d'ensemble",
+  "每行一个选择 A、B、C，点格子决定它盖不盖元素 3、2、1、0": "Chaque ligne est un choix A, B ou C. Cliquez sur une case pour décider s'il couvre l'élément 3, 2, 1 ou 0",
+  "每个选择的代价": "Coût de chaque choix",
+  "代价": "Coût",
+  "<1>盖不满</1>：总有元素没有任何选择管它。": "<1>Impossible de tout couvrir</1> : un élément au moins n'est couvert par aucun choix.",
+  "盖满 4 个元素，最少花 <1>{{0}}</1>：用 {{1}}。": "Couvrir les 4 éléments coûte au minimum <1>{{0}}</1>, avec {{1}}."
+}

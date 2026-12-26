@@ -1,0 +1,21 @@
+{
+  "最远的节点 {{0}}：{{1}} 步": "Farthest node {{0}}: {{1}} {{1#step|steps}}",
+  "偏心距 {{0}}": "Eccentricity {{0}}",
+  "从这里拎起来，树垂得最短，它是中心。": "Hang the tree from here and it's the shallowest, so this is the center.",
+  "离中心 {{0}}。从它拎起来，树会垂 {{1}} 层。": "Distance {{0}} from the center. Hung from here, the tree is {{1}} {{1#level|levels}} deep.",
+  "半径": "Radius",
+  "从中心拎起来，最深的一层。": "The deepest level when the tree hangs from the center.",
+  "最远也只要这么远，它是中心。": "Even the farthest node is only this far away, so it's the center.",
+  "走到最远的点要这么多步。": "Getting to the farthest node takes this many steps.",
+  "最长的一条链，也是最大的偏心距。": "The longest chain, which is also the largest eccentricity.",
+  "节点 {{0}} 到节点 {{1}}：{{2}} 步": "Node {{0}} to node {{1}}: {{2}} {{2#step|steps}}",
+  "端点 {{0}}": "Endpoint {{0}}",
+  "直径 {{0}}": "Diameter {{0}}",
+  "两支里取较长的一支。": "Take the longer of the two branches.",
+  "向上 {{0}}": "Up {{0}}",
+  "向下 {{0}}": "Down {{0}}",
+  "向上最长链 up": "Longest chain going up: up",
+  "第二遍由父亲传下来，避开自己这一支。": "Passed down from the parent in the second pass, avoiding this node's own branch.",
+  "向下最长链 down": "Longest chain going down: down",
+  "第一遍从叶子收上来。": "Gathered from the leaves in the first pass."
+}

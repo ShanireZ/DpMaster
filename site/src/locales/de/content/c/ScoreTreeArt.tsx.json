@@ -1,0 +1,19 @@
+{
+  "节点 {{0}}": "Knoten {{0}}",
+  "中序遍历固定为 1 … 5": "Inorder fest: 1 … 5",
+  "选它作根": "als Wurzel wählen",
+  "左边进左子树": "links → linker Teilbaum",
+  "右边进右子树": "rechts → rechter Teilbaum",
+  "中序序列上一段连续区间": "zusammenhängendes Intervall der Inorder-Folge",
+  "区间 [2, 4]": "Intervall [2, 4]",
+  "可以建成一棵子树": "ergibt einen Teilbaum",
+  "以 3 为根的一种建法": "eine Variante mit Wurzel 3",
+  "左": "links",
+  "右": "rechts",
+  "区间 [i, j] 建成一棵子树": "Teilbaum aus [i, j]",
+  "枚举根 k：左半 [i,k−1] 作左子树，右半 [k+1,j] 作右子树": "Wurzel k durchprobieren: [i,k−1] wird linker Teilbaum, [k+1,j] rechter Teilbaum",
+  "左子树 [i, k−1] 的最大加分": "bester Bonus links [i, k−1]",
+  "dp[i][k−1]，空则记 1": "dp[i][k−1], leer zählt 1",
+  "右子树 [k+1, j] 的最大加分": "bester Bonus rechts [k+1, j]",
+  "dp[k+1][j]，空则记 1": "dp[k+1][j], leer zählt 1"
+}

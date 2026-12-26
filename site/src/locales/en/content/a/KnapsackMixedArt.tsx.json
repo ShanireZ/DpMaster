@@ -1,0 +1,19 @@
+{
+  "至多一件": "At most one",
+  "无限件": "Unlimited",
+  "有限件": "Limited",
+  "同一个背包": "Same knapsack",
+  "容量 W=9": "Capacity W=9",
+  "01（至多一件）": "0/1 (at most one)",
+  "逆推一遍": "One backward pass",
+  "完全（无限件）": "Unbounded (no limit)",
+  "正推一遍": "One forward pass",
+  "多重（有限件）": "Bounded (limited)",
+  "二进制拆分后逐包逆推": "Binary split, backward by bundle",
+  "拆成 log 个包": "Split into log bundles",
+  "物品的件数规则": "Count rule of the item",
+  "对应的转移方式": "Matching transition",
+  "三条路最终都写同一格：": "All write the same cell:",
+  "01 件后": "After 0/1",
+  "完全件后": "+ unbounded"
+}

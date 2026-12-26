@@ -1,0 +1,19 @@
+{
+  "主件": "Haupt",
+  "附件 1": "Zubehör 1",
+  "附件 2": "Zubehör 2",
+  "虚线表示依赖：选附件，必须先选它指向的主件": "Gestrichelt = Abhängigkeit: Zubehör nur zusammen mit dem Hauptgegenstand, auf den die Linie zeigt",
+  "仅主": "nur Haupt",
+  "主+附1": "Haupt+Z1",
+  "主+附2": "Haupt+Z2",
+  "主+附1+2": "Haupt+Z1+Z2",
+  "同一组 · 至多选一个组合": "Eine Gruppe · höchstens 1",
+  "费用 {{0}}": "Kosten {{0}}",
+  "价值 {{0}}": "Wert {{0}}",
+  "这一组 · 容量 j": "Gruppe · Kapazität j",
+  "不选本组": "Weglassen",
+  "选组内某个组合": "Eine Kombination",
+  "主件和附件都不要": "Weder Haupt noch Zubehör",
+  "枚举组合 c，取 max": "Alle Kombinationen c, max",
+  "组内各组合都从处理本组之前的旧值出发，所以至多选一个组合": "Alle Kombinationen gehen von den alten Werten vor dieser Gruppe aus, also wird höchstens eine gewählt"
+}

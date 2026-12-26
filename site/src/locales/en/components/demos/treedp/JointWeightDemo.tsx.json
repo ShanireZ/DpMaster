@@ -1,0 +1,16 @@
+{
+  "联合权值推演": "Joint weight demo",
+  "每个点的权，选一行当中间点": "Weight of each node. Select a row to make it the middle node",
+  "权": "Weight",
+  "点节点当中间点，看它的邻居配成哪些点对": "Click a node to make it the middle one and see which pairs its neighbors form",
+  "中间点": "Middle node",
+  "它的邻居": "Its neighbors",
+  "两两相乘": "Pairwise products",
+  "每个点当中间点时的贡献（有序对，正反各算一次）": "Contribution of each node as the middle one (ordered pairs, counted once in each direction)",
+  "邻居": "Neighbors",
+  "乘积和": "Sum of products",
+  "最大乘积": "Largest product",
+  "节点 {{0}} 只有一个邻居，凑不出点对，贡献 <1>0</1>。": "Node {{0}} has only one neighbor, so it can't form a pair and contributes <1>0</1>.",
+  "节点 {{0}} 当中间点：({{1}})² − ({{2}}) = {{3}} − {{4}} = <1>{{5}}</1>": "Node {{0}} in the middle: ({{1}})² − ({{2}}) = {{3}} − {{4}} = <1>{{5}}</1>",
+  "所有中间点加起来，总和 <1>{{0}}</1>，最大的一对 <2>{{1}}</2>。": "Over all middle nodes, the sum is <1>{{0}}</1>, and the largest pair is <2>{{1}}</2>."
+}

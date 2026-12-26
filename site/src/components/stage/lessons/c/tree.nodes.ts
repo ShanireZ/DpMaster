@@ -58,7 +58,7 @@ function interval(): StageNode[] {
   const inside = Array.from({ length: hi - lo + 1 }, (_, i) => lo + i)
   return [
     ...DATA.scores.map((_, i) => tagged(node(`中序第 ${i + 1} 个`, i + 1, i >= lo && i <= hi ? '在这段区间里。' : '不在这段区间里。'), String(i + 1), 'on', i >= lo && i <= hi ? 'chosen' : undefined)),
-    tagged(node(`区间 ${span(lo, hi)}`, undefined, '连续的一段，正好建成一棵子树。', [], inside.map((i) => from(i, `第 ${i + 1} 个`))), `区间 ${span(lo, hi)}`, 'down', 'accent'),
+    tagged(node(`区间 ${span(lo, hi)}`, undefined, '连续的一段，可以建成一棵子树。', [], inside.map((i) => from(i, `第 ${i + 1} 个`))), `区间 ${span(lo, hi)}`, 'down', 'accent'),
     ...inside.map((i) => tagged(node(i === middle ? `根 ${i + 1}` : `节点 ${i + 1}`, undefined, i === middle ? '左边的归左子树，右边的归右子树。' : i < middle ? '在根的左边，是左子树。' : '在根的右边，是右子树。', [], [from(i, `中序第 ${i + 1} 个`), ...(i === middle ? [from(n + 1, '左子树'), from(n + 1 + hi - lo, '右子树')] : [])]), i === middle ? `根 ${i + 1}` : String(i + 1), i === middle ? 'up' : 'on', i === middle ? 'accent' : undefined)),
   ]
 }

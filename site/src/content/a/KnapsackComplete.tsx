@@ -48,7 +48,7 @@ int main()
         for (int j = 1; j <= n; j++)
             cin >> p[d][j];
 
-    for (int d = 1; d < T; d++)             // 枚举每一天，用当天买、次日卖
+    for (int d = 1; d < T; d++)             // 枚举每一天：当天买，次日卖
     {
         for (int j = 0; j <= m; j++) f[j] = 0;      // 每天现金独立，重置
         for (int j = 1; j <= n; j++)                // 每种纪念品可买多份 → 完全背包
@@ -81,13 +81,13 @@ int main()
             cin >> a[i];
         sort(a + 1, a + n + 1);              // 从小到大处理
 
-        int m = a[n];                        // 最大面值即可达范围上界
+        int m = a[n];                        // 只需判断面值本身，查到最大面值为止
         for (int j = 0; j <= m; j++) f[j] = false;
         f[0] = true;
 
         int cnt = 0;
         for (int i = 1; i <= n; i++)
-            if (!f[a[i]])                    // 这个面值凑不出来 → 必须保留
+            if (!f[a[i]])                    // 这个面值凑不出来，必须保留
             {
                 cnt++;
                 for (int j = a[i]; j <= m; j++)     // 完全背包正推标记可达
@@ -106,8 +106,8 @@ export default function KnapsackComplete() {
         <h2 className="section-title">同一种物品，取之不尽</h2>
         <div className="prose">
           <p>
-            完全背包与 01 背包只差一个字：01 里每件<strong>要么取要么留</strong>，完全里每种物品有<strong>无限件</strong>，同一种想拿几件就拿几件。
-            目标不变，在不超过容量的前提下，让装入的<strong>总价值最大</strong>。
+            01 背包里每件物品<strong>要么取，要么留</strong>。完全背包里每种物品有<strong>无限件</strong>，同一种想拿几件就拿几件。
+            目标不变：总重量不超过容量，让装入的<strong>总价值最大</strong>。「无限」其实受容量限制，第 <M>{'i'}</M> 种最多也只装得下 <M>{'\\lfloor m/w_i\\rfloor'}</M> 件。
           </p>
         </div>
         <figure className="figure">
@@ -116,57 +116,76 @@ export default function KnapsackComplete() {
         </figure>
         <div className="prose">
           <p>
-            状态定义也不用改：<M>{'f[j]'}</M> 仍表示容量不超过 <M>{'j'}</M> 时的最大价值。变的只有一件事，
-            「考虑第 <M>{'i'}</M> 种物品」这个动作，现在可以对同一种<strong>反复施加</strong>，而不是只做一次决断。
+            状态和 01 背包一样：<M>{'f[i][j]'}</M> 表示<strong>只用前 <M>{'i'}</M> 种物品，总重量不超过 <M>{'j'}</M></strong> 时的最大价值。
+            变的是第 <M>{'i'}</M> 步的选择：不再是「取或不取」，而是「取 0 件、1 件、2 件……」。
           </p>
         </div>
-      </section>
-
-      <section className="lesson">
-        <h2 className="section-title">与 01 只差一个方向：正推即「允许重复」</h2>
-        <div className="prose">
-          <p>转移方程写出来，和 01 背包的一维式子<strong>一模一样</strong>：</p>
-          <MB>{'f[j]=\\max\\big(f[j],\\ f[j-w_i]+v_i\\big)'}</MB>
-          <p>
-            差别<strong>只在循环方向</strong>：01 背包逆推（<M>{'j'}</M> 从 <M>{'m'}</M> 到 <M>{'w_i'}</M>，保证每件至多取一次），
-            完全背包<strong>正推</strong>（<M>{'j'}</M> 从 <M>{'w_i'}</M> 到 <M>{'m'}</M>）。就这一处方向之差，决定了「每种一件」还是「每种无限件」。
-          </p>
-        </div>
-        <InfoBox kind="key" title="本质 · 为什么正推就对了">
-          正推时算 <M>{'f[j]'}</M> 用到的 <M>{'f[j-w_i]'}</M>，可能<strong>已经包含了第 <M>{'i'}</M> 种</strong>，于是这一种被自然地再取一次。
-          这正是 <Link to="/part/a/01" style={{ color: 'var(--accent-2)' }}>01 背包「不能正推」那一节</Link>里的同一个机制：在 01 里它是要极力避开的 bug，在完全背包里它<strong>恰恰是我们想要的特性</strong>。同一段转移，方向决定物种。
-        </InfoBox>
       </section>
 
       <section className="lesson">
         <h2 className="section-title">为什么还是 O(nm)：从枚举件数到一次转移</h2>
         <div className="prose">
           <p>
-            「无限件」听起来更复杂，最朴素的想法是<strong>枚举第 <M>{'i'}</M> 种取几件</strong>：取 <M>{'0,1,2,\\dots'}</M> 件各算一遍再取最大，
+            最直接的做法是<strong>枚举第 <M>{'i'}</M> 种取几件</strong>，每个件数 <M>{'k'}</M> 各算一遍，取最大：
           </p>
-          <MB>{'f[i][j]=\\max_{k\\ge 0}\\ \\big(f[i-1][j-k\\,w_i]+k\\,v_i\\big)'}</MB>
+          <MB>{'f[i][j]=\\max_{0\\le k\\le\\lfloor j/w_i\\rfloor}\\big(f[i-1][j-k\\,w_i]+k\\,v_i\\big)'}</MB>
           <p>
-            这比 01 多了一层「枚举件数」，复杂度升到 <M>{'O\\!\\big(nm\\cdot m/w\\big)'}</M>。但盯住 <M>{'f[i][j-w_i]'}</M> 看：它本身已经是「前 <M>{'i'}</M> 种、容量 <M>{'j-w_i'}</M>」把所有件数都枚举过的最优，<strong>已经包含了「再多取一件第 <M>{'i'}</M> 种」的全部可能</strong>。于是那一整层枚举可以折叠成<strong>一步</strong>：
+            这个式子是对的，但一格最多要试 <M>{'\\lfloor j/w_i\\rfloor+1'}</M> 个件数。物品很轻时，总时间接近 <M>{'O(nm^2)'}</M>。
           </p>
-          <MB>{'f[i][j]=\\max\\big(f[i-1][j],\\ f[i][j-w_i]+v_i\\big)'}</MB>
+          <p>
+            其实这些件数不用每格重试。换一种分类：<strong>第 <M>{'i'}</M> 种一件都不取，或者至少取一件。</strong>
+          </p>
+          <p>
+            一件都不取，价值是 <M>{'f[i-1][j]'}</M>。至少取一件，就先拿出其中一件，剩下的容量是 <M>{'j-w_i'}</M>，而且<strong>仍然可以继续取第 <M>{'i'}</M> 种</strong>，所以剩下部分的最优值是<strong>本行</strong>的 <M>{'f[i][j-w_i]'}</M>，不是上一行的。于是
+          </p>
+          <MB>{'f[i][j]=\\max\\big(f[i-1][j],\\ f[i][j-w_i]+v_i\\big)\\qquad(j\\ge w_i)'}</MB>
         </div>
         <figure className="figure">
           <Diagram id="a/complete/reuse" label="01 背包与完全背包转移来源的对比"><CompleteOptFigure /></Diagram>
           <figcaption className="figure__cap">
-            唯一的差别在「取」这条转移的来源：01 背包指向<strong>上一行</strong> f[i−1][j−w]（这一种只能用一次）；完全背包指向<strong>本行</strong> f[i][j−w]（这一种刚刚可能已经取过，于是能再取）。正是「同一行回看」把复杂度压回 O(nm)。
+            差别只在「取」的来源。01 背包看<strong>上一行</strong> f[i−1][j−w]，里面一定没有第 i 件；完全背包看<strong>本行</strong> f[i][j−w]，里面可能已经有第 i 种，所以能再取一件。
           </figcaption>
         </figure>
         <div className="prose">
           <p>
-            降到一维后，<M>{'f[i][\\cdot]'}</M> 与 <M>{'f[i-1][\\cdot]'}</M> 共用同一个数组，「本行的 <M>{'f[j-w_i]'}</M>」正是<strong>正推</strong>时那个已被本种更新过的值，上一节循环方向的由来，到这里就完全说通了。
+            <strong>证明两个式子相等。</strong>把枚举式里 <M>{'k\\ge1'}</M> 的部分单独拿出来，令 <M>{'k=t+1'}</M>：
+          </p>
+          <MB>{'\\max_{1\\le k\\le\\lfloor j/w_i\\rfloor}\\big(f[i-1][j-kw_i]+kv_i\\big)=v_i+\\max_{0\\le t\\le\\lfloor (j-w_i)/w_i\\rfloor}\\big(f[i-1][(j-w_i)-tw_i]+tv_i\\big)'}</MB>
+          <p>
+            右边的最大值正是容量 <M>{'j-w_i'}</M> 时的枚举式，也就是 <M>{'f[i][j-w_i]'}</M>。<M>{'t'}</M> 的上界也刚好对上，没有多出或漏掉任何件数。剩下的 <M>{'k=0'}</M> 就是 <M>{'f[i-1][j]'}</M>。
+            所以每格只要比较两个数，总时间回到 <M>{'O(nm)'}</M>。
+          </p>
+          <p>
+            边界和 01 背包相同：<M>{'f[0][j]=0'}</M>。如果要求恰好装满，就只留 <M>{'f[0][0]=0'}</M>，其余设为 <M>{'-\\infty'}</M>。
           </p>
         </div>
       </section>
 
       <section className="lesson">
-        <h2 className="section-title">跟着算一遍：看它把一件反复拿</h2>
+        <h2 className="section-title">压成一维：正推就是「允许重复」</h2>
         <div className="prose">
-          <p>拿一件物品 <M>{'(w,v)=(2,3)'}</M>、容量 6，把正推 <M>{'j:2\\to 4\\to 6'}</M> 走一遍：</p>
+          <p>
+            和 01 背包一样，可以只留一行，在原地更新。写出来的式子和 01 背包的一维式<strong>完全相同</strong>：
+          </p>
+          <MB>{'f[j]=\\max\\big(f[j],\\ f[j-w_i]+v_i\\big)\\qquad j=w_i,\\,w_i+1,\\,\\dots,\\,m'}</MB>
+          <p>
+            不同的是循环方向。完全背包要的是本行的 <M>{'f[i][j-w_i]'}</M>，所以让 <M>{'j'}</M> <strong>从小到大</strong>走，叫<strong>正推</strong>。
+          </p>
+          <p>
+            <strong>证明正推正确。</strong>考虑第 <M>{'i'}</M> 种时，始终成立的事实是：即将计算 <M>{'f[j]'}</M> 的那一刻，下标<strong>小于</strong> <M>{'j'}</M> 的格已经是第 <M>{'i'}</M> 行的值，下标不小于 <M>{'j'}</M> 的格还是第 <M>{'i-1'}</M> 行的值。
+            因为 <M>{'j-w_i<j'}</M>，读到的 <M>{'f[j-w_i]'}</M> 是 <M>{'f[i][j-w_i]'}</M>，读到的 <M>{'f[j]'}</M> 是 <M>{'f[i-1][j]'}</M>，正是方程需要的两个数。写回后 <M>{'j'}</M> 加 1，事实依然成立。
+          </p>
+        </div>
+        <InfoBox kind="key" title="方向决定读到哪一行">
+          逆推读到上一行，每件至多取一次；正推读到本行，同一种可以一再取。
+          <Link to="/part/a/01" style={{ color: 'var(--accent-2)' }}>01 背包「不能正推」那一节</Link>里的错误，在这里正好就是题目允许的事。
+        </InfoBox>
+      </section>
+
+      <section className="lesson">
+        <h2 className="section-title">跟着算一遍：同一种反复拿</h2>
+        <div className="prose">
+          <p>先只看一种物品 <M>{'(w,v)=(2,3)'}</M>、容量 6，正推时偶数格依次是 <M>{'j=2,4,6'}</M>：</p>
         </div>
         <div className="steps">
           <div className="step">
@@ -184,30 +203,33 @@ export default function KnapsackComplete() {
           <div className="step">
             <span className="step__n">2</span>
             <div className="step__b">
-              <b>正推到 <M>{'j=4'}</M>。</b> 此刻 <M>{'f[2]=3'}</M> <b>已经含这件了</b>，<M>{'f[4]=f[2]+3=6'}</M>，同一种又拿了 1 件，共 <b>2</b> 件。
+              <b>正推到 <M>{'j=4'}</M>。</b> 此刻 <M>{'f[2]=3'}</M> <b>已经含有 1 件</b>，<M>{'f[4]=f[2]+3=6'}</M>，同一种又拿了 1 件，共 <b>2</b> 件。
             </div>
           </div>
           <div className="step">
             <span className="step__n">3</span>
             <div className="step__b">
-              <b>正推到 <M>{'j=6'}</M>。</b> <M>{'f[6]=f[4]+3=9'}</M>，第 <b>3</b> 件。容量 6、每件重 2，最多 3 件，总价值 <b>9</b>。这就是完全背包要的答案。
+              <b>正推到 <M>{'j=6'}</M>。</b> <M>{'f[6]=f[4]+3=9'}</M>，第 <b>3</b> 件。容量 6、每件重 2，最多 3 件，总价值 <b>9</b>。
             </div>
           </div>
         </div>
+        <div className="prose">
+          <p>
+            再算开头那两种物品 <M>{'(2,3),(3,5)'}</M>，容量 9。考虑完第 1 种，<M>{'f[0..9]'}</M> 是 <M>{'0,0,3,3,6,6,9,9,12,12'}</M>。
+            接着用第 2 种正推，得到 <M>{'0,0,3,5,6,8,10,11,13,15'}</M>。例如 <M>{'f[8]=\\max(12,\\ f[5]+5)=\\max(12,\\ 8+5)=13'}</M>，其中 <M>{'f[5]=8'}</M> 是本轮刚算出的值，里面已经有一件物品 2。
+          </p>
+          <p>
+            答案 <M>{'f[9]=15'}</M> 来自 3 件物品 2。<strong>想知道各取几件</strong>，可以从 <M>{'j=m'}</M> 往回走：若 <M>{'f[j]=f[j-1]'}</M>，<M>{'j'}</M> 减 1；否则找一种满足 <M>{'f[j]=f[j-w_i]+v_i'}</M> 的物品，记一件，<M>{'j'}</M> 减去 <M>{'w_i'}</M>。走到 0 为止。
+          </p>
+        </div>
         <div className="pointer-cue">
           <MousePointerClick size={18} />
-          下面的演示会把 <M>{'f[j]'}</M> 沿正方向<strong>逐格累积</strong>填满，高亮同一件物品被反复计入的来源。改物品或容量，看表实时重算。
+          下面的演示按 <M>{'j'}</M> 从小到大<strong>逐格</strong>更新 <M>{'f[j]'}</M>，并标出每一格的来源。改物品或容量，看同一种物品被取了几次。
         </div>
       </section>
 
       <section className="lesson lesson--instrument-terminal">
         <h2 className="section-title">看它累积起来</h2>
-        <div className="prose">
-          <p>
-            改物品与容量，观察 <M>{'f[j]'}</M> 如何沿正方向累积，同一件物品在一条链上被反复加进来。这与 01 背包的
-            <Link to="/part/a/01" style={{ color: 'var(--accent-2)' }}> 「顺推 bug」</Link>是同一个机制，只是这里它是<strong>特性</strong>而非缺陷。
-          </p>
-        </div>
         <KnapsackDemo />
       </section>
 
@@ -215,11 +237,42 @@ export default function KnapsackComplete() {
         <h2 className="section-title">01 还是完全？并排看差别</h2>
         <div className="prose">
           <p>
-            同一组物品、同一容量，左边按 01（每种至多 1 件）、右边按完全（每种无限件）各算一遍，改改 <M>{'w,v'}</M> 和容量，
-            看完全背包如何靠<strong>反复取用同一种</strong>，拿到不低于 01 的价值。
+            同一组物品、同一容量，左边每种至多 1 件，右边每种无限件。01 背包的每一种选法，在完全背包里也合法，所以右边的答案<strong>不会比左边小</strong>。改改 <M>{'w,v'}</M> 和容量，看什么时候两边相等。
           </p>
         </div>
         <CompleteContrastDemo />
+      </section>
+
+      <section className="lesson">
+        <h2 className="section-title">数方案时，两层循环不能随便对调</h2>
+        <div className="prose">
+          <p>
+            求最大价值时，把容量放在外层、物品放在内层也对：此时 <M>{'f[j]=\\max(f[j-1],\\ \\max_i(f[j-w_i]+v_i))'}</M>，枚举的是「最后放进去的是哪一种」。
+            但<strong>求方案数</strong>时，两种次序数的是不同的东西。
+          </p>
+          <p>
+            用面值 1 和 2 凑出 3，每种面值不限个数，初值 <M>{'f[0]=1'}</M>，转移 <M>{'f[j]\\mathrel{+}=f[j-w_i]'}</M>：
+          </p>
+        </div>
+        <div className="steps">
+          <div className="step">
+            <span className="step__n">1</span>
+            <div className="step__b">
+              <b>物品在外层，数的是组合。</b>先处理面值 1，<M>{'f[0..3]=1,1,1,1'}</M>；再处理面值 2，<M>{'f[2]=2,\\ f[3]=2'}</M>。2 种是 <M>{'1+1+1'}</M> 和 <M>{'1+2'}</M>。面值按固定次序加入，同一组硬币只会数到一次。
+            </div>
+          </div>
+          <div className="step">
+            <span className="step__n">2</span>
+            <div className="step__b">
+              <b>容量在外层，数的是排列。</b><M>{'f[1]=1,\\ f[2]=f[1]+f[0]=2,\\ f[3]=f[2]+f[1]=3'}</M>。3 种是 <M>{'1+1+1'}</M>、<M>{'1+2'}</M>、<M>{'2+1'}</M>。每一步都可以选任何面值，所以先后不同算不同方案。
+            </div>
+          </div>
+        </div>
+        <InfoBox kind="warn" title="动手前先确认这三件事">
+          一、每种真的不限件数吗？有上限就要用<Link to="/part/a/multiple" style={{ color: 'var(--accent-2)' }}>多重背包</Link>，直接正推会多取。
+          二、求方案数时，先后不同算不算两种？
+          三、有没有重量为 0 而价值为正的物品？它可以无限取，最大价值就不存在了。
+        </InfoBox>
       </section>
 
       <section className="lesson">
@@ -230,10 +283,13 @@ export default function KnapsackComplete() {
             与 P1048 采药同型，但每株草药可采<strong>无限次</strong>。求 <M>{'T'}</M> 时间内最大价值。
           </Field>
           <Field k="为什么选它">
-            和 01 背包的 P1048 构成「逆推 ↔ 正推」黄金对照，代码<strong>只差内层循环方向</strong>，一眼看清两类背包的分界。
+            与 P1048 放在一起看：代码的<strong>核心差别只有内层循环方向</strong>，一个逆推，一个正推。
+          </Field>
+          <Field k="转移 · 复杂度">
+            <M>{'f[j]=\\max(f[j],f[j-t_i]+v_i)'}</M>，一维正推；时间 <M>{'O(TM)'}</M>，空间 <M>{'O(T)'}</M>。题目保证 <M>{'T\\times M\\le 10^7'}</M>，所以很快。
           </Field>
           <Field k="数据范围 · 别照搬 P1048 的数组">
-            本题 <M>{'T\\le 10^7'}</M>，所以 <M>{'f'}</M> 要按时间上限开到 <M>{'10^7+5'}</M>；最优价值还可能超过 32 位整数，数组必须用 <code>long long</code>。若仍写成 P1048 常见的 <code>int f[10005]</code>，大数据会越界或溢出。
+            本题 <M>{'T\\le 10^7'}</M>，<M>{'f'}</M> 要开到 <M>{'10^7+5'}</M>。每株价值最多 <M>{'10^4'}</M>，耗时可以只有 1，总价值能到 <M>{'10^{11}'}</M>，超过 32 位整数，必须用 <code>long long</code>。照搬 P1048 的 <code>int f[1005]</code> 会同时越界和溢出。
           </Field>
           <Field k="参考代码（一维正推）">
             <CodeBlock code={CODE_P1616} luogu="P1616" />
@@ -245,7 +301,11 @@ export default function KnapsackComplete() {
             <M>{'T'}</M> 天、<M>{'n'}</M> 种纪念品，每天可无限量买卖。用初始金币 <M>{'m'}</M>，问 <M>{'T'}</M> 天后最多有多少金币。
           </Field>
           <Field k="为什么选它">
-            较新的 CSP-J 真题：把「当天买、次日卖」的收益当价值，<strong>每天做一次完全背包</strong>，收益并入本金滚动。是「完全背包 + 贪心持币」的贴近真题的代表。
+            难点在建模。一件纪念品从第 1 天留到第 3 天，等于第 2 天卖掉再按原价买回，手上的钱和东西都不变。所以可以假设<strong>每件都是当天买、次日卖</strong>，各天就分开了。
+          </Field>
+          <Field k="转移 · 复杂度">
+            第 <M>{'d'}</M> 天，纪念品 <M>{'j'}</M> 的费用是当天价格，价值是次日差价，每种不限件数，做一次完全背包；<M>{'f[m]'}</M> 是当天最多赚到的钱，加进 <M>{'m'}</M> 再算下一天。差价为负的不会被选中，因为 <M>{'\\max'}</M> 会保留原值。
+            题目保证钱数不超过 <M>{'10^4'}</M>，总时间约 <M>{'100\\times100\\times10^4=10^8'}</M> 次简单运算。每天都要把 <M>{'f'}</M> 清零。
           </Field>
           <Field k="参考代码">
             <CodeBlock code={CODE_P5662} luogu="P5662" />
@@ -257,10 +317,13 @@ export default function KnapsackComplete() {
             给定 <M>{'n'}</M> 种面值的货币系统，求一个<strong>面值种数最少</strong>的等价系统（能表示的金额集合完全相同）。
           </Field>
           <Field k="换个视角看完全背包">
-            把完全背包当「<strong>可表示性判定</strong>」工具：面值从小到大处理，若当前面值<strong>已能被更小的保留面值凑出</strong>（<M>{'f[a_i]'}</M> 为真），它就是多余的；否则必须保留，并作为一件完全背包物品去标记新的可达金额。答案即保留的面值数。
+            这里用完全背包判断<strong>能不能凑出</strong>某个金额。面值从小到大处理：若当前面值已经能被更小的保留面值凑出（<M>{'f[a_i]'}</M> 为真），它就是多余的；否则保留它，并用它正推更新能凑出的金额。答案是保留的个数。
+          </Field>
+          <Field k="为什么保留的个数最少">
+            凑不出来的面值 <M>{'a'}</M> 非留不可。假设某个等价系统里没有 <M>{'a'}</M>，它就得用几个更小的面值凑出 <M>{'a'}</M>；而这些更小的面值，原系统只能用小于 <M>{'a'}</M> 的面值凑出。合起来，<M>{'a'}</M> 就能被原系统中更小的面值凑出，矛盾。
           </Field>
           <Field k="转移 · 复杂度">
-            可达性递推 <M>{'f[j]\\ |=\\ f[j-a_i]'}</M>（正推）；时间 <M>{'O(n\\cdot a_{\\max})'}</M>。是「完全背包 ≠ 只会求最值」的最佳一课。
+            <M>{'f[j]=f[j]\\lor f[j-a_i]'}</M>，正推，<M>{'f[0]'}</M> 为真；每组数据时间 <M>{'O(n\\cdot a_{\\max})'}</M>。多组数据，每组都要重置 <M>{'f'}</M>。
           </Field>
           <Field k="参考代码">
             <CodeBlock code={CODE_P5020} luogu="P5020" />
@@ -270,14 +333,14 @@ export default function KnapsackComplete() {
 
       <section className="lesson exercises">
         <h2 className="section-title">练习</h2>
-        <Exercise pid="P2918" name="[USACO08NOV] Buying Hay S" hint="完全背包求最小花费；注意可以「超采」，容量要开到 m + 最大单件重量，再在 ≥ m 的区间取最小。" />
-        <Exercise pid="P2725" name="[USACO3.1] 邮票 Stamps" hint="可达性完全背包：f[j] 表示凑出面值 j 最少用几张邮票，求从 1 起最长连续可凑区间。" />
-        <Exercise pid="P1832" name="A+B Problem（再升级）" hint="完全背包求方案数：把 n 分解为若干质数之和，先筛质数当物品，f[j] 累加（注意开 long long）。" />
+        <Exercise pid="P2918" name="[USACO08NOV] Buying Hay S" hint="完全背包求最小花费：f[j] 表示恰好买 j 磅的最少花费，f[0]=0，其余为正无穷，max 换成 min。可以多买，所以容量开到需求量加上最大的一包，最后在不小于需求量的范围里取最小。" />
+        <Exercise pid="P2725" name="[USACO3.1] 邮票 Stamps" hint="f[j] 表示凑出面值 j 最少用几张邮票，正推取最小。从 1 开始往上找，遇到第一个需要超过 K 张的 j，答案就是 j−1。" />
+        <Exercise pid="P1832" name="A+B Problem（再升级）" hint="把不超过 n 的质数当物品，每个可以重复用，求恰好凑出 n 的组合数：f[0]=1，物品放外层，f[j] 累加。答案较大，用 long long。" />
       </section>
 
       <div className="pointer-cue">
         <Gamepad2 size={18} />
-        回到 <Link to="/part/a" style={{ color: 'var(--accent-1)', fontWeight: 600 }}>A 部分页的「装包大师」</Link>时，不妨设想若同一件宝物可以无限件地装，完全背包正是把「每件只拿一次」的枷锁彻底松开的那一步。
+        <span>回到 <Link to="/part/a" style={{ color: 'var(--accent-1)', fontWeight: 600 }}>A 部分页的「装包大师」</Link>，想一想：如果每件宝物都能拿无限件，这一局的最优选法会怎么变？</span>
       </div>
 
     </>

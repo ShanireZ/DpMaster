@@ -1,0 +1,13 @@
+{
+  "<b>对角线</b>：只剩一个数时只能拿走它，净胜差 dp[l][l]=a[l]。": "<b>Diagonale</b> : s'il ne reste qu'un nombre, on ne peut que le prendre. L'écart de score est dp[l][l]=a[l].",
+  "区间 <b>[{{0}},{{1}}]</b>：取左端净胜 {{2}}，取右端净胜 {{3}}。取左端，得 <b>{{4}}</b>。": "Intervalle <b>[{{0}},{{1}}]</b> : prendre à gauche donne un écart de {{2}}, prendre à droite un écart de {{3}}. On prend à gauche, soit <b>{{4}}</b>.",
+  "区间 <b>[{{0}},{{1}}]</b>：取左端净胜 {{2}}，取右端净胜 {{3}}。取右端，得 <b>{{4}}</b>。": "Intervalle <b>[{{0}},{{1}}]</b> : prendre à gauche donne un écart de {{2}}, prendre à droite un écart de {{3}}. On prend à droite, soit <b>{{4}}</b>.",
+  "先手": "1er",
+  "后手": "2e",
+  "先手的最大净胜差是 <b>{{0}}</b>。所有数的总和是 {{1}}，所以先手得 <b>{{2}}</b> 分。": "Le plus grand écart de score du premier joueur est <b>{{0}}</b>. La somme de tous les nombres est {{1}}, donc le premier joueur obtient <b>{{2}}</b>.",
+  "<b>对角线</b>：单个数本身就是一个数，dp[l][l]=a[l]。后面用 0 表示这段区间合不成一个数。": "<b>Diagonale</b> : un nombre seul est déjà un nombre, dp[l][l]=a[l]. Pour la suite, 0 signifie que l'intervalle ne peut pas se réduire à un seul nombre.",
+  "区间 <b>[{{0}},{{1}}]</b> 在 k={{2}} 处分开，两侧都能合成 {{3}}，再并一次得 <b>{{4}}</b>。": "L'intervalle <b>[{{0}},{{1}}]</b> est coupé en k={{2}}. Chaque côté peut donner {{3}} ; une fusion de plus donne <b>{{4}}</b>.",
+  "区间 <b>[{{0}},{{1}}]</b> 合不成一个数，记 <b>0</b>。各个分割点两侧的值是 {{2}}，没有一对相等且大于 0。": "L'intervalle <b>[{{0}},{{1}}]</b> ne peut pas se réduire à un nombre : on note <b>0</b>. Les valeurs de part et d'autre de chaque coupe sont {{2}}, et aucune paire n'est à la fois égale et supérieure à 0.",
+  "所有区间里最大的值是 <b>{{0}}</b>，这就是能得到的最大的数。": "La plus grande valeur sur tous les intervalles est <b>{{0}}</b> : c'est le plus grand nombre que l'on peut obtenir.",
+  "\\text{答案}=\\max_{l\\le r}dp[l][r]={{0}}": "\\text{réponse}=\\max_{l\\le r}dp[l][r]={{0}}"
+}

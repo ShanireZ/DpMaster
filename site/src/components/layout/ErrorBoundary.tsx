@@ -9,6 +9,8 @@ import {
   reserveModuleLoadRecovery,
 } from '../../app/preloadRecovery.ts'
 import './ErrorBoundary.css'
+import { LOCALE } from '../../i18n/locale.ts'
+import { localizedPath } from '../../i18n/locales.ts'
 
 interface ErrorBoundaryProps {
   children: ReactNode
@@ -54,7 +56,7 @@ export function PageLoadError({ message, hasPrerenderedContent = false, prepareR
           <button type="button" disabled={retrying} onClick={retry}>
             重新加载
           </button>
-          <a href="/">返回首页</a>
+          <a href={localizedPath('/', LOCALE.prefix)}>返回首页</a>
         </div>
       </div>
     </div>

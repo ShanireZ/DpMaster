@@ -1,0 +1,5 @@
+{
+  "初始：容量 0…{{0}} 下最大价值都是 <b>0</b>（空背包）。逐件摊开有 <b>{{1}}</b> 件 01 物品，二进制拆分后只有 <b>{{2}}</b> 个打包件。": "Start: the maximum value is <b>0</b> for every capacity 0…{{0}} (empty knapsack). Copy by copy there would be <b>{{1}}</b> 0/1 {{1#item|items}}. After binary splitting there {{2#is|are}} only <b>{{2}}</b> {{2#bundle|bundles}}.",
+  "物品 <b>{{0}}</b>（w={{1}}, v={{2}}）的 <b>{{3}}</b> 包，含 {{4}} 件，重 {{5}}，价值 {{6}}。<b>逆推</b>到 j={{7}}。 {{8}}": "The <b>{{3}}</b> bundle of item <b>{{0}}</b> (w={{1}}, v={{2}}): {{4}} {{4#copy|copies}}, weight {{5}}, value {{6}}. Going <b>backward</b>, now at j={{7}}. {{8}}",
+  "答案 <b>f[{{0}}] = {{1}}</b>：{{2}} 个打包件全部处理完，这是容量 {{3}} 时的最大价值。每种物品取的件数都不超过它的上限。": "The answer is <b>f[{{0}}] = {{1}}</b>. All {{2}} {{2#bundle|bundles}} are processed, and this is the maximum value at capacity {{3}}. No item is taken more often than its limit allows."
+}

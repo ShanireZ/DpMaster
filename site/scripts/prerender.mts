@@ -1,13 +1,11 @@
-import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { JSDOM } from 'jsdom'
 import type { Manifest } from 'vite'
-import { SITE } from '../src/config/site.ts'
-import { generateDiscoveryFiles } from '../src/lib/discovery.ts'
-import { getPageMeta } from '../src/lib/pageMeta.ts'
-import { isPublicPath, PRERENDER_PATHS } from '../src/lib/publicRoutes.ts'
-import { renderRouteHead, replaceRouteHead } from '../src/lib/seoHead.ts'
+import { localizedPath, SOURCE_LOCALE } from '../src/i18n/locales.ts'
+import { isPublicPath, PRERENDER_PATHS, PUBLIC_PATHS } from '../src/lib/publicRoutes.ts'
+import { replaceRouteHead } from '../src/lib/seoHead.ts'
 import { writeMarkdownRepresentation } from './markdown-representation.mts'
 import { renderRouteAssetLinks } from './route-assets.mts'
 
@@ -92,35 +90,44 @@ function writeRouteVariants(outDir: string, path: string, content: string): void
   writeHtml(join(outDir, relative, 'index.html'), content)
 }
 
-export async function prerenderSite(outDir: string, serverEntry: string): Promise<void> {
-  const site = SITE
-  const indexPath = join(outDir, 'index.html')
-  const manifestPath = join(outDir, '.vite', 'manifest.json')
-  const template = readFileSync(indexPath, 'utf8')
-  const manifest: Manifest = JSON.parse(readFileSync(manifestPath, 'utf8'))
-  const { renderRoute }: { renderRoute: (pathname: string) => Promise<string> } = await import(
-    `${pathToFileURL(serverEntry).href}?time=${Date.now()}`
-  )
+type ServerEntry = typeof import('../src/entry-prerender.ts')
+
+export interface PrerenderTarget {
+  /** 發布目錄；所有語言寫進同一個目錄，各自在自己的前綴下。 */
+  outDir: string
+  /** 這種語言的用戶端產物（index.html 與 manifest）。 */
+  clientDir: string
+  serverEntry: string
+}
+
+export async function prerenderSite({ outDir, clientDir, serverEntry }: PrerenderTarget): Promise<void> {
+  const server: ServerEntry = await import(`${pathToFileURL(serverEntry).href}?time=${Date.now()}`)
+  const { LOCALE: locale, SITE: site, generateDiscoveryFiles, getPageMeta, renderRoute, renderRouteHead } = server
+  const isSource = locale.id === SOURCE_LOCALE
+  const manifest: Manifest = JSON.parse(readFileSync(join(clientDir, '.vite', 'manifest.json'), 'utf8'))
+  const template = readFileSync(join(clientDir, 'index.html'), 'utf8')
+    .replace('<html lang="zh-Hans">', `<html lang="${locale.lang}">`)
+  if (!template.includes(`<html lang="${locale.lang}">`)) throw new Error('index.html is missing its language')
+  // 內部評審頁只有來源語言。
+  const paths = isSource ? PRERENDER_PATHS : PUBLIC_PATHS
   let markdownCount = 0
 
-  for (const path of PRERENDER_PATHS) {
+  const documentFor = async (path: string) => documentForRoute(
+    template,
+    settleSuspenseMarkup(await renderRoute(path)),
+    renderRouteHead(getPageMeta(path, site), site),
+    renderRouteAssetLinks(manifest, path),
+  )
+
+  for (const path of paths) {
     const page = getPageMeta(path, site)
-    const markup = settleSuspenseMarkup(await renderRoute(path))
-    const document = documentForRoute(
-      template,
-      markup,
-      renderRouteHead(page, site),
-      renderRouteAssetLinks(manifest, path),
-    )
-    writeRouteVariants(
-      outDir,
-      path,
-      document,
-    )
+    const pathname = localizedPath(path, locale.prefix)
+    const document = await documentFor(path)
+    writeRouteVariants(outDir, pathname, document)
     if (isPublicPath(path) && page.canonical) {
       writeMarkdownRepresentation({
         outDir,
-        pathname: path,
+        pathname,
         html: document,
         canonical: page.canonical,
         summary: page.summary,
@@ -129,40 +136,16 @@ export async function prerenderSite(outDir: string, serverEntry: string): Promis
     }
   }
 
-  const notFoundPath = '/__dp-not-found__'
-  const notFound = getPageMeta(notFoundPath, site)
-  const notFoundMarkup = settleSuspenseMarkup(await renderRoute(notFoundPath))
-  writeHtml(
-    join(outDir, '404.html'),
-    documentForRoute(
-      template,
-      notFoundMarkup,
-      renderRouteHead(notFound, site),
-      renderRouteAssetLinks(manifest, notFoundPath),
-    ),
-  )
+  // Cloudflare 取路徑上最近的 404.html，因此每種語言各有一份。
+  const localeDir = join(outDir, locale.prefix)
+  writeHtml(join(localeDir, '404.html'), await documentFor('/__dp-not-found__'))
 
-  for (const [name, content] of Object.entries(generateDiscoveryFiles(site))) {
-    writeFileSync(join(outDir, name), content, 'utf8')
+  const discovery = generateDiscoveryFiles(site)
+  // sitemap、robots 與路由表全站只有一份；llms.txt 每種語言各有一份。
+  for (const name of isSource ? Object.keys(discovery) : ['llms.txt']) {
+    writeHtml(join(localeDir, name), discovery[name])
   }
-  rmSync(join(outDir, '.vite'), { recursive: true, force: true })
   console.log(
-    `[prerender] ${PRERENDER_PATHS.length} routes hydrated + ${markdownCount} Markdown representations + real 404 + discovery files`,
+    `[prerender] ${locale.lang}: ${paths.length} routes + ${markdownCount} Markdown representations + 404`,
   )
-}
-
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const valueAfter = (flag: string) => {
-    const index = process.argv.indexOf(flag)
-    return index >= 0 ? process.argv[index + 1] : undefined
-  }
-  const outDir = valueAfter('--out-dir')
-  const serverEntry = valueAfter('--server-entry')
-  if (!outDir || !serverEntry) {
-    console.error(
-      'Usage: node scripts/prerender.mts --out-dir <dir> --server-entry <file>',
-    )
-    process.exit(2)
-  }
-  await prerenderSite(outDir, serverEntry)
 }

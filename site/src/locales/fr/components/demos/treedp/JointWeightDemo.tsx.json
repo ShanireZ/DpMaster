@@ -1,0 +1,16 @@
+{
+  "联合权值推演": "Démo : poids conjoints",
+  "每个点的权，选一行当中间点": "Poids de chaque nœud ; choisissez une ligne comme nœud milieu",
+  "权": "Poids",
+  "点节点当中间点，看它的邻居配成哪些点对": "Cliquez sur un nœud pour en faire le milieu et voir les paires que forment ses voisins",
+  "中间点": "Nœud milieu",
+  "它的邻居": "Ses voisins",
+  "两两相乘": "Produits par paires",
+  "每个点当中间点时的贡献（有序对，正反各算一次）": "Contribution de chaque nœud pris comme milieu (paires ordonnées, comptées une fois dans chaque sens)",
+  "邻居": "Voisins",
+  "乘积和": "Somme des produits",
+  "最大乘积": "Produit maximal",
+  "节点 {{0}} 只有一个邻居，凑不出点对，贡献 <1>0</1>。": "Le nœud {{0}} n'a qu'un voisin : il ne forme aucune paire, sa contribution est <1>0</1>.",
+  "节点 {{0}} 当中间点：({{1}})² − ({{2}}) = {{3}} − {{4}} = <1>{{5}}</1>": "Nœud {{0}} au milieu : ({{1}})² − ({{2}}) = {{3}} − {{4}} = <1>{{5}}</1>",
+  "所有中间点加起来，总和 <1>{{0}}</1>，最大的一对 <2>{{1}}</2>。": "Tous milieux confondus, la somme est <1>{{0}}</1> et la plus grande paire vaut <2>{{1}}</2>."
+}

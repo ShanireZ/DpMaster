@@ -1,0 +1,8 @@
+{
+  "<b>准备</b>：两条路同时从左上角 (0,0) 出发，走了 k 步都在反对角线 x+y=k 上。表格的行、列分别是两条路当前的行号。": "<b>Vorbereitung</b>: Beide Wege starten gleichzeitig links oben in (0,0). Nach k Schritten liegen beide auf der Antidiagonale x+y=k. Zeile und Spalte der Tabelle sind die aktuellen Zeilennummern der beiden Wege.",
+  "dp[k][x_1][x_2]=\\max_{\\text{四个来源}}dp[k-1][p][q]+\\text{新到格子的权值}": "dp[k][x_1][x_2]=\\max_{\\text{vier Quellen}}dp[k-1][p][q]+\\text{Werte der neuen Felder}",
+  "<b>第 0 步</b>：两条路都在起点 {{0}}，权值 {{1}} 只算一次。": "<b>Schritt 0</b>: Beide Wege stehen am Start {{0}}, der Wert {{1}} zählt nur einmal.",
+  "<b>第 {{0}} 步</b>：两条路都在 {{1}}，权值 {{2}} 只算一次。加上上一步的最大值 <b>{{3}}</b>，得到 <b>{{4}}</b>。": "<b>Schritt {{0}}</b>: Beide Wege stehen auf {{1}}, der Wert {{2}} zählt nur einmal. Plus das Maximum aus dem vorigen Schritt, <b>{{3}}</b>, ergibt <b>{{4}}</b>.",
+  "<b>第 {{0}} 步</b>：路径 1 在 {{1}}，路径 2 在 {{2}}，两格的权值合计 {{3}}。加上上一步的最大值 <b>{{4}}</b>，得到 <b>{{5}}</b>。": "<b>Schritt {{0}}</b>: Weg 1 steht auf {{1}}, Weg 2 auf {{2}}. Beide Felder zusammen sind {{3}} wert. Plus das Maximum aus dem vorigen Schritt, <b>{{4}}</b>, ergibt <b>{{5}}</b>.",
+  "<b>终点</b>：两条路都到达 ({{0}},{{1}})，合计的最大权值是 <b>{{2}}</b>。": "<b>Ziel</b>: Beide Wege kommen in ({{0}},{{1}}) an, der größte Gesamtwert ist <b>{{2}}</b>."
+}

@@ -17,36 +17,17 @@ typedef long long ll;
 const int N = 1000005;
 int n;
 vector<int> g[N];             // 邻接表
-ll sz[N];                     // sz[u]：以 1 为根时 u 的子树节点数
-ll f[N];                      // f[u]：以 u 为根时的深度和（距离和）
-ll dep[N];                    // dep[u]：以 1 为根时 u 的深度
-
-// 第一遍：后序求子树大小 sz[]，顺带累加 f[1] = Σ dep[i]
-void dfs1(int u, int fa)
-{
-    sz[u] = 1;
-    for (int v : g[u])
-    {
-        if (v == fa) continue;
-        dep[v] = dep[u] + 1;
-        dfs1(v, u);
-        sz[u] += sz[v];       // 子必先算好——所以后序
-    }
-}
-
-// 第二遍：前序换根 f[v] = f[u] + (n - 2*sz[v])
-void dfs2(int u, int fa)
-{
-    for (int v : g[u])
-    {
-        if (v == fa) continue;
-        f[v] = f[u] + (n - 2 * sz[v]);   // ★O(1) 换根：子树内 sz 个近 1，其余远 1
-        dfs2(v, u);
-    }
-}
+int fa[N];                    // fa[u]：以 1 为根时 u 的父亲
+int dep[N];                   // dep[u]：以 1 为根时 u 的深度
+int sz[N];                    // sz[u]：以 1 为根时 u 的子树点数
+int ord[N];                   // BFS 序：父亲一定排在孩子前面
+ll f[N];                      // f[u]：u 到所有点的距离之和
 
 int main()
 {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+
     cin >> n;
     for (int i = 1; i < n; i++)
     {
@@ -56,17 +37,42 @@ int main()
         g[b].push_back(a);
     }
 
-    dep[1] = 0;
-    dfs1(1, 0);
-    for (int i = 1; i <= n; i++)
-        f[1] += dep[i];        // 以 1 为根的深度和 = 起点
+    // 用 BFS 序代替递归：一百万个点的链也不会爆栈
+    int cnt = 0;
+    ord[++cnt] = 1;
+    for (int i = 1; i <= cnt; i++)
+    {
+        int u = ord[i];
+        for (int v : g[u])
+        {
+            if (v == fa[u]) continue;
+            fa[v] = u;
+            dep[v] = dep[u] + 1;
+            ord[++cnt] = v;
+        }
+    }
 
-    dfs2(1, 0);
+    // 第一遍：倒着扫，孩子先于父亲
+    for (int i = n; i >= 1; i--)
+    {
+        int u = ord[i];
+        sz[u] += 1;                 // 孩子已经累加进来，再加上自己
+        sz[fa[u]] += sz[u];         // 根的父亲是 0，写进 sz[0] 不影响答案
+        f[1] += dep[u];             // 起点：以 1 为根的距离和
+    }
+
+    // 第二遍：正着扫，父亲先于孩子
+    for (int i = 2; i <= n; i++)
+    {
+        int v = ord[i];
+        f[v] = f[fa[v]] + n - 2 * sz[v];   // ★O(1) 换根
+    }
 
     int best = 1;
     for (int i = 1; i <= n; i++)
-        if (f[i] > f[best]) best = i;   // 本题求深度和最大的点
-
+    {
+        if (f[i] > f[best]) best = i;      // 本题要距离和最大的点
+    }
     cout << best << endl;
     return 0;
 }`
@@ -82,7 +88,7 @@ int n;
 vector<int> g[N];
 ll sz[N], f[N], dep[N];
 
-void dfs1(int u, int fa)
+void dfs1(int u, int fa)      // 第一遍：后序求 sz，顺带求深度
 {
     sz[u] = 1;
     for (int v : g[u])
@@ -90,16 +96,16 @@ void dfs1(int u, int fa)
         if (v == fa) continue;
         dep[v] = dep[u] + 1;
         dfs1(v, u);
-        sz[u] += sz[v];
+        sz[u] += sz[v];       // 孩子算完了才能加
     }
 }
 
-void dfs2(int u, int fa)
+void dfs2(int u, int fa)      // 第二遍：前序换根
 {
     for (int v : g[u])
     {
         if (v == fa) continue;
-        f[v] = f[u] + (n - 2 * sz[v]);
+        f[v] = f[u] + (n - 2 * sz[v]);   // ★先算 v，再进入 v
         dfs2(v, u);
     }
 }
@@ -116,12 +122,14 @@ int main()
     }
 
     dfs1(1, 0);
-    for (int i = 1; i <= n; i++) f[1] += dep[i];
+    for (int i = 1; i <= n; i++) f[1] += dep[i];   // 换根的起点
     dfs2(1, 0);
 
     int best = 1;
     for (int i = 1; i <= n; i++)
-        if (f[i] < f[best]) best = i;   // 会议：求距离和最小的点
+    {
+        if (f[i] < f[best]) best = i;    // 严格小于才更新：并列时留下编号最小的
+    }
     cout << best << " " << f[best] << endl;
     return 0;
 }`
@@ -133,73 +141,83 @@ export default function RerootBasic() {
         <h2 className="section-title">同一个量，要对「每个点」都算一遍</h2>
         <div className="prose">
           <p>
-            换根 DP 解决这样一类问题：给一棵<strong>无根树</strong>，要对<strong>每一个点</strong>，都算出「把它当根时的某个量」——
-            比如「它到所有其它点的距离之和」「它的子树深度和」。注意关键词是<strong>每一个点</strong>：不是求一个全局最优，而是要 <M>{'n'}</M> 个答案。
+            换根 DP 解决这样一类问题：给一棵<strong>无根树</strong>，对<strong>每一个点</strong>都求「把它当根时的某个量」，
+            比如「它到其他所有点的距离之和」。我们要的不是一个全局最优值，而是 <M>{'n'}</M> 个答案。
           </p>
           <p>
-            先看最朴素的想法：<strong>枚举每个点当根，各自跑一遍遍历</strong>。以某点为根做一次 BFS/DFS，就能得到它到全树的距离和，<M>{'O(n)'}</M>。
-            但要对 <M>{'n'}</M> 个点都这么做，总共就是 <M>{'O(n^2)'}</M>。
+            最直接的做法是<strong>枚举每个点当根，各自遍历一次</strong>。一次 BFS 或 DFS 花 <M>{'O(n)'}</M>，得到一个点的答案；
+            <M>{'n'}</M> 个点都这么做，总共 <M>{'O(n^2)'}</M>。
           </p>
         </div>
         <figure className="figure">
           <Diagram id="e/brute" label="暴力：每个点各自从头跑一遍，共 n 遍"><BruteFigure /></Diagram>
           <figcaption className="figure__cap">
-            暴力：把每个点轮流当根，各自从头遍历一遍——同样的树被反复走了 n 遍，总计 O(n²)。
+            暴力：每个点轮流当根，各自从头遍历。同一棵树被走了 n 遍，总计 O(n²)。
           </figcaption>
         </figure>
         <div className="prose">
           <p>
-            <M>{'n\\le 10^6'}</M> 时 <M>{'O(n^2)'}</M> 直接爆炸。可这 <M>{'n'}</M> 遍遍历里藏着<strong>大量重复</strong>：
-            相邻两个点当根，绝大多数点到它们的距离只差了「一步」。换根 DP 正是要抓住这个「只差一步」，
-            让相邻根之间 <M>{'O(1)'}</M> 递推，把 <M>{'O(n^2)'}</M> 压回 <M>{'O(n)'}</M>。
+            <M>{'n=10^6'}</M> 时，<M>{'O(n^2)'}</M> 是 <M>{'10^{12}'}</M> 步，跑不完。但这 <M>{'n'}</M> 遍里有大量重复：
+            根从一个点挪到相邻的点，每个点到根的距离都只变化 1。换根 DP 利用这一点，
+            由相邻点的答案 <M>{'O(1)'}</M> 推出自己的答案，总时间降到 <M>{'O(n)'}</M>。
           </p>
         </div>
       </section>
 
       <section className="lesson">
-        <h2 className="section-title">两遍 DFS：先立地基，再顺边换根</h2>
+        <h2 className="section-title">两遍扫描：先收集子树信息，再顺着边换根</h2>
         <div className="prose">
           <p>
-            换根 DP 的骨架是<strong>两遍 DFS</strong>，以「深度和 / 距离和」为例（每条边长 1、每个点算 1）：
+            先把要求的量写清楚。每条边长 1，记 <M>{'\\mathrm{dis}(u,x)'}</M> 为树上 <M>{'u'}</M> 到 <M>{'x'}</M> 的边数，定义
+          </p>
+          <MB>{'f[u]=\\sum_{x=1}^{n}\\mathrm{dis}(u,x)'}</MB>
+          <p>
+            以 <M>{'u'}</M> 为根时，<M>{'x'}</M> 的深度就是 <M>{'\\mathrm{dis}(u,x)'}</M>，所以「距离和」与「深度和」是同一个量。
           </p>
         </div>
         <figure className="figure">
           <Diagram id="e/passes" label="换根两遍 DFS：第一遍后序求子树大小，第二遍前序换根"><TwoPassFigure /></Diagram>
           <figcaption className="figure__cap">
-            第一遍后序（叶→根）求子树大小 sz[]，第二遍前序（根→叶）顺着边把根一路换下去——两遍合计 O(n)。
+            第一遍后序（叶到根）求子树大小 sz，第二遍前序（根到叶）顺着边换根。每条边各走一次，合计 O(n)。
           </figcaption>
         </figure>
         <div className="prose">
           <p>
-            <strong>第一遍 · 后序，固定一个根（记作 1）。</strong>求出每个点的子树大小{' '}
-            <M>{'\\mathrm{sz}[u]'}</M>（= 它自己 + 各孩子子树大小之和）。因为父要用到子的结果，必须<strong>子先于父</strong>，所以是后序。
-            顺手把固定根的距离和 <M>{'f[1]=\\sum_i \\mathrm{dep}(1,i)'}</M> 也累加出来——这是唯一一个「老实一层层加」得到的答案，作为<strong>换根的起点</strong>。
+            <strong>第一遍，后序。</strong>任选一个点固定为根，这里取 1。求每个点的子树点数{' '}
+            <M>{'\\mathrm{sz}[u]=1+\\sum_{c\\in son(u)}\\mathrm{sz}[c]'}</M>。父亲要用孩子的结果，所以孩子必须先算完。
+            同时累加各点深度，得到 <M>{'f[1]'}</M>，它是<strong>换根的起点</strong>。
           </p>
           <p>
-            <strong>第二遍 · 前序，从根出发把根「挪」给每个孩子。</strong>关键是想清楚：根从 <M>{'u'}</M> 挪到相邻的孩子 <M>{'v'}</M> 时，距离和怎么变？
+            <strong>第二遍，前序。</strong>已知 <M>{'f[u]'}</M>，求孩子的 <M>{'f[v]'}</M>。问题只剩一个：根从 <M>{'u'}</M> 挪到 <M>{'v'}</M>，距离和变化多少？
           </p>
         </div>
         <figure className="figure">
           <Diagram id="e/move" label="根从 u 挪到子 v：子树内每点近 1，子树外每点远 1"><CoefFigure /></Diagram>
           <figcaption className="figure__cap">
-            根 u→v：v 的子树里 sz[v] 个点各近 1 步（−sz），其余 n−sz[v] 个点各远 1 步（+）。净变化 = n − 2·sz[v]。
+            根从 u 挪到 v：v 的子树里 sz[v] 个点各近 1 步，其余 n − sz[v] 个点各远 1 步，净变化 n − 2·sz[v]。
           </figcaption>
         </figure>
         <div className="prose">
           <p>
-            把根从 <M>{'u'}</M> 移到孩子 <M>{'v'}</M>，相当于所有点相对根「整体挪了一条边」：
-            <strong>落在 <M>{'v'}</M> 子树里的 <M>{'\\mathrm{sz}[v]'}</M> 个点，离新根近了 1</strong>；
-            <strong>其余 <M>{'n-\\mathrm{sz}[v]'}</M> 个点，离新根远了 1</strong>。于是
+            把边 <M>{'(u,v)'}</M> 剪断，树恰好分成两块：<M>{'v'}</M> 的子树有 <M>{'\\mathrm{sz}[v]'}</M> 个点，另一块有 <M>{'n-\\mathrm{sz}[v]'}</M> 个点。
+            每个点 <M>{'x'}</M> 属于且只属于其中一块。
           </p>
-          <MB>{'f[v]=f[u]+\\big(n-\\mathrm{sz}[v]\\big)-\\mathrm{sz}[v]=f[u]+\\big(n-2\\,\\mathrm{sz}[v]\\big)'}</MB>
           <p>
-            一次加法就把 <M>{'f[v]'}</M> 算出来了。沿树前序递归，每条边做一次这样的 <M>{'O(1)'}</M> 更新，走完就得到<strong>所有点</strong>的答案。
-            边界：起点 <M>{'f[1]'}</M> 由第一遍给出。
+            若 <M>{'x'}</M> 在 <M>{'v'}</M> 这一块，从 <M>{'u'}</M> 去 <M>{'x'}</M> 必须先过这条边，所以 <M>{'\\mathrm{dis}(v,x)=\\mathrm{dis}(u,x)-1'}</M>。
+            若 <M>{'x'}</M> 在另一块，从 <M>{'v'}</M> 去 <M>{'x'}</M> 必须先过这条边，所以 <M>{'\\mathrm{dis}(v,x)=\\mathrm{dis}(u,x)+1'}</M>。对所有 <M>{'x'}</M> 求和：
+          </p>
+          <MB>{'f[v]=f[u]-\\mathrm{sz}[v]+\\big(n-\\mathrm{sz}[v]\\big)=f[u]+n-2\\,\\mathrm{sz}[v]'}</MB>
+          <p>
+            <strong>为什么全部正确。</strong>对深度归纳：<M>{'f[1]'}</M> 按定义算出，正确；若 <M>{'f[u]'}</M> 正确，上式保证它每个孩子的 <M>{'f[v]'}</M> 正确。
+            前序遍历让父亲总在孩子之前算好，而树连通，所以每个点都会轮到一次。
+          </p>
+          <p>
+            公式还说明往哪边挪更省：<M>{'f[v]<f[u]'}</M> 当且仅当 <M>{'\\mathrm{sz}[v]>n/2'}</M>，也就是 <M>{'v'}</M> 那一侧的点超过一半。
           </p>
         </div>
         <InfoBox kind="key" title="本质">
-          换根 DP = 「固定根的一份答案」+「相邻根之间的 <M>{'O(1)'}</M> 增量」。第一遍 DFS 花 <M>{'O(n)'}</M> 立好地基（<M>{'\\mathrm{sz}[]'}</M> 与起点 <M>{'f[\\text{root}]'}</M>），
-          第二遍 DFS 用 <M>{'f[v]=f[u]+\\Delta'}</M> 把答案沿边「传染」出去。把 <M>{'n'}</M> 次独立遍历，换成一次遍历里 <M>{'n'}</M> 个相互推导的增量。
+          换根 DP 由两部分组成：固定根的一份答案，加上相邻两根之间的增量。能不能用它，就看根沿一条边移动时，答案能否由第一遍备好的信息快速改出来。
+          时间 <M>{'O(n)'}</M>，空间 <M>{'O(n)'}</M>。
         </InfoBox>
       </section>
 
@@ -207,7 +225,7 @@ export default function RerootBasic() {
         <h2 className="section-title">跟着算一遍</h2>
         <div className="prose">
           <p>
-            用一条 <strong>5 个点的链</strong> <M>{'1-2-3-4-5'}</M> 手推（无权，求每点距离和）。固定根取 1：
+            用一条 <strong>5 个点的链</strong> <M>{'1-2-3-4-5'}</M> 手推每个点的距离和，固定根取 1：
           </p>
         </div>
         <div className="steps">
@@ -220,27 +238,27 @@ export default function RerootBasic() {
           <div className="step">
             <span className="step__n">2</span>
             <div className="step__b">
-              <b>起点 f[1]。</b>以 1 为根，深度为 <M>{'0,1,2,3,4'}</M>，距离和 <M>{'f[1]=0+1+2+3+4=10'}</M>。
+              <b>起点 f[1]。</b>以 1 为根，各点深度为 <M>{'0,1,2,3,4'}</M>，所以 <M>{'f[1]=0+1+2+3+4=10'}</M>。
             </div>
           </div>
           <div className="step">
             <span className="step__n">3</span>
             <div className="step__b">
-              <b>换根 1→2。</b><M>{'n=5,\\ \\mathrm{sz}[2]=4'}</M>，系数 <M>{'5-2\\times4=-3'}</M>。<M>{'f[2]=f[1]+(-3)=10-3=7'}</M>。
-              （2 那侧 4 个点各近 1，只有点 1 远 1，净 <M>{'-3'}</M>，合理。）
+              <b>换根 1→2。</b>变化量 <M>{'5-2\\times4=-3'}</M>，<M>{'f[2]=10-3=7'}</M>。
+              点 2 那侧 4 个点各近 1，只有点 1 远 1，合计正是 <M>{'-3'}</M>。
             </div>
           </div>
           <div className="step">
             <span className="step__n">4</span>
             <div className="step__b">
-              <b>继续换到底。</b><M>{'f[3]=f[2]+(5-2\\times3)=7-1=6'}</M>；<M>{'f[4]=f[3]+(5-2\\times2)=6+1=7'}</M>；<M>{'f[5]=f[4]+(5-2\\times1)=7+3=10'}</M>。
-              最小在<strong>中点 3</strong>（<M>{'f[3]=6'}</M>）——正是链的重心，符合直觉。
+              <b>继续换到底。</b><M>{'f[3]=7+(5-2\\times3)=6'}</M>；<M>{'f[4]=6+(5-2\\times2)=7'}</M>；<M>{'f[5]=7+(5-2\\times1)=10'}</M>。
+              最小值在<strong>中点 3</strong>，<M>{'f[3]=6'}</M>。链是对称的，结果 <M>{'10,7,6,7,10'}</M> 也对称，可以拿来自查。
             </div>
           </div>
         </div>
         <div className="pointer-cue">
           <MousePointerClick size={18} />
-          下面的演示把这<strong>两遍扫描逐帧放给你看</strong>：先看 sz[] 自底向上点亮，再看根顺着边一步步换、每步只做一次加法。换棵树试试。
+          下面的演示逐帧播放<strong>两遍扫描</strong>：先看 sz 自底向上算出来，再看根顺着边移动，每步只做一次加法。可以换几种树形对比。
         </div>
       </section>
 
@@ -250,27 +268,42 @@ export default function RerootBasic() {
       </section>
 
       <section className="lesson">
-        <h2 className="section-title">写法要点：无根树、任取一根、别回头</h2>
+        <h2 className="section-title">写法要点：无根树、固定根、递归深度</h2>
         <div className="prose">
           <p>
-            换根题的输入几乎都是<strong>无根树</strong>（只给 <M>{'n-1'}</M> 条无向边）。实现时统一套路：
-            用 <M>{'\\text{vector<int> g[N]}'}</M> 存<strong>双向</strong>邻接表，DFS 时传一个 <M>{'\\text{fa}'}</M>（父亲）参数，
-            遇到 <M>{'v==\\text{fa}'}</M> 就跳过——这样就把无向图当有根树遍历，不会走回头路。
+            换根题的输入通常是<strong>无根树</strong>，只给 <M>{'n-1'}</M> 条无向边。用邻接表存<strong>两个方向</strong>，
+            遍历时传入父亲 <M>{'\\text{fa}'}</M>，遇到 <M>{'v=\\text{fa}'}</M> 就跳过，不走回头路。
+            固定根选哪个点都可以：<M>{'f[u]'}</M> 的定义里没有出现根，选不同的根，算出的结果相同。
           </p>
           <p>
-            两遍 DFS 都从固定根 1 出发：<M>{'\\text{dfs1}'}</M> 后序累加 <M>{'\\mathrm{sz}'}</M>（递归返回后再 <M>{'+='}</M> 子树），
-            <M>{'\\text{dfs2}'}</M> 前序换根（先算 <M>{'f[v]'}</M> 再递归进 <M>{'v'}</M>，保证父答案已就绪）。
-            <M>{'n\\le 10^6'}</M> 时递归可能栈深较大——洛谷默认栈够用，实在担心可手写栈迭代。
+            两遍的次序不能写反。第一遍在递归<strong>返回之后</strong>累加 <M>{'\\mathrm{sz}[v]'}</M>；
+            第二遍在递归<strong>进入之前</strong>算好 <M>{'f[v]'}</M>。
+          </p>
+          <p>
+            <strong>链会让递归很深。</strong><M>{'n=10^6'}</M> 的链需要一百万层递归，每层占几十到一百多字节，合计可达上百 MB，而很多环境的默认栈只有 1 到 8 MB。
+            很多评测系统会放宽栈的限制，但在本机上，5 万个点的链就可能让递归版崩溃。用 g++ 时，Windows 可加编译选项 <code>-Wl,--stack=268435456</code>，Linux 可先执行 <code>ulimit -s unlimited</code>。
+          </p>
+          <p>
+            更稳妥的做法是先求一个 <strong>BFS 序</strong>，父亲一定排在孩子前面。倒着扫，孩子先于父亲，代替第一遍；正着扫，父亲先于孩子，代替第二遍。下面 P3478 的代码就这样写。
+          </p>
+        </div>
+        <div className="prose">
+          <p>
+            <strong>什么时候不必换根？</strong>如果只要距离和最小的<strong>一个点</strong>，不必算出全部 <M>{'n'}</M> 个答案：找到每一侧点数都不超过一半的点即可，它就是树的<strong>重心</strong>。
+            如果题目已经指定了根，只要根的答案，一遍后序就够。换根用在「每个点都要一个答案」或「要比较所有根」的时候。
+          </p>
+          <p>
+            <strong>什么时候这个公式不能直接用？</strong>推导依赖一件事：换根后，剪开的两块里<strong>每个点的变化都一样</strong>。
+            求「最远距离」或「距离不超过 <M>{'k'}</M> 的点数」时，不同的点影响不同，光有子树点数不够，要多记一些信息，见后面三课。
           </p>
         </div>
         <InfoBox kind="warn" title="易错点">
-          换根的增量必须用<strong>「相对固定根 1」算出的 <M>{'\\mathrm{sz}[v]'}</M></strong>（第一遍那套），
-          而不是「相对当前根」。第二遍前序时每个 <M>{'\\mathrm{sz}[v]'}</M> 都是固定值，别在换根途中去改它。
-          另外距离和常常爆 <M>{'int'}</M>（<M>{'n=10^6'}</M> 时和可达 <M>{'10^{12}'}</M>），<strong>全程开 <M>{'\\text{long long}'}</M></strong>。
+          增量里的 <M>{'\\mathrm{sz}[v]'}</M> 始终是<strong>以固定根 1 为准</strong>的那一份，第二遍只读不改。
+          另外距离和会超出 <M>{'\\text{int}'}</M>：<M>{'n=10^6'}</M> 的链上，端点的距离和约为 <M>{'5\\times10^{11}'}</M>，<M>{'f'}</M> 要用 <M>{'\\text{long long}'}</M>。
         </InfoBox>
         <div className="pointer-cue">
           <Gamepad2 size={18} />
-          想直接上手？到 <Link to="/part/e" style={{ color: 'var(--accent-1)', fontWeight: 600 }}>E 部分页的「换根巡礼」</Link>点节点当根，实时看距离和，再点「看 DP 最优」一次算出全部点、找出重心。
+          想动手试试，可以到 <Link to="/part/e" style={{ color: 'var(--accent-1)', fontWeight: 600 }}>E 部分页的「换根巡礼」</Link>，点节点看它的距离和，找出最小的那个点。
         </div>
       </section>
 
@@ -282,28 +315,27 @@ export default function RerootBasic() {
             给一棵 <M>{'n'}</M> 个点的树，找一个点作根，使<strong>所有点的深度之和最大</strong>，输出这个点。
           </Field>
           <Field k="为什么选它">
-            换根 DP 的<strong>官方模板题</strong>：深度和 = 距离和，转移就是最干净的{' '}
-            <M>{'f[v]=f[u]+(n-2\\,\\mathrm{sz}[v])'}</M>。本题求<strong>最大</strong>（越浅的点当根、越多点被拉深），
-            正好和「会议」求最小对照——同一个 <M>{'f[]'}</M>，一个取 max、一个取 min。
+            深度和就是距离和，转移只有一条 <M>{'f[v]=f[u]+n-2\\,\\mathrm{sz}[v]'}</M>，没有别的干扰。
+            它求最大，下一题「会议」求最小，用的是同一个 <M>{'f'}</M>。
           </Field>
           <Field k="转移 · 复杂度">
-            <M>{'f[1]=\\sum \\mathrm{dep}(1,i)'}</M> 起步，<M>{'f[v]=f[u]+(n-2\\,\\mathrm{sz}[v])'}</M> 换根；两遍 DFS，<M>{'O(n)'}</M>。
-            <M>{'n\\le 10^6'}</M> 必开 <M>{'\\text{long long}'}</M>。
+            <M>{'f[1]=\\sum_x \\mathrm{dis}(1,x)'}</M> 起步，逐边换根。时间、空间都是 <M>{'O(n)'}</M>。
+            <M>{'n\\le 10^6'}</M>，用 BFS 序避免深递归，并加快输入。
           </Field>
-          <Field k="参考代码（两遍 DFS · 求最大）">
+          <Field k="参考代码（BFS 序，不用递归）">
             <CodeBlock code={CODE_P3478} luogu="P3478" />
           </Field>
         </ExampleCard>
 
         <ExampleCard pid="P1395" name="会议" src="洛谷原生" diff="普及+/提高">
           <Field k="题意">
-            树上 <M>{'n'}</M> 个点，选一个点开会，使<strong>所有点到它的距离和最小</strong>，输出该点与最小距离和。
+            树上 <M>{'n'}</M> 个点，选一个点开会，使<strong>所有点到它的距离和最小</strong>，输出该点与最小距离和；有多个最优点时取编号最小的。
           </Field>
           <Field k="对应关系">
-            无权距离和 = 深度和，与 P3478 是<strong>同一个 <M>{'f[]'}</M></strong>，只是这里取 <M>{'\\min'}</M>。
-            <M>{'n\\le 5\\times10^4'}</M>——足以卡掉 <M>{'O(n^2)'}</M> 的每点重算，是「从暴力过渡到换根」最好的一题。
+            与 P3478 的 <M>{'f'}</M> 完全相同，最后改取 <M>{'\\min'}</M>。
+            <M>{'n\\le 5\\times10^4'}</M> 时，<M>{'O(n^2)'}</M> 约为 <M>{'2.5\\times10^9'}</M> 步，会超时；两遍 DFS 只要 <M>{'O(n)'}</M>。
           </Field>
-          <Field k="参考代码（换 max 为 min）">
+          <Field k="参考代码（两遍 DFS）">
             <CodeBlock code={CODE_P1395} luogu="P1395" />
           </Field>
         </ExampleCard>
@@ -314,17 +346,17 @@ export default function RerootBasic() {
         <Exercise
           pid="P2986"
           name="[USACO10MAR] Great Cow Gathering G"
-          hint="带权 + 带边权距离和：换根系数升级为 w·(W − 2·sz)，sz 改成子树『牛数』之和。见下一类型精讲。"
+          hint="点有牛数、边有长度：变化量变成 w·(W − 2·sz)，其中 sz 改为子树里的牛数之和。下一课会详细推导。"
         />
         <Exercise
           pid="P3047"
           name="[USACO12FEB] Nearby Cows G"
-          hint="距离 ≤ k 的点权和：状态多一维 dp[u][j]，换根要『父贡献减去自身子树贡献』。见『子树内外合并』。"
+          hint="求距离不超过 k 的点权和：状态多一维 dp[u][j]，换根时要从父亲的信息里减去自己子树的那一份。见「子树内外合并」。"
         />
         <Exercise
           pid="P1364"
           name="医院设置"
-          hint="n≤100，可先写 O(n²) 暴力对拍，再用换根 O(n) 验证——最适合亲手体会两种复杂度的落差。"
+          hint="n≤100，先写 O(n²) 暴力，再写 O(n) 换根，用随机小数据对拍，确认两份程序输出一致。"
         />
       </section>
 

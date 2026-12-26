@@ -21,9 +21,9 @@ Contest labels such as USACO, NOIP, NOI, POI, SCOI, or CSP do not by themselves 
 
 The current `site/src/data/problems.ts` index has:
 
-* 177 total problem slots.
+* 175 total problem slots.
 * 84 example slots.
-* 93 exercise slots.
+* 91 exercise slots.
 * 116 unique problem IDs.
 
 The index is derived from implemented content pages and should be updated whenever examples or exercises change.

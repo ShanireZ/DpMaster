@@ -1,0 +1,8 @@
+{
+  "<b>对角线（区间长度 1）</b>：单独一堆石子不用合并，代价为 <b>0</b>。下三角（l&gt;r）不是合法区间，留作空白。": "<b>Diagonal (interval length 1)</b>: a single pile needs no merging, so the cost is <b>0</b>. The lower triangle (l&gt;r) holds no valid intervals, so it stays blank.",
+  "区间 <b>[{{0}},{{1}}]</b>，长度 {{2}}，区间和 {{3}}。从左到右枚举分割点 k，两半代价之和依次是 {{{4}}}，最小是 <b>{{5}}</b>，在 k={{6}} 处断开。再加区间和，dp[{{7}}][{{8}}] = <b>{{9}}</b>。": "Interval <b>[{{0}},{{1}}]</b>, length {{2}}, interval sum {{3}}. Try split points k from left to right: the two halves cost {{{4}}} in total, in that order. The smallest is <b>{{5}}</b>, splitting at k={{6}}. Add the interval sum, and dp[{{7}}][{{8}}] = <b>{{9}}</b>.",
+  "区间 <b>[{{0}},{{1}}]</b>，长度 {{2}}，区间和 {{3}}。从左到右枚举分割点 k，两半代价之和依次是 {{{4}}}，最大是 <b>{{5}}</b>，在 k={{6}} 处断开。再加区间和，dp[{{7}}][{{8}}] = <b>{{9}}</b>。": "Interval <b>[{{0}},{{1}}]</b>, length {{2}}, interval sum {{3}}. Try split points k from left to right: the two halves cost {{{4}}} in total, in that order. The largest is <b>{{5}}</b>, splitting at k={{6}}. Add the interval sum, and dp[{{7}}][{{8}}] = <b>{{9}}</b>.",
+  "没有石子，不用合并，总代价为 <b>0</b>。": "There are no stones, so nothing to merge, and the total cost is <b>0</b>.",
+  "答案在<b>右上角 dp[1][{{0}}] = {{1}}</b>，这是把全部 {{2}} 堆石子并成一堆的最小总代价。": "The answer is in the <b>top-right corner, dp[1][{{0}}] = {{1}}</b>. It's the minimum total cost of merging all {{2}} {{2#pile|piles}} into one.",
+  "答案在<b>右上角 dp[1][{{0}}] = {{1}}</b>，这是把全部 {{2}} 堆石子并成一堆的最大总代价。": "The answer is in the <b>top-right corner, dp[1][{{0}}] = {{1}}</b>. It's the maximum total cost of merging all {{2}} {{2#pile|piles}} into one."
+}

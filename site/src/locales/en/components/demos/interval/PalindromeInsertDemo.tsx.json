@@ -1,0 +1,23 @@
+{
+  "补在两头": "Insert at both ends",
+  "补在中间": "Insert in the middle",
+  "已经是回文": "Already a palindrome",
+  "原串": "Original",
+  "补成": "Result",
+  "最少插入构回文推演": "Fewest insertions to a palindrome demo",
+  "把 {{0}} 补成 {{1}}": "Turning {{0}} into {{1}}",
+  "第几步": "Step",
+  "左端": "Left end",
+  "右端": "Right end",
+  "做法": "Action",
+  "插入": "Inserted",
+  "两端相同，配成一对": "Ends match, so they pair up",
+  "在左边补 {{0}}": "Insert {{0}} on the left",
+  "在右边补 {{0}}": "Insert {{0}} on the right",
+  "最少插入推演播放": "Play the fewest insertions demo",
+  "{{0}}{{1}}{{2}}{{3}}<1/>最少插入 <2>{{4}}</2> 个：总长 {{5}}，减去最长回文子序列的长度 {{6}}。": "{{0}}{{1}}{{2}}{{3}}<1/>Fewest insertions: <2>{{4}}</2>. That's the total length {{5}} minus the longest palindromic subsequence length {{6}}.",
+  "从两端往中间走，共 {{0}} 步。": "Work from both ends toward the middle, {{0}} {{0#step|steps}} in all.",
+  "两端都是 {{0}}，配成一对。": "Both ends are {{0}}, so they pair up.",
+  "左端 {{0}} 和右端 {{1}} 不同，在左边补一个 <1>{{2}}</1>。": "The left end {{0}} and the right end {{1}} differ, so insert <1>{{2}}</1> on the left.",
+  "左端 {{0}} 和右端 {{1}} 不同，在右边补一个 <1>{{2}}</1>。": "The left end {{0}} and the right end {{1}} differ, so insert <1>{{2}}</1> on the right."
+}

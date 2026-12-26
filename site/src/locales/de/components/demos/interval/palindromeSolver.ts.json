@@ -1,0 +1,6 @@
+{
+  "<b>对角线（区间长度 1）</b>：单个字符自己就是回文，dp[i][i]=1。": "<b>Diagonale (Intervalllänge 1)</b>: Ein einzelnes Zeichen ist für sich ein Palindrom, dp[i][i]=1.",
+  "区间 <b>[{{0}},{{1}}]</b> 两端相同，把这一对放在内层回文外面：{{2}}+2=<b>{{3}}</b>。": "Intervall <b>[{{0}},{{1}}]</b>: Beide Enden sind gleich. Leg dieses Paar außen um das innere Palindrom: {{2}}+2=<b>{{3}}</b>.",
+  "区间 <b>[{{0}},{{1}}]</b> 两端不同：丢左端得 {{2}}，丢右端得 {{3}}，取较大的 <b>{{4}}</b>。": "Intervall <b>[{{0}},{{1}}]</b>: Die Enden sind verschieden. Links weglassen ergibt {{2}}, rechts weglassen ergibt {{3}}, der größere Wert ist <b>{{4}}</b>.",
+  "整串 {{0}} 的最长回文子序列长度是 <b>{{1}}</b>，亮起的 <b>{{2}}</b> 就是其中一条。": "Die längste palindromische Teilfolge des ganzen Strings {{0}} hat die Länge <b>{{1}}</b>. Hervorgehoben ist eine davon: <b>{{2}}</b>."
+}

@@ -1,0 +1,8 @@
+{
+  "集合覆盖推演": "Demo: Mengenüberdeckung",
+  "每行一个选择 A、B、C，点格子决定它盖不盖元素 3、2、1、0": "Jede Zeile ist eine Wahl A, B oder C. Klick auf ein Feld, um festzulegen, ob sie Element 3, 2, 1 oder 0 abdeckt",
+  "每个选择的代价": "Kosten jeder Wahl",
+  "代价": "Kosten",
+  "<1>盖不满</1>：总有元素没有任何选择管它。": "<1>Nicht alles abdeckbar</1>: Mindestens ein Element wird von keiner Wahl abgedeckt.",
+  "盖满 4 个元素，最少花 <1>{{0}}</1>：用 {{1}}。": "Alle 4 Elemente abzudecken kostet mindestens <1>{{0}}</1>, und zwar mit {{1}}."
+}

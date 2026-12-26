@@ -1,0 +1,6 @@
+{
+  "<b>边界</b>：首列表示逐个删除，首行表示逐个插入。": "<b>Base cases</b>: the first column means deleting letters one by one, the first row means inserting them one by one.",
+  "A[{{0}}] 和 B[{{1}}] 都是 <b>{{2}}</b>：删得 <b>{{3}}</b>，插得 <b>{{4}}</b>，直接匹配得 <b>{{5}}</b>，取最小 <b>{{6}}</b>。": "A[{{0}}] and B[{{1}}] are both <b>{{2}}</b>: deleting gives <b>{{3}}</b>, inserting gives <b>{{4}}</b>, matching directly gives <b>{{5}}</b>. The minimum is <b>{{6}}</b>.",
+  "A[{{0}}] 是 <b>{{1}}</b>，B[{{2}}] 是 <b>{{3}}</b>：删得 <b>{{4}}</b>，插得 <b>{{5}}</b>，改得 <b>{{6}}</b>，取最小 <b>{{7}}</b>。": "A[{{0}}] is <b>{{1}}</b> and B[{{2}}] is <b>{{3}}</b>: deleting gives <b>{{4}}</b>, inserting gives <b>{{5}}</b>, replacing gives <b>{{6}}</b>. The minimum is <b>{{7}}</b>.",
+  "答案在右下角 <b>dp[{{0}}][{{1}}] = {{2}}</b>。": "The answer is in the bottom-right corner, <b>dp[{{0}}][{{1}}] = {{2}}</b>."
+}

@@ -1,0 +1,10 @@
+{
+  "最优二叉树推演": "Démo : arbre binaire optimal",
+  "每个节点的子树": "Sous-arbre de chaque nœud",
+  "中序区间": "Intervalle infixe",
+  "子树加分": "Bonus du sous-arbre",
+  "左孩子": "Enfant gauche",
+  "右孩子": "Enfant droit",
+  "中序": "Infixe",
+  "节点 {{0}} 的子树正好是中序区间 <1>[{{1}}, {{2}}]</1>，加分 <2>{{3}}</2>。整棵树最大加分 {{4}}，前序遍历 {{5}}。": "Le sous-arbre du nœud {{0}} correspond exactement à l'intervalle infixe <1>[{{1}}, {{2}}]</1>, avec un bonus de <2>{{3}}</2>. Bonus maximal de l'arbre entier : {{4}} ; parcours préfixe : {{5}}."
+}

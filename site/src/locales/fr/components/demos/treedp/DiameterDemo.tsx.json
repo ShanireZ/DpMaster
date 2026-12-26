@@ -1,0 +1,13 @@
+{
+  "直径推演": "Démo : diamètre",
+  "每个点的权": "Poids de chaque nœud",
+  "树的带权直径，后序推演": "Diamètre pondéré d'un arbre, en parcours postfixe",
+  "拐弯点": "Sommet",
+  "其它孩子": "Autres enfants",
+  "直径": "Diamètre",
+  "最深的两条链": "Les deux chaînes les plus longues",
+  "每个点在这一步的向下链与过点链": "Chaîne descendante et chaîne passant par chaque nœud, à cette étape",
+  "过点最长": "Max. par ce nœud",
+  "直径逐帧播放": "Lecture pas à pas du diamètre",
+  "直径 {{0}}，在节点 {{1}} 拐弯，总和 {{2}} = <1>{{3}}</1>": "Le diamètre {{0}} tourne au nœud {{1}}. Somme : {{2}} = <1>{{3}}</1>"
+}

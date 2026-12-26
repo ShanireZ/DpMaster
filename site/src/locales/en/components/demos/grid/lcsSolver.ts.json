@@ -1,0 +1,7 @@
+{
+  "<b>第 0 行、第 0 列</b>表示空串：任何字符串与空串的公共子序列长度都是 <b>0</b>。": "<b>Row 0 and column 0</b> stand for the empty string: its common subsequence with any string has length <b>0</b>.",
+  "A 的第 {{0}} 位 <b>{{1}}</b> 与 B 的第 {{2}} 位 <b>{{3}}</b> 相等，接在左上答案后，长度变为 <b>{{4}}</b>。": "Letter {{0}} of A, <b>{{1}}</b>, equals letter {{2}} of B, <b>{{3}}</b>. Append it to the answer at the upper left, and the length becomes <b>{{4}}</b>.",
+  "A 末位 <b>{{0}}</b> ≠ B 末位 <b>{{1}}</b>：上方 {{2}} 与左方 {{3}} 取较大者 <b>{{4}}</b>。": "A ends in <b>{{0}}</b> ≠ B ends in <b>{{1}}</b>: take the larger of {{2}} above and {{3}} on the left, <b>{{4}}</b>.",
+  "右下角给出 LCS 长度 <b>{{0}}</b>；沿来路回溯得到一条 LCS：<b>{{1}}</b>。": "The bottom-right corner gives the LCS length <b>{{0}}</b>. Tracing back the way we came gives one LCS: <b>{{1}}</b>.",
+  "右下角是 <b>0</b>：两串没有公共字符，公共子序列只能是空的。": "The bottom-right corner is <b>0</b>: the strings share no letters, so the only common subsequence is empty."
+}

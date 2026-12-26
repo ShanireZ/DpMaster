@@ -1,0 +1,8 @@
+{
+  "走遍所有点推演": "Visit-every-point demo",
+  "每个点的位置，点 0 是起点": "Position of each point. Point 0 is the start",
+  "点": "Point",
+  "横": "x",
+  "纵": "y",
+  "走遍 {{0}} 个点，最短要走 <1>{{1}}</1>；如果还得回到点 0，最短是 <2>{{2}}</2>。": "Visiting all {{0}} points takes at least <1>{{1}}</1>. If you also have to return to point 0, the shortest is <2>{{2}}</2>."
+}

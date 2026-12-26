@@ -1,0 +1,13 @@
+{
+  "已盖 S": "Covered S",
+  "<b>起点</b>：dp[0000]=0，什么都没盖，也没花钱。": "<b>Start</b>: dp[0000]=0. Nothing is covered and nothing has been spent.",
+  "已有更省或一样的 {{0}}，不更新。": "We already have {{0}}, which is no worse, so no update.",
+  "这是第一次盖到这个集合，记下来。": "This is the first time we reach this set, so record it.",
+  "比原来的 {{0}} 省，更新。": "That's cheaper than the old {{0}}, so update.",
+  "选择 {{0}}": "Choice {{0}}",
+  "按位或": "Bitwise OR",
+  "已盖 {{0}}，再用<b>选择 {{1}}</b>：{{2}} | {{3}} = <b>{{4}}</b>，代价 {{5}}+{{6}}=<b>{{7}}</b>。{{8}}": "{{0}} is covered. Add <b>choice {{1}}</b>: {{2}} | {{3}} = <b>{{4}}</b>, cost {{5}}+{{6}}=<b>{{7}}</b>. {{8}}",
+  "全集": "Everything",
+  "全集 1111 始终没有盖到，这组选择<b>盖不满</b>。": "The full set 1111 was never reached, so these choices <b>can't cover everything</b>.",
+  "全集 1111 的最小代价是 <b>{{0}}</b>。": "The minimum cost for the full set 1111 is <b>{{0}}</b>."
+}

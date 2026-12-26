@@ -1,0 +1,9 @@
+{
+  "为每一格计算以它为右下角的最大全 1 正方形边长。上、左、左上三格的最小值决定能撑多大。": "Para cada celda se calcula el lado del cuadrado de unos más grande que la tiene como esquina inferior derecha. El mínimo de las tres celdas de arriba, izquierda y arriba a la izquierda decide hasta dónde puede crecer.",
+  "格子 <b>({{0}})</b> 是 0，不能当全 1 正方形的右下角。": "La celda <b>({{0}})</b> es 0: no puede ser la esquina inferior derecha de un cuadrado de unos.",
+  "格子 <b>({{0}})</b> 在第一行或第一列，边长为 <b>1</b>。": "La celda <b>({{0}})</b> está en la primera fila o en la primera columna: el lado es <b>1</b>.",
+  "格子 <b>({{0}})</b>：上 {{1}}、左 {{2}}、左上 {{3}}，取最小值再加 1，得到 <b>{{4}}</b>。": "Celda <b>({{0}})</b>: arriba {{1}}, izquierda {{2}}, arriba a la izquierda {{3}}. El mínimo más 1 da <b>{{4}}</b>.",
+  "全表最大边长是 <b>{{0}}</b>，面积为 <b>{{1}}</b>。": "El lado más grande de toda la tabla es <b>{{0}}</b>, y el área, <b>{{1}}</b>.",
+  "\\text{面积}={{0}}^2={{1}}": "\\text{área}={{0}}^2={{1}}",
+  "列": "Columna"
+}

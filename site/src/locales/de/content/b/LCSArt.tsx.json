@@ -1,0 +1,19 @@
+{
+  "连线勾出的 B C A B 是一条长度 4 的公共子序列": "B C A B: gemeinsame Teilfolge der Länge 4",
+  "看 A 的前 i 位、B 的前 j 位": "Erste i von A, j von B",
+  "末位相等 A[i]=B[j]": "Ende gleich: A[i]=B[j]",
+  "末位不等": "Ende verschieden",
+  "这两个字符配成一对": "Die beiden bilden ein Paar",
+  "各退一格，公共长度 +1": "Beide eins zurück, Länge +1",
+  "末位至少有一个用不上": "Mindestens eines ist übrig",
+  "要么丢 A 末位，要么丢 B 末位": "Letztes von A oder von B weglassen",
+  "按是否相等，二选一填入": "Passenden Fall eintragen",
+  "绿格末位相等，斜着退一步，依次记下 B、C、B": "Grün = gleich: diagonal zurück, notiert werden B, C, B",
+  "把 B 的每个值映射成它在 A 中的位置，位置序列的最长上升子序列即为 LCS": "Jeder Wert von B wird zu seiner Position in A; die längste steigende Teilfolge der Positionen ist die LCS",
+  "B 的值": "Werte B",
+  "换成": "wird zu",
+  "它在 A": "Position",
+  "的位置": "in A",
+  "位置序列": "Positionen",
+  "LIS(2,4,1,5,3) = 2,4,5 → 长度 3 = LCS 长度": "LIS(2,4,1,5,3) = 2,4,5 → Länge 3 = LCS"
+}

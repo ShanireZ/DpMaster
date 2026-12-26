@@ -1,0 +1,15 @@
+{
+  "最长回文子序列 <1>c a r a c</1>，长度 5": "Longest palindromic subsequence <1>c a r a c</1>, length 5",
+  "子串 s[i..j]": "substring s[i..j]",
+  "两端相同": "ends match",
+  "两端不同": "ends differ",
+  "把这一对放在内层外面": "wrap the pair around the inside",
+  "至少丢一端，取较大的": "drop at least one end, take the larger",
+  "来源在左下方": "source: lower left",
+  "来源在正下方和左方": "sources: below and left",
+  "写入 dp[i][j]": "write to dp[i][j]",
+  "原串 <1>abcda</1> 不是回文": "The original <1>abcda</1> isn't a palindrome",
+  "插入 5 − 3 = 2 个": "insert 5 − 3 = 2",
+  "补成回文 <1>abcdcba</1>": "Now a palindrome: <1>abcdcba</1>",
+  "↑ 新插入": "↑ inserted"
+}

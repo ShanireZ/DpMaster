@@ -1,0 +1,11 @@
+{
+  "来源": "Origen",
+  "参与当前转移的依赖状态": "Un estado del que depende la transición actual",
+  "正在计算或观察的状态": "El estado que se calcula o se examina ahora",
+  "确定 / 最优": "Definitivo / óptimo",
+  "已进入当前最优解或确定结果": "Ya forma parte de la solución óptima actual o es un resultado definitivo",
+  "已处理": "Procesado",
+  "已经扫描、当前不再活跃的状态": "Un estado ya recorrido que no está activo",
+  "非法": "No válido",
+  "越界、冲突或不可达状态": "Un estado fuera de rango, en conflicto o inalcanzable"
+}

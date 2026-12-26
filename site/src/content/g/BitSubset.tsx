@@ -8,39 +8,45 @@ import { BitLattice, SubsetEnumFigure, CountVariantFigure } from './BitArt'
 import { Diagram } from '../../components/stage/diagrams/Diagram.tsx'
 
 const CODE_SUBSET = `
-// 枚举集合 S 的所有非空子集 T：经典写法，复杂度对单个 S 是 O(2^popcount(S))
-for (int T = S; T; T = (T - 1) & S)
+// 把 n 个元素分成若干组，cost[T] 是把集合 T 作为一组的代价，求最小总代价
+f[0] = 0;
+for (int S = 1; S < (1 << n); S++)
 {
-    // 这里 T 恰好取遍 S 的每个非空子集
-    int rest = S ^ T;           // rest 是 T 在 S 内的补集（另一半）
-    // ... 用 (T, rest) 做转移，例如把 S 劈成两块
+    f[S] = INF;
+    int low = S & -S;                       // S 里编号最小的元素
+    for (int T = S; T; T = (T - 1) & S)     // ★T 取遍 S 的每个非空子集
+    {
+        if (!(T & low)) continue;           // 规定 T 是含 low 的那一组，不重复
+        f[S] = min(f[S], f[S ^ T] + cost[T]);   // T 含于 S，S ^ T 就是剩下的元素
+    }
 }
 
-// 对全部 S 求和：Σ 2^popcount(S) = 3^n —— 所以「枚举子集」整体是 O(3^n)`
+// 「宝藏」枚举的是补集的子集：rest = full ^ S
+// for (int sub = rest; sub; sub = (sub - 1) & rest) ...`
 
 const CODE_P4163 = `
 #include <iostream>
+#include <string>
 #include <cstring>
 #include <algorithm>
 using namespace std;
 
 int T;
-long long f[1 << 10][1010];      // f[mask][r]：用了数字集合 mask、当前数 mod d = r 的方案数
+int f[1 << 10][1000];            // f[mask][r]：用掉的数位为 mask、拼出的数模 d 余 r
 
 int main()
 {
     cin >> T;
     while (T--)
     {
-        char s[15];
+        string s;
         int d;
         cin >> s >> d;
-        int n = strlen(s);
-        int digit[15];
-        for (int i = 0; i < n; i++) digit[i] = s[i] - '0';
+        sort(s.begin(), s.end());           // ★先排序，相同的数字才会挨在一起
+        int n = s.size();
 
         memset(f, 0, sizeof f);
-        f[0][0] = 1;                        // 空排列，余数 0
+        f[0][0] = 1;                        // 一位都没放，余数 0
 
         for (int mask = 0; mask < (1 << n); mask++)
             for (int r = 0; r < d; r++)
@@ -48,16 +54,16 @@ int main()
                 if (f[mask][r] == 0) continue;
                 for (int i = 0; i < n; i++)
                 {
-                    if (mask >> i & 1) continue;        // 第 i 位已用
-                    // ★去重：同一层里相同数字只在「首次出现的那位」用一次
-                    if (i > 0 && digit[i] == digit[i - 1] && !(mask >> (i - 1) & 1))
+                    if (mask >> i & 1) continue;        // 第 i 个数字已用
+                    // ★去重：相同的数字必须从左到右依次用
+                    if (i > 0 && s[i] == s[i - 1] && !(mask >> (i - 1) & 1))
                         continue;
-                    int nr = (r * 10 + digit[i]) % d;   // 追加一位后的新余数
+                    int nr = (r * 10 + s[i] - '0') % d; // 末尾追加一位
                     f[mask | (1 << i)][nr] += f[mask][r];
                 }
             }
 
-        cout << f[(1 << n) - 1][0] << endl; // 用完所有位、且整除 d
+        cout << f[(1 << n) - 1][0] << endl; // 数字全用完，且能被 d 整除
     }
     return 0;
 }`
@@ -69,23 +75,28 @@ export default function BitSubset() {
         <h2 className="section-title">当转移要「把集合劈成两半」</h2>
         <div className="prose">
           <p>
-            前三类里，转移都是往集合里<strong>加一个元素或一批元素</strong>。但有一类问题，转移需要把当前集合 <M>{'S'}</M> <strong>拆成两部分</strong>：一部分交给这一步处理、另一部分留给子问题。比如「把 <M>{'n'}</M> 个任务分给若干天、每天做一个子集」，就要枚举「今天做哪个子集」，剩下的递归。
+            前几课的转移，大多是往集合里<strong>加一个元素或一批元素</strong>。还有一类问题，要把集合 <M>{'S'}</M> <strong>拆成两部分</strong>。例如把 <M>{'n'}</M> 个任务分给若干天，每天做一批，<M>{'cost[T]'}</M> 是一天内做完集合 <M>{'T'}</M> 的代价。设 <M>{'f[S]'}</M> 为做完 <M>{'S'}</M> 的最小总代价，就要枚举最后一天做的那一批 <M>{'T'}</M>：
+          </p>
+          <MB>{'f[S]=\\min_{\\varnothing\\ne T\\subseteq S}\\big(f[S\\setminus T]+cost[T]\\big),\\qquad f[\\varnothing]=0'}</MB>
+          <p>
+            <M>{'S\\setminus T'}</M> 作为整数比 <M>{'S'}</M> 小，所以按 <M>{'S'}</M> 从小到大算即可。问题是怎么枚举 <M>{'T'}</M>。对每个 <M>{'S'}</M> 都把 <M>{'0'}</M> 到 <M>{'2^n-1'}</M> 扫一遍，再检查是不是子集，总共要 <M>{'4^n'}</M> 步，其中大部分都不是子集。
           </p>
           <p>
-            朴素地想：对每个 <M>{'S'}</M> 枚举它的所有子集，再对子集枚举它的子集……听上去是 <M>{'4^n'}</M> 甚至更糟。但有一个漂亮的事实：<strong>「枚举所有集合的所有子集」总共只有 <M>{'3^n'}</M> 对</strong>。因为每个元素对一个 <M>{'(S,T)'}</M> 对只有三种归属——在 <M>{'T'}</M> 里、在 <M>{'S\\setminus T'}</M> 里、或不在 <M>{'S'}</M> 里，共 <M>{'3^n'}</M>。
+            如果<strong>只访问真正的子集</strong>，总数只有 <M>{'3^n'}</M>。看每个元素在一对 <M>{'(S,T)'}</M>（<M>{'T\\subseteq S'}</M>）里的去向：在 <M>{'T'}</M> 里，在 <M>{'S'}</M> 里但不在 <M>{'T'}</M> 里，或者不在 <M>{'S'}</M> 里。三选一，<M>{'n'}</M> 个元素互不影响，所以恰有 <M>{'3^n'}</M> 对。也可以按 <M>{'S'}</M> 的大小相加，用二项式定理得到同样的结果：
           </p>
+          <MB>{'\\sum_{S}2^{|S|}=\\sum_{k=0}^{n}\\binom{n}{k}2^k=(1+2)^n=3^n'}</MB>
         </div>
         <figure className="figure">
           <Diagram id="g/subset/hops" label="母集 1011 的七个子集由大到小，不属于它的数被跨过"><SubsetEnumFigure /></Diagram>
-          <figcaption className="figure__cap">母集 S=1011 的全部非空子集，由 T=(T−1)&S 依次生成——只在 S 的 1 位上取值，自动跳过 S 之外的元素。</figcaption>
+          <figcaption className="figure__cap">母集 S = 1011 的 7 个非空子集，由大到小是 11、10、9、8、3、2、1。中间的 7、6、5、4 都含有第 2 位，不是 S 的子集，被一步跨过。</figcaption>
         </figure>
         <div className="prose">
           <p>
-            怎么<strong>不重不漏</strong>地枚举 <M>{'S'}</M> 的所有非空子集？这就是本类的招牌代码——一行 <code>for</code>：
+            只访问子集的写法是一行循环：
           </p>
-          <MB>{'\\texttt{for(int T=S; T; T=(T-1)\\&S)}'}</MB>
+          <MB>{'\\texttt{for (int T = S; T; T = (T - 1) \\& S)}'}</MB>
           <p>
-            它从 <M>{'T=S'}</M> 开始，每次令 <M>{'T\\leftarrow(T-1)\\ \\&\\ S'}</M>。<M>{'T-1'}</M> 把最低的 <M>{'1'}</M> 位借位变 <M>{'0'}</M>、其下方全变 <M>{'1'}</M>，再 <M>{'\\&\\,S'}</M> 只保留 <M>{'S'}</M> 里有的位——于是 <M>{'T'}</M> 严格递减、且始终是 <M>{'S'}</M> 的子集，直到 <M>{'0'}</M> 停止。恰好把 <M>{'S'}</M> 的每个非空子集访问一次。
+            它从 <M>{'T=S'}</M> 开始，每次令 <M>{'T\\leftarrow(T-1)\\ \\&\\ S'}</M>，到 <M>{'0'}</M> 停止。下一节说明它为什么不重不漏。
           </p>
         </div>
       </section>
@@ -93,35 +104,52 @@ export default function BitSubset() {
       <section className="lesson">
         <h2 className="section-title">读懂 (T−1)&S：为什么不重不漏</h2>
         <div className="prose">
-          <p>盯住 <M>{'S=1011'}</M> 看一轮。子集要在 <M>{'S'}</M> 的三个 <M>{'1'}</M> 位（第 0、1、3 位）里取值，第 2 位恒为 <M>{'0'}</M>：</p>
+          <p>先看 <M>{'S=1011'}</M>。子集只能在第 0、1、3 位上取值，第 2 位恒为 <M>{'0'}</M>（位从 0 数起，第 0 位写在最右边）：</p>
         </div>
         <figure className="figure">
           <Diagram id="g/subset/mother" label="第 0、1、3 位可以选，第 2 位锁住"><BitLattice bits={[1, 1, 0, 1]} highlight={[0, 1, 3]} showBinary={false} /></Diagram>
-          <figcaption className="figure__cap">母集 S=1011：可自由取值的是第 0、1、3 位；第 2 位不在 S 里，任何子集该位都是 0。</figcaption>
+          <figcaption className="figure__cap">母集 S = 1011：第 0、1、3 位可以取 0 或 1；第 2 位不在 S 里，任何子集的这一位都是 0。</figcaption>
         </figure>
         <div className="steps">
           <div className="step">
             <span className="step__n">1</span>
             <div className="step__b">
-              <b>从 T=S 起步。</b> <M>{'T=1011'}</M> 是最大的子集（即 <M>{'S'}</M> 自己）。
+              <b>从 T = S 起步。</b><M>{'T=1011'}</M> 是最大的子集，也就是 <M>{'S'}</M> 自己。
             </div>
           </div>
           <div className="step">
             <span className="step__n">2</span>
             <div className="step__b">
-              <b>一步 (T−1)&S。</b> <M>{'1011-1=1010'}</M>，<M>{'1010\\ \\&\\ 1011=1010'}</M>。跳过了 <M>{'1010'}</M> 与 <M>{'1011'}</M> 之间那些「含第 2 位」的值，直接落到下一个合法子集。
+              <b>没有跨越的几步。</b><M>{'1011-1=1010'}</M>，<M>{'1010\\ \\&\\ 1011=1010'}</M>。同样得到 <M>{'1001'}</M> 和 <M>{'1000'}</M>。
             </div>
           </div>
           <div className="step">
             <span className="step__n">3</span>
             <div className="step__b">
-              <b>继续。</b> 依次得到 <M>{'1001,1000,0011,0010,0001'}</M>，到 <M>{'0'}</M> 停。<M>{'S'}</M> 有 3 个 <M>{'1'}</M>，非空子集恰 <M>{'2^3-1=7'}</M> 个，全部命中，无一重复。
+              <b>跨过非子集的一步。</b><M>{'1000-1=0111'}</M>，它含有第 2 位，不是子集。<M>{'0111\\ \\&\\ 1011=0011'}</M>，一步跨过 <M>{'0111,0110,0101,0100'}</M> 四个数。
+            </div>
+          </div>
+          <div className="step">
+            <span className="step__n">4</span>
+            <div className="step__b">
+              <b>走到 0 停止。</b>再得到 <M>{'0010,0001'}</M>，然后是 <M>{'0'}</M>。一共访问了 <M>{'2^3-1=7'}</M> 个非空子集。
             </div>
           </div>
         </div>
+        <div className="prose">
+          <p>
+            <strong>证明。</strong>只要说明：<M>{'(T-1)\\ \\&\\ S'}</M> 正好是<strong>比 <M>{'T'}</M> 小的子集里最大的那个</strong>。这样，从最大的子集开始，一路走到「下一个」，每个子集就恰好经过一次。
+          </p>
+          <p>
+            设 <M>{'T'}</M> 最低的 1 在第 <M>{'b'}</M> 位。减 1 之后，高于 <M>{'b'}</M> 的位不变，第 <M>{'b'}</M> 位变成 0，低于 <M>{'b'}</M> 的位全变成 1。再与 <M>{'S'}</M> 按位与：高位本来就在 <M>{'S'}</M> 里，不变；低位留下 <M>{'S'}</M> 有的所有位。记结果为 <M>{'T\''}</M>，显然 <M>{'T\''}</M> 是子集，且 <M>{'T\'<T'}</M>。
+          </p>
+          <p>
+            再取任意一个比 <M>{'T'}</M> 小的子集 <M>{'U'}</M>，看 <M>{'U'}</M> 与 <M>{'T'}</M> 不同的最高位，那一位上 <M>{'T'}</M> 是 1、<M>{'U'}</M> 是 0，所以它不低于 <M>{'b'}</M>。如果它高于 <M>{'b'}</M>，<M>{'T\''}</M> 在那一位仍是 1，于是 <M>{'U<T\''}</M>。如果它就是 <M>{'b'}</M>，<M>{'U'}</M> 与 <M>{'T\''}</M> 在第 <M>{'b'}</M> 位及以上都相同；低于 <M>{'b'}</M> 的位上，<M>{'T\''}</M> 已经取满了 <M>{'S'}</M> 的每一位，于是 <M>{'U\\le T\''}</M>。所以没有子集夹在 <M>{'T\''}</M> 与 <M>{'T'}</M> 之间。
+          </p>
+        </div>
         <div className="pointer-cue">
           <MousePointerClick size={18} />
-          下面的演示让你<strong>自己拼母集 <M>{'S'}</M></strong>，再单步跑 <code>T=(T−1)&S</code>——看它每一步落在哪个子集、怎么绕开 <M>{'S'}</M> 之外的位。
+          在下面的演示里<strong>自己拼一个母集 <M>{'S'}</M></strong>，再一步步执行 <code>T = (T - 1) &amp; S</code>，看它每次落在哪个子集。
         </div>
       </section>
 
@@ -131,42 +159,51 @@ export default function BitSubset() {
       </section>
 
       <section className="lesson">
-        <h2 className="section-title">另一副面孔：位掩码 + 附加维做计数</h2>
+        <h2 className="section-title">在划分问题里用它：先固定一个元素</h2>
         <div className="prose">
           <p>
-            状压的第二类「综合技巧」，是给位掩码<strong>再挂一维附加状态</strong>，把「求最优」变成「求方案数」。最典型的是<strong>排列计数</strong>：逐位决定「这一位放哪个数字」，用 mask 记「哪些数字已用」，同时挂一维记录某种<strong>附加量</strong>——比如「当前拼出的数 <M>{'\\bmod d'}</M> 的余数」。
+            回到开头的分组问题。如果各组没有先后，「先分出 <M>{'\\{0\\}'}</M> 再分出 <M>{'\\{1,2\\}'}</M>」和反过来是<strong>同一种分法</strong>，会被枚举两次。求最小值时只是浪费，求方案数时答案就错了。
+          </p>
+          <p>
+            办法是规定：每次分出的那一组，必须含有 <M>{'S'}</M> 里<strong>编号最小的元素</strong>。这个元素总要属于某一组，而且只属于一组，所以每种分法恰好被枚举一次，既不漏也不重。这和上一课「先处理编号最小的空缺」是同一个想法。代码里用 <code>S &amp; -S</code> 取出最低的 1。
+          </p>
+          <p>
+            「宝藏」（P3959）是另一种用法：<M>{'S'}</M> 是已经连通的点，下一层要接上的点来自 <M>{'S'}</M> 的<strong>补集</strong>，所以枚举的是补集 <M>{'rest'}</M> 的非空子集。每个元素在 <M>{'S'}</M> 里、在新接上的一批里、或者都不在，仍是三选一，每一层最多 <M>{'3^n'}</M> 对。
           </p>
         </div>
-        <figure className="figure">
-          <Diagram id="g/subset/remainder" label="用过 1、2 之后接上 3，余数从 0、1 落到 3、1"><CountVariantFigure /></Diagram>
-          <figcaption className="figure__cap">状态 dp[mask][r]：主维 mask 记已用数字集合，附加维 r 记当前数模 d 的余数——位掩码承载「用了谁」，附加维承载「算到哪」。</figcaption>
-        </figure>
-        <div className="prose">
-          <p>
-            以「排列」（P4163）为例：给一串数字，求它的<strong>全排列中能被 <M>{'d'}</M> 整除</strong>的有多少个（数字可能重复）。状态 <M>{'dp[mask][r]'}</M> = 已用数字集合为 <M>{'mask'}</M>、当前拼出的数 <M>{'\\bmod d=r'}</M> 的方案数。转移是在末尾追加一个未用的数字 <M>{'digit_i'}</M>：
-          </p>
-          <MB>{'dp[\\,mask\\,|\\,(1{<}{<}i)\\,]\\big[(r\\cdot 10+digit_i)\\bmod d\\big]\\mathrel{+}=dp[mask][r]'}</MB>
-          <p>
-            答案是 <M>{'dp[(1{<}{<}n)-1][0]'}</M>——所有位都用上、且余数为 <M>{'0'}</M>（整除）。这里的转移是「加一位」而非「枚举子集」，但同样属于状压综合技巧：<strong>mask 之外挂一维，把最优 DP 改写成计数 DP</strong>。
-          </p>
-        </div>
-        <InfoBox kind="key" title="本质">
-          「枚举子集」<M>{'\\big(O(3^n)\\big)'}</M> 与「位掩码 + 附加维计数」是状压的两把<strong>通用扳手</strong>：前者应对「把集合劈成两块」的划分型转移；后者把 <M>{'dp[mask]'}</M> 升成 <M>{'dp[mask][k]'}</M>（<M>{'k'}</M> 为附加量，如余数），让状压能数方案、能带取模、能挂任意可累加的辅助信息。它们不是新模型，而是嫁接在前几类骨架上的技巧。
+        <InfoBox kind="key" title="3ⁿ 能算多大">
+          <M>{'3^{12}\\approx 5.3\\times10^5'}</M>，<M>{'3^{16}\\approx 4.3\\times10^7'}</M>，<M>{'3^{18}\\approx 3.9\\times10^8'}</M>，<M>{'3^{20}\\approx 3.5\\times10^9'}</M>。所以枚举子集的 DP 通常配 <M>{'n\\le 16'}</M> 左右，比 <M>{'2^n\\cdot n'}</M> 的 DP 能处理的元素少几个；空间仍是 <M>{'O(2^n)'}</M>。如果只是要对每个 <M>{'S'}</M> 求「所有子集的值之和」，不必枚举子集，逐位做前缀和（高维前缀和）只需 <M>{'O(2^n\\cdot n)'}</M>。
         </InfoBox>
       </section>
 
       <section className="lesson">
-        <h2 className="section-title">回看「宝藏」：层内枚举子集扩展</h2>
+        <h2 className="section-title">另一副面孔：位掩码 + 附加维做计数</h2>
         <div className="prose">
           <p>
-            上一类里「宝藏」（P3959）是从「集合覆盖」的角度看的；换到「枚举子集」的视角，它其实正是本类技巧的实战——转移时对<strong>已连通集合 <M>{'S'}</M> 的补集</strong>枚举一个子集 <M>{'sub'}</M>，作为「这一层新接入的点」。
+            有时只知道「用了哪些元素」还不够，要给 mask <strong>再挂一维</strong>。TSP 挂的是当前位置；数排列时，挂的常是<strong>当前拼出的数的某种特征</strong>。
           </p>
           <p>
-            代码里那句 <code>for(int sub=rest; sub; sub=(sub-1)&rest)</code> 就是子集枚举——<M>{'rest'}</M> 是 <M>{'S'}</M> 的补集，枚举它的每个非空子集当作新增的一层。这也解释了为什么状压 DP 常被说成「<M>{'O(3^n)'}</M> 级别」：一旦转移需要<strong>枚举子集</strong>，复杂度就从 <M>{'2^n'}</M> 抬到 <M>{'3^n'}</M>。
+            以「排列」（P4163）为例：给一串数字，问它们排成的<strong>不同的数</strong>里，有多少个能被 <M>{'d'}</M> 整除（允许以 0 开头）。从高位到低位一个个放数字。在末尾接上数字 <M>{'c'}</M>，数从 <M>{'x'}</M> 变成 <M>{'10x+c'}</M>，新余数是 <M>{'(10x+c)\\bmod d=(10\\,(x\\bmod d)+c)\\bmod d'}</M>。新余数<strong>只由旧余数决定</strong>，不需要知道 <M>{'x'}</M> 本身，所以状态记余数就够了。
           </p>
         </div>
-        <InfoBox kind="warn" title="常见陷阱：计数去重、子集别把空集也算进去">
-          <strong>排列计数</strong>里数字可能<strong>重复</strong>，若不去重会把「相同数字换位」的等价排列重复计数。稳妥做法：同一层里，相同数字只允许在<strong>首次出现的那一位</strong>被选（见代码里 <M>{'digit_i=digit_{i-1}'}</M> 且前一位未用则跳过）。另外 <code>for(T=S;T;...)</code> 只枚举<strong>非空</strong>子集——若你的转移需要「空子集」（这一层不接任何点），要<strong>另行单独处理</strong>，别指望这行循环覆盖它。
+        <figure className="figure">
+          <Diagram id="g/subset/remainder" label="用过 1、2 之后接上 3，余数从 0、1 落到 3、1"><CountVariantFigure /></Diagram>
+          <figcaption className="figure__cap">数字 1、2、3，除以 4。用过 1、2 时有 12（余 0）和 21（余 1）；接上 3 得到 123（余 3）和 213（余 1）。</figcaption>
+        </figure>
+        <div className="prose">
+          <p>
+            设 <M>{'dp[mask][r]'}</M> 为：用掉的数字恰好是 <M>{'mask'}</M> 里的那些、拼出的数除以 <M>{'d'}</M> 余 <M>{'r'}</M> 的排法数。边界是 <M>{'dp[0][0]=1'}</M>（一个数字都没放）。接上第 <M>{'i'}</M> 个还没用的数字 <M>{'c_i'}</M>：
+          </p>
+          <MB>{'dp\\big[mask\\ |\\ 2^i\\big]\\big[(10r+c_i)\\bmod d\\big]\\mathrel{+}=dp[mask][r]'}</MB>
+          <p>
+            答案是 <M>{'dp[2^n-1][0]'}</M>。每种排法由它的最后一个数字唯一确定上一步，所以不重不漏。图里的例子算完全部 6 种排法后，余数 0 的有 2 种：132 和 312。
+          </p>
+          <p>
+            <strong>数字有重复时要去重。</strong>数字 <M>{'1,1,2'}</M> 按位置算有 <M>{'3!=6'}</M> 种排法，但不同的数只有 112、121、211 三个。先把数字<strong>排序</strong>，让相同的数字挨在一起，再规定它们<strong>从左到右依次使用</strong>：前一个相同的数字还没用，就不能用这一个。这样每个数恰好对应一种用法。另一种做法是不去重，最后除以每种数字个数的阶乘之积，这里是 <M>{'6\\div(2!\\cdot 1!)=3'}</M>。
+          </p>
+        </div>
+        <InfoBox kind="warn" title="常见陷阱：忘了排序、漏了空集">
+          去重的判断只比较<strong>相邻</strong>的两个数字，不先排序，<M>{'1,2,1'}</M> 里的两个 1 就认不出来。另外，<code>for (T = S; T; ...)</code> 不访问空集；转移需要空集时要单独处理。不能把循环条件改成 <code>T &gt;= 0</code>：<M>{'T=0'}</M> 时 <M>{'(0-1)\\ \\&\\ S=S'}</M>，又回到开头，成了死循环。
         </InfoBox>
       </section>
 
@@ -175,13 +212,13 @@ export default function BitSubset() {
 
         <ExampleCard pid="P4163" name="[SCOI2007] 排列" src="SCOI2007" diff="普及+/提高">
           <Field k="题意">
-            给一个数字串和整数 <M>{'d'}</M>，求这些数字的全排列中<strong>能被 <M>{'d'}</M> 整除</strong>的个数（数字可重复，去重后计数），多组数据。
+            给一个不超过 10 位的数字串和整数 <M>{'d'}</M>（<M>{'d\\le 1000'}</M>），求这些数字的不同排列中，<strong>能被 <M>{'d'}</M> 整除</strong>的有多少个，多组数据。
           </Field>
           <Field k="为什么选它">
-            <strong>位掩码 + 取模计数</strong>的样板：<M>{'dp[mask][r]'}</M> 主维记已用数字、附加维记 <M>{'\\bmod d'}</M> 的余数，还必须处理<strong>重复数字去重</strong>。把「状压计数变形」的三个要点（掩码、附加维、去重）一次讲全。
+            <strong>掩码、附加维、去重</strong>三个要点都在一题里：mask 记用了哪些数字，附加维记余数，重复的数字靠排序加规定次序去重。
           </Field>
           <Field k="状态 · 转移 · 复杂度">
-            <M>{'dp[mask|(1{<}{<}i)][(r\\cdot10+d_i)\\bmod d]\\mathrel{+}=dp[mask][r]'}</M>；答案 <M>{'dp[full][0]'}</M>；<M>{'O(2^n\\cdot d\\cdot n)'}</M>。
+            <M>{'dp[mask][r]'}</M> 往后接一个没用过的数字；答案 <M>{'dp[2^n-1][0]'}</M>。每组数据时间 <M>{'O(2^n\\cdot d\\cdot n)'}</M>，约 <M>{'10^7'}</M>；空间 <M>{'O(2^n\\cdot d)'}</M>。
           </Field>
           <Field k="参考代码">
             <CodeBlock code={CODE_P4163} luogu="P4163" />
@@ -190,22 +227,22 @@ export default function BitSubset() {
 
         <ExampleCard pid="P3959" name="[NOIP2017 提高组] 宝藏" src="NOIP2017" diff="提高+/省选-">
           <Field k="题意">
-            <M>{'n'}</M> 个点、<M>{'m'}</M> 条带权边（<M>{'n\\le 12'}</M>），选根建生成树，边代价 = 边权 × 到根层数，求最小总代价。
+            <M>{'n'}</M> 个点、<M>{'m'}</M> 条带权边（<M>{'n\\le 12'}</M>），选一点为根建生成树，一条边的代价 = 边长 × 它的层数，求最小总代价。
           </Field>
           <Field k="换个视角">
-            与上一类「覆盖」相比，这里换个角度看它的<strong>转移</strong>：对已连通集合 <M>{'S'}</M> 的补集<strong>枚举子集</strong> <M>{'sub'}</M> 作为新一层。正是 <code>sub=(sub-1)&rest</code> 这行子集枚举，把复杂度抬到 <M>{'O(3^n)'}</M>——本类技巧的实战范例。
+            上一课证明了它的转移正确，这里看<strong>枚举</strong>：对每个 <M>{'S'}</M>，枚举补集的非空子集作为下一层。下面先给出划分问题的骨架，最后两行注释是「宝藏」的写法；完整程序在上一课。
           </Field>
-          <Field k="参考代码">
-            <CodeBlock code={CODE_SUBSET} luogu="P3959" title="子集枚举骨架（配合上一类的宝藏完整代码）" />
+          <Field k="代码片段">
+            <CodeBlock code={CODE_SUBSET} luogu="P3959" title="子集枚举骨架" />
           </Field>
         </ExampleCard>
       </section>
 
       <section className="lesson exercises">
         <h2 className="section-title">练习</h2>
-        <Exercise pid="P2831" name="[NOIP2016 提高组] 愤怒的小鸟" hint="复用上一类的覆盖 mask：转移也可写成「对未打的猪集合枚举一条线覆盖」。试着把它和补集/子集枚举结合，体会覆盖与子集两种视角的统一。" />
-        <Exercise pid="P2915" name="[USACO08NOV] Mixed Up Cows G" hint="位掩码 + 附加维计数的另一例：f[S][i]=用完集合 S、末位是 i 的合法排列数，附加维就是「末位是谁」。转移追加一头与末位编号差 > K 的牛。" />
-        <Exercise pid="P3959" name="[NOIP2017 提高组] 宝藏" hint="亲手把「层内枚举子集扩展」写一遍：rest=full ^ S，for(sub=rest; sub; sub=(sub-1)&rest) 枚举新接入的一层，注意深度乘子与边权预处理。" />
+        <Exercise pid="P2831" name="[NOIP2016 提高组] 愤怒的小鸟" hint="换一种写法：先标出哪些猪的集合能用一条抛物线打掉，再套用本课的划分 DP，把所有猪分成最少的组。3¹⁸ 约 3.9 亿，每组数据都这样算会超时；比较它和上一课 O(2ⁿ·n) 的写法，体会「选择」太多时为什么要先筛选。" />
+        <Exercise pid="P2915" name="[USACO08NOV] Mixed Up Cows G" hint="掩码加一维做计数的另一例：f[S][i] = 用完集合 S、末位是 i 的合法排列数，附加的一维是「末位是谁」。每次接上一头与末位编号差大于 K 的牛。" />
+        <Exercise pid="P3959" name="[NOIP2017 提高组] 宝藏" hint="不看代码自己写一遍：rest = full ^ S，枚举 rest 的非空子集作为新的一层。先想好 dep 从几开始、乘的是 dep 还是 dep−1，再预处理每个点接到 S 的最短边。" />
       </section>
 
     </>

@@ -1,0 +1,8 @@
+{
+  "负数夹在中间": "Eine negative Zahl dazwischen",
+  "断开又重来": "Abbrechen und neu anfangen",
+  "最大子段和推演": "Demo: Maximale Teilarray-Summe",
+  "数组 a，可以是负数": "Array a, auch negative Zahlen",
+  "最大子段和 <1>{{0}}</1>，全是负数时就是最大的那一个。": "Die maximale Teilarray-Summe ist <1>{{0}}</1>. Ist alles negativ, dann ist das einfach die größte Zahl.",
+  "最大子段和 <1>{{0}}</1>，也就是 dp 整行里最大的数。": "Die maximale Teilarray-Summe ist <1>{{0}}</1>, also die größte Zahl in der ganzen dp-Zeile."
+}

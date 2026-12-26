@@ -1,0 +1,8 @@
+{
+  "件数不够装满": "Faltan copias para llenarla",
+  "六件拆成三包": "Seis copias en tres paquetes",
+  "多重背包推演": "Demo de mochila acotada",
+  "物品（各有件数上限）": "Objetos (copias limitadas de cada uno)",
+  "件数 m": "Copias m",
+  "逐件摊开要做 <1>{{0}}</1> 轮 01 逆推；二进制拆分只要 <2>{{1}}</2> 轮，答案相同。": "Copia por copia hacen falta <1>{{0}}</1> {{0#pasada|pasadas}} 0/1 de mayor a menor; con la descomposición binaria, solo <2>{{1}}</2> {{1#pasada|pasadas}}, y la respuesta es la misma."
+}

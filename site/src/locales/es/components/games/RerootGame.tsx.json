@@ -1,0 +1,17 @@
+{
+  "点一个节点把它当「集合点」，实时看它到所有其它点的距离和。挑战：找到距离和最小的点，也就是树的重心。": "Pulsa un nodo para que sea el “punto de encuentro” y mira al momento la suma de sus distancias a todos los demás. El reto: encontrar el nodo con la suma más pequeña, es decir, el centroide del árbol.",
+  "正确：节点 {{0}} 的距离和 {{1}} 是全树最小。这棵树有两个最优点，选哪一个都对。": "Correcto: la suma de distancias del nodo {{0}} es {{1}}, la mínima del árbol. Este árbol tiene dos nodos óptimos y vale cualquiera de los dos.",
+  "正确：节点 {{0}} 的距离和 {{1}} 是全树最小。": "Correcto: la suma de distancias del nodo {{0}} es {{1}}, la mínima del árbol.",
+  "最小距离和是 {{0}}，最优点为节点 {{1}}。你选的节点 {{2}} 是 {{3}}，还差 {{4}}。": "La suma de distancias mínima es {{0}}, en: {{1}}. Elegiste el nodo {{2}}, con {{3}}: te {{4#sobra|sobran}} {{4}}.",
+  "<1/> 换根巡礼": "<1/> Tour de raíces",
+  "点节点当集合点，找到距离和最小的重心": "Pulsa nodos como punto de encuentro y encuentra el centroide, el de menor suma de distancias",
+  "树（点节点设为根 · 当前根 = 节点 {{0}}）": "Árbol (pulsa un nodo para que sea la raíz · raíz actual = nodo {{0}})",
+  "点节点把它当集合点，看它到所有其它点的距离和": "Pulsa un nodo para que sea el punto de encuentro y mira la suma de sus distancias a todos los demás",
+  "节点 {{0}} 的距离和": "Suma de distancias del nodo {{0}}",
+  "你选 <1>{{0}}</1>": "Tú <1>{{0}}</1>",
+  "DP 最小 <1>{{0}}</1>": "Mínimo de la DP <1>{{0}}</1>",
+  "换根 DP 用<1>两遍 DFS</1> 就能算出全部 {{0}} 个点的距离和，结果已标在图上。逐点各跑一遍则要大约 {{1}}×{{2}} 步。": "La DP con cambio de raíz saca con <1>dos DFS</1> la suma de distancias de los {{0}} nodos; ya están anotadas en el dibujo. Un recorrido por cada nodo costaría unos {{1}}×{{2}} pasos.",
+  "<1/> 换一棵树": "<1/> Otro árbol",
+  "<1/> 核对最小值": "<1/> Comprobar el mínimo",
+  "已玩 {{0}} 局 · 命中重心 {{1}} 次 · 种子 {{2}}": "{{0}} {{0#partida|partidas}} · encontraste el centroide {{1}} {{1#vez|veces}} · semilla {{2}}"
+}

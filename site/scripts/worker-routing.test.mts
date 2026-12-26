@@ -47,7 +47,7 @@ test('a public route can negotiate its internal Markdown representation', async 
   assert.equal(requestedPath, '/_representations/markdown/part/a.md')
   assert.equal(response.status, 200)
   assert.equal(response.headers.get('Content-Type'), 'text/markdown; charset=utf-8')
-  assert.equal(response.headers.get('Content-Language'), 'zh-CN')
+  assert.equal(response.headers.get('Content-Language'), 'zh-Hans')
   assert.equal(
     response.headers.get('Content-Signal'),
     'search=yes, ai-train=yes, ai-input=yes',
@@ -366,4 +366,28 @@ test('the egress probe is POST-only once authenticated', async () => {
   )
   assert.equal(probe.status, 405)
   assert.equal(probe.headers.get('Allow'), 'POST')
+})
+
+test('each language serves its own Markdown and announces its language', async () => {
+  const requested: string[] = []
+  const env = {
+    ASSETS: {
+      fetch: async (request: Request) => {
+        requested.push(new URL(request.url).pathname)
+        return new Response('ok')
+      },
+    },
+  }
+  const get = (path: string, accept: string) => (
+    worker.fetch(new Request(`${ORIGIN}${path}`, { headers: { Accept: accept } }), env))
+
+  const markdown = await get('/en/part/a', 'text/markdown')
+  assert.equal(markdown.headers.get('Content-Language'), 'en')
+  assert.match(markdown.headers.get('Link'), /<https:\/\/dp\.round1\.cc\/en\/part\/a>; rel="canonical"/)
+  const home = await get('/zh-tw', 'text/html')
+  assert.equal(home.headers.get('Content-Language'), 'zh-Hant-TW')
+  // 不是正規網址的請求交給靜態資源：結尾斜線會被轉址，未知路徑是該語言的 404。
+  assert.equal((await get('/en/', 'text/html')).headers.get('Content-Language'), null)
+  assert.equal((await get('/en/part/zzz', 'text/html')).headers.get('Content-Language'), null)
+  assert.deepEqual(requested, ['/_representations/markdown/en/part/a.md', '/zh-tw', '/en/', '/en/part/zzz'])
 })

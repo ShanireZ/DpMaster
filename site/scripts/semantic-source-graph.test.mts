@@ -13,7 +13,7 @@ import {
 } from './semantic-source-graph.mts'
 
 function publicConfigSource(prefix: string, brandProperties: string): string {
-  return `${prefix}\nexport const BRAND = Object.freeze({ ${brandProperties}, subtitle: 'DP Master', owner: 'AzureL蔚澜算法' })\nexport const SITE = Object.freeze({ origin: 'https://dp.round1.cc', language: 'zh-Hans' })\nexport const SITE_ORIGIN = SITE.origin`
+  return `${prefix}\nexport const BRAND = Object.freeze({ ${brandProperties}, subtitle: 'DP Master', owner: 'AzureL蔚澜算法' })\nexport const SITE = Object.freeze({ origin: 'https://dp.round1.cc' })\nexport const SITE_ORIGIN = SITE.origin`
 }
 
 test('lesson evidence follows the full static semantic dependency graph', () => {
@@ -179,7 +179,7 @@ test('mixed shell modules hash their AST-backed render dependencies', () => {
     semanticSourceForDigest('site/src/app/AppContent.tsx', appAfterRouteBinding),
   )
 
-  const stageBefore = `import { useEffect, useState } from 'react'\nimport { useOutlet } from 'react-router-dom'\nconst routeEase = [0, 1]\nexport default function RouteStage() {\n  const outlet = useOutlet()\n  const hasMounted = useState(false)[0]\n  useEffect(() => first())\n  return <motion.div initial={hasMounted} transition={routeEase}>{outlet}</motion.div>\n}`
+  const stageBefore = `import { useEffect, useState } from 'react'\nimport { useOutlet } from 'react-router-dom'\nconst routeEase = [0, 1]\nexport default function RouteStage() {\n  const outlet = useOutlet()\n  const hasMounted = useState(false)[0]\n  useEffect(() => first())\n  return <div data-mounted={hasMounted} data-ease={routeEase}>{outlet}</div>\n}`
   const stageAfterClientChange = stageBefore.replace('first()', 'second()')
   const stageAfterOutletChange = stageBefore.replace('useOutlet()', '<p>替换正文</p>')
   assert.equal(

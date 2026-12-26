@@ -18,9 +18,9 @@ interface Params {
 const weights = (...all: number[]) => all.map((w) => ({ w }))
 
 const EXAMPLES: ConsoleExample<Params>[] = [
-  { name: '退掉第 3 件', value: { items: weights(2, 3, 5), cap: 5, victim: 2 } },
-  { name: '退掉就凑不出', value: { items: weights(1, 4, 6), cap: 5, victim: 1 } },
-  { name: '退了也没影响', value: { items: weights(2, 3, 4), cap: 5, victim: 2 } },
+  { name: '去掉第 3 件', value: { items: weights(2, 3, 5), cap: 5, victim: 2 } },
+  { name: '去掉就凑不出', value: { items: weights(1, 4, 6), cap: 5, victim: 1 } },
+  { name: '去掉也没影响', value: { items: weights(2, 3, 4), cap: 5, victim: 2 } },
 ]
 
 const random = (): Params => {
@@ -38,7 +38,7 @@ export default function VariantUndoDemo() {
 
   return (
     <DemoConsole
-      label="退掉一件物品推演"
+      label="去掉一件物品推演"
       value={params}
       onChange={(next) => {
         setSelected(null)
@@ -60,7 +60,7 @@ export default function VariantUndoDemo() {
             minRows={1}
             maxRows={5}
           />
-          <Field label="退掉哪一件">
+          <Field label="去掉哪一件">
             <div className="demo-chips">
               {items.map(({ w }, i) => (
                 <button key={i} type="button" aria-pressed={i === victim} onClick={() => setParams({ ...params, victim: i })}>
@@ -75,8 +75,9 @@ export default function VariantUndoDemo() {
     >
       <StageTable model={model} selected={selected} onSelect={setSelected} />
       <p className="demo-console__result">
-        全部物品 <b>f[{cap}] = {f}</b>；没有第 {victim + 1} 件时 <b className="ok">g[{cap}] = {g}</b>
-        {f > g ? <>，退掉了用到它的 <b className="bad">{f - g}</b> 种方案。</> : '，它没参与任何一种方案，退掉前后一样。'}
+        {f > g
+          ? <>全部物品 <b>f[{cap}] = {f}</b>；没有第 {victim + 1} 件时 <b className="ok">g[{cap}] = {g}</b>，去掉了用到它的 <b className="bad">{f - g}</b> 种方案。</>
+          : <>全部物品 <b>f[{cap}] = {f}</b>；没有第 {victim + 1} 件时 <b className="ok">g[{cap}] = {g}</b>。恰好装满 {cap} 的方案都没有用到它，所以前后一样。</>}
       </p>
     </DemoConsole>
   )

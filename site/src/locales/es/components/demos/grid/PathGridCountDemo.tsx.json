@@ -1,0 +1,12 @@
+{
+  "中间有块石头": "Una roca en medio",
+  "没有障碍": "Sin obstáculos",
+  "只剩一条路": "Solo queda un camino",
+  "被堵死了": "Bloqueado del todo",
+  "终": "Fin",
+  "网格路径计数推演": "Demo de contar caminos en una cuadrícula",
+  "点一格放上或搬走石头": "Pulsa una celda para poner o quitar una roca",
+  "从起点到终点<1>无路可走</1>，原来的 <2>{{0}}</2> 条路都被石头挡住了。": "<1>No hay ningún camino</1> de la salida a la meta: las rocas bloquean todos los que había (<2>{{0}}</2>).",
+  "从起点到终点有 <1>{{0}}</1> 条路，石头挡掉了 <2>{{1}}</2> 条。": "Hay <1>{{0}}</1> {{0#camino|caminos}} de la salida a la meta. Las rocas eliminaron <2>{{1}}</2>.",
+  "从起点到终点有 <1>{{0}}</1> 条路，没有一条被挡住。": "Hay <1>{{0}}</1> {{0#camino|caminos}} de la salida a la meta, y no hay ninguno bloqueado."
+}

@@ -62,8 +62,9 @@ export default function KnapsackVariantDemo() {
     >
       <StageTable model={model} selected={selected} onSelect={setSelected} />
       <p className="demo-console__result">
-        恰好装满 {cap} 的方案 <b className="ok">f[{cap}] = {answer}</b>
-        {answer === 0 ? '，这些重量怎么加都不等于它。' : ' 种，旁边每一道量槽就是一种。'}
+        {answer === 0
+          ? <><b className="ok">f[{cap}] = 0</b>，这些重量怎么选都凑不出 {cap}。</>
+          : <><b className="ok">f[{cap}] = {answer}</b>，恰好装满 {cap} 的方案有 {answer} 种，旁边每一道量槽是一种。</>}
       </p>
     </DemoConsole>
   )

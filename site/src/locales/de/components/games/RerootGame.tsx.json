@@ -1,0 +1,17 @@
+{
+  "点一个节点把它当「集合点」，实时看它到所有其它点的距离和。挑战：找到距离和最小的点，也就是树的重心。": "Klick auf einen Knoten, um ihn zum „Treffpunkt“ zu machen, und sieh sofort die Summe seiner Distanzen zu allen anderen. Deine Aufgabe: Finde den Knoten mit der kleinsten Distanzsumme, also den Zentroid des Baums.",
+  "正确：节点 {{0}} 的距离和 {{1}} 是全树最小。这棵树有两个最优点，选哪一个都对。": "Richtig: Knoten {{0}} hat mit {{1}} die kleinste Distanzsumme im ganzen Baum. Dieser Baum hat zwei beste Knoten, beide sind richtig.",
+  "正确：节点 {{0}} 的距离和 {{1}} 是全树最小。": "Richtig: Knoten {{0}} hat mit {{1}} die kleinste Distanzsumme im ganzen Baum.",
+  "最小距离和是 {{0}}，最优点为节点 {{1}}。你选的节点 {{2}} 是 {{3}}，还差 {{4}}。": "Die kleinste Distanzsumme ist {{0}}, und zwar bei Knoten {{1}}. Dein Knoten {{2}} hat {{3}}, das sind {{4}} zu viel.",
+  "<1/> 换根巡礼": "<1/> Wurzel-Tour",
+  "点节点当集合点，找到距离和最小的重心": "Klick Knoten als Treffpunkt an und finde den Zentroid mit der kleinsten Distanzsumme",
+  "树（点节点设为根 · 当前根 = 节点 {{0}}）": "Baum (Klick macht einen Knoten zur Wurzel · aktuelle Wurzel = Knoten {{0}})",
+  "点节点把它当集合点，看它到所有其它点的距离和": "Klick auf einen Knoten als Treffpunkt und sieh dir die Summe seiner Distanzen zu allen anderen an",
+  "节点 {{0}} 的距离和": "Distanzsumme von Knoten {{0}}",
+  "你选 <1>{{0}}</1>": "Du <1>{{0}}</1>",
+  "DP 最小 <1>{{0}}</1>": "DP-Minimum <1>{{0}}</1>",
+  "换根 DP 用<1>两遍 DFS</1> 就能算出全部 {{0}} 个点的距离和，结果已标在图上。逐点各跑一遍则要大约 {{1}}×{{2}} 步。": "Rerooting-DP berechnet mit nur <1>zwei DFS-Durchläufen</1> die Distanzsummen aller {{0}} Knoten, sie stehen jetzt im Bild. Ein eigener Durchlauf für jeden Knoten bräuchte etwa {{1}}×{{2}} Schritte.",
+  "<1/> 换一棵树": "<1/> Neuer Baum",
+  "<1/> 核对最小值": "<1/> Minimum prüfen",
+  "已玩 {{0}} 局 · 命中重心 {{1}} 次 · 种子 {{2}}": "{{0}} {{0#Runde|Runden}} gespielt · {{1}}-mal den Zentroid getroffen · Seed {{2}}"
+}

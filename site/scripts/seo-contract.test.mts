@@ -8,12 +8,14 @@ import {
   ROUTE_CONTENT_DIGEST_VERSION,
   ROUTE_CONTENT_DIGESTS,
 } from '../src/data/routeLastModified.ts'
+import { LOCALES, localizedPath } from '../src/i18n/locales.ts'
 import { getPageMeta } from '../src/lib/pageMeta.ts'
 import {
   INTERNAL_PATHS,
   PRERENDER_PATHS,
   PUBLIC_PATHS,
 } from '../src/lib/publicRoutes.ts'
+import { renderRouteHead } from '../src/lib/seoHead.ts'
 
 const siteRoot = new URL('../', import.meta.url)
 const NEWLINE = String.fromCharCode(10)
@@ -49,11 +51,10 @@ test('the internal specimen is prerendered but excluded from public discovery', 
   assert.equal(meta.canonical, null)
 })
 
-test('the single origin owns every canonical and emits no hreflang alternates', () => {
+test('the single origin owns every canonical and every page lists all languages', () => {
   assert.equal(SITE_ORIGIN, SITE.origin)
   assert.equal(SITE.origin, 'https://dp.round1.cc')
   assert.equal(CLIENT_RUNTIME.productionHostname, 'dp.round1.cc')
-  assert.equal(SITE.language, 'zh-Hans')
   // API 一律同源：沒有跨域端點，也就沒有跨站 CORS 面。
   assert.equal(CLIENT_RUNTIME.analyticsEndpoint, '/api/analytics')
   assert.equal(CLIENT_RUNTIME.feedbackEndpoint, '/api/feedback')
@@ -62,7 +63,11 @@ test('the single origin owns every canonical and emits no hreflang alternates', 
     const meta = getPageMeta(path, SITE)
     assert.equal(meta.canonical, `${SITE.origin}${path}`)
     assert.equal(meta.indexable, true)
-    assert.equal('alternates' in meta, false)
+    const head = renderRouteHead(meta, SITE)
+    for (const locale of LOCALES) {
+      assert.ok(head.includes(`hreflang="${locale.lang}" href="${SITE.origin}${localizedPath(path, locale.prefix)}"`), `${path} ${locale.id}`)
+    }
+    assert.ok(head.includes(`hreflang="x-default" href="${SITE.origin}${path}"`), path)
     assert.ok(meta.description.length >= 30)
     assert.ok(meta.summary.length >= 30)
     assert.equal(isW3CDateTime(meta.dateModified), true)
@@ -87,7 +92,6 @@ test('nothing in the shipped site still points at a retired domain or region', a
     const source = await siteSource(file)
     assert.doesNotMatch(source, /betaoi/i, file)
     assert.doesNotMatch(source, /edgeone/i, file)
-    assert.doesNotMatch(source, /hreflang/i, file)
   }
 })
 
@@ -148,8 +152,8 @@ test('RouteMeta owns every dynamic SEO tag including JSON-LD and noindex', async
   }
   assert.match(adapter, /structuredDataForPage/)
   assert.match(adapter, /application\/ld\+json/)
-  // 單域站台沒有 alternate：RouteMeta 不得再往 head 裡塞 hreflang。
-  assert.doesNotMatch(adapter, /hreflang/)
+  // 站內導覽換頁時，語言備選連結要跟著換成新頁的。
+  assert.match(adapter, /syncAlternates\(page\.canonical \? languageAlternates\(page\.path/)
   assert.match(adapter, /rel\s*=\s*['"]canonical['"]/)
   assert.match(appContent, /<RouteMeta \/>/)
   assert.equal((appContent.match(/<RouteMeta \/>/g) || []).length, 1)
@@ -167,14 +171,15 @@ test('discovery files expose the 47 approved URLs and real summaries', async () 
       siteSource('src/lib/publicRoutes.ts'),
       siteSource('package.json').then(JSON.parse),
     ])
-  const expected = PUBLIC_PATHS.map((path) => `${SITE.origin}${path}`).sort()
+  const expected = LOCALES.flatMap((locale) => (
+    PUBLIC_PATHS.map((path) => `${SITE.origin}${localizedPath(path, locale.prefix)}`))).sort()
   const actual = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1])
 
   assert.deepEqual(actual, expected)
-  // 單域站台的 sitemap 不帶 xhtml alternate，連命名空間都不該出現。
-  assert.equal((sitemap.match(/<xhtml:link /g) || []).length, 0)
-  assert.doesNotMatch(sitemap, /xmlns:xhtml/)
-  assert.equal((sitemap.match(/<lastmod>/g) || []).length, 47)
+  // 每個網址列出八種語言和 x-default；少列一種，搜尋引擎就不會承認整組對應。
+  assert.match(sitemap, /xmlns:xhtml/)
+  assert.equal((sitemap.match(/<xhtml:link /g) || []).length, expected.length * (LOCALES.length + 1))
+  assert.equal((sitemap.match(/<lastmod>/g) || []).length, expected.length)
 
   assert.match(robots, /User-agent:\s*\*/)
   assert.match(robots, /Allow:\s*\//)
@@ -240,7 +245,7 @@ test('discovery files expose the 47 approved URLs and real summaries', async () 
   assert.match(publicRoutes, /\.\.\/data\/catalog\.ts/)
   assert.equal(packageJson.scripts['check:seo'], 'node scripts/generate-seo.mts --check')
   assert.match(packageJson.scripts.prebuild, /seo:generate/)
-  assert.match(packageJson.scripts.verify, /check:content && pnpm check:seo && pnpm test/)
+  assert.match(packageJson.scripts.verify, /check:content && pnpm check:i18n && pnpm check:seo && pnpm test/)
 })
 
 test('static HTML gives crawlers complete homepage metadata before React runs', async () => {

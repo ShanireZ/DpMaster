@@ -89,8 +89,8 @@ export function solveDominatingSet(tree: RootedTree): CoverResult {
     settled: [...event.settled],
     leaf: event.leaf,
     caption: event.leaf
-      ? `叶子 <b>${event.node + 1}</b>：放警卫 d0=<b>${event.d0}</b>，靠孩子覆盖不可行，等父亲 d2=<b>0</b>。`
-      : `节点 <b>${event.node + 1}</b>：放警卫 d0=<b>${event.d0}</b>，靠孩子 d1=<b>${event.d1}</b>，等父亲 d2=<b>${event.d2}</b>。`,
+      ? `叶子 <b>${event.node + 1}</b>：放警卫要 <b>${event.d0}</b>；没有孩子能看住它；等父亲要 <b>0</b>。`
+      : `节点 <b>${event.node + 1}</b>：放警卫要 <b>${event.d0}</b>，被孩子看住要 <b>${event.d1}</b>，等父亲要 <b>${event.d2}</b>。`,
   }))
   return { ...run.result, steps }
 }
@@ -126,7 +126,7 @@ export function solveMaxSubtreeChain(tree: RootedTree): ChainResult {
     settled: [...event.settled],
     caption: tree.children[event.node].length === 0
       ? `叶子 <b>${event.node + 1}</b>：down=<b>${event.down}</b>，过点链=<b>${event.through}</b>。`
-      : `节点 <b>${event.node + 1}</b> 接最大两条正贡献 ${event.best1}、${event.best2}：down=<b>${event.down}</b>，过点链=<b>${event.through}</b>。`,
+      : `节点 <b>${event.node + 1}</b> 的孩子链里，最长两条是 ${event.best1}、${event.best2}：down=<b>${event.down}</b>，过点链=<b>${event.through}</b>。`,
   }))
   return { ...run.result, steps }
 }

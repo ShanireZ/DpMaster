@@ -1,0 +1,8 @@
+{
+  "叶子 <b>{{0}}</b>：不选为 <b>0</b>，选择为点权 <b>{{1}}</b>。": "Hoja <b>{{0}}</b>: sin elegirla, <b>0</b>; si se elige, su peso, <b>{{1}}</b>.",
+  "节点 <b>{{0}}</b> 合并孩子：不选得 <b>{{1}}</b>，选择得 <b>{{2}}</b>。": "El nodo <b>{{0}}</b> combina a sus hijos: sin elegirlo sale <b>{{1}}</b>; si se elige, <b>{{2}}</b>.",
+  "叶子 <b>{{0}}</b>：放警卫要 <b>{{1}}</b>；没有孩子能看住它；等父亲要 <b>0</b>。": "Hoja <b>{{0}}</b>: poner un guardia cuesta <b>{{1}}</b>; no tiene hijos que la cubran; esperar al padre cuesta <b>0</b>.",
+  "节点 <b>{{0}}</b>：放警卫要 <b>{{1}}</b>，被孩子看住要 <b>{{2}}</b>，等父亲要 <b>{{3}}</b>。": "Nodo <b>{{0}}</b>: poner un guardia cuesta <b>{{1}}</b>; que lo cubra un hijo, <b>{{2}}</b>; esperar al padre, <b>{{3}}</b>.",
+  "叶子 <b>{{0}}</b>：down=<b>{{1}}</b>，过点链=<b>{{2}}</b>。": "Hoja <b>{{0}}</b>: down=<b>{{1}}</b>, cadena que pasa por ella=<b>{{2}}</b>.",
+  "节点 <b>{{0}}</b> 的孩子链里，最长两条是 {{1}}、{{2}}：down=<b>{{3}}</b>，过点链=<b>{{4}}</b>。": "De las cadenas de los hijos del nodo <b>{{0}}</b>, las dos más largas son {{1}} y {{2}}: down=<b>{{3}}</b>, cadena que pasa por él=<b>{{4}}</b>."
+}

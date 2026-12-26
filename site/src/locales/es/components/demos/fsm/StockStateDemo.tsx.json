@@ -1,0 +1,12 @@
+{
+  "几次涨跌": "Varias subidas y bajadas",
+  "一路上涨": "Siempre sube",
+  "冷却会少赚": "La espera resta ganancia",
+  "随时可买": "Comprar cuando quieras",
+  "卖出后冷却一天": "Un día de espera tras vender",
+  "股票买卖推演": "Demo de compraventa de acciones",
+  "每天的股价": "Precio de cada día",
+  "不限买卖次数，最多赚 <1>{{0}}</1>。": "Sin límite de operaciones, la ganancia máxima es <1>{{0}}</1>.",
+  "最多赚 <1>{{0}}</1>，比没有冷却少 <2>{{1}}</2>。": "La ganancia máxima es <1>{{0}}</1>, <2>{{1}}</2> menos que sin día de espera.",
+  "最多赚 <1>{{0}}</1>，这组股价不受冷却影响。": "La ganancia máxima es <1>{{0}}</1>. Con estos precios, el día de espera no cambia nada."
+}

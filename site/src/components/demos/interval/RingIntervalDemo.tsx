@@ -27,7 +27,7 @@ export default function RingIntervalDemo() {
     >
       <StageTable model={model} selected={selected} onSelect={(pile) => setSelected(pile % stones.length)} />
       <p className="demo-console__result">
-        从第 {start} 堆起绕一圈最省，代价 <b className="ok">{cost}</b>；只当一条直链算，要 <b className={windows[0] > cost ? 'bad' : 'ok'}>{windows[0]}</b>。
+        从第 {start + 1} 堆起绕一圈最省，代价 <b className="ok">{cost}</b>；如果只当成一排来算，代价是 <b className={windows[0] > cost ? 'bad' : 'ok'}>{windows[0]}</b>。
       </p>
     </DemoConsole>
   )

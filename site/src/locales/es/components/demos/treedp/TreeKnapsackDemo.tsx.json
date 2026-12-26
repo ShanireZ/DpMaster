@@ -1,0 +1,17 @@
+{
+  "{{0}} 条枝": "{{0}} {{0#rama|ramas}}",
+  "树上背包推演": "Demo de mochila en árboles",
+  "保留几条枝 Q": "Ramas que se conservan, Q",
+  "每条枝上的苹果": "Manzanas en cada rama",
+  "枝": "Rama",
+  "苹果": "Manzanas",
+  "苹果树，点节点看它的小背包表": "Manzano: pulsa un nodo para ver su pequeña tabla de mochila",
+  "正在看的节点": "Nodo que miras",
+  "保留的枝": "Rama conservada",
+  "剪掉的枝": "Rama cortada",
+  "每个节点的小背包表 f[u][j]": "Pequeña tabla de mochila f[u][j] de cada nodo",
+  "留 {{0}} 条枝，最多 <1>{{1}}</1> 个苹果：{{2}}": "Con {{0}} {{0#rama|ramas}} se consiguen como máximo <1>{{1}}</1> {{1#manzana|manzanas}}: {{2}}",
+  "节点 {{0}} 的子树有 {{1}} 条枝。通向它的枝被剪掉了，它的表没有用上。": "El subárbol del nodo {{0}} tiene {{1}} {{1#rama|ramas}}. La rama que lleva hasta él está cortada, así que su tabla no se usa.",
+  "整棵树有 {{0}} 条枝，留下 {{1}} 条，得到 f[1][{{2}}] = <1>{{3}}</1>。": "El árbol completo tiene {{0}} {{0#rama|ramas}}. Si se conservan {{1}}, f[1][{{2}}] = <1>{{3}}</1>.",
+  "节点 {{0}} 的子树有 {{1}} 条枝。最优方案分给它 {{2}} 条，得到 f[{{3}}][{{4}}] = <1>{{5}}</1>；父亲还要先花 1 条接通它，再加 {{6}} 个。": "El subárbol del nodo {{0}} tiene {{1}} {{1#rama|ramas}}. La solución óptima le da {{2}}: f[{{3}}][{{4}}] = <1>{{5}}</1>. El padre gasta además 1 rama para llegar hasta él, que suma {{6}} {{6#manzana|manzanas}}."
+}

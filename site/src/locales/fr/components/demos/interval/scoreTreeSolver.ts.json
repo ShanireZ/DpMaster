@@ -1,0 +1,7 @@
+{
+  "<b>对角线（区间长度 1）</b>：单个节点就是一片叶子，加分等于自己的分数。空子树按 1 计算。": "<b>Diagonale (intervalle de longueur 1)</b> : un nœud seul est une feuille, son bonus est son propre score. Un sous-arbre vide compte pour 1.",
+  "dp[i][i]=\\text{分数}[i]": "dp[i][i]=\\text{score}[i]",
+  "根": "Racine",
+  "区间 <b>[{{0}},{{1}}]</b> 的每个节点都试着当根，加分依次是 {{{2}}}。最大的是 <b>{{3}}</b>，根取节点 {{4}}。": "On essaie chaque nœud de l'intervalle <b>[{{0}},{{1}}]</b> comme racine. Les bonus sont, dans l'ordre, {{{2}}}. Le plus grand est <b>{{3}}</b>, avec le nœud {{4}} pour racine.",
+  "答案在<b>右上角 dp[1][{{0}}] = {{1}}</b>。沿着记下的根往下走，就能还原最优二叉树。": "La réponse est <b>en haut à droite : dp[1][{{0}}] = {{1}}</b>. En descendant le long des racines notées, on reconstruit l'arbre binaire optimal."
+}

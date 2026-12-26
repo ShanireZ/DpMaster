@@ -1,0 +1,17 @@
+{
+  "13 件凑出 9": "Formar 9 con 13 copias",
+  "15 件刚好是 2 的幂": "15 copias: justo potencias de 2",
+  "余数包不可少": "El paquete del resto hace falta",
+  "最少的两包": "Lo mínimo: dos paquetes",
+  "{{0}}包": "{{0}} {{0#paquete|paquetes}}",
+  "二进制拆分推演": "Demo de la descomposición binaria",
+  "件数上限 m": "Límite de copias m",
+  "要凑出的件数": "Copias que hay que formar",
+  "选哪几包": "Qué paquetes se eligen",
+  "{{0}} 件拆成 {{1}} 包，凑出 {{2}} 件": "{{0}} {{0#copia|copias}} en {{1}} {{1#paquete|paquetes}}, para formar {{2}}",
+  "包": "Paquete",
+  "选了吗": "¿Elegido?",
+  "{{0}} = <1>{{1}}</1>。选 <2>{{2}}</2>，凑出 <3>{{3}}</3> 件。": "{{0}} = <1>{{1}}</1>. Con <2>{{2}}</2> se forman <3>{{3}}</3> {{3#copia|copias}}.",
+  "{{0}} = <1>{{1}}</1>。一包都不选，就是 0 件。": "{{0}} = <1>{{1}}</1>. Si no se elige ningún paquete, son 0 copias.",
+  "0 到 {{0}} 的每个件数都凑得出，要处理的物品从 <1>{{1}}</1> 个变成 <2>{{2}}</2> 个。": "Se puede formar cualquier cantidad de 0 a {{0}}, y los objetos que hay que procesar pasan de <1>{{1}}</1> a <2>{{2}}</2>."
+}

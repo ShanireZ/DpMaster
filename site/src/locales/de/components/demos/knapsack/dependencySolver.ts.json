@@ -1,0 +1,11 @@
+{
+  "主+附{{0}}": "Haupt+Zub. {{0}}",
+  "，": ", ",
+  "<b>第一步：枚举组合</b>。每个合法组合都含主件，再加上附件的一个子集，共 <b>{{0}}</b> 个：{{1}}。它们是<b>同一组</b>，组内至多选一个。": "<b>Schritt 1: Kombinationen aufzählen</b>. Jede gültige Kombination enthält den Hauptgegenstand und dazu eine Teilmenge des Zubehörs. Das sind <b>{{0}}</b>: {{1}}. Sie bilden <b>eine Gruppe</b>, daraus nimmst du höchstens eine.",
+  "<b>第二步：分组背包</b>。第 0 行是处理这一组之前，任何容量下最大价值都是 <b>0</b>。": "<b>Schritt 2: Gruppierter Rucksack</b>. Zeile 0 ist der Stand vor dieser Gruppe, der größte Wert ist bei jeder Kapazität <b>0</b>.",
+  "容量 <b>{{0}}</b>：不选本组 = f[0][{{1}}] = <b>{{2}}</b>；选组合 <b>{{3}}</b>(费用{{4}},价值{{5}}) = f[0][{{6}}]+{{7}} = <b>{{8}}</b> → 取较大者 <b>{{9}}</b>。": "Kapazität <b>{{0}}</b>: Ohne diese Gruppe f[0][{{1}}] = <b>{{2}}</b>, mit Kombination <b>{{3}}</b> (Kosten {{4}}, Wert {{5}}) f[0][{{6}}]+{{7}} = <b>{{8}}</b> → der größere Wert ist <b>{{9}}</b>.",
+  "容量 <b>{{0}}</b>：费用最小的组合也装不下，只能不选本组 = <b>{{1}}</b>。": "Kapazität <b>{{0}}</b>: Nicht einmal die billigste Kombination passt hinein, es bleibt nur „ohne diese Gruppe“ = <b>{{1}}</b>.",
+  "答案是 <b>f[1][{{0}}] = {{1}}</b>，选组合 <b>{{2}}</b>，费用 {{3}}，不超过容量 {{4}}。": "Die Antwort ist <b>f[1][{{0}}] = {{1}}</b> mit Kombination <b>{{2}}</b>. Sie kostet {{3}} und bleibt in der Kapazität {{4}}.",
+  "答案是 <b>f[1][{{0}}] = {{1}}</b>，容量 {{2}} 连主件都装不下，整组不选。": "Die Antwort ist <b>f[1][{{0}}] = {{1}}</b>. In Kapazität {{2}} passt nicht einmal der Hauptgegenstand, die ganze Gruppe fällt weg.",
+  "这组": "Gruppe"
+}

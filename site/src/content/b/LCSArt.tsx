@@ -145,7 +145,7 @@ export function DecisionFigure() {
 
 // 回溯圖：填完的表裡，從右下角沿轉移來路走回左上，斜向那一步就摘一個公共字元。
 export function BacktrackFigure() {
-  // 用 A="ABCB", B="BDCB" 的一張 5×5 小表意示（值只作示意，重在路徑形狀）。
+  // 用 A="ABCB", B="BDCB" 的一張 5×5 小表意示。
   const A = ['A', 'B', 'C', 'B']
   const B = ['B', 'D', 'C', 'B']
   const dp = [
@@ -155,8 +155,8 @@ export function BacktrackFigure() {
     [0, 1, 1, 2, 2],
     [0, 1, 1, 2, 3],
   ]
-  // 回溯路徑經過的格 (r,c)：(4,4)→(3,3)→(2,2)→(2,1)→(1,1)→(0,0)，與真實轉移來路一致。
-  const path = new Set(['4,4', '3,3', '2,2', '2,1', '1,1', '0,0'])
+  // 回溯路徑經過的格 (r,c)：(4,4)→(3,3)→(2,2)→(2,1)→(1,0)。(2,1) 末位相等，斜著退到第 0 欄就停。
+  const path = new Set(['4,4', '3,3', '2,2', '2,1', '1,0'])
   const diag = new Set(['4,4', '3,3', '2,1']) // 相等時斜向、摘字元（摘下 B / C / B）
   const CW = 40
   const gx = (c: number) => 96 + c * CW
@@ -202,14 +202,13 @@ export function BacktrackFigure() {
           )
         }),
       )}
-      {/* 回溯箭頭串（右下 → 左上）：(4,4)→(3,3)→(2,2)→(2,1)→(1,1)→(0,0)。點 = (gx(c), gy(r))。 */}
+      {/* 回溯箭頭串（右下 → 左上）：(4,4)→(3,3)→(2,2)→(2,1)→(1,0)。點 = (gx(c), gy(r))。 */}
       <path
         d={`M ${gx(4) + CW / 2 - 2} ${gy(4) + CW / 2 - 2}
             L ${gx(3) + CW / 2 - 2} ${gy(3) + CW / 2 - 2}
             L ${gx(2) + CW / 2 - 2} ${gy(2) + CW / 2 - 2}
             L ${gx(1) + CW / 2 - 2} ${gy(2) + CW / 2 - 2}
-            L ${gx(1) + CW / 2 - 2} ${gy(1) + CW / 2 - 2}
-            L ${gx(0) + CW / 2 - 2} ${gy(0) + CW / 2 - 2}`}
+            L ${gx(0) + CW / 2 - 2} ${gy(1) + CW / 2 - 2}`}
         fill="none"
         stroke="var(--accent-1)"
         strokeWidth="2.2"
@@ -217,7 +216,7 @@ export function BacktrackFigure() {
         opacity="0.8"
       />
       <text x="96" y="262" fontSize="11.5" fill="var(--viz-chosen)">
-        绿格＝相等时斜向一步，摘下 B / C / B → 得 LCS「BCB」
+        绿格末位相等，斜着退一步，依次记下 B、C、B
       </text>
     </svg>
   )

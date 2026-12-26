@@ -1,0 +1,16 @@
+{
+  "整件物品（01）": "Objeto entero (0/1)",
+  "要么整块拿，要么留下": "Entero, o se deja",
+  "可分割物品（金粉 / 牛奶）": "Divisible (polvo de oro / leche)",
+  "一整袋": "Saco lleno",
+  "舀 0.5 袋": "Toma 0.5",
+  "w=4 · 取 3/4": "w=4 · toma 3/4",
+  "容量条（C = 8）· 按 v/w 从高到低填": "Barra de capacidad (C = 8) · de mayor a menor v/w",
+  "贪心总价值 = 3 + 4 + 5 ×<1> 3/4 </1>=<2> 10.75</2>": "Total voraz = 3 + 4 + 5 ×<1> 3/4 </1>=<2> 10.75</2>",
+  "换前": "Antes",
+  "价值 9": "Valor 9",
+  "空": "Vacío",
+  "这一格换成 v/w=2 ⇒ 更优": "Cámbiala por una de v/w=2 ⇒ mejor",
+  "换后": "Después",
+  "价值 10": "Valor 10"
+}

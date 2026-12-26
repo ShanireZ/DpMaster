@@ -1,0 +1,7 @@
+{
+  "3×3 的格子": "A 3×3 grid",
+  "先走最好的一条会输": "Best single path first loses",
+  "中间最值钱": "Most valuable in the middle",
+  "两条路同时走的推演": "Two simultaneous paths demo",
+  "每格的权值": "Value of each cell"
+}

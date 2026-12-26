@@ -1,0 +1,12 @@
+{
+  "<b>边界</b>：站着不动算一种走法，<b>f[0]=1</b>；到第 1 级只能跨一级，<b>f[1]=1</b>。": "<b>Casos base</b>: quedarse quieto cuenta como una forma, <b>f[0]=1</b>; al escalón 1 solo se llega subiendo uno, <b>f[1]=1</b>.",
+  "第 <b>{{0}}</b> 级：从第 {{1}} 级跨一级有 <b>{{2}}</b> 种，从第 {{3}} 级跨两级有 <b>{{4}}</b> 种，共 <b>{{5}}</b> 种。": "Escalón <b>{{0}}</b>: <b>{{2}}</b> {{2#forma|formas}} subiendo uno desde el escalón {{1}} y <b>{{4}}</b> {{4#forma|formas}} subiendo dos desde el {{3}}. En total, <b>{{5}}</b>.",
+  "答案 <b>f[{{0}}] = {{1}}</b>。": "Respuesta: <b>f[{{0}}] = {{1}}</b>.",
+  "{{0}} 种": "{{0}} {{0#forma|formas}}",
+  "每份≤{{0}}": "partes ≤{{0}}",
+  "<b>边界</b>：0 只有「一个数都不用」这一种拆法，所以第 0 行都是 1；没有数可用时拆不出正数，所以第 0 列其余是 0。": "<b>Casos base</b>: el 0 solo se descompone de una forma, “sin usar ningún número”, así que la fila 0 es toda de unos. Sin números disponibles no se puede formar un positivo, así que el resto de la columna 0 vale 0.",
+  "把 <b>{{0}}</b> 拆成不超过 <b>{{1}}</b> 的数：不用 {{2}} 有 <b>{{3}}</b> 种，至少用一个 {{4}} 有 <b>{{5}}</b> 种，共 <b>{{6}}</b> 种。": "Descomponer <b>{{0}}</b> en partes de <b>{{1}}</b> como máximo: sin usar el {{2}}, <b>{{3}}</b> {{3#forma|formas}}; con al menos un {{4}}, <b>{{5}}</b> {{5#forma|formas}}. En total, <b>{{6}}</b>.",
+  "拆 <b>{{0}}</b> 时用不上 {{1}}，与左边一格相同，是 <b>{{2}}</b> 种。": "Al descomponer <b>{{0}}</b> no se puede usar el {{1}}: queda igual que la celda de la izquierda, <b>{{2}}</b> {{2#forma|formas}}.",
+  "拆{{0}}": "Suma {{0}}",
+  "拆 i": "Suma i"
+}

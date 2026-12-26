@@ -1,0 +1,15 @@
+{
+  "最长回文子序列 <1>c a r a c</1>，长度 5": "Subsecuencia palindrómica más larga <1>c a r a c</1>, longitud 5",
+  "子串 s[i..j]": "subcadena s[i..j]",
+  "两端相同": "extremos iguales",
+  "两端不同": "extremos distintos",
+  "把这一对放在内层外面": "pon el par por fuera del interior",
+  "至少丢一端，取较大的": "quita al menos uno, toma el mayor",
+  "来源在左下方": "origen: abajo izq.",
+  "来源在正下方和左方": "orígenes: abajo e izq.",
+  "写入 dp[i][j]": "escribir dp[i][j]",
+  "原串 <1>abcda</1> 不是回文": "La original, <1>abcda</1>, no es palíndromo",
+  "插入 5 − 3 = 2 个": "insertar 5 − 3 = 2",
+  "补成回文 <1>abcdcba</1>": "Ya es palíndromo: <1>abcdcba</1>",
+  "↑ 新插入": "↑ insertado"
+}

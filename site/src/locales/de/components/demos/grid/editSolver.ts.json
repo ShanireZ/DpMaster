@@ -1,0 +1,6 @@
+{
+  "<b>边界</b>：首列表示逐个删除，首行表示逐个插入。": "<b>Basisfälle</b>: Die erste Spalte heißt Zeichen für Zeichen löschen, die erste Zeile heißt Zeichen für Zeichen einfügen.",
+  "A[{{0}}] 和 B[{{1}}] 都是 <b>{{2}}</b>：删得 <b>{{3}}</b>，插得 <b>{{4}}</b>，直接匹配得 <b>{{5}}</b>，取最小 <b>{{6}}</b>。": "A[{{0}}] und B[{{1}}] sind beide <b>{{2}}</b>: Löschen ergibt <b>{{3}}</b>, einfügen <b>{{4}}</b>, direkt übernehmen <b>{{5}}</b>. Das Minimum ist <b>{{6}}</b>.",
+  "A[{{0}}] 是 <b>{{1}}</b>，B[{{2}}] 是 <b>{{3}}</b>：删得 <b>{{4}}</b>，插得 <b>{{5}}</b>，改得 <b>{{6}}</b>，取最小 <b>{{7}}</b>。": "A[{{0}}] ist <b>{{1}}</b>, B[{{2}}] ist <b>{{3}}</b>: Löschen ergibt <b>{{4}}</b>, einfügen <b>{{5}}</b>, ersetzen <b>{{6}}</b>. Das Minimum ist <b>{{7}}</b>.",
+  "答案在右下角 <b>dp[{{0}}][{{1}}] = {{2}}</b>。": "Die Antwort steht unten rechts: <b>dp[{{0}}][{{1}}] = {{2}}</b>."
+}

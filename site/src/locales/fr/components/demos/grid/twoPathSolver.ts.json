@@ -1,0 +1,8 @@
+{
+  "<b>准备</b>：两条路同时从左上角 (0,0) 出发，走了 k 步都在反对角线 x+y=k 上。表格的行、列分别是两条路当前的行号。": "<b>Préparation</b> : les deux chemins partent ensemble de (0,0), en haut à gauche. Après k pas, ils sont tous les deux sur l'antidiagonale x+y=k. Les lignes et les colonnes du tableau sont les numéros de ligne actuels des deux chemins.",
+  "dp[k][x_1][x_2]=\\max_{\\text{四个来源}}dp[k-1][p][q]+\\text{新到格子的权值}": "dp[k][x_1][x_2]=\\max_{\\text{4 origines}}dp[k-1][p][q]+\\text{poids des nouvelles cases}",
+  "<b>第 0 步</b>：两条路都在起点 {{0}}，权值 {{1}} 只算一次。": "<b>Pas 0</b> : les deux chemins sont au départ {{0}}, et le poids {{1}} n'est compté qu'une fois.",
+  "<b>第 {{0}} 步</b>：两条路都在 {{1}}，权值 {{2}} 只算一次。加上上一步的最大值 <b>{{3}}</b>，得到 <b>{{4}}</b>。": "<b>Pas {{0}}</b> : les deux chemins sont en {{1}}, et le poids {{2}} n'est compté qu'une fois. En ajoutant le maximum du pas précédent, <b>{{3}}</b>, on obtient <b>{{4}}</b>.",
+  "<b>第 {{0}} 步</b>：路径 1 在 {{1}}，路径 2 在 {{2}}，两格的权值合计 {{3}}。加上上一步的最大值 <b>{{4}}</b>，得到 <b>{{5}}</b>。": "<b>Pas {{0}}</b> : le chemin 1 est en {{1}}, le chemin 2 en {{2}}, et les deux cases pèsent {{3}} en tout. En ajoutant le maximum du pas précédent, <b>{{4}}</b>, on obtient <b>{{5}}</b>.",
+  "<b>终点</b>：两条路都到达 ({{0}},{{1}})，合计的最大权值是 <b>{{2}}</b>。": "<b>Arrivée</b> : les deux chemins atteignent ({{0}},{{1}}), et le poids total maximal est <b>{{2}}</b>."
+}

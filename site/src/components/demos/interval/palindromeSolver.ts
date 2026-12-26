@@ -33,13 +33,14 @@ export function palindromeLps(chars: string[]): VizModel {
     values: snapshot(),
     states: settled(table),
     prop: row(() => undefined),
-    caption: '<b>对角线（区间长度 1）</b>：单个字符自成回文，dp[i][i]=1。',
+    caption: '<b>对角线（区间长度 1）</b>：单个字符自己就是回文，dp[i][i]=1。',
     formula: 'dp[i][i]=1',
   }]
   for (const event of run.events) {
     table[event.left][event.right] = event.value
     const states = settled(table)
     const arrows: Arrow[] = []
+    const [from, to] = [event.left + 1, event.right + 1]
     let caption: string
     let formula: string
     if (event.matched) {
@@ -47,16 +48,16 @@ export function palindromeLps(chars: string[]): VizModel {
         states[key(event.left + 1, event.right - 1)] = 'chosen'
         arrows.push({ from: { r: event.left + 1, c: event.right - 1 }, to: { r: event.left, c: event.right }, kind: 'chosen' })
       }
-      caption = `区间 <b>[${event.left},${event.right}]</b> 两端字符相等，把内层回文包起来：${event.inner}+2=<b>${event.value}</b>。`
-      formula = `dp[${event.left}][${event.right}]=${event.inner}+2=${event.value}`
+      caption = `区间 <b>[${from},${to}]</b> 两端相同，把这一对放在内层回文外面：${event.inner}+2=<b>${event.value}</b>。`
+      formula = `dp[${from}][${to}]=${event.inner}+2=${event.value}`
     } else {
       const source = event.source === 'left'
         ? { r: event.left + 1, c: event.right }
         : { r: event.left, c: event.right - 1 }
       states[key(source.r, source.c)] = 'chosen'
       arrows.push({ from: source, to: { r: event.left, c: event.right }, kind: 'chosen' })
-      caption = `区间 <b>[${event.left},${event.right}]</b> 两端不同，比较丢左 ${event.dropLeft} 与丢右 ${event.dropRight}，取大得 <b>${event.value}</b>。`
-      formula = `dp[${event.left}][${event.right}]=\\max(${event.dropLeft},${event.dropRight})=${event.value}`
+      caption = `区间 <b>[${from},${to}]</b> 两端不同：丢左端得 ${event.dropLeft}，丢右端得 ${event.dropRight}，取较大的 <b>${event.value}</b>。`
+      formula = `dp[${from}][${to}]=\\max(${event.dropLeft},\\ ${event.dropRight})=${event.value}`
     }
     states[key(event.left, event.right)] = 'current'
     const [i, j] = [event.left, event.right]
@@ -75,15 +76,15 @@ export function palindromeLps(chars: string[]): VizModel {
     values: snapshot(),
     states: finalStates,
     prop: row((i) => (kept.has(i) ? 'chosen' : 'ghost'), picked.slice(0, picked.length >> 1).map((from, k) => [from, picked[picked.length - 1 - k]])),
-    caption: `整串 "${chars.join('')}" 的最长回文子序列长度是 <b>${run.result.length}</b>，亮起的 <b>${picked.map((i) => chars[i]).join('')}</b> 就是其中一条。`,
-    formula: `dp[0][${n - 1}]=${run.result.length}`,
+    caption: `整串 ${chars.join('')} 的最长回文子序列长度是 <b>${run.result.length}</b>，亮起的 <b>${picked.map((i) => chars[i]).join('')}</b> 就是其中一条。`,
+    formula: `dp[1][${n}]=${run.result.length}`,
   })
   return {
     rows: n,
     cols: n,
     cell: 42,
-    rowHeaderLabels: chars.map((char, index) => `i=${index}·${char}`),
-    colHeaderLabels: chars.map((char, index) => `j=${index}·${char}`),
+    rowHeaderLabels: chars.map((char, index) => `i=${index + 1}·${char}`),
+    colHeaderLabels: chars.map((char, index) => `j=${index + 1}·${char}`),
     frames,
   }
 }

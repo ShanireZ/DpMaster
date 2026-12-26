@@ -1,0 +1,16 @@
+{
+  "联合权值推演": "Demo de pesos conjuntos",
+  "每个点的权，选一行当中间点": "Peso de cada nodo. Elige una fila como nodo intermedio",
+  "权": "Peso",
+  "点节点当中间点，看它的邻居配成哪些点对": "Pulsa un nodo para que sea el intermedio y mira qué parejas forman sus vecinos",
+  "中间点": "Nodo intermedio",
+  "它的邻居": "Sus vecinos",
+  "两两相乘": "Productos de dos en dos",
+  "每个点当中间点时的贡献（有序对，正反各算一次）": "Lo que aporta cada nodo como intermedio (parejas ordenadas: cada una cuenta en los dos sentidos)",
+  "邻居": "Vecinos",
+  "乘积和": "Suma de productos",
+  "最大乘积": "Producto máx.",
+  "节点 {{0}} 只有一个邻居，凑不出点对，贡献 <1>0</1>。": "El nodo {{0}} tiene un solo vecino, no forma ninguna pareja y aporta <1>0</1>.",
+  "节点 {{0}} 当中间点：({{1}})² − ({{2}}) = {{3}} − {{4}} = <1>{{5}}</1>": "Con el nodo {{0}} en medio: ({{1}})² − ({{2}}) = {{3}} − {{4}} = <1>{{5}}</1>",
+  "所有中间点加起来，总和 <1>{{0}}</1>，最大的一对 <2>{{1}}</2>。": "Al sumar todos los nodos intermedios salen <1>{{0}}</1>, y la pareja más grande da <2>{{1}}</2>."
+}

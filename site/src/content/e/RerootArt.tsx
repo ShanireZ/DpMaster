@@ -19,7 +19,7 @@ function Node({
 }) {
   const style = {
     plain: { fill: 'var(--surface-3)', stroke: 'var(--border-strong)', sw: 1.5, tx: 'var(--text-1)' },
-    root: { fill: 'var(--grad-accent)', stroke: 'var(--accent-1)', sw: 2.5, tx: 'var(--text-on-accent)' },
+    root: { fill: 'var(--accent-1)', stroke: 'var(--accent-1)', sw: 2.5, tx: 'var(--text-on-accent)' },
     in: {
       fill: 'color-mix(in srgb, var(--viz-source) 16%, var(--surface-3))',
       stroke: 'var(--viz-source)',
@@ -113,7 +113,8 @@ export function BruteFigure() {
 }
 
 // ============ 圖 2：兩遍掃描骨架（Pass1 後序求 sz、Pass2 前序換根） ============
-export function TwoPassFigure() {
+// inOut：同一副骨架用在「子樹內外合併」時，兩遍算的是 down 與 up。
+export function TwoPassFigure({ inOut = false }: { inOut?: boolean }) {
   // 一棵 7 點樹的座標（根在上）
   const pos = [
     { x: 210, y: 30 }, // 1 (root)
@@ -133,7 +134,7 @@ export function TwoPassFigure() {
     [2, 6],
   ]
   return (
-    <svg viewBox="0 0 640 214" role="img" aria-label="换根两遍 DFS：第一遍后序求子树大小，第二遍前序换根">
+    <svg viewBox="0 0 640 214" role="img" aria-label={inOut ? '两遍 DFS：第一遍后序求 down，第二遍前序传 up' : '换根两遍 DFS：第一遍后序求子树大小，第二遍前序换根'}>
       <defs>
         <marker id="rr-up" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
           <path d="M0,0 L6,3 L0,6 Z" fill="var(--viz-source)" />
@@ -154,7 +155,7 @@ export function TwoPassFigure() {
         第一遍
       </text>
       <text x="44" y="142" fontSize="10" fill="var(--viz-source)">
-        后序求 sz
+        {inOut ? '后序求 down' : '后序求 sz'}
       </text>
       {/* Pass2 下行箭頭（根→子換根） */}
       <path d="M300 116 Q340 138 322 150" fill="none" stroke="var(--accent-1)" strokeWidth="2" markerEnd="url(#rr-dn)" />
@@ -162,7 +163,7 @@ export function TwoPassFigure() {
         第二遍
       </text>
       <text x="470" y="94" fontSize="10" fill="var(--accent-1)">
-        前序换根
+        {inOut ? '前序传 up' : '前序换根'}
       </text>
       <text x="470" y="120" fontSize="10.5" className="mono" fill="var(--viz-chosen)">
         合计 O(n)
@@ -172,9 +173,10 @@ export function TwoPassFigure() {
 }
 
 // ============ 圖 3：換根系數 = n − 2·sz（子樹內近 1、子樹外遠 1） ============
-export function CoefFigure() {
+// weighted：點權、邊權都有時，人數與路長各自換成 sz[v]、W − sz[v] 與 w。
+export function CoefFigure({ weighted = false }: { weighted?: boolean }) {
   return (
-    <svg viewBox="0 0 620 220" role="img" aria-label="根从 u 挪到子 v：子树内每点近 1，子树外每点远 1">
+    <svg viewBox="0 0 620 264" role="img" aria-label={weighted ? '根沿长 w 的边从 u 挪到 v：v 那侧每人近 w，其余每人远 w' : '根从 u 挪到子 v：子树内每点近 1，子树外每点远 1'}>
       <defs>
         <marker id="rr-mv" markerWidth="9" markerHeight="9" refX="7" refY="3.2" orient="auto">
           <path d="M0,0 L7,3.2 L0,6.4 Z" fill="var(--accent-1)" />
@@ -202,10 +204,10 @@ export function CoefFigure() {
           strokeDasharray="4 4"
         />
         <text x="80" y="30" textAnchor="middle" fontSize="12.5" fill="var(--viz-source)">
-          v 的子树 · sz 个点
+          {weighted ? 'v 的子树 · sz[v] 个人' : 'v 的子树 · sz[v] 个点'}
         </text>
         <text x="80" y="50" textAnchor="middle" fontSize="12" className="mono" fill="var(--viz-source)">
-          每点 −1（更近）
+          {weighted ? '每人 −w（更近）' : '每点 −1（更近）'}
         </text>
       </g>
 
@@ -222,15 +224,15 @@ export function CoefFigure() {
           strokeDasharray="4 4"
         />
         <text x="120" y="34" textAnchor="middle" fontSize="12.5" fill="var(--accent-1)">
-          其余 n − sz 个点
+          {weighted ? '其余 W − sz[v] 个人' : '其余 n − sz[v] 个点'}
         </text>
         <text x="120" y="54" textAnchor="middle" fontSize="12" className="mono" fill="var(--accent-1)">
-          每点 +1（更远）
+          {weighted ? '每人 +w（更远）' : '每点 +1（更远）'}
         </text>
       </g>
 
       {/* 結論條 */}
-      <g transform="translate(96,196)">
+      <g transform="translate(66,238)">
         <rect
           width="428"
           height="20"
@@ -240,7 +242,7 @@ export function CoefFigure() {
           strokeWidth="1"
         />
         <text x="214" y="14" textAnchor="middle" fontSize="12" className="mono" fill="var(--text-1)">
-          Δ = +(n−sz) − sz = n − 2·sz　⇒　f[v] = f[u] + (n − 2·sz[v])
+          {weighted ? 'f[v] = f[u] + w·(W − 2·sz[v])' : 'f[v] = f[u] + (n − sz[v]) − sz[v] = f[u] + n − 2·sz[v]'}
         </text>
       </g>
     </svg>
@@ -268,25 +270,27 @@ export function DistSetupFigure() {
         <Edge key={i} x1={pos[a].x} y1={pos[a].y} x2={pos[b].x} y2={pos[b].y} />
       ))}
       {pos.map((p, i) => (
-        <Node key={i} x={p.x} y={p.y} label={`${i + 1}`} sub={`×${p.w}`} variant={i === 3 ? 'best' : 'plain'} r={21} />
+        <Node key={i} x={p.x} y={p.y} label={`${i + 1}`} sub={`×${p.w}`} variant={i === 1 ? 'best' : 'plain'} r={21} />
       ))}
-      <text x="175" y="172" textAnchor="middle" fontSize="11.5" fill="var(--viz-chosen)">
-        绿圈=当前最优集合点（带权距离和最小）
+      <text x="250" y="172" textAnchor="middle" fontSize="11.5" fill="var(--viz-chosen)">
+        绿圈是最优集合点：人数 × 距离的总和最小
       </text>
-      <text x="440" y="40" fontSize="11" fill="var(--text-3)">
-        ×w = 该点
+      <text x="512" y="24" textAnchor="end" fontSize="11" fill="var(--text-3)">
+        ×w 是该点
       </text>
-      <text x="440" y="55" fontSize="11" fill="var(--text-3)">
-        人数/牛数
+      <text x="512" y="39" textAnchor="end" fontSize="11" fill="var(--text-3)">
+        的人数
       </text>
     </svg>
   )
 }
 
 // ============ 圖 5：子樹內 down + 子樹外 up ============
-export function InOutFigure() {
+// mode='max'：偏心距也拆成同樣兩段，只是合併時取較大的一支。
+export function InOutFigure({ mode = 'sum' }: { mode?: 'sum' | 'max' }) {
+  const max = mode === 'max'
   return (
-    <svg viewBox="0 0 560 210" role="img" aria-label="每点距离和 = 子树内 down 加子树外 up">
+    <svg viewBox="0 0 560 222" role="img" aria-label={max ? '偏心距取向下最长链与向上最长链中较大的' : '每点距离和 = 子树内 down 加子树外 up'}>
       {/* 中心點 u */}
       <Node x={280} y={104} label="u" variant="root" r={24} />
       {/* 向下（子樹內）三叉 */}
@@ -312,19 +316,19 @@ export function InOutFigure() {
           strokeDasharray="4 4"
         />
         <text x="130" y="66" textAnchor="middle" fontSize="12" fill="var(--viz-source)">
-          子树内 down[u]：第一遍后序备好
+          {max ? '向下最长链 down[u]' : '子树内 down[u]'}
         </text>
       </g>
       {/* up 標註 */}
       <g transform="translate(300,20)">
         <text x="0" y="10" fontSize="12" fill="var(--accent-1)">
-          子树外 up[u]（父方向）
+          {max ? '向上最长链 up[u]（父亲方向）' : '子树外 up[u]（父亲方向）'}
         </text>
         <text x="0" y="27" fontSize="11" fill="var(--text-2)">
-          = 父的全部 − 朝自己子树那部分
+          {max ? '父亲的最长链，避开自己这一支' : '父亲的全部，减去自己子树那一份'}
         </text>
         <text x="0" y="44" fontSize="11" fill="var(--text-2)">
-          第二遍前序由父传子
+          第二遍前序由父亲传给孩子
         </text>
       </g>
       {/* 合併條 */}
@@ -338,7 +342,7 @@ export function InOutFigure() {
           strokeWidth="1"
         />
         <text x="100" y="14" textAnchor="middle" fontSize="11.5" className="mono" fill="var(--text-1)">
-          dist[u] = down[u] + up[u]
+          {max ? 'ecc[u] = max(down[u], up[u])' : 'dist[u] = down[u] + up[u]'}
         </text>
       </g>
     </svg>
@@ -365,7 +369,7 @@ export function EccentricityFigure() {
   ]
   const ecc = [4, 3, 2, 3, 4, 3] // 每點偏心距（到最遠點邊數）
   return (
-    <svg viewBox="0 0 540 170" role="img" aria-label="每个点的偏心距=它到最远点的距离，最小者是树的中心">
+    <svg viewBox="0 0 540 170" role="img" aria-label="每个点的偏心距是它到最远点的距离，最小者是树的中心">
       {edges.map(([a, b], i) => (
         <Edge key={i} x1={pos[a].x} y1={pos[a].y} x2={pos[b].x} y2={pos[b].y} />
       ))}
@@ -380,10 +384,10 @@ export function EccentricityFigure() {
           r={20}
         />
       ))}
-      <text x="260" y="150" textAnchor="middle" fontSize="11.5" fill="var(--viz-chosen)">
-        绿圈=偏心距最小(2)=树的中心
+      <text x="215" y="150" fontSize="11.5" fill="var(--viz-chosen)">
+        绿圈是树的中心：偏心距最小，为 2
       </text>
-      <text x="470" y="150" fontSize="10.5" className="mono" fill="var(--text-3)">
+      <text x="512" y="150" textAnchor="end" fontSize="10.5" className="mono" fill="var(--text-3)">
         e = 偏心距
       </text>
       {/* 直徑標註：1↔5 長度 4 */}
@@ -394,8 +398,8 @@ export function EccentricityFigure() {
         strokeWidth="1.5"
         strokeDasharray="5 4"
       />
-      <text x="150" y="146" fontSize="10.5" fill="var(--accent-1)">
-        直径 = 最长链(1↔5，长 4)
+      <text x="70" y="150" fontSize="10.5" fill="var(--accent-1)">
+        直径从 1 到 5，长 4
       </text>
     </svg>
   )

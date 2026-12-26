@@ -9,7 +9,7 @@
 
 [English](README.md) | [简体中文](README.zh-CN.md) | [繁體中文(TW)](README.zh-TW.md) | [日本語](README.ja.md)
 
-DpMaster（DP 大师）是面向 C++ 算法学习者的中文交互式动态规划课程。七个 DP 家族、37 节课程结合讲解、可编辑演示、家族游戏、代码示例和可搜索的洛谷题目索引。学习无需账号。
+DpMaster（DP 大师）是面向 C++ 算法学习者的交互式动态规划课程，提供简体中文、繁体中文、英语、日语、韩语、法语、德语和西班牙语版本。七个 DP 家族、37 节课程结合讲解、可编辑演示、家族游戏、代码示例和可搜索的洛谷题目索引。学习无需账号。
 
 [打开课程](https://dp.round1.cc) · [贡献者文档](docs/index.md) · [部署说明](deploy.md)
 
@@ -29,7 +29,7 @@ pnpm dev
 
 React/Vite 静态构建为每个公开 URL 提供预渲染 HTML 及等价的 `text/markdown` 表示。交互演示与游戏在浏览器中完成水合。部署仅有一个规范来源 [dp.round1.cc](https://dp.round1.cc) 和一个 Cloudflare Worker。
 
-[课程目录](site/src/data/catalog.ts) 管理课程标识与顺序。课程中的 `ExampleCard` / `Exercise` 条目拥有题目语料；[problems.ts](site/src/data/problems.ts) 为生成文件。教学内容、界面标签和引用的产品标题保留中文。每份文档统一使用其预期语言；各翻译版本保留自己的语言与导航。
+[课程目录](site/src/data/catalog.ts) 管理课程标识与顺序。课程中的 `ExampleCard` / `Exercise` 条目拥有题目语料；[problems.ts](site/src/data/problems.ts) 为生成文件。教学内容和界面文字以简体中文写成，再通过[译文目录](docs/engineering/internationalization.md)提供其他语言。每份文档统一使用其预期语言；各翻译版本保留自己的语言与导航。
 
 ## 许可证
 

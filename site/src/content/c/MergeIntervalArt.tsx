@@ -29,7 +29,7 @@ export function TakeEndsSetupFigure() {
               strokeWidth={end ? 2 : 1.5}
             />
             <text x={bw / 2} y="26" textAnchor="middle" fontSize="11" className="mono" fill="var(--text-3)">
-              a[{i}]
+              a[{i + 1}]
             </text>
             <text x={bw / 2} y="49" textAnchor="middle" fontSize="20" className="mono" fill={end ? 'var(--accent-1)' : 'var(--text-1)'}>
               {v}
@@ -44,7 +44,7 @@ export function TakeEndsSetupFigure() {
       <path d={`M ${rx} 44 C ${rx + 30} 8, ${rx + 60} 40, ${rx + 60} 90`} fill="none" stroke="var(--accent-2)" strokeWidth="2" markerEnd="url(#mi-ar)" />
       <text x={rx + 60} y="112" textAnchor="middle" fontSize="12" fill="var(--text-2)">取右端</text>
       <text x="320" y="150" textAnchor="middle" fontSize="12.5" fill="var(--text-2)">
-        两人轮流拿，每回合只能从<tspan fill="var(--accent-1)"> 一端 </tspan>取走一个数——区间从两端「收缩」。
+        两人轮流拿，每回合只能从<tspan fill="var(--accent-1)">一端</tspan>取走一个数，区间从两端收缩。
       </text>
     </svg>
   )
@@ -89,7 +89,7 @@ export function ShrinkTransitionFigure() {
           stroke="var(--accent-2)"
           strokeWidth="1.5"
         />
-        <text x="124" y="31" textAnchor="middle" fontSize="14" className="mono" fill="var(--text-1)">取较大者 = max(两者)</text>
+        <text x="124" y="31" textAnchor="middle" fontSize="14" className="mono" fill="var(--text-1)">取两者中较大的</text>
       </g>
     </svg>
   )
@@ -136,7 +136,7 @@ export function Merge248Figure() {
       {cell(96 + 70, 124, 3, false)}
       <text x="300" y="156" fontSize="13" fill="var(--viz-invalid)">1 ≠ 3，无法再并</text>
       <text x="300" y="196" textAnchor="middle" fontSize="12.5" fill="var(--text-2)">
-        只有<tspan fill="var(--accent-1)"> 相邻且相等 </tspan>才能并成 +1；两段要先各自缩成<tspan fill="var(--accent-1)"> 同一个数 </tspan>，才谈得上再并一级。
+        只有<tspan fill="var(--accent-1)">相邻且相等</tspan>的两个数才能合并，合并后的数大 1。
       </text>
     </svg>
   )

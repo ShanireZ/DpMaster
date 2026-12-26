@@ -1,0 +1,16 @@
+{
+  "全部": "Tout",
+  "入门": "Débutant",
+  "题库": "Exercices",
+  "题目索引": "Index des exercices",
+  "全站 {{0}} 个学习条目（例题 {{1}} · 练习 {{2}} · 去重后 {{3}} 道题），全部洛谷原生。点题号去洛谷提交，点类型进对应讲解。": "Le site compte {{0}} {{0#entrée|entrées}} ({{1}} {{1#exemple|exemples}} · {{2}} {{2#exercice|exercices}} · {{3}} {{3#problème distinct|problèmes distincts}}), tous issus de Luogu. Cliquez sur un numéro pour soumettre sur Luogu, ou sur un type pour ouvrir la leçon correspondante.",
+  "搜题号 / 题名 / 类型…": "Numéro, nom ou type…",
+  "搜索题目": "Rechercher un exercice",
+  "全部家族": "Toutes les familles",
+  "{{0}} 个条目{{1}}": "{{0}} {{0#entrée|entrées}}{{1}}",
+  " · 第 {{0}} / {{1}} 页": " · page {{0}} sur {{1}}",
+  "没有匹配的题目。": "Aucun exercice trouvé.",
+  "题库分页": "Pages de la liste d'exercices",
+  "上一页": "Précédente",
+  "下一页": "Suivante"
+}

@@ -46,8 +46,8 @@ export function triangle2D(triangle: number[][]): VizModel {
         states,
         active: { r: event.row, c: event.column },
         prop: slope(event),
-        caption: `<b>最底行</b>：f[${event.row}][${event.column}] = <b>${event.value}</b>。`,
-        formula: `f[${event.row}][${event.column}]=${event.value}`,
+        caption: `<b>最底行</b>：没有下一步，f[${event.row + 1}][${event.column + 1}] 就是自己的数字 <b>${event.value}</b>。`,
+        formula: `f[${event.row + 1}][${event.column + 1}]=${event.value}`,
       })
       continue
     }
@@ -71,8 +71,8 @@ export function triangle2D(triangle: number[][]): VizModel {
       active: { r: event.row, c: event.column },
       arrows,
       prop: slope(event),
-      caption: `格 f[${event.row}][${event.column}]：本身 ${event.cell}，下方 ${event.down} 与右下 ${event.downRight} 取较大者，得到 <b>${event.value}</b>。`,
-      formula: `f[${event.row}][${event.column}]=${event.cell}+\\max(${event.down},\\ ${event.downRight})=${event.value}`,
+      caption: `算 f[${event.row + 1}][${event.column + 1}]：自己是 ${event.cell}，正下方 ${event.down} 与右下方 ${event.downRight} 取较大者，合起来是 <b>${event.value}</b>。`,
+      formula: `f[${event.row + 1}][${event.column + 1}]=${event.cell}+\\max(${event.down},\\ ${event.downRight})=${event.value}`,
     })
   }
   const finalStates = settled(table)
@@ -80,16 +80,16 @@ export function triangle2D(triangle: number[][]): VizModel {
   frames.push({
     values: snap(),
     states: finalStates,
-    caption: `答案落在顶点 <b>f[0][0] = ${run.result.value}</b>。`,
-    formula: `f[0][0]=${run.result.value}`,
+    caption: `答案在塔顶：<b>f[1][1] = ${run.result.value}</b>。`,
+    formula: `f[1][1]=${run.result.value}`,
     prop: slope(null, descent()),
   })
   return {
     rows: size,
     cols: size,
     cell: 46,
-    rowHeaderLabels: Array.from({ length: size }, (_, row) => `第${row}行`),
-    colHeaderLabels: Array.from({ length: size }, (_, column) => `${column}`),
+    rowHeaderLabels: Array.from({ length: size }, (_, row) => `第${row + 1}行`),
+    colHeaderLabels: Array.from({ length: size }, (_, column) => `${column + 1}`),
     frames,
   }
 }
@@ -121,8 +121,8 @@ export function gridCount2D(rows: number, columns: number, blocked: Set<string>)
         states,
         active: { r: renderRow, c: renderColumn },
         prop: ground(null),
-        caption: `格 <b>(${event.row},${event.column})</b> 是障碍，方案数强制为 <b>0</b>。`,
-        formula: `f[${event.row}][${event.column}]=0\\ (\\text{blocked})`,
+        caption: `格 <b>(${event.row},${event.column})</b> 是障碍，走不到，路数是 <b>0</b>。`,
+        formula: `f[${event.row}][${event.column}]=0\\ (\\text{障碍})`,
       })
       continue
     }
@@ -136,7 +136,7 @@ export function gridCount2D(rows: number, columns: number, blocked: Set<string>)
     }
     states[key(renderRow, renderColumn)] = 'current'
     const caption = event.start
-      ? '<b>起点 (1,1)</b>：原地站着本身算 1 条路。'
+      ? '<b>起点 (1,1)</b>：站着不动算 1 条路。'
       : `格 <b>(${event.row},${event.column})</b>：上方 ${event.up} 条 + 左方 ${event.left} 条 = <b>${event.count}</b> 条。`
     const formula = event.start
       ? 'f[1][1]=1'
@@ -152,7 +152,7 @@ export function gridCount2D(rows: number, columns: number, blocked: Set<string>)
   frames.push({
     values: snap(),
     states: finalStates,
-    caption: `<b>终点 f[${rows}][${columns}] = ${run.result.count}</b>。`,
+    caption: `到达终点的路数是 <b>f[${rows}][${columns}] = ${run.result.count}</b>。`,
     formula: `f[${rows}][${columns}]=${run.result.count}`,
     prop: ground({ row: rows, column: columns }),
   })

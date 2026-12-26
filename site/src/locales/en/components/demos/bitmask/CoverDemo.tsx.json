@@ -1,0 +1,8 @@
+{
+  "集合覆盖推演": "Set cover demo",
+  "每行一个选择 A、B、C，点格子决定它盖不盖元素 3、2、1、0": "Each row is a choice A, B, or C. Click a cell to set whether it covers element 3, 2, 1, or 0",
+  "每个选择的代价": "Cost of each choice",
+  "代价": "Cost",
+  "<1>盖不满</1>：总有元素没有任何选择管它。": "<1>Can't cover everything</1>: some element isn't covered by any choice.",
+  "盖满 4 个元素，最少花 <1>{{0}}</1>：用 {{1}}。": "Covering all 4 elements costs at least <1>{{0}}</1>, using {{1}}."
+}

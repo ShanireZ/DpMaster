@@ -1,0 +1,5 @@
+{
+  "状态不可达 · 页面越界": "Zustand unerreichbar · Seite außerhalb des Bereichs",
+  "你请求的状态不在 DP 表的可达集合里。": "Der angeforderte Zustand gehört nicht zu den erreichbaren Zellen der DP-Tabelle.",
+  "<1/> 回到 dp[0][0]": "<1/> Zurück zu dp[0][0]"
+}

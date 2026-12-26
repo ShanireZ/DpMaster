@@ -91,10 +91,11 @@ const NON_SEMANTIC_FILES = new Set([
   'site/src/theme/ThemeContext.tsx',
 ])
 const NON_SEMANTIC_PREFIXES = ['site/src/analytics/']
+// 也用來解析 Git 歷史裡的舊版，所以保留曾經用過的根元素名稱。
 const SEMANTIC_ELEMENT_ROOTS = new Map([
-  ['site/src/app/AppContent.tsx', 'Routes'],
-  ['site/src/components/layout/Shell.tsx', 'main'],
-  ['site/src/components/layout/RouteStage.tsx', 'motion.div'],
+  ['site/src/app/AppContent.tsx', ['Routes']],
+  ['site/src/components/layout/Shell.tsx', ['main']],
+  ['site/src/components/layout/RouteStage.tsx', ['div', 'motion.div']],
 ])
 const CLIENT_EFFECT_CALLEES: LookupSet<string> = new Set([
   'useEffect',
@@ -541,7 +542,7 @@ function publicSiteConfigProjection(
 ): Record<string, unknown> {
   const selectedKeys = new Map<string, LookupSet<string>>([
     ['BRAND', new Set(['name', 'owner', 'subtitle'])],
-    ['SITE', new Set(['language', 'origin'])],
+    ['SITE', new Set(['origin'])],
   ])
   const bindings = new Map<string, AnalysisNode>()
   const bindingKinds = new Map<string, string>()
@@ -5491,7 +5492,7 @@ export function semanticSourceForDigest(
   if (path === 'site/pnpm-lock.yaml') {
     return runtimeLockProjection(source, options.runtimePackages)
   }
-  const rootName = SEMANTIC_ELEMENT_ROOTS.get(path)
+  const rootNames = SEMANTIC_ELEMENT_ROOTS.get(path)
   if (!PARSED_EXTENSIONS.has(extname(path))) return source
   const { program, errors } = parseSync(path, source)
   if (errors.length > 0) {
@@ -5559,7 +5560,7 @@ export function semanticSourceForDigest(
     projectIntrinsicSpreadPropertyValue: bindingGraph.projectIntrinsicSpreadPropertyValue,
     projectIntrinsicSpreadInitializer: bindingGraph.projectIntrinsicSpreadInitializer,
   }
-  if (!rootName) {
+  if (!rootNames) {
     collectRuntimePackageSpecifiers(program)
     return finishProjection(JSON.stringify(runtimeAstProjection(program, projectionOptions)))
   }
@@ -5567,13 +5568,13 @@ export function semanticSourceForDigest(
   function findRoots(node: AstNode): void {
     if (
       node.type === 'JSXElement'
-      && source.slice(node.openingElement.name.start, node.openingElement.name.end) === rootName
+      && rootNames!.includes(source.slice(node.openingElement.name.start, node.openingElement.name.end))
     ) roots.push(node)
     for (const [child] of bindingGraph.childNodes(node)) findRoots(child)
   }
   findRoots(program)
   if (roots.length !== 1) {
-    throw new Error(`Expected one semantic JSX root ${rootName} in ${path}, found ${roots.length}`)
+    throw new Error(`Expected one semantic JSX root ${rootNames.join('/')} in ${path}, found ${roots.length}`)
   }
 
   const slices = new Set<AstNode>([roots[0]])

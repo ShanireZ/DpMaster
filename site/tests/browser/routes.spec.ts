@@ -1,3 +1,4 @@
+import { LOCALES, localizedPath } from '../../src/i18n/locales.ts'
 import { expect, test, type Page, type Response } from '@playwright/test'
 
 const origin = 'https://dp.round1.cc'
@@ -89,8 +90,12 @@ async function assertRoute(
     'href',
     `${origin}${route.path}`,
   )
-  // 單域站台沒有語言備選：一條 alternate 都不該出現。
-  await expect(page.locator('link[rel="alternate"]')).toHaveCount(0)
+  const alternates = await page.locator('link[rel="alternate"][hreflang]').evaluateAll((links) =>
+    links.map((link) => [link.getAttribute('hreflang'), link.getAttribute('href')]))
+  expect(alternates).toEqual([
+    ...LOCALES.map((locale) => [locale.lang, `${origin}${localizedPath(route.path, locale.prefix)}`]),
+    ['x-default', `${origin}${route.path}`],
+  ])
   await expect(page.locator('meta[property="og:type"]')).toHaveAttribute(
     'content',
     route.ogType,

@@ -58,7 +58,7 @@ export function PostorderFigure() {
         <g key={k}>
           <Node x={x} y={y} label={k} accent={k === '1'} />
           <g transform={`translate(${x + 22},${y - 20})`}>
-            <circle r="11" fill="var(--grad-accent)" />
+            <circle r="11" fill="var(--accent-1)" />
             <text textAnchor="middle" y="4" fontSize="11" fontWeight="700" fill="var(--text-on-accent)">
               {orderNo[k]}
             </text>
@@ -66,16 +66,16 @@ export function PostorderFigure() {
         </g>
       ))}
       <text x="300" y="258" textAnchor="middle" fontSize="12.5" fill="var(--text-2)">
-        金色序号 = 处理次序：叶子 4、5 先算好，父亲 2 才能合并；根 1 最后收口。
+        小圆点里是处理次序：叶子 4、5 先算好，父亲 2 才能合并，根 1 最后算。
       </text>
     </svg>
   )
 }
 
-// ② 獨立集決策：dp[u][0] / dp[u][1] 兩條路
+// ② 獨立集決策：f[u][0] / f[u][1] 兩條路
 export function IndepDecisionFigure() {
   return (
-    <svg viewBox="0 0 600 300" role="img" aria-label="选点 u 时 dp[u][0] 与 dp[u][1] 的分叉">
+    <svg viewBox="0 0 600 300" role="img" aria-label="选点 u 时 f[u][0] 与 f[u][1] 的分叉">
       <defs>
         <marker id="fa-ar" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
           <path d="M0,0 L6,3 L0,6 Z" fill="var(--text-3)" />
@@ -94,20 +94,20 @@ export function IndepDecisionFigure() {
       <g transform="translate(30,100)">
         <rect width="240" height="80" rx="12" fill="var(--surface-2)" stroke="var(--border-strong)" strokeWidth="1.5" />
         <text x="120" y="26" textAnchor="middle" fontSize="12.5" fill="var(--text-1)">孩子自由：各取较大</text>
-        <text x="120" y="52" textAnchor="middle" fontSize="13" className="mono" fill="var(--text-1)">dp[u][0] =</text>
-        <text x="120" y="70" textAnchor="middle" fontSize="12.5" className="mono" fill="var(--accent-1)">Σ max(dp[c][0], dp[c][1])</text>
+        <text x="120" y="52" textAnchor="middle" fontSize="13" className="mono" fill="var(--text-1)">f[u][0] =</text>
+        <text x="120" y="70" textAnchor="middle" fontSize="12.5" className="mono" fill="var(--accent-1)">Σ max(f[c][0], f[c][1])</text>
       </g>
       <g transform="translate(330,100)">
         <rect width="240" height="80" rx="12" fill="color-mix(in srgb, var(--viz-chosen) 12%, var(--surface-2))" stroke="var(--viz-chosen)" strokeWidth="1.5" />
         <text x="120" y="26" textAnchor="middle" fontSize="12.5" fill="var(--text-1)">孩子必须全不选</text>
-        <text x="120" y="52" textAnchor="middle" fontSize="13" className="mono" fill="var(--text-1)">dp[u][1] = w +</text>
-        <text x="120" y="70" textAnchor="middle" fontSize="12.5" className="mono" fill="var(--viz-chosen)">Σ dp[c][0]</text>
+        <text x="120" y="52" textAnchor="middle" fontSize="13" className="mono" fill="var(--text-1)">f[u][1] = w +</text>
+        <text x="120" y="70" textAnchor="middle" fontSize="12.5" className="mono" fill="var(--viz-chosen)">Σ f[c][0]</text>
       </g>
       <path d="M150 180 L280 232" stroke="var(--text-3)" strokeWidth="2" markerEnd="url(#fa-ar)" />
       <path d="M450 180 L320 232" stroke="var(--text-3)" strokeWidth="2" markerEnd="url(#fa-ar)" />
       <g transform="translate(196,234)">
         <rect width="208" height="50" rx="13" fill="color-mix(in srgb, var(--accent-1) 15%, var(--surface-2))" stroke="var(--accent-2)" strokeWidth="1.5" />
-        <text x="104" y="30" textAnchor="middle" fontSize="13" className="mono" fill="var(--text-1)">答案 = max(dp[root][0], dp[root][1])</text>
+        <text x="104" y="30" textAnchor="middle" fontSize="13" className="mono" fill="var(--text-1)">答案 = max(f[root][0], f[root][1])</text>
       </g>
     </svg>
   )
@@ -181,9 +181,9 @@ export function ThreeStateFigure() {
   )
   return (
     <svg viewBox="0 0 560 150" role="img" aria-label="支配集的三种状态">
-      {cell(30, 'var(--viz-chosen)', 'dp0 · 放警卫', '自己 + 全部孩子被覆盖')}
-      {cell(220, 'var(--viz-source)', 'dp1 · 被孩子覆盖', '至少一个孩子放了警卫')}
-      {cell(410, 'var(--viz-invalid)', 'dp2 · 等父亲', '暂时没人覆盖它')}
+      {cell(30, 'var(--viz-chosen)', 'dp[u][0] · 放警卫', '看住自己和全部孩子')}
+      {cell(220, 'var(--viz-source)', 'dp[u][1] · 被孩子看住', '至少一个孩子放了警卫')}
+      {cell(410, 'var(--viz-invalid)', 'dp[u][2] · 等父亲', '不要求已被看住')}
     </svg>
   )
 }
@@ -220,7 +220,7 @@ export function DiameterFigure() {
           <g key={k} transform={`translate(${x},${y})`}>
             <circle
               r="20"
-              fill={peak ? 'var(--grad-accent)' : onChain ? 'color-mix(in srgb, var(--viz-chosen) 20%, var(--surface-3))' : 'var(--surface-3)'}
+              fill={peak ? 'var(--accent-1)' : onChain ? 'color-mix(in srgb, var(--viz-chosen) 20%, var(--surface-3))' : 'var(--surface-3)'}
               stroke={peak ? 'var(--accent-2)' : onChain ? 'var(--viz-chosen)' : 'var(--border-strong)'}
               strokeWidth={peak ? 2.6 : onChain ? 2.2 : 1.5}
             />
@@ -236,7 +236,7 @@ export function DiameterFigure() {
       <text x="150" y="150" fontSize="11.5" fill="var(--viz-chosen)">最深链</text>
       <text x="360" y="150" fontSize="11.5" fill="var(--viz-chosen)">次深链</text>
       <text x="280" y="258" textAnchor="middle" fontSize="12" fill="var(--text-2)">
-        每个点当一次「拐点」，取它两条最深的向下链拼起来——全局最大即直径。
+        每个点当一次「拐点」，把它最深的两条向下链拼起来，全局最大的就是直径。
       </text>
     </svg>
   )
@@ -258,11 +258,11 @@ export function TreeKnapDepFigure() {
         <rect width="210" height="110" rx="12" fill="var(--surface-2)" stroke="var(--border-strong)" strokeWidth="1.5" />
         <text x="105" y="26" textAnchor="middle" fontSize="12.5" fill="var(--text-1)">给孩子 c 这一组分 t 条边</text>
         <text x="105" y="54" textAnchor="middle" fontSize="13" className="mono" fill="var(--text-1)">收益 = 边权(c)</text>
-        <text x="105" y="76" textAnchor="middle" fontSize="13" className="mono" fill="var(--accent-1)">+ dp[c][t−1]</text>
+        <text x="105" y="76" textAnchor="middle" fontSize="13" className="mono" fill="var(--accent-1)">+ f[c][t−1]</text>
         <text x="105" y="98" textAnchor="middle" fontSize="11.5" fill="var(--text-2)">（1 条连边 + t−1 条子树内）</text>
       </g>
       <text x="280" y="190" textAnchor="middle" fontSize="12" fill="var(--text-2)">
-        每个孩子是一「组」物品，父亲对孩子们做分组背包——这就是有依赖背包的树上形态。
+        每个孩子是一「组」物品，父亲对孩子们做分组背包。
       </text>
     </svg>
   )
@@ -271,7 +271,7 @@ export function TreeKnapDepFigure() {
 // ⑦ 聯合權值：距離 2 = 有公共中間點
 export function JointWeightFigure() {
   return (
-    <svg viewBox="0 0 560 200" role="img" aria-label="距离为 2 的点对有一个公共中间点">
+    <svg viewBox="0 0 560 224" role="img" aria-label="距离为 2 的点对有一个公共中间点">
       <Node x={280} y={44} label="m" accent />
       <Node x={150} y={150} label="a" />
       <Node x={410} y={150} label="b" />
@@ -285,7 +285,7 @@ export function JointWeightFigure() {
       <text x="340" y="105" fontSize="11.5" fill="var(--viz-source)">1 步</text>
       <text x="490" y="52" fontSize="12" fill="var(--text-2)">中间点 m</text>
       <text x="280" y="26" textAnchor="middle" fontSize="12.5" fill="var(--text-2)">
-        枚举中间点 m，它的邻居两两配对即所有距离 2 点对
+        枚举中间点 m，把它的邻居两两配对
       </text>
     </svg>
   )
@@ -310,7 +310,7 @@ export function VirtualRootFigure() {
     <svg viewBox="0 0 560 250" role="img" aria-label="森林接一个虚根 0 合成一棵树">
       {/* 虛根 */}
       <g transform="translate(280,44)">
-        <circle r="22" fill="var(--grad-accent)" stroke="var(--accent-2)" strokeWidth="2.2" strokeDasharray="4 3" />
+        <circle r="22" fill="var(--accent-1)" stroke="var(--accent-2)" strokeWidth="2.2" strokeDasharray="4 3" />
         <text textAnchor="middle" y="5" fontSize="15" fontWeight="700" fill="var(--text-on-accent)">
           0
         </text>
@@ -340,7 +340,7 @@ export function VirtualRootFigure() {
         </g>
       ))}
       <text x="280" y="240" textAnchor="middle" fontSize="12" fill="var(--text-2)">
-        虚线 = 虚根 0 补出的边：三棵依赖树瞬间变成一棵以 0 为根的树，选 m 门真课 = 含虚根选 m+1 个点。
+        虚线是虚根 0 补出的边：三棵依赖树接成一棵。选 m 门真课，就是连虚根一共选 m+1 个点。
       </text>
     </svg>
   )
@@ -372,7 +372,7 @@ export function CentroidFigure() {
           <g key={k} transform={`translate(${x},${y})`}>
             <circle
               r="20"
-              fill={isC ? 'var(--grad-accent)' : 'var(--surface-3)'}
+              fill={isC ? 'var(--accent-1)' : 'var(--surface-3)'}
               stroke={isC ? 'var(--accent-2)' : 'var(--border-strong)'}
               strokeWidth={isC ? 2.6 : 1.5}
             />
@@ -383,7 +383,7 @@ export function CentroidFigure() {
         )
       })}
       <text x="280" y="240" textAnchor="middle" fontSize="12" fill="var(--text-2)">
-        重心：以它为根时，最大子树的节点数最小；各方向最均衡。
+        删去重心后，最大的一块点数最少。
       </text>
     </svg>
   )
@@ -394,7 +394,7 @@ export function BracketTreeFigure() {
   const seq = ['(', '(', ')', ')']
   const xs = [130, 230, 330, 430]
   return (
-    <svg viewBox="0 0 560 200" role="img" aria-label="括号树沿根链 O(1) 递推 f">
+    <svg viewBox="0 0 560 200" role="img" aria-label="括号树沿根链递推 f">
       {xs.slice(0, -1).map((x, i) => (
         <line key={i} x1={x + 22} y1="70" x2={xs[i + 1] - 22} y2="70" stroke="var(--border-strong)" strokeWidth="1.6" />
       ))}
@@ -412,16 +412,16 @@ export function BracketTreeFigure() {
               {ch}
             </text>
             <text textAnchor="middle" y="42" fontSize="11" className="mono" fill="var(--accent-1)">
-              f={[0, 0, 1, 2][i]}
+              f={[0, 0, 1, 1][i]}
             </text>
           </g>
         )
       })}
       <text x="280" y="130" textAnchor="middle" fontSize="12.5" fill="var(--text-2)">
-        沿根到点的链：每个 ) 若配对成功，f[u] = f[配对(的前驱] + 1
+        右括号配对成功时，f[u] = f[配对左括号的前一位] + 1
       </text>
       <text x="280" y="172" textAnchor="middle" fontSize="11.5" fill="var(--text-3)">
-        「(())」在最后一位结尾有 2 个合法子串：() 与 (())——f 逐位 O(1) 累进，无需重扫
+        「(())」共有 2 个合法子串：第 3 位结尾的 () 与第 4 位结尾的 (())
       </text>
     </svg>
   )

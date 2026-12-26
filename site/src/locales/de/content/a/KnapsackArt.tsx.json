@@ -1,0 +1,19 @@
+{
+  "物品 {{0}}": "Nr. {{0}}",
+  "背包": "Rucksack",
+  "容量 m=8": "Kapazität m=8",
+  "第 i 件取或不取的决策分叉": "Entscheidung bei Gegenstand i: nehmen oder nicht nehmen",
+  "第 i 件 · 容量 j": "Nr. i · Kapazität j",
+  "不取": "Weglassen",
+  "取（需 j ≥ w）": "Nehmen (j ≥ w)",
+  "第 i 件没参与": "Nr. i zählt nicht mit",
+  "腾出 w，补上价值 v": "w freihalten, v addieren",
+  "取较大者 = max(两者)": "Größerer = max(beide)",
+  "逆推 ✓": "Absteigend ✓",
+  "正推 ✗": "Aufsteigend ✗",
+  "每种物品可无限次取用的完全背包场景": "Unbeschränkter Rucksack: Jede Sorte darf beliebig oft genommen werden",
+  "容量 m=9": "Kapazität m=9",
+  "01 背包与完全背包转移来源的对比": "Woher der Übergang liest: 0/1-Rucksack und unbeschränkter Rucksack im Vergleich",
+  "01 · 取来自上一行": "0/1 · liest Zeile darüber",
+  "完全 · 取来自本行": "Unbeschr. · liest diese Zeile"
+}

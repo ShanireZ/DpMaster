@@ -106,10 +106,12 @@ export default function RerootGame() {
     playGameTone({ frequency: 420, duration: 0.06 }, muted)
   }
 
-  let feedback = '点一个节点把它当「集合点」，实时看它到所有其它点的距离和。挑战：找到距离和最小的点（树的重心方向）。'
+  let feedback = '点一个节点把它当「集合点」，实时看它到所有其它点的距离和。挑战：找到距离和最小的点，也就是树的重心。'
   let fbClass = ''
   if (win) {
-    feedback = `正确！节点 ${rootSel + 1} 的距离和 ${distOfSel} 是全树最小。${bestNodes.length > 1 ? '这棵树有多个同样正确的最优点。' : ''}`
+    feedback = bestNodes.length > 1
+      ? `正确：节点 ${rootSel + 1} 的距离和 ${distOfSel} 是全树最小。这棵树有两个最优点，选哪一个都对。`
+      : `正确：节点 ${rootSel + 1} 的距离和 ${distOfSel} 是全树最小。`
     fbClass = 'win'
   } else if (revealed) {
     feedback = `最小距离和是 ${best}，最优点为节点 ${bestNodes.map((id) => id + 1).join('、')}。你选的节点 ${rootSel + 1} 是 ${distOfSel}，还差 ${distOfSel - best}。`
@@ -134,7 +136,7 @@ export default function RerootGame() {
         <span className="game__title">
           <Waypoints size={18} /> 换根巡礼
         </span>
-        <span className="game__sub">点节点当集合点——凭直觉找到距离和最小的重心？</span>
+        <span className="game__sub">点节点当集合点，找到距离和最小的重心</span>
         <div className="game__diff" role="group" aria-label="难度">
           {DIFF_ORDER.map((d) => (
             <button
@@ -182,7 +184,7 @@ export default function RerootGame() {
                 const isSel = nd.id === rootSel
                 const isBest = revealed && bestNodes.includes(nd.id)
                 const fill = isSel
-                  ? 'var(--grad-accent)'
+                  ? 'var(--accent-1)'
                   : isBest
                     ? 'color-mix(in srgb, var(--viz-chosen) 22%, var(--surface-3))'
                     : 'var(--surface-3)'
@@ -228,9 +230,7 @@ export default function RerootGame() {
                 </span>
               </div>
               <div className="game__compare-tip">
-                换根 DP 用<strong>两遍 DFS</strong> 就能同时算出全部 {n} 个点的距离和（图上每点已标 d 值），
-                {win ? '你命中了一个最优点。' : `最优点为节点 ${bestNodes.map((id) => id + 1).join('、')}。`}
-                若逐点暴力则要 {n}×{n} 级别的工作量。
+                换根 DP 用<strong>两遍 DFS</strong> 就能算出全部 {n} 个点的距离和，结果已标在图上。逐点各跑一遍则要大约 {n}×{n} 步。
               </div>
             </div>
           )}

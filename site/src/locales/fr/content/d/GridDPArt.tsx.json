@@ -1,0 +1,16 @@
+{
+  "全 1 的": "que des 1",
+  "边长 3": "côté 3",
+  "面积 9": "aire 9",
+  "左上": "↖",
+  "上": "haut",
+  "当前": "actuelle",
+  "以 (i,j) 为右下角的正方形由上左左上三格取 min 加一": "Le carré de coin inférieur droit (i,j) : min des cases en haut, à gauche et en haut à gauche, plus un",
+  "最小的邻居": "la plus petite",
+  "决定边长": "fixe le côté",
+  "路径 1": "chemin 1",
+  "路径 2": "chemin 2",
+  "走了 k 步": "après k pas",
+  "都有 x+y=k": "toujours x+y=k",
+  "状态：dp[k][x1][x2]": "état : dp[k][x1][x2]"
+}

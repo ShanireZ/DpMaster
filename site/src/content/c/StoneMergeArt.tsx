@@ -24,14 +24,14 @@ export function MergeSetupFigure() {
             strokeWidth={i === 1 || i === 2 ? 2.5 : 1.5}
           />
           <text x={bw / 2} y="30" textAnchor="middle" fontSize="12" fill="var(--text-2)">
-            第 {i} 堆
+            第 {i + 1} 堆
           </text>
           <text x={bw / 2} y="54" textAnchor="middle" fontSize="18" className="mono" fill="var(--accent-1)">
             {p}
           </text>
         </g>
       ))}
-      {/* 合併第 1、2 堆：花括號 + 代價標註 */}
+      {/* 合併第 2、3 堆：花括號 + 代價標註 */}
       <path
         d={`M ${x0 + dx} 108 Q ${x0 + dx} 120 ${x0 + dx + 12} 120 L ${x0 + 2 * dx + bw - 12} 120 Q ${x0 + 2 * dx + bw} 120 ${x0 + 2 * dx + bw} 108`}
         fill="none"
@@ -66,7 +66,7 @@ export function IntervalSplitFigure() {
         </text>
       </g>
       <text x="310" y="74" textAnchor="middle" fontSize="12.5" fill="var(--text-2)">
-        枚举分割点 k：先合出左半，再合出右半
+        枚举分割点 k：两半各自先并成一堆
       </text>
       <path d="M280 84 L180 118" stroke="var(--text-3)" strokeWidth="2" markerEnd="url(#is-ar)" />
       <path d="M340 84 L452 118" stroke="var(--text-3)" strokeWidth="2" markerEnd="url(#is-ar)" />
@@ -149,12 +149,12 @@ export function LengthOrderFigure() {
       {/* 列頭 r、行頭 l */}
       {Array.from({ length: n }, (_, c) => (
         <text key={`c${c}`} x={ox + c * CELL + CELL / 2} y={oy - 8} textAnchor="middle" fontSize="12" className="mono" fill="var(--accent-2)">
-          r={c}
+          r={c + 1}
         </text>
       ))}
       {Array.from({ length: n }, (_, r) => (
         <text key={`r${r}`} x={ox - 12} y={oy + r * CELL + CELL / 2 + 4} textAnchor="middle" fontSize="12" className="mono" fill="var(--accent-2)">
-          l={r}
+          l={r + 1}
         </text>
       ))}
       {Array.from({ length: n }, (_, l) =>
@@ -185,7 +185,7 @@ export function LengthOrderFigure() {
                 len{len}
               </text>
               <text x={x + CELL / 2} y={y + CELL / 2 + 12} textAnchor="middle" fontSize="10" className="mono" fill="var(--text-2)">
-                [{l},{r}]
+                [{l + 1},{r + 1}]
               </text>
             </g>
           )
@@ -200,7 +200,7 @@ export function LengthOrderFigure() {
         strokeDasharray="5 4"
         markerEnd="url(#lo-ar)"
       />
-      <text x={ox + (n - 1) * CELL + 4} y={oy + (n - 1) * CELL - 4} fontSize="11.5" fill="var(--accent-1)">
+      <text x={ox} y={oy + n * CELL + 14} fontSize="11.5" fill="var(--accent-1)">
         长度递增
       </text>
     </svg>

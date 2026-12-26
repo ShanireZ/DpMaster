@@ -1,0 +1,19 @@
+{
+  "空背包，价值 0。": "Mochila vacía, valor 0.",
+  "两种物品都放不下。": "No cabe ninguno de los dos objetos.",
+  "最后放进去的是物品 {{0}}。它的来源在同一行，那里可能已经装过它，所以能再装一次。": "Lo último que entró es el objeto {{0}}. Su origen está en la misma fila y puede que ya lo incluya, por eso se puede meter otra vez.",
+  "放物品 {{0}}：f[{{1}}] = {{2}}，再加 {{3}}": "Meter el objeto {{0}}: f[{{1}}] = {{2}}, más {{3}}",
+  "要多少有多少。只拿它的话，容量 {{0}} 装得下 {{1}} 件。": "Hay copias de sobra. Si solo tomas de este, con capacidad {{0}} {{1#cabe|caben}} {{1}}.",
+  "限制只来自容量，不来自件数。": "Solo limita la capacidad, no la cantidad de copias.",
+  "上一行：还没考虑第 i 种，里面一定没有它。": "Fila de arriba: el objeto i aún no se ha considerado, seguro que no está.",
+  "不取第 i 种，原样照搬。": "No tomar el objeto i: se copia tal cual.",
+  "01 背包 f[i][j]": "Mochila 0/1 f[i][j]",
+  "取的来源在上一行，所以第 i 件至多装一次。": "Al tomar se lee la fila de arriba, así que el objeto i entra una vez como máximo.",
+  "取：来自上一行": "Tomar: fila de arriba",
+  "01：看上一行": "0/1: mira la fila de arriba",
+  "本行：第 i 种已经考虑过，里面可能已经装了它。": "Esta fila: el objeto i ya se ha considerado y puede que ya esté dentro.",
+  "完全背包 f[i][j]": "Mochila ilimitada f[i][j]",
+  "取的来源就在本行，所以同一种能一件接一件地装。": "Al tomar se lee esta misma fila, así que el objeto puede entrar una y otra vez.",
+  "取：来自本行": "Tomar: esta fila",
+  "完全：看本行": "Ilimitada: mira esta fila"
+}

@@ -28,7 +28,7 @@ export function tspHamilton(n: number, distances: number[][], points: { x: numbe
     values: snapshot(),
     states: { ...settled(), [key(0, 0)]: 'chosen' },
     ...stand([0], null),
-    caption: `<b>起点</b>：dp[${maskBits(1, n)}][0]=0，只访问点 0 并停在点 0。`,
+    caption: `<b>起点</b>：dp[${maskBits(1, n)}][0]=0，只走过点 0，停在点 0。`,
     formula: 'dp[\\{0\\}][0]=0',
   }]
   for (const event of run.events) {
@@ -46,7 +46,7 @@ export function tspHamilton(n: number, distances: number[][], points: { x: numbe
       active: to,
       arrows,
       ...stand(route, { to: event.to, better: event.updated }),
-      caption: `从 dp[${maskBits(event.mask, n)}][${event.from}]=<b>${event.base}</b> 走向点 <b>${event.to}</b>：候选 ${event.base}+${event.edge}=<b>${event.candidate}</b>，${event.updated ? '更新' : `不优于 ${event.value}`}。`,
+      caption: `从 dp[${maskBits(event.mask, n)}][${event.from}]=<b>${event.base}</b> 走向点 <b>${event.to}</b>：候选 ${event.base}+${event.edge}=<b>${event.candidate}</b>。${event.updated ? '比原来的小，更新。' : `已有的 ${event.value} 不比它大，不更新。`}`,
       formula: `dp[S\\cup\\{${event.to}\\}][${event.to}]=\\min(\\cdot,${event.candidate})`,
     })
   }
@@ -55,7 +55,7 @@ export function tspHamilton(n: number, distances: number[][], points: { x: numbe
     values: snapshot(),
     states: { ...settled(), [key(rows - 1, run.result.end)]: 'chosen' },
     ...stand(best, null),
-    caption: `访问全部 ${n} 个点后，最短路径长度为 <b>${run.result.distance}</b>：${best.join(' → ')}。`,
+    caption: `走遍 ${n} 个点，最短路程是 <b>${run.result.distance}</b>，路线是 ${best.join(' → ')}。`,
     formula: `\\min_i dp[2^${n}-1][i]=${run.result.distance}`,
   })
   return {

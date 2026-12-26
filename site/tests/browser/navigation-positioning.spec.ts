@@ -103,8 +103,9 @@ test('the outline follows a jump into the middle of a section', async ({ page })
 test('phone: long lesson titles keep the breadcrumb on one line', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/part/d/matpow')
-  const links = page.locator('.crumbs a')
-  await expect(links).toHaveCount(2)
+  // 手機放不下三層：首頁收起來，留所屬部分和課名。
+  const links = page.locator('.crumbs a:visible')
+  await expect(links).toHaveCount(1)
   for (const link of await links.all()) {
     expect(await link.evaluate((element) => {
       const range = document.createRange()

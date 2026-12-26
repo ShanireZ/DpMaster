@@ -1,0 +1,12 @@
+{
+  "中间有块石头": "Un rocher au milieu",
+  "没有障碍": "Sans obstacle",
+  "只剩一条路": "Un seul chemin restant",
+  "被堵死了": "Complètement bloqué",
+  "终": "Fin",
+  "网格路径计数推演": "Démo : compter les chemins dans une grille",
+  "点一格放上或搬走石头": "Cliquez sur une case pour poser ou enlever un rocher",
+  "从起点到终点<1>无路可走</1>，原来的 <2>{{0}}</2> 条路都被石头挡住了。": "<1>Aucun chemin</1> ne mène du départ à l'arrivée : les rochers bloquent les <2>{{0}}</2> chemins de départ.",
+  "从起点到终点有 <1>{{0}}</1> 条路，石头挡掉了 <2>{{1}}</2> 条。": "Il y a <1>{{0}}</1> {{0#chemin|chemins}} du départ à l'arrivée. Les rochers en bloquent <2>{{1}}</2>.",
+  "从起点到终点有 <1>{{0}}</1> 条路，没有一条被挡住。": "Il y a <1>{{0}}</1> {{0#chemin|chemins}} du départ à l'arrivée. Aucun n'est bloqué."
+}

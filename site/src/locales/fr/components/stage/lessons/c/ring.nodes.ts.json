@@ -1,0 +1,18 @@
+{
+  "在链上它是一端；在环上，首尾这两堆也挨着。": "Sur la ligne, c'est une extrémité ; sur l'anneau, le premier et le dernier tas se touchent aussi.",
+  "环上的一堆，左右各有一个邻居。": "Un tas de l'anneau, avec un voisin de chaque côté.",
+  "原来的那一圈。": "Le tour de départ.",
+  "再抄一遍的那一圈，接在后面。": "La copie du tour, placée à la suite.",
+  "窗口 [{{0}}, {{1}}]": "Fenêtre [{{0}}, {{1}}]",
+  "从第 {{0}} 堆起绕一整圈，正好是链上连续的 {{1}} 格。": "Un tour complet à partir du tas {{0}} correspond exactement à {{1}} cases consécutives de la ligne.",
+  "多出来的相邻": "Voisins en plus",
+  "排成一条链时没有这条边；围成环，这两堆也能先合。": "Sur une ligne, ce lien n'existe pas ; en anneau, on peut aussi fusionner ces deux tas en premier.",
+  "第 1 堆": "Tas 1",
+  "首尾相邻": "Les bouts se touchent",
+  "绕一圈 = [{{0}}, {{1}}]": "Un tour = [{{0}}, {{1}}]",
+  "四个窗口里最省的，就是环形的答案。": "La moins chère des quatre fenêtres donne la réponse pour l'anneau.",
+  "从第 {{0}} 堆开始绕一圈，最省要 {{1}}。": "Un tour à partir du tas {{0}} coûte au minimum {{1}}.",
+  "窗口里永远是同一圈，和都是 {{0}}": "Chaque fenêtre contient toujours le même tour, de somme {{0}}",
+  "起点 {{0}}：{{1}}，最省": "Départ {{0}} : {{1}}, minimum",
+  "起点 {{0}}：{{1}}": "Départ {{0}} : {{1}}"
+}

@@ -1,0 +1,16 @@
+{
+  "第 {{0}} 堆": "montón {{0}}",
+  "环": "anillo",
+  "和链形唯一的差别": "Lo único que cambia frente a la fila",
+  "· 第 1 堆与第 {{0}} 堆": "· Los montones 1 y {{0}} también",
+  "也相邻，可以合并": "son vecinos y se pueden unir",
+  "· 从哪里剪开都可以，": "· Puedes cortar por donde sea:",
+  "共有 {{0}} 种剪法": "hay {{0}} {{0#corte|cortes}}",
+  "任选一处剪开": "corta por donde sea",
+  "原始 n 堆": "n montones originales",
+  "复制的 n 堆": "copia de los n",
+  "窗口 [2, 5]：从第 2 堆起绕一整圈": "ventana [2, 5]: una vuelta desde el montón 2",
+  "起点 {{0}}": "inicio {{0}}",
+  "环形答案是这 {{0}} 个窗口值中最好的一个": "La respuesta del anillo es la mejor de estas {{0}} ventanas",
+  "长度超过 {{0}} 的区间会把同一堆算两次，不枚举": "Los intervalos de más de {{0}} contarían dos veces un montón: no se prueban"
+}

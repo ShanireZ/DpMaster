@@ -29,11 +29,11 @@ function stairs(): StageNode[] {
 
 function swap(): StageNode[] {
   return [
-    tagged(node('最优 DP 的地基', 0, '什么都没选，价值是 0。', ['f[0] = 0']), 'f[0] = 0', 'up'),
-    tagged(node('取最大', undefined, '几条来路里只留最好的一条。', ['f[i] = max(来路)'], [from(0, '从 0 开始累加')]), 'max', 'up'),
+    tagged(node('最优 DP 的起点', 0, '什么都没选，价值是 0。', ['f[0] = 0']), 'f[0] = 0', 'up'),
+    tagged(node('取最大', undefined, '几条来路里只留最好的一条。', ['f[i] = max(来路)'], [from(0, '起点是 0')]), 'max', 'up'),
     tagged(node('最大价值', undefined, '最后得到一个最好的值。', [], [from(1, '每一步都取最大')]), '最大价值', 'up'),
-    tagged(node('计数 DP 的地基', 1, '什么都不做也是一种方案，所以从 1 开始。', ['f[0] = 1']), 'f[0] = 1', 'up', 'chosen'),
-    tagged(node('相加', undefined, '每条来路都是不同的方案，全部加起来。', ['f[i] = 来路之和'], [from(3, '从 1 开始累加')]), '+', 'up', 'chosen'),
+    tagged(node('计数 DP 的起点', 1, '什么都不做也是一种方案，所以从 1 开始。', ['f[0] = 1']), 'f[0] = 1', 'up', 'chosen'),
+    tagged(node('相加', undefined, '每条来路都是不同的方案，全部加起来。', ['f[i] = 来路之和'], [from(3, '起点是 1')]), '+', 'up', 'chosen'),
     tagged(node('方案数', undefined, '最后得到一共有几种。', [], [from(4, '每一步都相加')]), '方案数', 'up', 'accent'),
   ]
 }
@@ -45,7 +45,7 @@ function partition(): StageNode[] {
     const name = `dp[${i}][${j}]`
     const base = i === 0 || j === 0
       ? node(name, value, i === 0 ? '什么都不剩，正好拆完，算一种。' : '还有剩，却没有数可用，一种也没有。', [`${name} = ${value}`])
-      : node(name, value, `把 ${i} 拆成不超过 ${j} 的数，有几种拆法。`, i >= j ? [`${name} = dp[${i}][${j - 1}] + dp[${i - j}][${j}]`, `= ${t[i][j - 1]} + ${t[i - j][j]} = ${value}`] : [`${name} = dp[${i}][${j - 1}] = ${value}`], [
+      : node(name, value, `这个数是把 ${i} 拆成不超过 ${j} 的数的方案数。`, i >= j ? [`${name} = dp[${i}][${j - 1}] + dp[${i - j}][${j}]`, `= ${t[i][j - 1]} + ${t[i - j][j]} = ${value}`] : [`${name} = dp[${i}][${j - 1}] = ${value}`], [
         from(cell(i, j - 1), `完全不用 ${j}：${t[i][j - 1]} 种`),
         ...(i >= j ? [from(cell(i - j, j), `先用一个 ${j}，剩 ${i - j}：${t[i - j][j]} 种`)] : []),
       ])

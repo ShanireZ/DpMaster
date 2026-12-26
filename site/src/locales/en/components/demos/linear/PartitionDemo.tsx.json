@@ -1,0 +1,8 @@
+{
+  "拆分 5": "Partition 5",
+  "拆分 3，能一眼数完": "Partition 3, easy to count",
+  "拆分 8": "Partition 8",
+  "整数划分推演": "Integer partition demo",
+  "要拆的数 N": "Number to partition, N",
+  "把 {{0}} 拆成几个正整数，不管顺序，共有 <1>{{1}}</1> 种拆法。": "There {{1#is|are}} <1>{{1}}</1> {{1#way|ways}} to write {{0}} as a sum of positive integers, ignoring order."
+}

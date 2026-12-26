@@ -1,0 +1,14 @@
+{
+  "构造转移矩阵": "Construir la matriz de transición",
+  "递推系数，从 a[x−1] 开始": "Coeficientes de la recurrencia, desde a[x−1]",
+  "流进这一行的旧项": "Términos viejos que entran en esta fila",
+  "选中的一行": "Fila elegida",
+  "转移矩阵与 x = {{0}} 时的状态": "Matriz de transición y estado con x = {{0}}",
+  "算出": "Resultado",
+  "值": "Valor",
+  "逐项推进播放": "Avanzar término a término",
+  "第 {{0}} 行：<1>{{1}} = {{2}}</1>。{{3}}": "Fila {{0}}: <1>{{1}} = {{2}}</1>. {{3}}",
+  "这一行放递推系数，真正做加法。": "Esta fila lleva los coeficientes de la recurrencia: es la que de verdad suma.",
+  "这是旧状态里现成的一项，原样往下移一格。": "Es un término que ya estaba en el estado viejo; solo baja una celda, sin cambios.",
+  "前 {{0}} 项都是 1，推进到 x = {{1}}：a[{{2}}] = <1>{{3}}</1>。状态竖着写，放在矩阵右边。": "Los primeros {{0}} términos valen 1. Al avanzar hasta x = {{1}}, a[{{2}}] = <1>{{3}}</1>. El estado se escribe en vertical, a la derecha de la matriz."
+}

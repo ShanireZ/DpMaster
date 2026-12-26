@@ -1,0 +1,15 @@
+{
+  "多拿几件更值": "Conviene repetir",
+  "轻的反复装": "El más ligero, una y otra vez",
+  "两边一样多": "Lo mismo en los dos lados",
+  "01 与完全背包对照": "Mochila 0/1 frente a ilimitada",
+  "两边用同一组物品": "Los mismos objetos en los dos lados",
+  "物品": "Objeto",
+  "重量 w": "Peso w",
+  "价值 v": "Valor v",
+  "背包容量 m": "Capacidad m",
+  "逆推 · 01 背包": "Mayor a menor · mochila 0/1",
+  "正推 · 完全背包": "Menor a mayor · mochila ilimitada",
+  "01 背包 <1>f[{{0}}] = {{1}}</1>；完全背包 <2>f[{{2}}] = {{3}}</2>，重复取同一种物品多得 <3>{{4}}</3>。": "Mochila 0/1: <1>f[{{0}}] = {{1}}</1>; mochila ilimitada: <2>f[{{2}}] = {{3}}</2>. Repetir el mismo objeto da <3>{{4}}</3> más.",
+  "01 背包 <1>f[{{0}}] = {{1}}</1>；完全背包 <2>f[{{2}}] = {{3}}</2>。这组数据里重复取没有好处，两边一样。": "Mochila 0/1: <1>f[{{0}}] = {{1}}</1>; mochila ilimitada: <2>f[{{2}}] = {{3}}</2>. Con estos datos no se gana nada repitiendo, y las dos dan lo mismo."
+}

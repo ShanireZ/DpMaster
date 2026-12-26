@@ -1,49 +1,33 @@
+import { useRef } from 'react'
 import type { PointerEvent, ReactNode } from 'react'
-import { motion, useMotionValue, useReducedMotion, useSpring } from 'motion/react'
+import './motion.css'
 
-type MagnetProps = {
-  children: ReactNode
-  className?: string
-  strength?: number
-}
+const STRENGTH = 0.2
 
-/**
- * Adapted from the React Bits Magnet interaction pattern.
- * Motion values keep pointer updates outside React's render cycle.
- */
-export default function Magnet({ children, className, strength = 0.2 }: MagnetProps) {
-  const reduceMotion = useReducedMotion()
-  const rawX = useMotionValue(0)
-  const rawY = useMotionValue(0)
-  const x = useSpring(rawX, { stiffness: 360, damping: 26, mass: 0.45 })
-  const y = useSpring(rawY, { stiffness: 360, damping: 26, mass: 0.45 })
-
-  const reset = () => {
-    rawX.set(0)
-    rawY.set(0)
+/** 滑鼠靠近時按鈕微微跟隨。直接寫樣式，不經過 React 重新算繪。 */
+export default function Magnet({ children }: { children: ReactNode }) {
+  const body = useRef<HTMLDivElement>(null)
+  const move = (x: number, y: number) => {
+    if (body.current) body.current.style.translate = `${x}px ${y}px`
   }
 
-  const handlePointerMove = (event: PointerEvent<HTMLDivElement>) => {
-    if (reduceMotion || event.pointerType !== 'mouse') return
-
+  const onPointerMove = (event: PointerEvent<HTMLDivElement>) => {
+    if (event.pointerType !== 'mouse') return
     const bounds = event.currentTarget.getBoundingClientRect()
-    rawX.set((event.clientX - (bounds.left + bounds.width / 2)) * strength)
-    rawY.set((event.clientY - (bounds.top + bounds.height / 2)) * strength)
+    move(
+      (event.clientX - (bounds.left + bounds.width / 2)) * STRENGTH,
+      (event.clientY - (bounds.top + bounds.height / 2)) * STRENGTH,
+    )
   }
 
   return (
     <div
-      className={className}
-      onPointerMove={handlePointerMove}
-      onPointerLeave={reset}
-      onPointerCancel={reset}
+      className="magnet"
+      onPointerMove={onPointerMove}
+      onPointerLeave={() => move(0, 0)}
+      onPointerCancel={() => move(0, 0)}
     >
-      <motion.div
-        className="react-bits-magnet__body"
-        style={reduceMotion ? undefined : { x, y }}
-      >
-        {children}
-      </motion.div>
+      <div className="magnet__body" ref={body}>{children}</div>
     </div>
   )
 }

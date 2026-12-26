@@ -1,0 +1,20 @@
+{
+  "点物品放进背包，凑出你认为最大的总价值，再核对最优值。": "Cliquez sur les objets pour les mettre dans le sac. Visez la plus grande valeur totale, puis comparez avec l'optimum.",
+  "超重了。当前重量 {{0}}，容量 {{1}}，请先取出一些物品。": "Trop lourd : le poids est de {{0}} pour une capacité de {{1}}. Retirez d'abord des objets.",
+  "正确，你找到了一组价值为 {{0}} 的最优取法。": "Exact, vous avez trouvé un choix optimal, de valeur {{0}}.",
+  "正确，你找到了另一组价值同为 {{0}} 的最优取法，不必和星标方案相同。": "Exact, vous avez trouvé un autre choix optimal, lui aussi de valeur {{0}}. Pas besoin qu'il soit identique à celui marqué d'étoiles.",
+  "最优价值是 {{0}}，你现在 {{1}}，还差 {{2}}。带星标的是其中一种最优选法。": "La valeur optimale est {{0}}. Vous en êtes à {{1}}, il manque {{2}}. Les étoiles marquent l'un des choix optimaux.",
+  "<1/> 装包大师": "<1/> Maître du sac",
+  "容量 {{0}}，自己挑一组，看能不能达到最优值。": "Capacité {{0}}. Choisissez vos objets et essayez d'atteindre l'optimum.",
+  "货架（点击放入 / 取出）": "Étagère (cliquez pour mettre / retirer)",
+  "重 {{0}}": "Poids {{0}}",
+  "性价比 {{0}}": "Rapport {{0}}",
+  "背包 {{0}}/{{1}}": "Sac {{0}}/{{1}}",
+  "超重": "Trop lourd",
+  "当前总价值": "Valeur totale actuelle",
+  "贪心<1>（按性价比）</1><2>{{0}}</2>": "Glouton<1> (par rapport)</1><2>{{0}}</2>",
+  "DP 最优 <1>{{0}}</1>": "DP max <1>{{0}}</1>",
+  "这一局贪心没有得到最优，所以需要 DP。": "Dans cette partie, le glouton n'atteint pas l'optimum : c'est pour cela qu'il faut la DP.",
+  "星标只是其中一种最优选法。只要不超重、总价值达到最优，就算正确。": "Les étoiles ne montrent que l'un des choix optimaux. Tout choix sans surcharge qui atteint la valeur optimale est juste.",
+  "<1/> 核对最优值": "<1/> Vérifier l'optimum"
+}

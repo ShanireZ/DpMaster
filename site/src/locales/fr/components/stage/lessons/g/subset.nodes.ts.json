@@ -1,0 +1,23 @@
+{
+  "第 {{0}} 个子集": "Sous-ensemble n° {{0}}",
+  "从 S 自己开始。": "On part de S lui-même.",
+  "减 1 再与 S 按位与，跳过不属于 S 的位。": "On retire 1, puis on fait un ET bit à bit avec S : les bits hors de S sont sautés.",
+  "最大的子集是 S 自己。": "Le plus grand sous-ensemble est S lui-même.",
+  "中间几个数含有 S 没有的位，一步跨过。": "Les nombres entre les deux ont des bits que S n'a pas : on les saute d'un coup.",
+  "正好小 1。": "Exactement 1 de moins.",
+  "只能是 0": "Toujours 0",
+  "在 S 里，子集可以要，也可以不要。": "Il est dans S : un sous-ensemble peut le prendre ou non.",
+  "不在 S 里，任何子集这一位都是 0。": "Il n'est pas dans S : ce bit vaut 0 dans tous les sous-ensembles.",
+  "位 {{0}}：可选": "Bit {{0}} : libre",
+  "位 {{0}}：锁住": "Bit {{0}} : bloqué",
+  "用过 {{0}}": "Utilisés {{0}}",
+  "数字 {{0}}": "Chiffres : {{0}}",
+  "主维：哪些数字已经排进去。": "Dimension principale : quels chiffres sont déjà placés.",
+  "余数 {{0}}": "Reste {{0}}",
+  "附加维：拼到现在的数除以 4 余几。": "Dimension supplémentaire : le reste modulo 4 du nombre formé jusqu'ici.",
+  "余{{0}}": "r={{0}}",
+  "再接上数字 {{0}}。": "On ajoute ensuite le chiffre {{0}}.",
+  "余数 0 就是能整除。": "Un reste de 0 veut dire que c'est divisible.",
+  "除以 {{0}} 余 {{1}}。": "Divisé par {{0}}, le reste est {{1}}.",
+  "余 {{0}} 的 {{1}} 种": "Reste {{0}} : {{1}} {{1#façon|façons}}"
+}

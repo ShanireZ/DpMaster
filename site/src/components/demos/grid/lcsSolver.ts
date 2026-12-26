@@ -33,7 +33,7 @@ export function lcs2D(first: string, second: string): LcsResult {
     values: snap(),
     states: settled(table),
     prop: prop(null),
-    caption: '<b>第 0 行、第 0 列</b>是空串地基：任何字符串与空串的公共子序列长度都是 <b>0</b>。',
+    caption: '<b>第 0 行、第 0 列</b>表示空串：任何字符串与空串的公共子序列长度都是 <b>0</b>。',
     formula: 'dp[i][0]=dp[0][j]=0',
   }]
 
@@ -84,7 +84,9 @@ export function lcs2D(first: string, second: string): LcsResult {
       null,
       run.result.path.filter((cell) => cell.matched).map((cell) => [cell.row - 1, cell.column - 1]),
     ),
-    caption: `右下角给出 LCS 长度 <b>${run.result.length}</b>；沿来路回溯得到一条 LCS：<b>${run.result.subsequence || '（空）'}</b>。`,
+    caption: run.result.subsequence
+      ? `右下角给出 LCS 长度 <b>${run.result.length}</b>；沿来路回溯得到一条 LCS：<b>${run.result.subsequence}</b>。`
+      : '右下角是 <b>0</b>：两串没有公共字符，公共子序列只能是空的。',
     formula: `\\text{LCS}=dp[${first.length}][${second.length}]=${run.result.length}`,
   })
   return {

@@ -1,0 +1,17 @@
+{
+  "物品件数": "Stückzahl der Gegenstände",
+  "从单件选择到混合调度": "Von der einzelnen Wahl bis zur Mischung",
+  "约束结构": "Struktur der Bedingungen",
+  "容量从一维走向结构约束": "Von einer Kapazität zu strukturierten Bedingungen",
+  "目标与边界": "Ziele und Grenzen",
+  "改变目标，并辨清 DP 的边界": "Ein anderes Ziel, und wo DP aufhört",
+  "从第一课开始 <1/>": "Mit der ersten Lektion anfangen <1/>",
+  "{{0}} 门课程": "{{0}} {{0#Lektion|Lektionen}}",
+  "沿状态路径学习": "Lernen entlang der Zustände",
+  "每一站只解决一个关键转移，前一站的直觉会成为下一站的起点。": "Jede Station klärt genau einen wichtigen Übergang. Was du dort verstanden hast, ist der Startpunkt für die nächste.",
+  "待建": "Geplant",
+  "交互式实验室": "Interaktives Labor",
+  "状态实验室": "Zustandslabor",
+  "在可视化环境里观察状态如何转移，再动手验证你的理解。": "Sieh dir an, wie Zustände ineinander übergehen, und prüfe dann selbst, ob du es verstanden hast.",
+  "{{0}}互动游戏": "Interaktives Spiel: {{0}}"
+}

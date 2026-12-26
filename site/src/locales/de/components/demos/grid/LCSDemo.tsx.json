@@ -1,0 +1,12 @@
+{
+  "经典 ABCBDAB / BDCAB": "Klassiker: ABCBDAB / BDCAB",
+  "完全一致": "Komplett gleich",
+  "没有公共字符": "Kein gemeinsames Zeichen",
+  "答案不止一条": "Mehr als eine Lösung",
+  "只用 {{0}} 四个字母，已保留 {{1}}": "Erlaubt sind nur die Buchstaben {{0}}. {{1}} bleibt stehen",
+  "最长公共子序列推演": "Demo: Längste gemeinsame Teilfolge",
+  "串 A": "String A",
+  "串 B": "String B",
+  "最长公共子序列长度是 <1>{{0}}</1>，其中一条是 <2>{{1}}</2>。": "Die längste gemeinsame Teilfolge hat die Länge <1>{{0}}</1>. Eine davon ist <2>{{1}}</2>.",
+  "两串没有公共字符，最长公共子序列长度是 <1>0</1>。": "Die beiden Strings haben kein Zeichen gemeinsam, die längste gemeinsame Teilfolge hat die Länge <1>0</1>."
+}

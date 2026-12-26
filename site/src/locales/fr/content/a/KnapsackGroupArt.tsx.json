@@ -1,0 +1,17 @@
+{
+  "组 1": "Groupe 1",
+  "组 2": "Groupe 2",
+  "第 {{0}} 件": "Objet {{0}}",
+  "组内至多挑 1 件": "1 au plus par groupe",
+  "第 g 组 · 容量 j": "Groupe g · capacité j",
+  "选组内某一件": "Un objet du groupe",
+  "本组一件都不拿": "Rien pris dans ce groupe",
+  "枚举组内第 k 件，取 max": "Essayer chaque k, garder le max",
+  "两条路都只看上一行 f[g−1][·]，所以本组至多选一件": "Les deux chemins ne lisent que la ligne précédente f[g−1][·] : au plus un objet par groupe",
+  "for 组 g:": "for groupe g:",
+  "容量在组内物品之外": "Capacité hors du groupe",
+  "for 组内每件 (w,v):": "for chaque objet (w,v):",
+  "组内各件都从旧值出发，至多选 1 件": "Tous partent d'anciennes valeurs : au plus 1 objet",
+  "容量在组内物品之内": "Capacité dans le groupe",
+  "前一件已更新 f，同组还能再选": "f déjà à jour : le groupe peut resservir"
+}

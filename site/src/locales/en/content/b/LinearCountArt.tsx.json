@@ -1,0 +1,19 @@
+{
+  "最优 DP": "Optimizing DP",
+  "最大价值": "largest value",
+  "计数 DP": "Counting DP",
+  "同样的转移结构，改两处：合并方式与起点": "Same transition structure, two changes: how you combine, and where you start",
+  "( 前驱, 前驱 )": "( prev, prev )",
+  "起点": "start",
+  "→ 得到": "→ gives",
+  "第 i−1 级": "step i−1",
+  "跨 1 级 →": "1-step →",
+  "第 i−2 级": "step i−2",
+  "跨 2 级 ⇒": "2-step ⇒",
+  "第 i 级 · 两路相加": "step i · add both ways in",
+  "f[0] 到 f[6] 是斐波那契数列：": "f[0] to f[6] are Fibonacci numbers:",
+  "拆 i ＼ ≤ j": "split i \\ ≤ j",
+  "不用 3": "no 3 used",
+  "用一个 3": "use one 3",
+  "左邻 = 完全不用 j 的方案；上方 i−j 行 = 至少用一个 j 的方案。两类不重不漏。": "Left = never use j. Row i−j above = use j at least once. Every way is counted once."
+}

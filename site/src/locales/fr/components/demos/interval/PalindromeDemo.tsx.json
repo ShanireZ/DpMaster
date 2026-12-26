@@ -1,0 +1,8 @@
+{
+  "首尾是一对": "Les extrémités vont ensemble",
+  "尾部落单": "Une lettre seule à la fin",
+  "两个字配不上": "Deux lettres sans partenaire",
+  "没有一对相同": "Aucune paire égale",
+  "最长回文子序列推演": "Démo : plus longue sous-suite palindromique",
+  "从 {{0}} 里删掉一些字母、不换顺序，最长能剩下 <1>{{1}}</1> 个字母的回文。": "En supprimant des lettres de {{0}} sans changer l'ordre, on peut garder un palindrome d'au plus <1>{{1}}</1> {{1#lettre|lettres}}."
+}

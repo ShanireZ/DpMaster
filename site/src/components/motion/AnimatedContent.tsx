@@ -1,40 +1,9 @@
 import type { ReactNode } from 'react'
-import { motion, useReducedMotion } from 'motion/react'
-
-type AnimatedContentProps = {
-  children: ReactNode
-  className?: string
-  delay?: number
-  distance?: number
-  direction?: 'horizontal' | 'vertical'
-}
+import './motion.css'
 
 /**
- * Adapted from the React Bits Animated Content interaction pattern.
- * It reveals structural content once, while reduced-motion users get an instant render.
+ * 進場時輕輕上移。只動位置、不動透明度：預先產生的頁面在程式載入前就要讀得到。
  */
-export default function AnimatedContent({
-  children,
-  className,
-  delay = 0,
-  distance = 10,
-  direction = 'vertical',
-}: AnimatedContentProps) {
-  const reduceMotion = useReducedMotion()
-  const offset = reduceMotion ? 0 : distance
-  const initial = direction === 'horizontal'
-    ? { opacity: reduceMotion ? 1 : 0, x: offset }
-    : { opacity: reduceMotion ? 1 : 0, y: offset }
-
-  return (
-    <motion.div
-      className={className}
-      initial={initial}
-      whileInView={{ opacity: 1, x: 0, y: 0 }}
-      viewport={{ once: true, amount: 0.12 }}
-      transition={reduceMotion ? { duration: 0 } : { duration: 0.42, delay, ease: [0.16, 1, 0.3, 1] }}
-    >
-      {children}
-    </motion.div>
-  )
+export default function AnimatedContent({ children, className }: { children: ReactNode; className?: string }) {
+  return <div className={className ? `rise-in ${className}` : 'rise-in'}>{children}</div>
 }

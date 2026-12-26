@@ -1,0 +1,17 @@
+{
+  "13 件凑出 9": "9 aus 13 Stück bilden",
+  "15 件刚好是 2 的幂": "15 sind genau Zweierpotenzen",
+  "余数包不可少": "Ohne das Restpaket geht es nicht",
+  "最少的两包": "Mindestens zwei Pakete",
+  "{{0}}包": "{{0}} {{0#Paket|Pakete}}",
+  "二进制拆分推演": "Demo: Binärzerlegung",
+  "件数上限 m": "Höchstzahl m",
+  "要凑出的件数": "Gewünschte Stückzahl",
+  "选哪几包": "Welche Pakete nehmen?",
+  "{{0}} 件拆成 {{1}} 包，凑出 {{2}} 件": "{{0}} Stück in {{1}} {{1#Paket|Paketen}}, daraus {{2}} Stück gebildet",
+  "包": "Paket",
+  "选了吗": "Gewählt?",
+  "{{0}} = <1>{{1}}</1>。选 <2>{{2}}</2>，凑出 <3>{{3}}</3> 件。": "{{0}} = <1>{{1}}</1>. Mit <2>{{2}}</2> kommst du auf <3>{{3}}</3> Stück.",
+  "{{0}} = <1>{{1}}</1>。一包都不选，就是 0 件。": "{{0}} = <1>{{1}}</1>. Ganz ohne Paket sind es 0 Stück.",
+  "0 到 {{0}} 的每个件数都凑得出，要处理的物品从 <1>{{1}}</1> 个变成 <2>{{2}}</2> 个。": "Jede Stückzahl von 0 bis {{0}} lässt sich bilden. Statt <1>{{1}}</1> Gegenständen musst du nur noch <2>{{2}}</2> verarbeiten."
+}

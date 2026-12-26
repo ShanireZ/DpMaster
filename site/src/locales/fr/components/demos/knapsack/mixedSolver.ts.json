@@ -1,0 +1,10 @@
+{
+  "物品 {{0}}：<b>{{1}}</b>": "objet {{0}} : <b>{{1}}</b>",
+  "；": " ; ",
+  "初始：容量 0…{{0}} 下最大价值都是 <b>0</b>（空背包）。件数规则：{{1}}。它们更新的是<b>同一个 f[j]</b>，只是转移方式不同。": "Départ : la valeur maximale est <b>0</b> pour toutes les capacités 0…{{0}} (sac vide). Quantités : {{1}}. Tous mettent à jour <b>le même f[j]</b>, seule la transition change.",
+  "×{{0}} 包": "paquet ×{{0}}",
+  "物品 <b>{{0}}</b> 是多重件，处理它的 <b>{{1}}</b>，含 {{2}} 件，重 {{3}}，价值 {{4}}。<b>逆推</b>到 j={{5}}。": "L'objet <b>{{0}}</b> est borné. On traite son <b>{{1}}</b> : {{2}} {{2#exemplaire|exemplaires}}, poids {{3}}, valeur {{4}}. <b>En décroissant</b>, j={{5}}.",
+  "物品 <b>{{0}}</b>（w={{1}}, v={{2}}）是 01 件，<b>逆推</b>到 j={{3}}。": "L'objet <b>{{0}}</b> (w={{1}}, v={{2}}) est un objet 0/1 : <b>en décroissant</b>, j={{3}}.",
+  "物品 <b>{{0}}</b>（w={{1}}, v={{2}}）是完全件，<b>正推</b>到 j={{3}}。": "L'objet <b>{{0}}</b> (w={{1}}, v={{2}}) est illimité : <b>en croissant</b>, j={{3}}.",
+  "答案 <b>f[{{0}}] = {{1}}</b>：一共做了 {{2}} 轮，这是容量 {{3}} 时的最大价值。01 件至多取一次，完全件可以反复取，多重件不超过上限。": "La réponse est <b>f[{{0}}] = {{1}}</b>, la valeur maximale pour la capacité {{3}}, après {{2}} {{2#passage|passages}}. Un objet 0/1 est pris au plus une fois, un objet illimité autant qu'on veut, un objet borné sans dépasser sa limite."
+}

@@ -9,8 +9,8 @@ import { normalize, palindromeLps } from './palindromeSolver'
 
 const EXAMPLES: ConsoleExample<string>[] = [
   { name: '首尾是一对', value: 'bcabb' },
-  { name: '尾巴落单', value: 'google' },
-  { name: '两个捣乱的字', value: 'aebcbda' },
+  { name: '尾部落单', value: 'google' },
+  { name: '两个字配不上', value: 'aebcbda' },
   { name: '没有一对相同', value: 'abcde' },
 ]
 

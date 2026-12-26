@@ -1,0 +1,12 @@
+{
+  "两件都装得下": "Both items fit",
+  "第二种费用卡住": "Second cost is the bottleneck",
+  "一种费用用不完": "One cost never runs out",
+  "求最大价值": "Maximize value",
+  "数最多几件": "Maximize item count",
+  "二维费用背包推演": "Two-cost knapsack demo",
+  "费用1 a": "Cost 1 a",
+  "费用2 b": "Cost 2 b",
+  "费用1 上限 A": "Limit A on cost 1",
+  "费用2 上限 B": "Limit B on cost 2"
+}

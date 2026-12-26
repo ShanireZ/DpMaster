@@ -1,0 +1,11 @@
+{
+  "<b>初始表</b>：一件都不装时，任何 (费用1 x, 费用2 y) 下件数都是 <b>0</b>。行是费用2 y、列是费用1 x。": "<b>Tabla inicial</b>: sin meter ningún objeto, la cantidad de objetos es <b>0</b> para cualquier (costo 1 x, costo 2 y). Las filas son el costo 2 y; las columnas, el costo 1 x.",
+  "<b>初始表</b>：一件都不装时，任何 (费用1 x, 费用2 y) 下最大价值都是 <b>0</b>。行是费用2 y、列是费用1 x。": "<b>Tabla inicial</b>: sin meter ningún objeto, el valor máximo es <b>0</b> para cualquier (costo 1 x, costo 2 y). Las filas son el costo 2 y; las columnas, el costo 1 x.",
+  "装入 <b>物品 {{0}}</b>（{{1}}）：凡是费用1 ≥ {{2}} 且费用2 ≥ {{3}} 的格，都用 dp[x−{{4}}][y−{{5}}]+{{6}} 与原值比较，取较大者。共有 <b>{{7}}</b> 格变大。以格 <b>(x={{8}}, y={{9}})</b> 为例：dp[{{10}}][{{11}}]+{{12}} = <b>{{13}}</b>，大于原值 <b>{{14}}</b>。": "Se mete el <b>objeto {{0}}</b> ({{1}}): en todas las celdas con costo 1 ≥ {{2}} y costo 2 ≥ {{3}} se compara dp[x−{{4}}][y−{{5}}]+{{6}} con el valor de antes y queda el mayor. En total {{7#sube|suben}} <b>{{7}}</b> {{7#celda|celdas}}. Por ejemplo, en la celda <b>(x={{8}}, y={{9}})</b>: dp[{{10}}][{{11}}]+{{12}} = <b>{{13}}</b>, más que el <b>{{14}}</b> de antes.",
+  "装入 <b>物品 {{0}}</b>（{{1}}）：没有一格变大，整张表不变。": "Se mete el <b>objeto {{0}}</b> ({{1}}): no sube ninguna celda y la tabla queda igual.",
+  "dp[x][y]\\text{ 保持不变}": "dp[x][y]\\text{ no cambia}",
+  "答案在右下角 <b>dp[{{0}}][{{1}}] = {{2}}</b>，两种费用分别不超过 A={{3}}、B={{4}} 时最多能装 <b>{{5}}</b> 件。每件价值当作 1，最大价值就是最多件数。": "La respuesta está en la esquina inferior derecha: <b>dp[{{0}}][{{1}}] = {{2}}</b>. Si los dos costos no pasan de A={{3}} y B={{4}}, caben como máximo <b>{{5}}</b> {{5#objeto|objetos}}. Si cada objeto vale 1, el valor máximo es justo la cantidad máxima de objetos.",
+  "答案在右下角 <b>dp[{{0}}][{{1}}] = {{2}}</b>，两种费用分别不超过 A={{3}}、B={{4}} 时能取得的最大价值。": "La respuesta está en la esquina inferior derecha: <b>dp[{{0}}][{{1}}] = {{2}}</b>, el valor máximo si los dos costos no pasan de A={{3}} y B={{4}}.",
+  "费用2": "Costo 2",
+  "费用1": "Costo 1"
+}

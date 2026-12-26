@@ -1,0 +1,19 @@
+{
+  "主件": "Princ.",
+  "附件 1": "Acc. 1",
+  "附件 2": "Acc. 2",
+  "虚线表示依赖：选附件，必须先选它指向的主件": "Pointillés = dépendance : pour prendre un accessoire, il faut l'objet principal vers lequel il pointe",
+  "仅主": "pr. seul",
+  "主+附1": "pr.+acc. 1",
+  "主+附2": "pr.+acc. 2",
+  "主+附1+2": "pr.+acc. 1+2",
+  "同一组 · 至多选一个组合": "Un groupe · 1 au plus",
+  "费用 {{0}}": "Coût {{0}}",
+  "价值 {{0}}": "Valeur {{0}}",
+  "这一组 · 容量 j": "Groupe · capacité j",
+  "不选本组": "Rien",
+  "选组内某个组合": "Une combinaison",
+  "主件和附件都不要": "Ni objet principal, ni accessoire",
+  "枚举组合 c，取 max": "Essayer chaque c, garder le max",
+  "组内各组合都从处理本组之前的旧值出发，所以至多选一个组合": "Toutes les combinaisons partent des anciennes valeurs, d'avant ce groupe : on en choisit donc au plus une"
+}

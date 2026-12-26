@@ -1,0 +1,10 @@
+{
+  "完全": "Ilimitado",
+  "多重": "Acotado",
+  "一件 01、一种完全": "Un 0/1 y un ilimitado",
+  "三类各一种": "Uno de cada tipo",
+  "多重件拆包": "El acotado, en paquetes",
+  "混合背包推演": "Demo de mochila mixta",
+  "类型": "Tipo",
+  "01 件逆推，完全件正推，多重件拆分后逐包逆推，更新的是同一个 f[j]。这组物品一共要做 <1>{{0}}</1> 轮。": "Los objetos 0/1 van de mayor a menor; los ilimitados, de menor a mayor; los acotados se dividen en paquetes y cada paquete va de mayor a menor. Todos actualizan el mismo f[j]. Con estos objetos hacen falta <1>{{0}}</1> {{0#pasada|pasadas}} en total."
+}

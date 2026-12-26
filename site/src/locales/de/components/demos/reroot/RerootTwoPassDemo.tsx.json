@@ -1,0 +1,19 @@
+{
+  "分叉树": "Verzweigter Baum",
+  "一条链": "Eine Kette",
+  "星形": "Stern",
+  "扫帚": "Besen",
+  "换根 DP 推演": "Demo: Rerooting-DP",
+  "这棵树要走多少步": "Schritte für diesen Baum",
+  "每点各跑一遍 BFS，$O(n^2)$": "Eine BFS pro Knoten, $O(n^2)$",
+  "换根两遍 DFS，$O(n)$": "Zwei DFS mit Rerooting, $O(n)$",
+  "正在处理": "In Arbeit",
+  "值从这里来": "Wert kommt von hier",
+  "换根经过": "Weg der Wurzel",
+  "已求出": "Fertig berechnet",
+  "换根 DP 两遍扫描：第一遍自底向上求子树大小，第二遍顺边换根": "Zwei Durchläufe der Rerooting-DP: Der erste berechnet von unten nach oben die Teilbaumgrößen, der zweite schiebt die Wurzel entlang der Kanten weiter",
+  "每个节点在这一步的状态": "Zustand jedes Knotens in diesem Schritt",
+  "目前的父亲": "Elternknoten jetzt",
+  "距离和 f": "Distanzsumme f",
+  "换根 DP 两遍扫描逐帧播放": "Zwei Durchläufe der Rerooting-DP Schritt für Schritt abspielen"
+}

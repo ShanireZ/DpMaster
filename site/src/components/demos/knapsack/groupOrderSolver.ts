@@ -66,12 +66,10 @@ export function groupOrderCorrect(groups: Group[], W: number): VizModel {
         const { w, v } = items[hit]
         const src = best - v // f[j-w] 的舊值（本組未動過）
         caption =
-          `<b>${label(g)}</b> [${itemsStr(items, hit)}] · <b>倒序</b> j=${j}：` +
-          `组内挑最好的一件 <b>(${w},${v})</b> → f[${j - w}]+${v} = <b>${best}</b> &gt; f[${j}]=<b>${oldJ}</b> → 更新为 <b>${best}</b>。` +
-          `<span class="ok"> f[${j - w}] 用的是本组还没动过的旧值，故只计入这一件。</span>`
+          `<b>${label(g)}</b> [${itemsStr(items, hit)}]，<b>逆推</b>到 j=${j}：组内最好的一件是 <b>(${w},${v})</b>，f[${j - w}]+${v} = <b>${best}</b>，大于原来的 f[${j}]=<b>${oldJ}</b>，更新为 <b>${best}</b>。<span class="ok"> f[${j - w}] 是处理本组之前的旧值，所以本组只计入这一件。</span>`
         formula = `f[${j}]=\\max(${oldJ},\\ ${src}+${v})=${best}`
       } else {
-        caption = `<b>${label(g)}</b> [${itemsStr(items, -1)}] · <b>倒序</b> j=${j}：组内没有件能让 f[${j}] 变大，保持 <b>${oldJ}</b>。`
+        caption = `<b>${label(g)}</b> [${itemsStr(items, -1)}]，<b>逆推</b>到 j=${j}：组内没有一件能让 f[${j}] 变大，保持 <b>${oldJ}</b>。`
         formula = `f[${j}]=${oldJ}`
       }
       frames.push({ values: snap(), states, active: { r: 0, c: j }, arrows, caption, formula, prop: prop(packs[j], picked, j) })
@@ -82,7 +80,7 @@ export function groupOrderCorrect(groups: Group[], W: number): VizModel {
   frames.push({
     values: snap(),
     states: fin,
-    caption: `正确顺序的答案 <b>f[${W}] = ${run.result.value}</b>：每组至多一件，组内互斥被守住。`,
+    caption: `正确次序的答案 <b>f[${W}] = ${run.result.value}</b>：每组至多选一件。`,
     formula: `f[${W}]=${run.result.value}`,
     prop: prop(packs[W], null),
   })
@@ -140,11 +138,13 @@ export function groupOrderWrong(groups: Group[], W: number): VizModel {
         if (changed) states[key(0, j - w)] = stacked ? 'invalid' : 'chosen'
         states[key(0, j)] = 'current'
 
-        let caption =
-          `<b>${label(g)}</b> [${itemsStr(items, k)}] · 组内第 <b>${k + 1}</b> 件 <b>(${w},${v})</b> 单独跑倒序 · j=${j}：` +
-          `f[${j - w}]+${v} = <b>${cand}</b> ${changed ? '&gt;' : '≤'} f[${j}]=<b>${oldJ}</b> → ${changed ? `更新为 <b>${cand}</b>` : '不变'}。`
+        const step = `<b>${label(g)}</b> [${itemsStr(items, k)}]，第 <b>${k + 1}</b> 件 <b>(${w},${v})</b> 单独做一轮逆推，到 j=${j}。`
+        const outcome = changed
+          ? `取它得 f[${j - w}]+${v} = <b>${cand}</b>，大于原来的 f[${j}]=<b>${oldJ}</b>，更新为 <b>${cand}</b>。`
+          : `取它得 f[${j - w}]+${v} = <b>${cand}</b>，不大于原来的 f[${j}]=<b>${oldJ}</b>，保持不变。`
+        let caption = `${step} ${outcome}`
         if (stacked) {
-          caption += ` <span class="bad">⚠ f[${j - w}] 已含本组更早的件，这一步把<b>同一组的两件叠在了一起</b>，组内互斥失效！</span>`
+          caption += ` <span class="bad">f[${j - w}] 已经含有本组前面的物品，这一步让<b>同一组选了多件</b>，违反了规则。</span>`
         }
         const formula = `f[${j}]=\\max(${oldJ},\\ ${cand - v}+${v})=${after}`
 
@@ -156,7 +156,9 @@ export function groupOrderWrong(groups: Group[], W: number): VizModel {
   frames.push({
     values: snap(),
     states: fin,
-    caption: `错误顺序的答案 <b>f[${W}] = ${run.result.value}</b>：组内多件被重复计入，比正确值偏大。`,
+    caption: run.result.value > recordGroupKnapsack(groups, W).result.value
+      ? `错误次序的答案 <b>f[${W}] = ${run.result.value}</b>：同一组选了多件，比正确答案大。`
+      : `错误次序的答案 <b>f[${W}] = ${run.result.value}</b>：这组数据碰巧与正确答案相同，但写法仍然是错的。`,
     formula: `f[${W}]=${run.result.value}`,
     prop: prop(packs[W], null),
   })

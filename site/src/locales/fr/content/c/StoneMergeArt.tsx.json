@@ -1,0 +1,8 @@
+{
+  "合并 6+5，代价 <1>11</1>": "Fusionner 6+5, coût <1>11</1>",
+  "合并区间 [l, r]": "fusionner [l, r]",
+  "枚举分割点 k：两半各自先并成一堆": "chaque coupure k : chaque moitié devient d'abord un tas",
+  "左半已合成一堆": "gauche : un seul tas",
+  "右半已合成一堆": "droite : un seul tas",
+  "长度递增": "longueur croissante"
+}

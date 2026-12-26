@@ -1,0 +1,13 @@
+{
+  "已盖 S": "S cubierto",
+  "<b>起点</b>：dp[0000]=0，什么都没盖，也没花钱。": "<b>Punto de partida</b>: dp[0000]=0. No se ha cubierto nada ni se ha gastado nada.",
+  "已有更省或一样的 {{0}}，不更新。": "Ya hay un {{0}}, que es igual o menor, así que no se actualiza.",
+  "这是第一次盖到这个集合，记下来。": "Es la primera vez que se llega a este conjunto: se guarda.",
+  "比原来的 {{0}} 省，更新。": "Es menos que el {{0}} de antes, así que se actualiza.",
+  "选择 {{0}}": "Opción {{0}}",
+  "按位或": "OR bit a bit",
+  "已盖 {{0}}，再用<b>选择 {{1}}</b>：{{2}} | {{3}} = <b>{{4}}</b>，代价 {{5}}+{{6}}=<b>{{7}}</b>。{{8}}": "Ya está cubierto {{0}}. Se añade la <b>opción {{1}}</b>: {{2}} | {{3}} = <b>{{4}}</b>, costo {{5}}+{{6}}=<b>{{7}}</b>. {{8}}",
+  "全集": "Todo",
+  "全集 1111 始终没有盖到，这组选择<b>盖不满</b>。": "Nunca se llegó al conjunto completo 1111: con estas opciones <b>no se puede cubrir todo</b>.",
+  "全集 1111 的最小代价是 <b>{{0}}</b>。": "El costo mínimo del conjunto completo 1111 es <b>{{0}}</b>."
+}

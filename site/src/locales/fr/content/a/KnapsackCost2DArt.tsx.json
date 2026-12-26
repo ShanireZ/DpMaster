@@ -1,0 +1,15 @@
+{
+  "双约束背包": "Sac à deux limites",
+  "费用1 ≤ A=4": "Coût 1 ≤ A=4",
+  "费用2 ≤ B=4": "Coût 2 ≤ B=4",
+  "一维费用 · dp[j]": "Un coût · dp[j]",
+  "一条约束：一个下标 j": "Une contrainte : un indice j",
+  "+1 维": "+1 dim.",
+  "二维费用 · dp[x][y]": "Deux coûts · dp[x][y]",
+  "两条约束：一对下标 (x, y)": "Deux contraintes : indices (x, y)",
+  "第 i 件 · 费用1 x · 费用2 y": "Objet i · coûts x, y",
+  "取（需 x ≥ a 且 y ≥ b）": "Prendre (x ≥ a et y ≥ b)",
+  "第 i 件不装入": "On laisse l'objet i",
+  "= dp[x][y]（旧值）": "= dp[x][y] (ancien)",
+  "两种费用一起扣，加上价值 v": "Payer les deux coûts, + v"
+}

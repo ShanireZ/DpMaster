@@ -1,0 +1,10 @@
+{
+  "同组两件都被选": "Zwei aus derselben Gruppe",
+  "两组都多选了": "In beiden Gruppen zu viele",
+  "容量小，看不出错": "Zu klein, der Fehler fällt nicht auf",
+  "分组背包循环次序对照": "Gruppierter Rucksack: Schleifenreihenfolge im Vergleich",
+  "<1/> 组 → 容量 → 组内物品": "<1/> Gruppe → Kapazität → Gegenstände der Gruppe",
+  "<1/> 组 → 组内物品 → 容量": "<1/> Gruppe → Gegenstände der Gruppe → Kapazität",
+  "正确次序 <1>f[{{0}}] = {{1}}</1>，每组至多一件；对调之后 <2>f[{{2}}] = {{3}}</2>，同组选了多件，多算了 <3>{{4}}</3>。": "Richtige Reihenfolge: <1>f[{{0}}] = {{1}}</1>, höchstens ein Gegenstand pro Gruppe. Vertauscht: <2>f[{{2}}] = {{3}}</2>, mehrere aus derselben Gruppe, das sind <3>{{4}}</3> zu viel.",
+  "正确次序 <1>f[{{0}}] = {{1}}</1>，对调之后 <2>f[{{2}}] = {{3}}</2>。这组数据里，同组多选没有让结果变大，两边碰巧一样。": "Richtige Reihenfolge: <1>f[{{0}}] = {{1}}</1>. Vertauscht: <2>f[{{2}}] = {{3}}</2>. Bei diesen Daten wird das Ergebnis durch mehrere Gegenstände aus einer Gruppe nicht größer, beide sind zufällig gleich."
+}

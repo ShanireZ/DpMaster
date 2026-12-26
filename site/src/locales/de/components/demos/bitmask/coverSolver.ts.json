@@ -1,0 +1,13 @@
+{
+  "已盖 S": "S abgedeckt",
+  "<b>起点</b>：dp[0000]=0，什么都没盖，也没花钱。": "<b>Start</b>: dp[0000]=0. Noch ist nichts abgedeckt, und es hat nichts gekostet.",
+  "已有更省或一样的 {{0}}，不更新。": "Dort steht schon {{0}}, das ist billiger oder gleich gut. Keine Änderung.",
+  "这是第一次盖到这个集合，记下来。": "Diese Menge wird zum ersten Mal erreicht, also eintragen.",
+  "比原来的 {{0}} 省，更新。": "Das ist billiger als bisher ({{0}}), also aktualisieren.",
+  "选择 {{0}}": "Wahl {{0}}",
+  "按位或": "Bitweises Oder",
+  "已盖 {{0}}，再用<b>选择 {{1}}</b>：{{2}} | {{3}} = <b>{{4}}</b>，代价 {{5}}+{{6}}=<b>{{7}}</b>。{{8}}": "Abgedeckt ist {{0}}, dazu kommt <b>Wahl {{1}}</b>: {{2}} | {{3}} = <b>{{4}}</b>, Kosten {{5}}+{{6}}=<b>{{7}}</b>. {{8}}",
+  "全集": "Alles",
+  "全集 1111 始终没有盖到，这组选择<b>盖不满</b>。": "Die volle Menge 1111 wurde nie erreicht, mit dieser Auswahl lässt sich <b>nicht alles abdecken</b>.",
+  "全集 1111 的最小代价是 <b>{{0}}</b>。": "Die kleinsten Kosten für die volle Menge 1111 sind <b>{{0}}</b>."
+}

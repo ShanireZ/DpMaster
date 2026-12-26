@@ -30,7 +30,7 @@ test('lesson atlas stays interactive, console-clean, and contained on desktop an
 
 test('code arrives already coloured, without waiting for a script', async ({ request }) => {
   const html = await (await request.get('/part/a/01')).text()
-  expect(html).toMatch(/<pre class="codeblock__code"><code><span class="tok-pre">#include<\/span> <span class="tok-str">&lt;iostream&gt;<\/span>/)
+  expect(html).toMatch(/<pre[^>]* class="codeblock__code[^"]*"><code><span class="tok-pre">#include<\/span> <span class="tok-str">&lt;iostream&gt;<\/span>/)
 })
 
 test('reading pages keep text at 12px or more, step headings one level at a time, and open with one question', async ({ page }) => {

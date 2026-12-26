@@ -1,0 +1,21 @@
+{
+  "警卫": "Guard",
+  "看住": "Covered",
+  "放 {{0}}": "guard {{0}}",
+  "孩 {{0}}": "child {{0}}",
+  "等 {{0}}": "wait {{0}}",
+  "最小支配集推演": "Minimum dominating set demo",
+  "每个点放警卫的造价": "Cost of a guard at each node",
+  "造价": "Cost",
+  "树上最小支配集，三状态后序推演": "Minimum dominating set on a tree, a three-state postorder demo",
+  "被警卫看住": "Covered by a guard",
+  "放了警卫": "Has a guard",
+  "正在结算": "Being computed",
+  "孩子的值": "Children's values",
+  "每个点三种局面的最小造价": "Minimum cost of the three cases at each node",
+  "放警卫": "Guard here",
+  "孩子看住": "Covered by a child",
+  "等父亲": "Waits for parent",
+  "支配集逐帧播放": "Step through the dominating set",
+  "根不能等父亲：min({{0}}, {{1}}) = <1>{{2}}</1>。警卫放在节点 {{3}}，造价 {{4}} = {{5}}": "The root can't wait for a parent: min({{0}}, {{1}}) = <1>{{2}}</1>. Guards go on node {{3}}, at a cost of {{4}} = {{5}}"
+}

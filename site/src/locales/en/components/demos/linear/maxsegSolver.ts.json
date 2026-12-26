@@ -1,0 +1,12 @@
+{
+  "上排是原数组 <b>a[]</b>（只读参照），下排 <b>dp[i]</b> 表示「<b>以 a[i] 结尾</b>的最大子段和」。每一步在接续与另起之间取较大者。": "The top row is the original array <b>a[]</b> (for reference), and in the bottom row <b>dp[i]</b> means \"the maximum sum of a subarray <b>ending at a[i]</b>\". Each step takes the larger of extending and starting over.",
+  "同一套 Kadane，只把 <b>max 换成 min</b>：mn[i] 是「以 a[i] 结尾的<b>最小</b>子段和」。": "It's the same Kadane, just with <b>max changed to min</b>: mn[i] is \"the <b>minimum</b> sum of a subarray ending at a[i]\".",
+  "起点 <b>i=1</b>：第一个数只能自己成一段，{{0}}[1] = a[1] = <b>{{1}}</b>。": "Start at <b>i=1</b>: the first number has to be a subarray on its own, so {{0}}[1] = a[1] = <b>{{1}}</b>.",
+  "i={{0}}：接续得 dp[{{1}}]+a[{{2}}] = <b>{{3}}</b>，另起得 a[{{4}}] = <b>{{5}}</b>，取<b>较大</b>的，dp[{{6}}]=<b>{{7}}</b>。": "i={{0}}: extending gives dp[{{1}}]+a[{{2}}] = <b>{{3}}</b>, starting over gives a[{{4}}] = <b>{{5}}</b>. Take the <b>larger</b>, so dp[{{6}}]=<b>{{7}}</b>.",
+  "i={{0}}：接续得 mn[{{1}}]+a[{{2}}] = <b>{{3}}</b>，另起得 a[{{4}}] = <b>{{5}}</b>，取<b>较小</b>的，mn[{{6}}]=<b>{{7}}</b>。": "i={{0}}: extending gives mn[{{1}}]+a[{{2}}] = <b>{{3}}</b>, starting over gives a[{{4}}] = <b>{{5}}</b>. Take the <b>smaller</b>, so mn[{{6}}]=<b>{{7}}</b>.",
+  "扫完。答案是 dp[] 里的<b>最大值</b> <b>{{0}}</b>，那一段在 i={{1}} 处结尾。": "Scan finished. The answer is the <b>maximum</b> in dp[], <b>{{0}}</b>, for the subarray ending at i={{1}}.",
+  "最小子段和是 <b>{{0}}</b>，恰好是整个数组。去掉它就一个数都不剩，所以<b>没有</b>跨首尾的候选值。": "The minimum subarray sum is <b>{{0}}</b>, which is the entire array. Remove it and no numbers are left, so there's <b>no</b> wrapping candidate.",
+  "最小子段和是 <b>{{0}}</b>，那一段在 i={{1}} 处结尾。总和是 {{2}}，跨首尾的候选值是 <b>{{3}}</b>。": "The minimum subarray sum is <b>{{0}}</b>, for the subarray ending at i={{1}}. The total is {{2}}, so the wrapping candidate is <b>{{3}}</b>.",
+  "\\min_i mn[i]={{0}}=\\text{总和}": "\\min_i mn[i]={{0}}=\\text{total}",
+  "\\text{总和}-\\min_i mn[i]={{0}}-({{1}})={{2}}": "\\text{total}-\\min_i mn[i]={{0}}-({{1}})={{2}}"
+}

@@ -1,0 +1,23 @@
+{
+  "第 {{0}} 个子集": "Subset #{{0}}",
+  "从 S 自己开始。": "Start from S itself.",
+  "减 1 再与 S 按位与，跳过不属于 S 的位。": "Subtract 1, then AND with S to skip the bits that aren't in S.",
+  "最大的子集是 S 自己。": "The largest subset is S itself.",
+  "中间几个数含有 S 没有的位，一步跨过。": "The numbers in between have bits that S doesn't, so they're all skipped in one step.",
+  "正好小 1。": "Exactly 1 less.",
+  "只能是 0": "Always 0",
+  "在 S 里，子集可以要，也可以不要。": "It's in S, so a subset can include it or not.",
+  "不在 S 里，任何子集这一位都是 0。": "It's not in S, so this bit is 0 in every subset.",
+  "位 {{0}}：可选": "Bit {{0}}: free",
+  "位 {{0}}：锁住": "Bit {{0}}: locked",
+  "用过 {{0}}": "Used {{0}}",
+  "数字 {{0}}": "Digits {{0}}",
+  "主维：哪些数字已经排进去。": "Main dimension: which digits are already placed.",
+  "余数 {{0}}": "Remainder {{0}}",
+  "附加维：拼到现在的数除以 4 余几。": "Extra dimension: the remainder of the number so far divided by 4.",
+  "余{{0}}": "r={{0}}",
+  "再接上数字 {{0}}。": "Then add the digit {{0}}.",
+  "余数 0 就是能整除。": "Remainder 0 means it's divisible.",
+  "除以 {{0}} 余 {{1}}。": "Divided by {{0}}, the remainder is {{1}}.",
+  "余 {{0}} 的 {{1}} 种": "{{1}} {{1#way|ways}} with remainder {{0}}"
+}

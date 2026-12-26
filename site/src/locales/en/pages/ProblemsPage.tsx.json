@@ -1,0 +1,16 @@
+{
+  "全部": "All",
+  "入门": "Beginner",
+  "题库": "Problems",
+  "题目索引": "Problem Index",
+  "全站 {{0}} 个学习条目（例题 {{1}} · 练习 {{2}} · 去重后 {{3}} 道题），全部洛谷原生。点题号去洛谷提交，点类型进对应讲解。": "The site has {{0}} study {{0#entry|entries}} ({{1}} worked {{1#example|examples}} · {{2}} practice {{2#problem|problems}} · {{3}} distinct {{3#problem|problems}}), all native to Luogu. Click a problem ID to submit on Luogu, or a type to open its lesson.",
+  "搜题号 / 题名 / 类型…": "Search by ID, name or type…",
+  "搜索题目": "Search problems",
+  "全部家族": "All families",
+  "{{0}} 个条目{{1}}": "{{0}} {{0#entry|entries}}{{1}}",
+  " · 第 {{0}} / {{1}} 页": " · page {{0}} of {{1}}",
+  "没有匹配的题目。": "No matching problems.",
+  "题库分页": "Problem list pages",
+  "上一页": "Previous",
+  "下一页": "Next"
+}

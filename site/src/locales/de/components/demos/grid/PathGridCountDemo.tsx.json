@@ -1,0 +1,12 @@
+{
+  "中间有块石头": "Ein Stein in der Mitte",
+  "没有障碍": "Keine Hindernisse",
+  "只剩一条路": "Nur ein Weg übrig",
+  "被堵死了": "Alles versperrt",
+  "终": "Ziel",
+  "网格路径计数推演": "Demo: Wege im Gitter zählen",
+  "点一格放上或搬走石头": "Klick auf ein Feld, um einen Stein hinzulegen oder wegzunehmen",
+  "从起点到终点<1>无路可走</1>，原来的 <2>{{0}}</2> 条路都被石头挡住了。": "Vom Start zum Ziel gibt es <1>keinen Weg</1>. Ohne die Steine wären es <2>{{0}}</2>, jetzt ist alles versperrt.",
+  "从起点到终点有 <1>{{0}}</1> 条路，石头挡掉了 <2>{{1}}</2> 条。": "Vom Start zum Ziel gibt es <1>{{0}}</1> {{0#Weg|Wege}}, <2>{{1}}</2> {{1#ist|sind}} durch Steine versperrt.",
+  "从起点到终点有 <1>{{0}}</1> 条路，没有一条被挡住。": "Vom Start zum Ziel gibt es <1>{{0}}</1> {{0#Weg|Wege}}, keiner davon ist versperrt."
+}

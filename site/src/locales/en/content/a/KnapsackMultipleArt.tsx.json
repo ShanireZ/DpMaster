@@ -1,0 +1,13 @@
+{
+  "容量 W=10": "Capacity W=10",
+  "×余6": "×6 rest",
+  "一种物品，件数上限 <1>m=13</1> → 拆成 4 个「打包件」": "One item, limit <1>m=13</1> → split into 4 bundles",
+  "{{0}} 件": "{{0}} {{0#copy|copies}}",
+  "任选若干包相加，能凑出的件数恰好是": "Sums of any bundles cover exactly",
+  "1+2+4 覆盖 0…7；再加余数包 6，就能凑出 6…13。用 <1>⌈log₂14⌉=4</1> 包代替 13 件。": "1+2+4 covers 0…7; adding the remainder 6 gives 6…13. <1>⌈log₂14⌉=4</1> bundles replace 13 copies.",
+  "两种物品：件数上限 <1>7</1> 与 <2>15</2>": "Two items, with limits <1>7</1> and <2>15</2>",
+  "朴素": "Naive",
+  "二进制": "Binary",
+  "22 轮": "22 passes",
+  "7 轮": "7 passes"
+}

@@ -1,0 +1,15 @@
+{
+  "连续一段：11 + (−4) + 13 = 20（最大）": "One contiguous stretch: 11 + (−4) + 13 = 20 (largest)",
+  "以 a[i] 结尾": "ending at a[i]",
+  "接续": "extend",
+  "另起": "start over",
+  "接在前一段后面": "attach to the previous one",
+  "扔掉前面，重开一段": "drop the past, start a new one",
+  "取较大的一个": "take the larger one",
+  "绕首尾取": "wrap around the ends",
+  "挖掉最小段": "cut out the minimum",
+  "总和 total = 4": "sum total = 4",
+  "最小子段 = −1（挖掉）": "minimum subarray = −1 (cut out)",
+  "绕首尾 = total − minSeg": "wrapping = total − minSeg",
+  "= 5（> 普通 Kadane 的 4）": "= 5 (> 4 from plain Kadane)"
+}

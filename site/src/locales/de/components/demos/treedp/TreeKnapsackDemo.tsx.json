@@ -1,0 +1,17 @@
+{
+  "{{0}} 条枝": "{{0}} {{0#Ast|Äste}}",
+  "树上背包推演": "Demo: Rucksack auf Bäumen",
+  "保留几条枝 Q": "Anzahl Äste Q, die bleiben",
+  "每条枝上的苹果": "Äpfel an jedem Ast",
+  "枝": "Ast",
+  "苹果": "Äpfel",
+  "苹果树，点节点看它的小背包表": "Apfelbaum, klick auf einen Knoten, um seine kleine Rucksacktabelle zu sehen",
+  "正在看的节点": "Gewählter Knoten",
+  "保留的枝": "Ast bleibt",
+  "剪掉的枝": "Ast ist ab",
+  "每个节点的小背包表 f[u][j]": "Kleine Rucksacktabelle f[u][j] für jeden Knoten",
+  "留 {{0}} 条枝，最多 <1>{{1}}</1> 个苹果：{{2}}": "Mit {{0}} {{0#Ast|Ästen}} sind höchstens <1>{{1}}</1> {{1#Apfel|Äpfel}} möglich: {{2}}",
+  "节点 {{0}} 的子树有 {{1}} 条枝。通向它的枝被剪掉了，它的表没有用上。": "Der Teilbaum von Knoten {{0}} hat {{1}} {{1#Ast|Äste}}. Der Ast zu ihm wurde abgeschnitten, seine Tabelle wird nicht gebraucht.",
+  "整棵树有 {{0}} 条枝，留下 {{1}} 条，得到 f[1][{{2}}] = <1>{{3}}</1>。": "Der ganze Baum hat {{0}} {{0#Ast|Äste}}. {{1}} davon {{1#bleibt|bleiben}}, das ergibt f[1][{{2}}] = <1>{{3}}</1>.",
+  "节点 {{0}} 的子树有 {{1}} 条枝。最优方案分给它 {{2}} 条，得到 f[{{3}}][{{4}}] = <1>{{5}}</1>；父亲还要先花 1 条接通它，再加 {{6}} 个。": "Der Teilbaum von Knoten {{0}} hat {{1}} {{1#Ast|Äste}}. In der besten Lösung bekommt er {{2}} davon, also f[{{3}}][{{4}}] = <1>{{5}}</1>. Der Elternknoten braucht noch 1 Ast als Verbindung, der bringt {{6}} {{6#Apfel|Äpfel}} dazu."
+}

@@ -1,0 +1,9 @@
+{
+  "为每一格计算以它为右下角的最大全 1 正方形边长。上、左、左上三格的最小值决定能撑多大。": "Berechne für jede Zelle die Seitenlänge des größten Quadrats aus lauter Einsen, dessen rechte untere Ecke sie ist. Das Minimum der Zellen oben, links und links oben bestimmt, wie groß es werden kann.",
+  "格子 <b>({{0}})</b> 是 0，不能当全 1 正方形的右下角。": "Zelle <b>({{0}})</b> ist 0 und kann deshalb nicht die rechte untere Ecke eines Quadrats aus Einsen sein.",
+  "格子 <b>({{0}})</b> 在第一行或第一列，边长为 <b>1</b>。": "Zelle <b>({{0}})</b> liegt in der ersten Zeile oder Spalte, die Seitenlänge ist <b>1</b>.",
+  "格子 <b>({{0}})</b>：上 {{1}}、左 {{2}}、左上 {{3}}，取最小值再加 1，得到 <b>{{4}}</b>。": "Zelle <b>({{0}})</b>: oben {{1}}, links {{2}}, links oben {{3}}. Minimum plus 1 ergibt <b>{{4}}</b>.",
+  "全表最大边长是 <b>{{0}}</b>，面积为 <b>{{1}}</b>。": "Die größte Seitenlänge in der Tabelle ist <b>{{0}}</b>, die Fläche also <b>{{1}}</b>.",
+  "\\text{面积}={{0}}^2={{1}}": "\\text{Fläche}={{0}}^2={{1}}",
+  "列": "Spalte"
+}

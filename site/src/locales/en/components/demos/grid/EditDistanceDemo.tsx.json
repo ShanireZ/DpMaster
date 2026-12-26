@@ -1,0 +1,8 @@
+{
+  "三种操作都可能": "All three operations possible",
+  "只差一个字": "Only one letter apart",
+  "两串一样": "Identical strings",
+  "头删尾插": "Delete at the front, insert at the end",
+  "编辑距离推演": "Edit distance demo",
+  "把 {{0}} 变成 {{1}}，最少 <1>{{2}}</1> 步。": "Turning {{0}} into {{1}} takes at least <1>{{2}}</1> {{2#step|steps}}."
+}

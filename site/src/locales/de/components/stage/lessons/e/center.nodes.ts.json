@@ -1,0 +1,21 @@
+{
+  "最远的节点 {{0}}：{{1}} 步": "Weitester Knoten {{0}}: {{1}} {{1#Schritt|Schritte}}",
+  "偏心距 {{0}}": "Exzentrizität {{0}}",
+  "从这里拎起来，树垂得最短，它是中心。": "Hier aufgehängt, reicht der Baum am wenigsten tief. Das ist das Zentrum.",
+  "离中心 {{0}}。从它拎起来，树会垂 {{1}} 层。": "Abstand zum Zentrum: {{0}}. Hier aufgehängt, ist der Baum {{1}} {{1#Ebene|Ebenen}} tief.",
+  "半径": "Radius",
+  "从中心拎起来，最深的一层。": "Die tiefste Ebene, wenn der Baum am Zentrum hängt.",
+  "最远也只要这么远，它是中心。": "Weiter ist es zu keinem Knoten, das ist das Zentrum.",
+  "走到最远的点要这么多步。": "So viele Schritte sind es bis zum weitesten Knoten.",
+  "最长的一条链，也是最大的偏心距。": "Die längste Kette, zugleich die größte Exzentrizität.",
+  "节点 {{0}} 到节点 {{1}}：{{2}} 步": "Von Knoten {{0}} zu Knoten {{1}}: {{2}} {{2#Schritt|Schritte}}",
+  "端点 {{0}}": "Ende {{0}}",
+  "直径 {{0}}": "Durchmesser {{0}}",
+  "两支里取较长的一支。": "Von beiden Ästen zählt der längere.",
+  "向上 {{0}}": "Nach oben {{0}}",
+  "向下 {{0}}": "Nach unten {{0}}",
+  "向上最长链 up": "Längste Kette nach oben: up",
+  "第二遍由父亲传下来，避开自己这一支。": "Kommt im zweiten Durchlauf vom Elternknoten und lässt den eigenen Ast aus.",
+  "向下最长链 down": "Längste Kette nach unten: down",
+  "第一遍从叶子收上来。": "Wird im ersten Durchlauf von den Blättern her gesammelt."
+}

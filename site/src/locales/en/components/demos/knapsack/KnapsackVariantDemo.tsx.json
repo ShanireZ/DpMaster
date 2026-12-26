@@ -1,0 +1,11 @@
+{
+  "凑出 5 有两种": "Two ways to make 5",
+  "同样重算不同件": "Equal weights, different items",
+  "方案很多": "Lots of ways",
+  "一种都凑不出": "No way at all",
+  "方案计数推演": "Counting ways demo",
+  "物品（每件至多一次）": "Items (each at most once)",
+  "恰好装满 W": "Exact fill W",
+  "<1>f[{{0}}] = 0</1>，这些重量怎么选都凑不出 {{1}}。": "<1>f[{{0}}] = 0</1>. No choice of these weights adds up to {{1}}.",
+  "<1>f[{{0}}] = {{1}}</1>，恰好装满 {{2}} 的方案有 {{3}} 种，旁边每一道量槽是一种。": "<1>f[{{0}}] = {{1}}</1>. There {{3#is|are}} {{3}} {{3#way|ways}} to fill exactly {{2}}, and each track shown is one of them."
+}

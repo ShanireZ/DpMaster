@@ -1,0 +1,6 @@
+{
+  "<b>对角线（区间长度 1）</b>：单个字符自己就是回文，dp[i][i]=1。": "<b>Diagonal (interval length 1)</b>: a single character is a palindrome by itself, so dp[i][i]=1.",
+  "区间 <b>[{{0}},{{1}}]</b> 两端相同，把这一对放在内层回文外面：{{2}}+2=<b>{{3}}</b>。": "The ends of interval <b>[{{0}},{{1}}]</b> match, so wrap this pair around the inner palindrome: {{2}}+2=<b>{{3}}</b>.",
+  "区间 <b>[{{0}},{{1}}]</b> 两端不同：丢左端得 {{2}}，丢右端得 {{3}}，取较大的 <b>{{4}}</b>。": "The ends of interval <b>[{{0}},{{1}}]</b> differ: dropping the left end gives {{2}}, dropping the right end gives {{3}}. Take the larger, <b>{{4}}</b>.",
+  "整串 {{0}} 的最长回文子序列长度是 <b>{{1}}</b>，亮起的 <b>{{2}}</b> 就是其中一条。": "The longest palindromic subsequence of the whole string {{0}} has length <b>{{1}}</b>. The highlighted <b>{{2}}</b> is one of them."
+}

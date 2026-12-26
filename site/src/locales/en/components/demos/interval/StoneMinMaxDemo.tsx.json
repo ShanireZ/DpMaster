@@ -1,0 +1,6 @@
+{
+  "最小与最大合并代价对照": "Minimum vs. maximum merge cost",
+  "<1/> 最小代价": "<1/> Minimum cost",
+  "<1/> 最大代价": "<1/> Maximum cost",
+  "整段 <1>dp[1][{{0}}]</1> 的最小代价是 <2>{{1}}</2>，最大代价是 <3>{{2}}</3>，相差 <4>{{3}}</4>。": "For the whole row, <1>dp[1][{{0}}]</1>, the minimum cost is <2>{{1}}</2> and the maximum is <3>{{2}}</3>, a difference of <4>{{3}}</4>."
+}

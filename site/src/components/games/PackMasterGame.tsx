@@ -124,15 +124,15 @@ export default function PackMasterGame() {
   let feedback = '点物品放进背包，凑出你认为最大的总价值，再核对最优值。'
   let fbClass = ''
   if (over) {
-    feedback = `超重了！当前 ${curW} > 容量 ${game.cap}，先卸下点东西。`
+    feedback = `超重了。当前重量 ${curW}，容量 ${game.cap}，请先取出一些物品。`
     fbClass = 'over'
   } else if (win) {
     feedback = sameAsReference
-      ? `正确！你找到了一组价值为 ${opt.value} 的最优取法。`
-      : `正确！你找到了另一组价值同为 ${opt.value} 的最优取法，不必和星标方案相同。`
+      ? `正确，你找到了一组价值为 ${opt.value} 的最优取法。`
+      : `正确，你找到了另一组价值同为 ${opt.value} 的最优取法，不必和星标方案相同。`
     fbClass = 'win'
   } else if (revealed) {
-    feedback = `最优价值是 ${opt.value}，你现在 ${curV}，还差 ${opt.value - curV}。星标方案只是参考最优解之一。`
+    feedback = `最优价值是 ${opt.value}，你现在 ${curV}，还差 ${opt.value - curV}。带星标的是其中一种最优选法。`
   }
 
   return (
@@ -141,7 +141,7 @@ export default function PackMasterGame() {
         <span className="game__title">
           <Package size={18} /> 装包大师
         </span>
-        <span className="game__sub">容量 {game.cap}——凭直觉挑，能追平 DP 吗？</span>
+        <span className="game__sub">容量 {game.cap}，自己挑一组，看能不能达到最优值。</span>
         <div className="game__diff" role="group" aria-label="难度">
           {DIFF_ORDER.map((d) => (
             <button
@@ -219,10 +219,10 @@ export default function PackMasterGame() {
                 </span>
               </div>
               {greedyBeaten && (
-                <div className="game__compare-tip">贪心不是最优——这正是要用 DP 的原因。</div>
+                <div className="game__compare-tip">这一局贪心没有得到最优，所以需要 DP。</div>
               )}
               <div className="game__compare-tip">
-                星标只展示参考最优解之一。系统按容量合法性和总价值判定，不要求你的选法与星标一致。
+                星标只是其中一种最优选法。只要不超重、总价值达到最优，就算正确。
               </div>
             </div>
           )}

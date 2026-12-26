@@ -1,0 +1,9 @@
+{
+  "隔一个选一个": "Prendre un nombre sur deux",
+  "最大的在中间": "Le plus grand au milieu",
+  "贪心会选错": "Le glouton se trompe",
+  "一路递增": "Toujours croissant",
+  "不相邻选数推演": "Démo : nombres non adjacents",
+  "数组 a": "Tableau a",
+  "任意两个都不相邻，最大的和是 <1>{{0}}</1>。": "Sans jamais prendre deux nombres adjacents, la plus grande somme est <1>{{0}}</1>."
+}

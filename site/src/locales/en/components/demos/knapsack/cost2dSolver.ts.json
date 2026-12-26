@@ -1,0 +1,11 @@
+{
+  "<b>初始表</b>：一件都不装时，任何 (费用1 x, 费用2 y) 下件数都是 <b>0</b>。行是费用2 y、列是费用1 x。": "<b>Initial table</b>: with no items packed, the item count is <b>0</b> for any (cost 1 x, cost 2 y). Rows are cost 2 y, columns are cost 1 x.",
+  "<b>初始表</b>：一件都不装时，任何 (费用1 x, 费用2 y) 下最大价值都是 <b>0</b>。行是费用2 y、列是费用1 x。": "<b>Initial table</b>: with no items packed, the maximum value is <b>0</b> for any (cost 1 x, cost 2 y). Rows are cost 2 y, columns are cost 1 x.",
+  "装入 <b>物品 {{0}}</b>（{{1}}）：凡是费用1 ≥ {{2}} 且费用2 ≥ {{3}} 的格，都用 dp[x−{{4}}][y−{{5}}]+{{6}} 与原值比较，取较大者。共有 <b>{{7}}</b> 格变大。以格 <b>(x={{8}}, y={{9}})</b> 为例：dp[{{10}}][{{11}}]+{{12}} = <b>{{13}}</b>，大于原值 <b>{{14}}</b>。": "Pack <b>item {{0}}</b> ({{1}}): in every cell with cost 1 ≥ {{2}} and cost 2 ≥ {{3}}, compare dp[x−{{4}}][y−{{5}}]+{{6}} with the old value and keep the larger. <b>{{7}}</b> {{7#cell gets|cells get}} larger. Take cell <b>(x={{8}}, y={{9}})</b>: dp[{{10}}][{{11}}]+{{12}} = <b>{{13}}</b>, which beats the old value <b>{{14}}</b>.",
+  "装入 <b>物品 {{0}}</b>（{{1}}）：没有一格变大，整张表不变。": "Pack <b>item {{0}}</b> ({{1}}): no cell gets larger, so the whole table stays the same.",
+  "dp[x][y]\\text{ 保持不变}": "dp[x][y]\\text{ stays the same}",
+  "答案在右下角 <b>dp[{{0}}][{{1}}] = {{2}}</b>，两种费用分别不超过 A={{3}}、B={{4}} 时最多能装 <b>{{5}}</b> 件。每件价值当作 1，最大价值就是最多件数。": "The answer is in the bottom-right corner, <b>dp[{{0}}][{{1}}] = {{2}}</b>. With the two costs at most A={{3}} and B={{4}}, you can pack at most <b>{{5}}</b> {{5#item|items}}. Give every item a value of 1, and the maximum value is the maximum count.",
+  "答案在右下角 <b>dp[{{0}}][{{1}}] = {{2}}</b>，两种费用分别不超过 A={{3}}、B={{4}} 时能取得的最大价值。": "The answer is in the bottom-right corner, <b>dp[{{0}}][{{1}}] = {{2}}</b>, the maximum value with the two costs at most A={{3}} and B={{4}}.",
+  "费用2": "Cost 2",
+  "费用1": "Cost 1"
+}

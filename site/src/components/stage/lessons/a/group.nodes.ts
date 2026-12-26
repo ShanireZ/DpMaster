@@ -63,7 +63,7 @@ function transition(): StageNode[] {
       const used = options.find(({ at }) => at === c)
       return tagged(node(`f[1][${c}]`, value, used ? `腾出 ${used.w} 的容量，来源就落在这一格。` : c === j ? '不选第 2 组，容量不变。' : '只考虑第 1 组时的最优。'), String(value))
     }),
-    tagged(node(`f[2][${j}]`, best, '不选本组，或者组内每件各试一次，全部只看上一行，所以本组至多出一件。', [
+    tagged(node(`f[2][${j}]`, best, '不选本组，或者组内每件各试一次。来源都在上一行，所以本组至多选一件。', [
       `f[2][${j}] = max(f[1][${j}], ${options.map(({ at, v }) => `f[1][${at}] + ${v}`).join(', ')})`,
       `= max(${old[j]}, ${options.map(({ at, v }) => `${old[at]} + ${v}`).join(', ')}) = ${best}`,
     ], [
@@ -89,8 +89,8 @@ function order(): StageNode[] {
   const { right, wrong } = orders()
   const [a, b] = group
   return [
-    ...right.map((value, j) => tagged(node(`正确 f[${j}]`, value, '组内两件都从本组动手之前的旧值出发，只有一件能胜出。'), String(value))),
-    ...wrong.map((value, j) => tagged(node(`写反 f[${j}]`, value, j === capacity ? '第二件叠在已经装了第一件的结果上，同组两件都进了背包。' : '这一格还看不出错。', j === capacity ? [`${a.v} + ${b.v} = ${value}`] : []), String(value), 'on', value > right[j] ? 'invalid' : undefined)),
+    ...right.map((value, j) => tagged(node(`正确 f[${j}]`, value, '组内两件都从处理本组之前的旧值出发，至多选中一件。'), String(value))),
+    ...wrong.map((value, j) => tagged(node(`写反 f[${j}]`, value, j === capacity ? '第二件叠在已经装了第一件的结果上，同组两件都进了背包。' : '这一格的值与正确次序相同。', j === capacity ? [`${a.v} + ${b.v} = ${value}`] : []), String(value), 'on', value > right[j] ? 'invalid' : undefined)),
     tagged(node('先容量，后组内件', right[capacity], '同一个容量下，组内各件比一次，留下一件。', [`f[${capacity}] = ${right[capacity]}`]), '先 j，后组内件 ✓', 'up', 'chosen'),
     tagged(node('先组内件，后容量', wrong[capacity], '每件各跑一整轮，等于当成独立的 01 物品，组内互斥失效。', [`f[${capacity}] = ${wrong[capacity]}`]), '先组内件，后 j ✗', 'up', 'invalid'),
   ]

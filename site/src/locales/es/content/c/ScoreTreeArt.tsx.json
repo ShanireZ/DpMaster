@@ -1,0 +1,19 @@
+{
+  "节点 {{0}}": "nodo {{0}}",
+  "中序遍历固定为 1 … 5": "inorden fijo: 1 … 5",
+  "选它作根": "elígelo como raíz",
+  "左边进左子树": "izquierda → subárbol izq.",
+  "右边进右子树": "derecha → subárbol der.",
+  "中序序列上一段连续区间": "un intervalo contiguo del inorden",
+  "区间 [2, 4]": "intervalo [2, 4]",
+  "可以建成一棵子树": "puede formar un subárbol",
+  "以 3 为根的一种建法": "una forma, con raíz 3",
+  "左": "izq.",
+  "右": "der.",
+  "区间 [i, j] 建成一棵子树": "el intervalo [i, j] forma un subárbol",
+  "枚举根 k：左半 [i,k−1] 作左子树，右半 [k+1,j] 作右子树": "prueba cada raíz k: [i,k−1] es el subárbol izquierdo y [k+1,j], el derecho",
+  "左子树 [i, k−1] 的最大加分": "mejor puntuación izq. [i, k−1]",
+  "dp[i][k−1]，空则记 1": "dp[i][k−1]; vacío: 1",
+  "右子树 [k+1, j] 的最大加分": "mejor puntuación der. [k+1, j]",
+  "dp[k+1][j]，空则记 1": "dp[k+1][j]; vacío: 1"
+}

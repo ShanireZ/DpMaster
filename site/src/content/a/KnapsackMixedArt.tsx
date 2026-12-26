@@ -4,7 +4,7 @@
 /** 三件物品各帶件數徽標（×1 / ×∞ / ×m），一起進同一個揹包，件數屬性各不相同。 */
 export function MixedSetupFigure() {
   const items = [
-    { w: 2, v: 3, badge: '×1', tip: '恰一件' },
+    { w: 2, v: 3, badge: '×1', tip: '至多一件' },
     { w: 3, v: 4, badge: '×∞', tip: '无限件' },
     { w: 4, v: 5, badge: '×m', tip: '有限件' },
   ]
@@ -38,7 +38,7 @@ export function MixedSetupFigure() {
         />
         <path d="M72 10 Q72 -8 100 -8 Q128 -8 128 10" fill="none" stroke="var(--accent-2)" strokeWidth="2.5" />
         <text x="100" y="60" textAnchor="middle" fontSize="14" fill="var(--text-1)">同一个背包</text>
-        <text x="100" y="86" textAnchor="middle" fontSize="15" className="mono" fill="var(--accent-1)">容量 m=9</text>
+        <text x="100" y="86" textAnchor="middle" fontSize="15" className="mono" fill="var(--accent-1)">容量 W=9</text>
       </g>
     </svg>
   )
@@ -47,9 +47,9 @@ export function MixedSetupFigure() {
 /** 分派表：三種件數屬性各自映射到「循環方向 / 是否拆包」，但落點都是同一套 f[j]=max(f[j],f[j-w]+v)。 */
 export function DispatchFigure() {
   const rows = [
-    { kind: '01（恰一件）', how: '倒序一遍', note: 'j: W → w', color: 'var(--viz-chosen)' },
-    { kind: '完全（无限件）', how: '正序一遍', note: 'j: w → W', color: 'var(--viz-current)' },
-    { kind: '多重（有限件）', how: '二进制拆包后各包倒序', note: '拆成 log 个包', color: 'var(--viz-source)' },
+    { kind: '01（至多一件）', how: '逆推一遍', note: 'j: W → w', color: 'var(--viz-chosen)' },
+    { kind: '完全（无限件）', how: '正推一遍', note: 'j: w → W', color: 'var(--viz-current)' },
+    { kind: '多重（有限件）', how: '二进制拆分后逐包逆推', note: '拆成 log 个包', color: 'var(--viz-source)' },
   ]
   const y0 = 54
   const rh = 40
@@ -60,8 +60,8 @@ export function DispatchFigure() {
           <path d="M0,0 L6,3 L0,6 Z" fill="var(--text-3)" />
         </marker>
       </defs>
-      <text x="24" y="24" fontSize="12.5" fontWeight="600" fill="var(--text-2)">看这件的「件数属性」</text>
-      <text x="356" y="24" fontSize="12.5" fontWeight="600" fill="var(--text-2)">就用这种转移方式</text>
+      <text x="24" y="24" fontSize="12.5" fontWeight="600" fill="var(--text-2)">物品的件数规则</text>
+      <text x="356" y="24" fontSize="12.5" fontWeight="600" fill="var(--text-2)">对应的转移方式</text>
       {rows.map((r, i) => {
         const y = y0 + i * (rh + 12)
         return (
@@ -99,14 +99,14 @@ export function MixedTraceFigure() {
   const rowY = (r: number) => 44 + r * 68
   const ch = 38
   return (
-    <svg viewBox="0 0 616 172" role="img" aria-label="同一维 f 数组先被 01 件倒序处理，再被完全件正序处理">
+    <svg viewBox="0 0 616 172" role="img" aria-label="同一个 f 数组先用 01 件逆推更新，再用完全件正推更新">
       {cols.map((j) => (
         <text key={`h${j}`} x={cx(j) + cw / 2} y="26" textAnchor="middle" fontSize="11.5" className="mono" fill="var(--text-3)">
           j={j}
         </text>
       ))}
       {/* A 行：01 件處理後 */}
-      <text x="20" y={rowY(0) + ch / 2 + 5} fontSize="11.5" fill="var(--viz-chosen)">01 后</text>
+      <text x="20" y={rowY(0) + ch / 2 + 5} fontSize="11.5" fill="var(--viz-chosen)">01 件后</text>
       {cols.map((j) => (
         <g key={`a${j}`} transform={`translate(${cx(j)},${rowY(0)})`}>
           <rect width={cw} height={ch} rx="9" fill="var(--surface-3)" stroke="var(--border-strong)" strokeWidth="1.4" />
@@ -114,7 +114,7 @@ export function MixedTraceFigure() {
         </g>
       ))}
       {/* B 行：完全件處理後，變化的格高亮 */}
-      <text x="20" y={rowY(1) + ch / 2 + 5} fontSize="11.5" fill="var(--viz-current)">完全后</text>
+      <text x="20" y={rowY(1) + ch / 2 + 5} fontSize="11.5" fill="var(--viz-current)">完全件后</text>
       {cols.map((j) => {
         const changed = rowB[j] !== rowA[j]
         return (

@@ -3,6 +3,7 @@ import { Menu, Moon, Sun, X } from 'lucide-react'
 import { useTheme } from '../../theme/ThemeContext'
 import { getPart } from '../../data/catalog'
 import { getPageMeta } from '../../lib/pageMeta.ts'
+import LanguageSwitch from './LanguageSwitch.tsx'
 
 export default function TopBar({
   onHamburger,
@@ -35,7 +36,7 @@ export default function TopBar({
       </button>
 
       {!isHome && (
-        <nav className="crumbs" aria-label="面包屑">
+        <nav className={`crumbs${type ? ' crumbs--deep' : ''}`} aria-label="面包屑">
           <NavLink to="/" end>首页</NavLink>
           {part && (
             <>
@@ -64,6 +65,7 @@ export default function TopBar({
 
       <div className="topbar__spacer" />
 
+      <LanguageSwitch />
       <button type="button" className="icon-btn" onClick={toggle} aria-label="切换深浅色">
         {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
       </button>

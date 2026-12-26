@@ -1,0 +1,8 @@
+{
+  "四行": "Four rows",
+  "只看眼前会选错": "Looking one step ahead fails",
+  "五行": "Five rows",
+  "数字三角形推演": "Number triangle demo",
+  "三角形的数，靠左对齐": "Triangle values, left-aligned",
+  "每步去正下方或右下方，最大的路径和是 <1>{{0}}</1>。": "Each step goes straight down or down-right. The largest path sum is <1>{{0}}</1>."
+}

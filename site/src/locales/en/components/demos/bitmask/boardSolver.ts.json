@@ -1,0 +1,6 @@
+{
+  "目标：在 {{0}}×{{1}} 的棋盘上放 <b>{{2}}</b> 个互不攻击的王，逐行决定摆法。": "Goal: place <b>{{2}}</b> non-attacking {{2#king|kings}} on a {{0}}×{{1}} board, deciding one row at a time.",
+  "第 <b>{{0}}</b> 行空着，mask = 0。": "Row <b>{{0}}</b> stays empty, mask = 0.",
+  "第 <b>{{0}}</b> 行在第 {{1}} 列放王，mask = {{2}}（第 1 列写在最右边）。它和上一行不冲突，已放 <b>{{3}}</b> 个。": "Row <b>{{0}}</b>: kings in column {{1}}, mask = {{2}} (column 1 is the rightmost bit). It doesn't conflict with the row above. Kings placed so far: <b>{{3}}</b>.",
+  "<b>{{0}}</b> 个王全部放好，互不攻击。这是其中一种合法布局。": "All <b>{{0}}</b> {{0#king|kings}} are placed and none attack each other. This is one valid placement."
+}

@@ -1,0 +1,12 @@
+{
+  "几次涨跌": "Several ups and downs",
+  "一路上涨": "Always rising",
+  "冷却会少赚": "Cooldown costs profit",
+  "随时可买": "Buy any time",
+  "卖出后冷却一天": "One-day cooldown after selling",
+  "股票买卖推演": "Stock trading demo",
+  "每天的股价": "Price each day",
+  "不限买卖次数，最多赚 <1>{{0}}</1>。": "With unlimited trades, the maximum profit is <1>{{0}}</1>.",
+  "最多赚 <1>{{0}}</1>，比没有冷却少 <2>{{1}}</2>。": "The maximum profit is <1>{{0}}</1>, which is <2>{{1}}</2> less than without the cooldown.",
+  "最多赚 <1>{{0}}</1>，这组股价不受冷却影响。": "The maximum profit is <1>{{0}}</1>. The cooldown makes no difference for these prices."
+}

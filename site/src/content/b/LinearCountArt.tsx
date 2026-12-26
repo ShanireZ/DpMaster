@@ -14,7 +14,7 @@ export function MaxToPlusFigure() {
           <path d="M0,0 L6,3 L0,6 Z" fill="var(--text-3)" />
         </marker>
       </defs>
-      <text x="20" y="24" fontSize="12.5" fill="var(--text-2)">同一条链式转移，只换「算子」与「地基」两处：</text>
+      <text x="20" y="24" fontSize="12.5" fill="var(--text-2)">同样的转移结构，改两处：合并方式与起点</text>
       {rows.map((r, i) => (
         <g key={i} transform={`translate(20,${44 + i * 74})`}>
           {/* 類型標籤 */}
@@ -31,9 +31,9 @@ export function MaxToPlusFigure() {
           </g>
           {/* 地基 + 產出 */}
           <g transform="translate(158,50)">
-            <text x="0" y="10" fontSize="11.5" fill="var(--text-3)">地基 </text>
+            <text x="0" y="10" fontSize="11.5" fill="var(--text-3)">起点 </text>
             <text x="34" y="10" fontSize="12.5" className="mono" fill={r.tint}>{r.base}</text>
-            <text x="150" y="10" fontSize="11.5" fill="var(--text-3)">→ 读出 </text>
+            <text x="150" y="10" fontSize="11.5" fill="var(--text-3)">→ 得到 </text>
             <text x="196" y="10" fontSize="12.5" fill="var(--text-1)">{r.out}</text>
           </g>
         </g>
@@ -77,7 +77,7 @@ export function StairCountFigure() {
         <text x="108" y="39" textAnchor="middle" fontSize="14" className="mono" fill="var(--text-1)">f[i] = f[i−1] + f[i−2]</text>
       </g>
       {/* 下半：斐波那契數列條帶 */}
-      <text x="34" y="150" fontSize="12" fill="var(--text-2)">于是 f[0..6] 就长成斐波那契：</text>
+      <text x="34" y="150" fontSize="12" fill="var(--text-2)">f[0] 到 f[6] 是斐波那契数列：</text>
       {seq.map((_, i) => (
         <text key={`h${i}`} x={cx(i) + cw / 2} y="172" textAnchor="middle" fontSize="11" className="mono" fill="var(--text-3)">
           f[{i}]

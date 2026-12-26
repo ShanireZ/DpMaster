@@ -1,0 +1,8 @@
+{
+  "<b>起点</b>：dp[{{0}}][0]=0，只走过点 0，停在点 0。": "<b>Start</b>: dp[{{0}}][0]=0. Besucht ist nur Punkt 0, und dort stehst du auch.",
+  "比原来的小，更新。": "Das ist kleiner als bisher, also aktualisieren.",
+  "已有的 {{0}} 不比它大，不更新。": "Dort steht schon {{0}}, das ist nicht größer. Keine Änderung.",
+  "从 dp[{{0}}][{{1}}]=<b>{{2}}</b> 走向点 <b>{{3}}</b>：候选 {{4}}+{{5}}=<b>{{6}}</b>。{{7}}": "Von dp[{{0}}][{{1}}]=<b>{{2}}</b> weiter zu Punkt <b>{{3}}</b>: Kandidat {{4}}+{{5}}=<b>{{6}}</b>. {{7}}",
+  "走遍 {{0}} 个点，最短路程是 <b>{{1}}</b>，路线是 {{2}}。": "Der kürzeste Weg durch alle {{0}} Punkte hat die Länge <b>{{1}}</b>, die Route ist {{2}}.",
+  "停在{{0}}": "Bei {{0}}"
+}

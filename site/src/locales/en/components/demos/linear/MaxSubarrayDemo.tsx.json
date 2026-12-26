@@ -1,0 +1,8 @@
+{
+  "负数夹在中间": "A negative in the middle",
+  "断开又重来": "Break off and restart",
+  "最大子段和推演": "Maximum subarray sum demo",
+  "数组 a，可以是负数": "Array a, negatives allowed",
+  "最大子段和 <1>{{0}}</1>，全是负数时就是最大的那一个。": "The maximum subarray sum is <1>{{0}}</1>. When every number is negative, it's just the largest one.",
+  "最大子段和 <1>{{0}}</1>，也就是 dp 整行里最大的数。": "The maximum subarray sum is <1>{{0}}</1>, which is the largest number in the whole dp row."
+}

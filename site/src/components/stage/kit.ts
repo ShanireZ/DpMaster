@@ -445,7 +445,9 @@ export class LabelAtlas {
 function drawText(text: string): Draw {
   return (context, width, height) => {
     let size = 40
-    const font = () => `700 ${size}px "JetBrains Mono", ui-monospace, "Noto Sans SC", monospace`
+    // 畫布讀不到 var()；字形要跟著頁面語言，所以從權杖取字體。
+    const script = getComputedStyle(document.documentElement).getPropertyValue('--font-script').trim() || '"Noto Sans SC"'
+    const font = () => `700 ${size}px "JetBrains Mono", ui-monospace, ${script}, monospace`
     context.font = font()
     const measured = context.measureText(text).width
     if (measured > width - 6) {

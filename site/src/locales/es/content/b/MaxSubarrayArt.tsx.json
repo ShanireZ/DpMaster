@@ -1,0 +1,15 @@
+{
+  "连续一段：11 + (−4) + 13 = 20（最大）": "Un tramo contiguo: 11 + (−4) + 13 = 20 (máximo)",
+  "以 a[i] 结尾": "termina en a[i]",
+  "接续": "seguir",
+  "另起": "de nuevo",
+  "接在前一段后面": "pegarlo al tramo anterior",
+  "扔掉前面，重开一段": "tirar lo anterior y abrir otro",
+  "取较大的一个": "quedarse con el mayor",
+  "绕首尾取": "cruzar los extremos",
+  "挖掉最小段": "quitar el mínimo",
+  "总和 total = 4": "suma total = 4",
+  "最小子段 = −1（挖掉）": "subarreglo mínimo = −1 (fuera)",
+  "绕首尾 = total − minSeg": "cruzando = total − minSeg",
+  "= 5（> 普通 Kadane 的 4）": "= 5 (> 4 del Kadane normal)"
+}

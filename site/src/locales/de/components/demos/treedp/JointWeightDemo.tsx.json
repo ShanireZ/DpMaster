@@ -1,0 +1,16 @@
+{
+  "联合权值推演": "Demo: Verbundgewichte",
+  "每个点的权，选一行当中间点": "Gewicht jedes Knotens. Wähl eine Zeile als mittleren Knoten",
+  "权": "Gewicht",
+  "点节点当中间点，看它的邻居配成哪些点对": "Klick auf einen Knoten als mittleren Knoten und sieh nach, welche Paare seine Nachbarn bilden",
+  "中间点": "Mittlerer Knoten",
+  "它的邻居": "Seine Nachbarn",
+  "两两相乘": "Paarweise Produkte",
+  "每个点当中间点时的贡献（有序对，正反各算一次）": "Beitrag jedes Knotens als mittlerer Knoten (geordnete Paare, jede Richtung zählt einmal)",
+  "邻居": "Nachbarn",
+  "乘积和": "Produktsumme",
+  "最大乘积": "Größtes Produkt",
+  "节点 {{0}} 只有一个邻居，凑不出点对，贡献 <1>0</1>。": "Knoten {{0}} hat nur einen Nachbarn. Daraus wird kein Paar, der Beitrag ist <1>0</1>.",
+  "节点 {{0}} 当中间点：({{1}})² − ({{2}}) = {{3}} − {{4}} = <1>{{5}}</1>": "Knoten {{0}} in der Mitte: ({{1}})² − ({{2}}) = {{3}} − {{4}} = <1>{{5}}</1>",
+  "所有中间点加起来，总和 <1>{{0}}</1>，最大的一对 <2>{{1}}</2>。": "Über alle mittleren Knoten ist die Summe <1>{{0}}</1>, das größte Paar hat <2>{{1}}</2>."
+}

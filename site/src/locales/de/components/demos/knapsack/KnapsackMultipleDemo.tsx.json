@@ -1,0 +1,8 @@
+{
+  "件数不够装满": "Zu wenige Stücke zum Füllen",
+  "六件拆成三包": "Sechs Stück in drei Paketen",
+  "多重背包推演": "Demo: Beschränkter Rucksack",
+  "物品（各有件数上限）": "Gegenstände (jeweils mit begrenzter Stückzahl)",
+  "件数 m": "Stückzahl m",
+  "逐件摊开要做 <1>{{0}}</1> 轮 01 逆推；二进制拆分只要 <2>{{1}}</2> 轮，答案相同。": "Stück für Stück brauchst du <1>{{0}}</1> absteigende 0/1-{{0#Durchlauf|Durchläufe}}, mit Binärzerlegung nur <2>{{1}}</2>. Die Antwort ist dieselbe."
+}

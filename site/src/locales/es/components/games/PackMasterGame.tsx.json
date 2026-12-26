@@ -1,0 +1,20 @@
+{
+  "点物品放进背包，凑出你认为最大的总价值，再核对最优值。": "Pulsa objetos para meterlos en la mochila y consigue el mayor valor total que puedas. Después comprueba el óptimo.",
+  "超重了。当前重量 {{0}}，容量 {{1}}，请先取出一些物品。": "Demasiado peso: llevas {{0}} y la capacidad es {{1}}. Saca algún objeto.",
+  "正确，你找到了一组价值为 {{0}} 的最优取法。": "Correcto: encontraste una selección óptima, de valor {{0}}.",
+  "正确，你找到了另一组价值同为 {{0}} 的最优取法，不必和星标方案相同。": "Correcto: encontraste otra selección óptima, también de valor {{0}}. No hace falta que coincida con la de las estrellas.",
+  "最优价值是 {{0}}，你现在 {{1}}，还差 {{2}}。带星标的是其中一种最优选法。": "El valor óptimo es {{0}}. Ahora tienes {{1}}: te {{2#falta|faltan}} {{2}}. Las estrellas marcan una de las selecciones óptimas.",
+  "<1/> 装包大师": "<1/> Maestro de la mochila",
+  "容量 {{0}}，自己挑一组，看能不能达到最优值。": "Capacidad {{0}}. Elige los objetos y mira si llegas al valor óptimo.",
+  "货架（点击放入 / 取出）": "Estante (pulsa para meter / sacar)",
+  "重 {{0}}": "Peso {{0}}",
+  "性价比 {{0}}": "v/w {{0}}",
+  "背包 {{0}}/{{1}}": "Mochila {{0}}/{{1}}",
+  "超重": "Muy pesada",
+  "当前总价值": "Valor total actual",
+  "贪心<1>（按性价比）</1><2>{{0}}</2>": "Voraz<1> (por v/w)</1><2>{{0}}</2>",
+  "DP 最优 <1>{{0}}</1>": "Óptimo de la DP <1>{{0}}</1>",
+  "这一局贪心没有得到最优，所以需要 DP。": "En esta partida el voraz no llegó al óptimo: por eso hace falta la DP.",
+  "星标只是其中一种最优选法。只要不超重、总价值达到最优，就算正确。": "Las estrellas marcan solo una de las selecciones óptimas. Si no te pasas de peso y llegas al valor total óptimo, tu respuesta es correcta.",
+  "<1/> 核对最优值": "<1/> Comprobar el óptimo"
+}

@@ -1,0 +1,13 @@
+{
+  "<b>准备</b>：把三角形左对齐，从最底行开始，自底向上填写每格到底部的最大路径和。": "<b>Préparation</b> : on aligne le triangle à gauche, on part de la ligne du bas et on remplit en remontant la plus grande somme de chaque case jusqu'en bas.",
+  "<b>最底行</b>：没有下一步，f[{{0}}][{{1}}] 就是自己的数字 <b>{{2}}</b>。": "<b>Ligne du bas</b> : il n'y a plus de pas à faire, f[{{0}}][{{1}}] est son propre nombre, <b>{{2}}</b>.",
+  "算 f[{{0}}][{{1}}]：自己是 {{2}}，正下方 {{3}} 与右下方 {{4}} 取较大者，合起来是 <b>{{5}}</b>。": "Calcul de f[{{0}}][{{1}}] : son nombre {{2}}, plus le plus grand entre {{3}} juste en dessous et {{4}} en bas à droite, soit <b>{{5}}</b>.",
+  "答案在塔顶：<b>f[1][1] = {{0}}</b>。": "La réponse est au sommet : <b>f[1][1] = {{0}}</b>.",
+  "第{{0}}行": "Ligne {{0}}",
+  "<b>准备</b>：从左上角出发，每步只向右或向下；红格是不能经过的障碍。": "<b>Préparation</b> : on part en haut à gauche, et chaque pas va vers la droite ou vers le bas. Les cases rouges sont des obstacles infranchissables.",
+  "格 <b>({{0}},{{1}})</b> 是障碍，走不到，路数是 <b>0</b>。": "La case <b>({{0}},{{1}})</b> est un obstacle : on ne peut pas y arriver, elle a <b>0</b> chemin.",
+  "f[{{0}}][{{1}}]=0\\ (\\text{障碍})": "f[{{0}}][{{1}}]=0\\ (\\text{obstacle})",
+  "<b>起点 (1,1)</b>：站着不动算 1 条路。": "<b>Départ (1,1)</b> : rester sur place compte pour 1 chemin.",
+  "格 <b>({{0}},{{1}})</b>：上方 {{2}} 条 + 左方 {{3}} 条 = <b>{{4}}</b> 条。": "Case <b>({{0}},{{1}})</b> : {{2}} {{2#chemin|chemins}} par le haut + {{3}} {{3#chemin|chemins}} par la gauche = <b>{{4}}</b>.",
+  "到达终点的路数是 <b>f[{{0}}][{{1}}] = {{2}}</b>。": "Le nombre de chemins jusqu'à l'arrivée est <b>f[{{0}}][{{1}}] = {{2}}</b>."
+}

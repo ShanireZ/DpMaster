@@ -41,9 +41,13 @@ export default function StockStateDemo() {
     >
       <StageTable model={model} selected={selected} onSelect={setSelected} />
       <p className="demo-console__result">
-        最多赚 <b className="ok">{cooldown ? cooled : free}</b>
-        {cooldown && (free > cooled ? <>，比没有冷却少 <b className="bad">{free - cooled}</b>。</> : '，这组股价不受冷却影响。')}
-        {!cooldown && '，次数不限。'}
+        {!cooldown ? (
+          <>不限买卖次数，最多赚 <b className="ok">{free}</b>。</>
+        ) : free > cooled ? (
+          <>最多赚 <b className="ok">{cooled}</b>，比没有冷却少 <b className="bad">{free - cooled}</b>。</>
+        ) : (
+          <>最多赚 <b className="ok">{cooled}</b>，这组股价不受冷却影响。</>
+        )}
       </p>
     </DemoConsole>
   )

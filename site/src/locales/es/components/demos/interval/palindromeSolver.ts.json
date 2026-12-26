@@ -1,0 +1,6 @@
+{
+  "<b>对角线（区间长度 1）</b>：单个字符自己就是回文，dp[i][i]=1。": "<b>Diagonal (longitud 1)</b>: un carácter solo ya es un palíndromo, dp[i][i]=1.",
+  "区间 <b>[{{0}},{{1}}]</b> 两端相同，把这一对放在内层回文外面：{{2}}+2=<b>{{3}}</b>。": "Los extremos del intervalo <b>[{{0}},{{1}}]</b> son iguales: la pareja se pone por fuera del palíndromo interior, {{2}}+2=<b>{{3}}</b>.",
+  "区间 <b>[{{0}},{{1}}]</b> 两端不同：丢左端得 {{2}}，丢右端得 {{3}}，取较大的 <b>{{4}}</b>。": "Los extremos del intervalo <b>[{{0}},{{1}}]</b> son distintos: sin el izquierdo queda {{2}}; sin el derecho, {{3}}. Se toma el mayor, <b>{{4}}</b>.",
+  "整串 {{0}} 的最长回文子序列长度是 <b>{{1}}</b>，亮起的 <b>{{2}}</b> 就是其中一条。": "La subsecuencia palíndroma más larga de la cadena completa {{0}} tiene longitud <b>{{1}}</b>. La que está iluminada, <b>{{2}}</b>, es una de ellas."
+}

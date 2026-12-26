@@ -19,8 +19,10 @@ export interface AssetReport {
   errors: string[]
 }
 
+// 總量是八種語言加起來：與語言無關的模組共用一份，課文與介面各一份（2026-12-26 實測 26.7 MB）。
+// 讀者只下載自己那一種語言。
 export const ASSET_BUDGET: Readonly<AssetBudget> = Object.freeze({
-  total: 6_300_000,
+  total: 28_000_000,
   file: 760_000,
   css: 80_000,
 })

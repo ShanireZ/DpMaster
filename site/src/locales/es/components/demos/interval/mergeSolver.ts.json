@@ -1,0 +1,13 @@
+{
+  "<b>对角线</b>：只剩一个数时只能拿走它，净胜差 dp[l][l]=a[l]。": "<b>Diagonal</b>: si queda un solo número, no hay más que tomarlo: la diferencia es dp[l][l]=a[l].",
+  "区间 <b>[{{0}},{{1}}]</b>：取左端净胜 {{2}}，取右端净胜 {{3}}。取左端，得 <b>{{4}}</b>。": "Intervalo <b>[{{0}},{{1}}]</b>: tomar el extremo izquierdo da una diferencia de {{2}}; el derecho, de {{3}}. Se toma el izquierdo: <b>{{4}}</b>.",
+  "区间 <b>[{{0}},{{1}}]</b>：取左端净胜 {{2}}，取右端净胜 {{3}}。取右端，得 <b>{{4}}</b>。": "Intervalo <b>[{{0}},{{1}}]</b>: tomar el extremo izquierdo da una diferencia de {{2}}; el derecho, de {{3}}. Se toma el derecho: <b>{{4}}</b>.",
+  "先手": "1.º",
+  "后手": "2.º",
+  "先手的最大净胜差是 <b>{{0}}</b>。所有数的总和是 {{1}}，所以先手得 <b>{{2}}</b> 分。": "La mayor diferencia que puede sacar quien empieza es <b>{{0}}</b>. Todos los números suman {{1}}, así que quien empieza saca <b>{{2}}</b> puntos.",
+  "<b>对角线</b>：单个数本身就是一个数，dp[l][l]=a[l]。后面用 0 表示这段区间合不成一个数。": "<b>Diagonal</b>: un número solo ya es un número, dp[l][l]=a[l]. A partir de aquí, un 0 significa que ese intervalo no se puede dejar en un solo número.",
+  "区间 <b>[{{0}},{{1}}]</b> 在 k={{2}} 处分开，两侧都能合成 {{3}}，再并一次得 <b>{{4}}</b>。": "El intervalo <b>[{{0}},{{1}}]</b> se corta en k={{2}}. Las dos partes se pueden dejar en {{3}} y, con una fusión más, sale <b>{{4}}</b>.",
+  "区间 <b>[{{0}},{{1}}]</b> 合不成一个数，记 <b>0</b>。各个分割点两侧的值是 {{2}}，没有一对相等且大于 0。": "El intervalo <b>[{{0}},{{1}}]</b> no se puede dejar en un solo número: se anota <b>0</b>. Los valores a los dos lados de cada punto de corte son {{2}}, y no hay ninguna pareja igual y mayor que 0.",
+  "所有区间里最大的值是 <b>{{0}}</b>，这就是能得到的最大的数。": "El valor más grande de todos los intervalos es <b>{{0}}</b>: ese es el número más grande que se puede conseguir.",
+  "\\text{答案}=\\max_{l\\le r}dp[l][r]={{0}}": "\\text{respuesta}=\\max_{l\\le r}dp[l][r]={{0}}"
+}

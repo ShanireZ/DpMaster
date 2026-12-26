@@ -12,7 +12,7 @@ const loadTree = () => import('../../stage/scenes/tree.ts')
 
 const tinted = (token: string, share: number): NodePaint => ({ fill: `color-mix(in srgb, var(${token}) ${share}%, var(--surface-3))`, stroke: `var(${token})`, strokeWidth: 2, textColor: 'var(--text-1)' })
 const FLAT: Record<string, NodePaint> = {
-  current: { fill: 'var(--grad-accent)', stroke: 'var(--accent-2)', strokeWidth: 2.6, textColor: 'var(--text-on-accent)' },
+  current: { fill: 'var(--accent-1)', stroke: 'var(--accent-2)', strokeWidth: 2.6, textColor: 'var(--text-on-accent)' },
   chosen: tinted('--viz-chosen', 26),
   source: tinted('--viz-source', 16),
   settled: tinted('--accent-1', 12),

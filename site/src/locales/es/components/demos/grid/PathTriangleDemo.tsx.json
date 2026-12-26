@@ -1,0 +1,8 @@
+{
+  "四行": "Cuatro filas",
+  "只看眼前会选错": "Mirar solo el siguiente paso falla",
+  "五行": "Cinco filas",
+  "数字三角形推演": "Demo del triángulo de números",
+  "三角形的数，靠左对齐": "Números del triángulo, alineados a la izquierda",
+  "每步去正下方或右下方，最大的路径和是 <1>{{0}}</1>。": "En cada paso se baja a la celda de justo debajo o a la de abajo a la derecha. La suma máxima de un camino es <1>{{0}}</1>."
+}

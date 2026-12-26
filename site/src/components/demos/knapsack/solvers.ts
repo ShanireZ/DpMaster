@@ -28,7 +28,7 @@ export function knapsack2D(items: Item[], W: number): VizModel {
   frames.push({
     values: snap(),
     states: settled(f),
-    caption: '<b>第 0 行</b>：一件物品都不考虑时，任何容量下最大价值都是 <b>0</b>（初始化）。',
+    caption: '<b>第 0 行</b>：一件物品都不考虑时，任何容量下最大价值都是 <b>0</b>。',
     formula: 'f[0][j] = 0',
     prop: prop([], null),
   })
@@ -126,11 +126,15 @@ export function knapsack1D(items: Item[], W: number, mode: Mode1D): VizModel {
       if (better) states[key(0, j - w)] = reused ? 'invalid' : 'chosen'
       states[key(0, j)] = 'current'
 
-      let caption =
-        `物品 <b>${i}</b>（w=${w}, v=${v}）· <b>${forward ? '正' : '逆'}推</b> j=${j}：` +
-        `f[${j - w}]+${v} = <b>${cand}</b> ${better ? '&gt;' : '≤'} f[${j}]=<b>${old}</b> → ${better ? `更新为 <b>${cand}</b>` : '不变'}。`
+      const step = forward
+        ? `物品 <b>${i}</b>（w=${w}, v=${v}），<b>正推</b>到 j=${j}。`
+        : `物品 <b>${i}</b>（w=${w}, v=${v}），<b>逆推</b>到 j=${j}。`
+      const outcome = better
+        ? `取它得 f[${j - w}]+${v} = <b>${cand}</b>，大于原来的 f[${j}]=<b>${old}</b>，更新为 <b>${cand}</b>。`
+        : `取它得 f[${j - w}]+${v} = <b>${cand}</b>，不大于原来的 f[${j}]=<b>${old}</b>，保持不变。`
+      let caption = `${step} ${outcome}`
       if (reused && better) {
-        caption += ` <span class="bad">⚠ f[${j - w}] 本轮已被物品 ${i} 更新过，物品 ${i} 被<b>重复计入</b>！这正是 01 背包顺推的 bug。</span>`
+        caption += ` <span class="bad">f[${j - w}] 本轮已被物品 ${i} 更新过，所以物品 ${i} 被<b>重复计入</b>。这就是 01 背包不能正推的原因。</span>`
       }
       if (better) updated.add(j)
 
@@ -142,10 +146,10 @@ export function knapsack1D(items: Item[], W: number, mode: Mode1D): VizModel {
   fin[key(0, W)] = 'chosen'
   const note =
     mode === 'forward'
-      ? `顺推得到 <b>f[${W}] = ${f[W]}</b>，若这里比逆推大，说明有物品被重复取了（错误）。`
+      ? `正推得到 <b>f[${W}] = ${f[W]}</b>。如果它比逆推的结果大，就是有物品被重复取了。`
       : mode === 'complete'
-        ? `完全背包答案 <b>f[${W}] = ${f[W]}</b>：正推让同一物品可被多次计入，正是我们想要的。`
-        : `逆推答案 <b>f[${W}] = ${f[W]}</b>：每件至多取一次，正确。`
+        ? `完全背包答案 <b>f[${W}] = ${f[W]}</b>：正推让同一种物品可以取多次。`
+        : `逆推答案 <b>f[${W}] = ${f[W]}</b>：每件至多取一次。`
   frames.push({ values: snap(), states: fin, caption: note, formula: `f[${W}]=${f[W]}`, prop: prop(packs[W], null) })
 
   return {

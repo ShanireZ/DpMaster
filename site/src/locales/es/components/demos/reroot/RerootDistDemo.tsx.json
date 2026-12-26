@@ -1,0 +1,21 @@
+{
+  "人都在一角": "Toda la gente en una esquina",
+  "每点都是 1 人": "1 persona en cada nodo",
+  "链尾住得最多": "Casi todos viven al final de la cadena",
+  "星形，中间没几人": "Estrella con poca gente en el centro",
+  "{{0}} 人": "{{0}} {{0#persona|personas}}",
+  "换根距离和推演": "Demo de suma de distancias con cambio de raíz",
+  "每个点住多少人，选一行当集合点": "Personas en cada nodo. Elige una fila como punto de encuentro",
+  "人数": "Personas",
+  "点节点把它设为集合点，看总路程": "Pulsa un nodo para que sea el punto de encuentro y mira la distancia total",
+  "集合点": "Punto de encuentro",
+  "总路程最短，或往那边更省": "Total mínimo, o hacia ahí se ahorra",
+  "其它点": "Otros nodos",
+  "从节点 {{0}} 拎起来时，每个点的人数与总路程": "Personas y distancia total de cada nodo, con el árbol colgado del nodo {{0}}",
+  "总路程 f": "Distancia total f",
+  "往它挪的变化": "Cambio al ir ahí",
+  "在节点 {{0}} 集合，总路程是 <1>{{1}}</1>，已经最短。": "Si el encuentro es en el nodo {{0}}, la distancia total es <1>{{1}}</1>: ya es la mínima.",
+  "在节点 {{0}} 集合，总路程是 <1>{{1}}</1>，最短可以到 <2>{{2}}</2>。": "Si el encuentro es en el nodo {{0}}, la distancia total es <1>{{1}}</1>; la mínima posible es <2>{{2}}</2>.",
+  "总人数 {{0}}，每个孩子那边都不超过一半，往哪边挪都不会更省。": "Hay {{0}} {{0#persona|personas}} en total y por el lado de ningún hijo hay más de la mitad, así que moverse no ahorra nada.",
+  "往节点 {{0}} 挪：那边有 {{1}} 人，变化是 {{2}} − 2×{{3}} = <1>{{4}}</1>，更省。": "Mover el encuentro al nodo {{0}}: en ese lado hay {{1}} {{1#persona|personas}} y el cambio es {{2}} − 2×{{3}} = <1>{{4}}</1>. Se ahorra."
+}

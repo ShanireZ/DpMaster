@@ -95,8 +95,9 @@ export default function RerootDistDemo() {
         }}
       />
       <p className="demo-console__result">
-        在节点 {root + 1} 集合，总路程是 <b className={dist[root] === best ? 'ok' : 'bad'}>{dist[root]}</b>
-        {dist[root] === best ? '，不能再短了。' : <>，最短可以到 <b className="ok">{best}</b>。</>}
+        {dist[root] === best
+          ? <>在节点 {root + 1} 集合，总路程是 <b className="ok">{dist[root]}</b>，已经最短。</>
+          : <>在节点 {root + 1} 集合，总路程是 <b className="bad">{dist[root]}</b>，最短可以到 <b className="ok">{best}</b>。</>}
       </p>
       <p className="demo-console__result">
         {better === undefined

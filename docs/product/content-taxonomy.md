@@ -11,7 +11,7 @@ sources:
 
 # Authority
 
-[The catalog](../../site/src/data/catalog.ts) is the sole authority for family IDs, lesson slugs, order, readiness, titles, and lazy imports. Use the implemented order below. Course labels remain Chinese in the product; this table explains their meaning for contributors.
+[The catalog](../../site/src/data/catalog.ts) is the sole authority for family IDs, lesson slugs, order, readiness, titles, and lazy imports. Use the implemented order below. Course labels are written in Simplified Chinese and translated for the other languages; this table explains their meaning for contributors.
 
 | Code | Route ID | Family | Lessons | Motif |
 |---|---|---|---:|---|

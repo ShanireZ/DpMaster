@@ -1,0 +1,10 @@
+{
+  "下标 i →": "índice i →",
+  "高亮：一条长度 5 的上升子序列": "Resaltado: una subsecuencia creciente de longitud 5",
+  "算 dp（a=9）：向左看每个更矮的数，取它们 dp 的最大值，再 +1": "Calcular dp (a=9): mira a la izquierda cada número menor, toma el máximo de sus dp y suma 1",
+  "当前数": "número actual",
+  "比末尾大 → 追加，长度 +1": "Mayor que el último → añadir, longitud +1",
+  "二分命中 → 替换，长度不变": "Búsqueda binaria → reemplazar, misma longitud",
+  "① 追加（x 比 tails 末尾大）": "① Añadir (x mayor que el último de tails)",
+  "② 替换（二分找第一个 ≥ x）": "② Reemplazar (búsqueda binaria del primero ≥ x)"
+}

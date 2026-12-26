@@ -1,0 +1,8 @@
+{
+  "{{0}}用精讲、逐帧可视化、题目索引和小游戏讲清动态规划。": "{{0}} erklärt dynamische Programmierung mit ausführlichen Lektionen, Visualisierungen Schritt für Schritt, einem Aufgabenverzeichnis und Minispielen.",
+  "课程讲解": "Lektion",
+  "算法竞赛学习者": "Alle, die für Programmierwettbewerbe lernen",
+  "自学": "Selbststudium",
+  "{{0}}课程目录": "Lektionen: {{0}}",
+  "    <meta property=\"og:image:alt\" content=\"{{0}}动态规划状态空间与信标视觉\" />": "    <meta property=\"og:image:alt\" content=\"{{0}}: Zustandsraum der dynamischen Programmierung mit einem Leuchtfeuer\" />"
+}

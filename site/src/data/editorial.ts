@@ -2,7 +2,7 @@ import { BRAND } from '../config/site.ts'
 import type { Lesson } from './catalog.ts'
 
 const LESSON_QUESTIONS: Readonly<Record<string, string>> = Object.freeze({
-  '/part/a/01': '每件物品只能取一次时，为什么容量必须逆序更新',
+  '/part/a/01': '每件物品只能取一次时，一维数组为什么要按容量从大到小更新',
   '/part/a/complete': '物品可无限取用时，正序更新如何复用本轮状态',
   '/part/a/multiple': '有限件物品怎样从朴素枚举优化到二进制或单调队列',
   '/part/a/group': '每组至多选一件时，如何隔离组内选择',
@@ -31,14 +31,14 @@ const LESSON_QUESTIONS: Readonly<Record<string, string>> = Object.freeze({
   '/part/e/center': '偏心距与树中心如何由向下和向上信息共同得到',
   '/part/f/select': '父子不能同时选择时，选与不选状态如何配合',
   '/part/f/knapsack': '树上选取数量约束如何在子树间做背包合并',
-  '/part/f/diameter': '过当前节点的多条链如何组合出直径与重心信息',
+  '/part/f/diameter': '怎样从每个节点往下的最长两条链求出直径，再用子树大小找到重心',
   '/part/f/cover': '覆盖、支配和染色约束需要哪些互斥状态',
   '/part/f/count': '树上方案数与距离统计如何在合并时避免重复',
   '/part/g/board': '逐行棋盘约束怎样编码为兼容位掩码',
-  '/part/g/tsp': '集合访问状态如何保证 Hamilton 路径不重不漏',
-  '/part/g/cover': '几何覆盖选择怎样预处理成可转移的状态集合',
-  '/part/g/subset': '子集枚举与计数变形有哪些可复用的位运算技巧',
-  '/part/g/plug': '轮廓线上的连通性怎样压缩为插头状态',
+  '/part/g/tsp': '求最短的 Hamilton 路径时，为什么只记走过的集合和当前位置就够',
+  '/part/g/cover': '一次能盖住一批元素时，怎样用位掩码求盖满全集的最小代价',
+  '/part/g/subset': '怎样不重不漏地枚举一个集合的所有子集，总量为什么是 3 的 n 次方',
+  '/part/g/plug': '求单条闭合回路的方案数时，怎样把轮廓线上的连通关系压成一个整数',
 })
 
 export interface LessonEditorial {

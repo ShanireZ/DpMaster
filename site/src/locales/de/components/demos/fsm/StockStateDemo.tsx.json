@@ -1,0 +1,12 @@
+{
+  "几次涨跌": "Auf und ab",
+  "一路上涨": "Immer aufwärts",
+  "冷却会少赚": "Der Sperrtag kostet Gewinn",
+  "随时可买": "Kaufen jederzeit erlaubt",
+  "卖出后冷却一天": "Ein Tag Sperre nach dem Verkauf",
+  "股票买卖推演": "Demo: Aktienhandel",
+  "每天的股价": "Kurs an jedem Tag",
+  "不限买卖次数，最多赚 <1>{{0}}</1>。": "Bei beliebig vielen Käufen und Verkäufen ist der größte Gewinn <1>{{0}}</1>.",
+  "最多赚 <1>{{0}}</1>，比没有冷却少 <2>{{1}}</2>。": "Der größte Gewinn ist <1>{{0}}</1>, das sind <2>{{1}}</2> weniger als ohne Sperrtag.",
+  "最多赚 <1>{{0}}</1>，这组股价不受冷却影响。": "Der größte Gewinn ist <1>{{0}}</1>. Bei diesen Kursen macht der Sperrtag keinen Unterschied."
+}

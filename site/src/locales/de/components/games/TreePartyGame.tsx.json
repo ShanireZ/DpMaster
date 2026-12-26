@@ -1,0 +1,21 @@
+{
+  "小公司": "Kleine Firma",
+  "中型公司": "Mittlere Firma",
+  "大集团": "Großer Konzern",
+  "点员工把他请来舞会，凑最大欢乐值，但不能同时请一对直接上下级。完成后核对最优值。": "Klick Leute an, um sie zur Party einzuladen, und sammle möglichst viel Freude. Wer jemandem direkt unterstellt ist, darf aber nicht zusammen mit dieser Person kommen. Vergleich dein Ergebnis am Ende mit dem Optimum.",
+  "冲突！有直接上下级同时被选中（高亮成红色），先取消其中一个。": "Konflikt! Zwei Eingeladene sind einander direkt unterstellt (rot markiert). Lade zuerst eine der beiden Personen wieder aus.",
+  "正确！你找到了一组欢乐值为 {{0}} 的最优邀请方案。": "Richtig! Du hast eine beste Gästeliste mit {{0}} Freude gefunden.",
+  "正确！你找到了另一组欢乐值同为 {{0}} 的最优邀请方案，不必和星标方案相同。": "Richtig! Du hast eine andere beste Gästeliste gefunden, auch mit {{0}} Freude. Sie muss nicht mit der markierten übereinstimmen.",
+  "最优欢乐值是 {{0}}，你现在 {{1}}，还差 {{2}}。星标方案只是参考最优解之一。": "Möglich sind {{0}} Freude, du hast {{1}}, es {{2#fehlt|fehlen}} noch {{2}}. Die Sterne zeigen nur eine der besten Lösungen.",
+  "<1/> 舞会邀请": "<1/> Party-Einladungen",
+  "点员工组队，别请一对直接上下级": "Klick eine Gästeliste zusammen, in der niemand einer anderen Person direkt unterstellt ist",
+  "公司树，点员工加入舞会独立集": "Firmenbaum, ein Klick nimmt eine Person in die unabhängige Menge für die Party auf",
+  "<1/> 已邀请": "<1/> Eingeladen",
+  "<1/> 上下级冲突": "<1/> Konflikt mit direkter Leitung",
+  "<1/> 参考最优请法之一": "<1/> Eine der besten Lösungen",
+  "当前欢乐值": "Freude bisher",
+  "当前欢乐值（有冲突）": "Freude bisher (mit Konflikt)",
+  "总是先请欢乐值最高的人，不一定最优：放弃一位上司，可能换来好几个下属到场。": "Immer zuerst die Person mit der meisten Freude einzuladen, ist nicht unbedingt am besten: Verzichtest du auf eine Führungskraft, können dafür vielleicht mehrere aus ihrem Team kommen.",
+  "星标只展示参考最优解之一。系统按上下级约束和欢乐总值判定。": "Die Sterne zeigen nur eine der besten Lösungen. Geprüft wird, ob niemand direkt unterstellt ist und ob die Freude insgesamt stimmt.",
+  "<1/> 换公司": "<1/> Neue Firma"
+}

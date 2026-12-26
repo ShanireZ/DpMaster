@@ -1,0 +1,14 @@
+{
+  "构造转移矩阵": "Building the transition matrix",
+  "递推系数，从 a[x−1] 开始": "Recurrence coefficients, starting from a[x−1]",
+  "流进这一行的旧项": "Old terms feeding this row",
+  "选中的一行": "Selected row",
+  "转移矩阵与 x = {{0}} 时的状态": "Transition matrix and the state at x = {{0}}",
+  "算出": "Gives",
+  "值": "Value",
+  "逐项推进播放": "Advance one term at a time",
+  "第 {{0}} 行：<1>{{1}} = {{2}}</1>。{{3}}": "Row {{0}}: <1>{{1}} = {{2}}</1>. {{3}}",
+  "这一行放递推系数，真正做加法。": "This row holds the recurrence coefficients and does the actual adding.",
+  "这是旧状态里现成的一项，原样往下移一格。": "This is a term already in the old state, moved down one cell unchanged.",
+  "前 {{0}} 项都是 1，推进到 x = {{1}}：a[{{2}}] = <1>{{3}}</1>。状态竖着写，放在矩阵右边。": "The first {{0}} {{0#term is|terms are all}} 1. Advancing to x = {{1}}: a[{{2}}] = <1>{{3}}</1>. The state is written as a column, to the right of the matrix."
+}

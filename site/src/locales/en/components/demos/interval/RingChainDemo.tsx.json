@@ -1,0 +1,13 @@
+{
+  "从最省的地方剪开": "Cut at the cheapest place",
+  "从头剪开，不够省": "Cutting at the start costs more",
+  "剪在两个大堆之间": "Cut between two big piles",
+  "断环为链推演": "Cutting the ring into a line demo",
+  "选一堆当起点": "Choose a starting pile",
+  "每个起点的窗口与代价": "Window and cost for each starting point",
+  "窗口": "Window",
+  "石子": "Stones",
+  "最小代价": "Min cost",
+  "窗口 [{{0}}, {{1}}] 的最小代价是 <1>{{2}}</1>，没有别的窗口比它更省。": "Window [{{0}}, {{1}}] has a minimum cost of <1>{{2}}</1>, and no other window is cheaper.",
+  "窗口 [{{0}}, {{1}}] 的最小代价是 <1>{{2}}</1>，而最省的窗口只要 <2>{{3}}</2>。": "Window [{{0}}, {{1}}] has a minimum cost of <1>{{2}}</1>, but the cheapest window costs only <2>{{3}}</2>."
+}

@@ -43,7 +43,7 @@ export function edit2D(source: string, target: string): VizModel {
     values: snap(),
     states: initialStates,
     prop: beads(null, []),
-    caption: '<b>边界</b>：首列表示逐个删除，首行表示逐个插入。这是整张表的地基。',
+    caption: '<b>边界</b>：首列表示逐个删除，首行表示逐个插入。',
     formula: 'dp[i][0]=i,\\quad dp[0][j]=j',
   }]
 
@@ -69,10 +69,9 @@ export function edit2D(source: string, target: string): VizModel {
     states[key(row, column)] = 'current'
     const sourceChar = source[row - 1]
     const targetChar = target[column - 1]
-    const caption =
-      `A[${row}]=<b>'${sourceChar}'</b> · B[${column}]=<b>'${targetChar}'</b>：` +
-      `删=<b>${event.deleteCost}</b>，插=<b>${event.insertCost}</b>，` +
-      `${event.same ? '匹配' : '替换'}=<b>${event.substituteCost}</b> → 取最小 <b>${event.distance}</b>。`
+    const caption = event.same
+      ? `A[${row}] 和 B[${column}] 都是 <b>${sourceChar}</b>：删得 <b>${event.deleteCost}</b>，插得 <b>${event.insertCost}</b>，直接匹配得 <b>${event.substituteCost}</b>，取最小 <b>${event.distance}</b>。`
+      : `A[${row}] 是 <b>${sourceChar}</b>，B[${column}] 是 <b>${targetChar}</b>：删得 <b>${event.deleteCost}</b>，插得 <b>${event.insertCost}</b>，改得 <b>${event.substituteCost}</b>，取最小 <b>${event.distance}</b>。`
     const formula = `dp[${row}][${column}]=\\min(${event.deleteCost},\\ ${event.insertCost},\\ ${event.substituteCost})=${event.distance}`
     if (event.same) matches.push([row - 1, column - 1])
     frames.push({ values: snap(), states, arrows, active: { r: row, c: column }, caption, formula, prop: beads([row - 1, column - 1], matches.slice()) })

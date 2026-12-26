@@ -1,0 +1,5 @@
+{
+  "环形石子合并推演": "Demo: Steinhaufen im Ring zusammenlegen",
+  "环上的石子，首尾相邻": "Steine im Ring, erster und letzter Haufen sind Nachbarn",
+  "从第 {{0}} 堆起绕一圈最省，代价 <1>{{1}}</1>；如果只当成一排来算，代价是 <2>{{2}}</2>。": "Am billigsten ist eine Runde ab Haufen {{0}} mit Kosten <1>{{1}}</1>. Rechnest du nur mit einer geraden Reihe, kostet es <2>{{2}}</2>."
+}

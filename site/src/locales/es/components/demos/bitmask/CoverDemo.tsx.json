@@ -1,0 +1,8 @@
+{
+  "集合覆盖推演": "Demo de cobertura de conjuntos",
+  "每行一个选择 A、B、C，点格子决定它盖不盖元素 3、2、1、0": "Cada fila es una opción: A, B o C. Pulsa una celda para decidir si cubre el elemento 3, 2, 1 o 0",
+  "每个选择的代价": "Costo de cada opción",
+  "代价": "Costo",
+  "<1>盖不满</1>：总有元素没有任何选择管它。": "<1>No se puede cubrir todo</1>: hay algún elemento que ninguna opción cubre.",
+  "盖满 4 个元素，最少花 <1>{{0}}</1>：用 {{1}}。": "Cubrir los 4 elementos cuesta como mínimo <1>{{0}}</1>, con {{1}}."
+}

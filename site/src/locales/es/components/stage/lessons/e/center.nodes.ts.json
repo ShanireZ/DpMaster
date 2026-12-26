@@ -1,0 +1,21 @@
+{
+  "最远的节点 {{0}}：{{1}} 步": "El nodo más lejano es el {{0}}: {{1}} {{1#paso|pasos}}",
+  "偏心距 {{0}}": "Excentricidad {{0}}",
+  "从这里拎起来，树垂得最短，它是中心。": "Colgado de aquí, el árbol es lo más corto posible: es el centro.",
+  "离中心 {{0}}。从它拎起来，树会垂 {{1}} 层。": "A distancia {{0}} del centro. Colgado de aquí, el árbol baja {{1}} {{1#nivel|niveles}}.",
+  "半径": "Radio",
+  "从中心拎起来，最深的一层。": "El nivel más profundo cuando el árbol cuelga del centro.",
+  "最远也只要这么远，它是中心。": "Ni el nodo más lejano queda a más distancia que esta: es el centro.",
+  "走到最远的点要这么多步。": "Los pasos que hay hasta el nodo más lejano.",
+  "最长的一条链，也是最大的偏心距。": "La cadena más larga, que es también la excentricidad más grande.",
+  "节点 {{0}} 到节点 {{1}}：{{2}} 步": "Del nodo {{0}} al nodo {{1}}: {{2}} {{2#paso|pasos}}",
+  "端点 {{0}}": "Extremo {{0}}",
+  "直径 {{0}}": "Diámetro {{0}}",
+  "两支里取较长的一支。": "De las dos ramas, la más larga.",
+  "向上 {{0}}": "Hacia arriba {{0}}",
+  "向下 {{0}}": "Hacia abajo {{0}}",
+  "向上最长链 up": "Más larga hacia arriba: up",
+  "第二遍由父亲传下来，避开自己这一支。": "La manda el padre en el segundo recorrido, sin pasar por esta misma rama.",
+  "向下最长链 down": "Más larga hacia abajo: down",
+  "第一遍从叶子收上来。": "Se reúne desde las hojas en el primer recorrido."
+}

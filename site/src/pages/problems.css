@@ -14,7 +14,7 @@
 }
 .problems-hero h1 {
   font-size: clamp(30px, 4vw, 48px);
-  letter-spacing: -0.03em;
+  letter-spacing: var(--track-title);
   margin-bottom: var(--sp-3);
 }
 .problems-hero__lead {
@@ -94,29 +94,29 @@
   margin-bottom: var(--sp-3);
 }
 
-/* ---------- 列表 ---------- */
+/* ---------- 列表：像目錄一樣逐列對齊，不用一張張卡片 ---------- */
 .problems-list {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto auto;
+  column-gap: var(--sp-5);
+  border-top: 1px solid var(--border-strong);
 }
 .prob {
   display: grid;
-  grid-template-columns: 108px 1fr auto auto auto;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
   align-items: center;
-  gap: var(--sp-4);
-  padding: var(--sp-3) var(--sp-4);
-  border-radius: var(--r-2);
-  background: var(--surface-2);
-  border: 1px solid var(--border);
-  transition: border-color var(--t-fast), transform var(--t-fast);
-  content-visibility: auto;
-  contain-intrinsic-size: auto 58px;
+  min-height: 48px;
+  padding: 6px var(--sp-3);
+  border-bottom: 1px solid var(--border);
+  transition: background var(--t-fast);
 }
-.prob:hover {
-  border-color: var(--border-strong);
-  transform: translateX(2px);
-}
+.prob:hover { background: color-mix(in srgb, var(--surface-2) 72%, transparent); }
+/* 沒有難度的練習要留出空格，後面的欄位才對得齊。 */
+.prob__diff { grid-column: 3; justify-self: start; }
+.prob__type { grid-column: 4; justify-self: start; }
+.prob__kind { grid-column: 5; }
+.problems-empty { grid-column: 1 / -1; }
 .prob__pid {
   display: inline-flex;
   min-height: 24px;
@@ -129,7 +129,7 @@
 }
 .prob__pid:hover { text-decoration: underline; }
 .prob__name {
-  font-size: 14.5px;
+  font-size: 15px;
   color: var(--text-1);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -226,22 +226,28 @@
   border-color: transparent;
 }
 
-/* ---------- 響應式：窄螢幕堆疊 ---------- */
+/* ---------- 窄螢幕：題號與題名各占一行，篩選改成左右滑動 ---------- */
 @media (max-width: 760px) {
+  .problems-toolbar { position: static; padding-block: 0; }
+  .problems-search { max-width: none; }
+  .problems-chips {
+    flex-wrap: nowrap;
+    margin-inline: calc(var(--content-px, 16px) * -1);
+    padding-inline: var(--content-px, 16px);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .chip { flex: none; }
+  .problems-list { display: block; }
   .prob {
-    grid-template-columns: 1fr auto;
-    grid-template-areas:
-      'pid kind'
-      'name name'
-      'meta meta';
-    gap: 6px var(--sp-3);
+    grid-template-columns: auto auto minmax(0, 1fr) auto;
+    column-gap: var(--sp-2);
+    padding: var(--sp-3) 0;
   }
-  .prob__pid { grid-area: pid; }
-  .prob__kind { grid-area: kind; justify-self: end; }
-  .prob__name { grid-area: name; white-space: normal; }
-  .prob__diff { grid-area: meta; justify-self: start; }
-  .prob__type { grid-area: meta; justify-self: start; margin-left: 76px; }
-  .problems-pagination__pages {
-    display: none;
-  }
+  .prob__pid { grid-area: 1 / 1; min-height: 32px; font-size: 14px; }
+  .prob__diff { grid-area: 1 / 2; }
+  .prob__kind { grid-area: 1 / 4; }
+  .prob__name { grid-area: 2 / 1 / auto / -1; font-size: 16px; white-space: normal; }
+  .prob__type { grid-area: 3 / 1 / auto / -1; min-height: 32px; margin-top: var(--sp-1); padding: 6px 0; border: 0; }
+  .problems-pagination__pages { display: none; }
 }

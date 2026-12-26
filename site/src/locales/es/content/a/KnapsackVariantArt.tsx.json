@@ -1,0 +1,17 @@
+{
+  "最优价值": "Valor máximo",
+  "方案数": "Formas",
+  "可行 / 否": "Sí / no",
+  "结构不变": "Misma estructura",
+  "枚举物品 · 逐容量": "Cada objeto · cada j",
+  "换 ⊕": "Cambia ⊕",
+  "贡献 1 种": "Suma 1 forma",
+  "先考虑全部物品": "Primero, todos los objetos",
+  "去掉第 k 件": "Quitar el objeto k",
+  "撤销（正推，j 从 w 到 W）": "Deshacer (menor→mayor, j de w a W)",
+  "没有第 k 件时的方案数": "Formas sin el objeto k",
+  "加入：": "Añadir:",
+  "逆推 W→w": "Mayor→menor W→w",
+  "去掉：": "Quitar:",
+  "正推 w→W": "Menor→mayor w→W"
+}

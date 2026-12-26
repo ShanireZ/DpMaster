@@ -1,0 +1,17 @@
+{
+  "<b>起点</b>：还没有考虑任何数，两个状态都填 0。": "<b>Départ</b> : on n'a encore examiné aucun nombre, les deux états valent 0.",
+  "位置 <b>{{0}}</b>，不选：上一个位置的两个状态 {{1}} 与 {{2}} 取较大者 <b>{{3}}</b>。": "Position <b>{{0}}</b>, non pris : on garde le plus grand des deux états de la position précédente, {{1}} et {{2}}, soit <b>{{3}}</b>.",
+  "位置 <b>{{0}}</b>，选：只能从上一个位置的「不选」转来，加上 {{1}} 得 <b>{{2}}</b>。": "Position <b>{{0}}</b>, pris : on ne peut venir que de « non pris » à la position précédente. En ajoutant {{1}}, on obtient <b>{{2}}</b>.",
+  "最后一个位置的两个状态取较大者，答案是 <b>{{0}}</b>。": "On garde le plus grand des deux états de la dernière position : la réponse est <b>{{0}}</b>.",
+  "选": "Pris",
+  "起": "Dép.",
+  "买": "Achat",
+  "卖": "Vente",
+  "<b>开盘前</b>：手里没有股票，空仓是 <b>0</b>；还没买过，持有不可能，记作 <b>−∞</b>（表里留空）。": "<b>Avant l'ouverture</b> : on n'a pas d'action, donc l'état « sans » vaut <b>0</b>. On n'a encore rien acheté, donc l'état « avec » est impossible et vaut <b>−∞</b> (case vide dans le tableau).",
+  "第 <b>{{0}}</b> 天，股价 <b>{{1}}</b>，空仓：不动是 {{2}}，卖出是 {{3}} + {{4}}，取较大者 <b>{{5}}</b>。": "Jour <b>{{0}}</b>, cours <b>{{1}}</b>, sans action : ne rien faire donne {{2}}, vendre donne {{3}} + {{4}}. On garde le plus grand, <b>{{5}}</b>.",
+  "第 <b>{{0}}</b> 天，持有：不动是 {{1}}；昨天若卖出，今天还不能买，所以买入要用<b>前天</b>的空仓，是 {{2}} − {{3}}。取较大者 <b>{{4}}</b>。": "Jour <b>{{0}}</b>, avec action : ne rien faire donne {{1}}. Si on a vendu hier, on ne peut pas acheter aujourd'hui : l'achat part donc de l'état « sans » d'<b>avant-hier</b>, soit {{2}} − {{3}}. On garde le plus grand, <b>{{4}}</b>.",
+  "第 <b>{{0}}</b> 天，持有：不动是 {{1}}，用昨天的空仓买入是 {{2}} − {{3}}，取较大者 <b>{{4}}</b>。": "Jour <b>{{0}}</b>, avec action : ne rien faire donne {{1}}, acheter depuis l'état « sans » d'hier donne {{2}} − {{3}}. On garde le plus grand, <b>{{4}}</b>.",
+  "最后手里还留着股票只会少赚，所以答案取<b>空仓</b>的 <b>{{0}}</b>。": "Garder une action à la fin ne peut que réduire le gain : la réponse est donc l'état <b>« sans »</b>, <b>{{0}}</b>.",
+  "空仓": "Sans",
+  "前": "Av."
+}
