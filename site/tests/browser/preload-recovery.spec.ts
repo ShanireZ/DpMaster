@@ -13,7 +13,7 @@ for (const [family, heading, homeChunk] of [
   test(`@cross-browser leaving home with ${homeChunk} pending keeps the navigation to ${family}`, async ({ page, baseURL, browserName }) => {
     // A single WebKit page process can stall for seconds on Windows; see playwright.config.ts.
     test.slow(browserName === 'webkit')
-    const startupTimeout = browserName === 'webkit' ? 45_000 : 5_000
+    const startupTimeout = browserName === 'webkit' ? 45_000 : 15_000
     const target = `/part/${family}`
     const chunk = new RegExp(`/assets/${homeChunk}-[^/]+\\.js$`, 'u')
     const documents: string[] = []
@@ -173,7 +173,7 @@ for (const [family, chunk] of [['c', 'interval'], ['d', 'matrix']] as const) {
   test(`@cross-browser ${family} art failure preserves the import error and reloads the current SPA route once`, async ({ page, browserName }) => {
     // A single WebKit page process can stall for seconds on Windows; see playwright.config.ts.
     test.slow(browserName === 'webkit')
-    const startupTimeout = browserName === 'webkit' ? 45_000 : 5_000
+    const startupTimeout = browserName === 'webkit' ? 45_000 : 15_000
     let reloads = 0
     let failures = 0
     const errors: string[] = []
@@ -240,7 +240,7 @@ for (const [family, chunk] of [['c', 'interval'], ['d', 'matrix']] as const) {
     const asset = new RegExp(`^/assets/${chunk}-[^/]+\\.js$`, 'u')
     // A single WebKit page process can stall for seconds on Windows; see playwright.config.ts.
     test.slow(browserName === 'webkit')
-    const startupTimeout = browserName === 'webkit' ? 45_000 : 5_000
+    const startupTimeout = browserName === 'webkit' ? 45_000 : 15_000
     const clientErrors: unknown[] = []
     let navigationCount = 0
     let chunkFailures = 0

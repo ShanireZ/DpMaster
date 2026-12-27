@@ -104,9 +104,13 @@ Never commit webhook URLs or secrets. Configure provider-side retention to no mo
 
 The root cause of the historical `tagName` alerts and the anonymous home-page `client_error` events remains open. Rebuilding `d862f0d7b5d9` reproduced the `catalog-CTZNkHHD.js` chunk. Its source map places the reported component frame at `2:100072` in the Motion component wrapper. The alert carried React’s component stack, so the location identifies the wrapper and leaves the actual `tagName` read unknown.
 
-For new alerts, use the `frame` field to locate the exception and the `file` field to locate window errors. Both fields were added in `e88a5b1`. Match the build and chunk before mapping the position. Querying past events through Workers Observability returned HTTP 403 with the existing credentials.
+For new alerts, use the `frame` field to locate the exception and the `file` field to locate window errors. Both fields were added in `e88a5b1`. Match the build and chunk before mapping the position. Workers Observability keeps recent events with their time and the caller's user agent, which separates visitors from crawlers and test runs.
 
 A sustained chunk failure can interrupt startup before React mounts. The retry panel appears alongside the prerendered content, and startup reports the original rejection directly as `source=startup`. For module-load failures, including a lazy chunk's stylesheet that fails to preload, `recovery=auto_reload` means an automatic reload is under way, whichever recovery path started it, and `recovery=exhausted` means the page has reached the manual retry path. A subsequent manual retry that fails reports the new rejection and keeps the same automatic reload limit.
+
+Errors reported by a self-identified crawler are logged with `crawler: true` and send no alert: a crawler that renders a page often skips some of its files, and no visitor is affected.
+
+An alert whose build was never deployed comes from a test run. `playwright.config.ts` uses the preview server as every browser test's proxy, which refuses other hosts, so that a page opened under the production hostname cannot reach the live site; `offline.spec.ts` guards it.
 
 # Release Checks
 

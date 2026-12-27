@@ -18,6 +18,14 @@ const EVENTS = new Set([
 ])
 const ALERT_EVENTS = new Set(['client_error', 'feedback_failed'])
 
+/**
+ * 爬蟲渲染頁面時常漏抓幾個檔案，那不是訪客遇到的故障：照樣記錄，但不發告警。
+ * 自報家門的爬蟲都附說明網址；兩個條件都要，才不會誤認型號裡帶 bot 的手機。
+ */
+function isCrawler(userAgent) {
+  return /bot|spider|crawl/i.test(userAgent) && /https?:\/\//i.test(userAgent)
+}
+
 const json = (body, status = 200, extraHeaders = {}) =>
   new Response(JSON.stringify(body), {
     status,
@@ -95,6 +103,7 @@ async function handleAnalyticsCore(request, runtime) {
     path: clippedString(data.path, 160),
     title: clippedString(data.title, 160),
     metadata: normalizeMetadata(data.metadata),
+    ...(isCrawler(request.headers.get('user-agent') || '') ? { crawler: true } : {}),
     ts: clippedString(data.ts, 40),
     schema: 1,
   }
@@ -107,7 +116,7 @@ async function handleAnalyticsCore(request, runtime) {
   }
 
   const env = runtime.env || {}
-  if (ALERT_EVENTS.has(entry.name) && (env.ALERT_WEBHOOK_URL || env.FEEDBACK_RELAY_URL)) {
+  if (ALERT_EVENTS.has(entry.name) && !entry.crawler && (env.ALERT_WEBHOOK_URL || env.FEEDBACK_RELAY_URL)) {
     const text = [
       'DP大师前端告警',
       `事件：${entry.name}`,

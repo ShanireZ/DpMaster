@@ -192,6 +192,28 @@ test('relays alert events through the relay channel when configured', async () =
   assert.match(JSON.parse(alerted.init.body).text, /client_error/)
 })
 
+test('a crawler error is logged without an alert, and a phone model named like a bot still alerts', async () => {
+  const send = async (userAgent: string) => {
+    let alerts = 0
+    const logged: unknown[] = []
+    const incoming = request({ provider: 'cloudflare', event: 'client_error', path: '/part/d', metadata: { message: 'boom' } })
+    incoming.headers.set('user-agent', userAgent)
+    const response = await handleAnalytics(incoming, {
+      log: (entry: unknown) => logged.push(entry),
+      env: { ALERT_WEBHOOK_URL: 'https://alert.example.test' },
+      fetch: async () => {
+        alerts++
+        return new Response(JSON.stringify({ errcode: 0 }), { status: 200 })
+      },
+    })
+    assert.equal(response.status, 204)
+    assert.equal(logged.length, 1)
+    return alerts
+  }
+  assert.equal(await send('Mozilla/5.0 (compatible; Baiduspider-render/2.0; +http://www.baidu.com/search/spider.html)'), 0)
+  assert.equal(await send('Mozilla/5.0 (Linux; Android 14; CUBOT KINGKONG 9) AppleWebKit/537.36 Chrome/140.0.0.0 Mobile Safari/537.36'), 1)
+})
+
 test('alerts directly to the alert webhook when no relay is configured', async () => {
   let alerted: { url: string; init: ForwardInit } | undefined
   const response = await handleAnalytics(

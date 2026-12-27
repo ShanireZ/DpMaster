@@ -18,6 +18,12 @@ export default defineConfig({
   workers: process.env.CI ? 1 : 4,
   use: {
     baseURL,
+    // 第一次造訪跟隨系統；測試固定從深色開始。
+    colorScheme: 'dark',
+    // 測試一律連不到外網。有些測試用正式網址開頁，再攔下所有請求；攔截一拆掉，還開著的頁面
+    // 就會把統計和告警送到正式站（2026-12-27 收到過 CI 版本發出的告警）。
+    // 代理就是預覽伺服器：它不接受 CONNECT，會立刻斷線；指向沒人監聽的埠，Firefox 會等到逾時。
+    proxy: { server: baseURL, bypass: '127.0.0.1,localhost' },
     // 保留動作、網路與主控台紀錄；逐步的 DOM 快照和截圖太貴，需要時加 --trace on 重跑單條。
     trace: { mode: 'retain-on-failure', snapshots: false, screenshots: false },
   },
