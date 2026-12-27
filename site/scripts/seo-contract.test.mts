@@ -245,7 +245,6 @@ test('discovery files expose the 47 approved URLs and real summaries', async () 
   assert.match(publicRoutes, /\.\.\/data\/catalog\.ts/)
   assert.equal(packageJson.scripts['check:seo'], 'node scripts/generate-seo.mts --check')
   assert.match(packageJson.scripts.prebuild, /seo:generate/)
-  assert.match(packageJson.scripts.verify, /check:content && pnpm check:i18n && pnpm check:seo && pnpm test/)
 })
 
 test('static HTML gives crawlers complete homepage metadata before React runs', async () => {

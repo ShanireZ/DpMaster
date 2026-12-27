@@ -23,7 +23,7 @@ Run from `site/`. Runtime and package-manager authorities are `.node-version` an
 | React components | `pnpm test:unit` | Vitest checks; no device evidence. |
 | Static diagnostics | `pnpm lint` | Type-aware lint with zero warnings. |
 | Build artifact | `pnpm build` | Generates content/SEO, type-checks, and builds; writes generated files. |
-| Complete local delivery | `pnpm verify` | Dependencies and Playwright Chromium/Firefox/WebKit prepared; full order is in `package.json`. |
+| Complete local delivery | `pnpm verify` | Dependencies and Playwright Chromium/Firefox/WebKit prepared; steps and order are in `scripts/verify.mts`. |
 
 For documentation changes, run the [documentation checks](docs/operations/verification.md#documentation-checks). In the shared workspace, also run `node Docs/check-context-budget.mjs` after guide changes and `node Docs/check-docs-graph.mjs` after navigation changes. Report actual failures, skips, and uncovered surfaces.
 

@@ -37,7 +37,7 @@
     "check:html": "node scripts/check-html.mts",
     "check:assets": "node scripts/check-assets.mts dist/assets",
     "test:browser": "playwright test",
-    "verify": "pnpm baseline:check && pnpm check:content && pnpm check:i18n && pnpm check:seo && pnpm test && pnpm test:unit && pnpm lint && pnpm build && pnpm check:html && pnpm test:browser && pnpm check:assets",
+    "verify": "node scripts/verify.mts",
     "maintenance:check": "node scripts/check-toolchain-drift.mts",
     "preview": "node scripts/preview.mts",
     "deploy:cf": "wrangler deploy",

@@ -7,6 +7,7 @@ status: stable
 generated: { by: openai/codex, at: 2026-10-28T05:02:45.233Z }
 sources:
   - resource: ../../site/package.json
+  - resource: ../../site/scripts/verify.mts
   - resource: ../
   - resource: ../../deploy.md
 ---
@@ -21,7 +22,15 @@ Run project commands from `site/` using the runtime and pnpm declarations in `.n
 pnpm verify
 ```
 
-The script order in [package.json](../../site/package.json) is authoritative: Baseline, generated content/SEO, Node contracts, React unit tests, zero-warning type-aware lint, type-check/build, HTML/Markdown checks, browser matrix, and asset budget. Build steps write generated files; inspect their diff before committing.
+`VERIFY_STAGES` in [verify.mts](../../site/scripts/verify.mts) is authoritative. Steps within a stage run at the same time; a failed step stops verification after its stage finishes:
+
+1. React unit tests, alone because each test has a time limit.
+2. Baseline, generated content, translations, SEO, Node contracts, and zero-warning type-aware lint.
+3. Type-check and build.
+4. HTML/Markdown checks and the asset budget.
+5. The browser matrix, alone because it uses the whole processor.
+
+Verification checks generated files and never rewrites them. When they are stale, run `pnpm content:generate` or `pnpm seo:generate`, or `pnpm build`, which runs both; inspect the diff before committing.
 
 | Change | Relevant evidence |
 |---|---|
