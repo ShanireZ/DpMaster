@@ -15,7 +15,7 @@ sources:
   - resource: ../../site/src/components/art/familyArtRegistry.ts
   - resource: ../../site/src/components/art/FamilyArtSlots.tsx
   - resource: ../../site/src/components/stage/
-  - resource: ../../site/src/lib/highlighter.ts
+  - resource: ../../site/src/lib/cppHighlight.ts
   - resource: ../../site/src/components/ui/Math.tsx
   - resource: ../../site/src/components/games/runtime/
   - resource: ../../site/src/lib/pageMeta.ts
