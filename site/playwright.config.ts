@@ -16,6 +16,10 @@ export default defineConfig({
   // 最重的檔案有上百條測試，不拆開就只能在一個 worker 裡排隊。
   fullyParallel: true,
   workers: process.env.CI ? 1 : 4,
+  // 上限要容得下忙碌的電腦：CPU 被其他程式占滿、或 CI 用 CPU 算圖時，頁面可能好幾秒才回應一次。
+  // 條件一成立就往下走，平常不會變慢（2026-12-27 四輪全量各有一兩條只因等不到回應而失敗）。
+  timeout: 60_000,
+  expect: { timeout: 15_000 },
   use: {
     baseURL,
     // 第一次造訪跟隨系統；測試固定從深色開始。
@@ -49,8 +53,7 @@ export default defineConfig({
       // WebContent 處理程序）實測約 4 秒，空閒也一樣；retain-on-failure 的 trace 快照又讓 WebKit 每步
       // 慢 4–5 倍。本機 4 worker 全量跑時這些開銷再翻倍，30 秒預設值下 11 輪掛 3 輪（2026-10-11）。
       // 本機的 4 秒是火絨造成的：子處理程序呼叫 OpenProcess 時被攔下檢查，連空白頁也一樣（2026-12-25 取樣堆疊確認）。
-      // 各段實測最壞值合計約 43 秒，取 60 秒；斷言仍用預設 expect 超時，只放寬整條測試的上限。
-      timeout: 60_000,
+      // 各段實測最壞值合計約 43 秒，上面的 60 秒就是照這個取的。
       use: { ...devices['Desktop Safari'] },
     },
   ],
