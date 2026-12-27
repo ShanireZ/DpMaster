@@ -54,7 +54,6 @@
   "就是带权的最小支配集，三个状态依次是放警卫、被孩子看住、等父亲来看。": "C'est l'ensemble dominant de poids minimum. Les trois états sont, dans l'ordre : avec garde, couvert par un enfant, en attente du parent.",
   "见上方三条方程；一遍 DFS，$O(n)$。根取 $\\min(dp[root][0],dp[root][1])$。": "Voir les trois formules ci-dessus ; un seul DFS, $O(n)$. À la racine, on prend $\\min(dp[root][0],dp[root][1])$.",
   "参考代码（三状态 DFS）": "Code de référence (DFS à trois états)",
-  "[ZJOI2006] 三色二叉树": "[ZJOI2006] Arbre binaire tricolore",
   "用一串数字描述二叉树，按上面的规则染三种颜色，求<1>绿点个数的最大值与最小值</1>。": "Un arbre binaire est décrit par une suite de chiffres. Coloriez-le en trois couleurs selon les règles ci-dessus et donnez <1>le maximum et le minimum du nombre de nœuds verts</1>.",
   "读入": "Lecture de l'entrée",
   "数字按<1>先序</1>排列，每个数字是该点的孩子个数 0、1 或 2，后面依次接左右子树。倒着扫描，孩子先于父亲算好并压入栈；轮到父亲时，栈顶是左孩子，再下面一个是右孩子。这样不用建树，也不会因为树太深而爆栈。": "Les chiffres sont en ordre <1>préfixe</1> : chacun donne le nombre d'enfants du nœud, 0, 1 ou 2, suivi des sous-arbres gauche et droit. On lit la suite à l'envers : les enfants sont calculés avant leur parent et empilés. Quand vient le tour du parent, le sommet de la pile est l'enfant gauche, et l'élément juste en dessous l'enfant droit. Pas besoin de construire l'arbre, et aucun risque de débordement de pile s'il est très profond.",
@@ -62,8 +61,7 @@
   "参考代码（倒扫先序 + 按颜色 DP）": "Code de référence (ordre préfixe lu à l'envers + DP par couleur)",
   "[HNOI2003] 消防局的设立": "[HNOI2003] Implantation des casernes de pompiers",
   "看守距离扩大到 2 的支配集。状态要按「最近的消防局有多远」和「还有多远的点没人管」分得更细；也可以贪心，每次取最深的未覆盖点，在它的祖父处设局。": "Un ensemble dominant de portée 2. Il faut des états plus fins : « à quelle distance est la caserne la plus proche ? » et « jusqu'à quelle distance reste-t-il des nœuds non couverts ? ». Un glouton marche aussi : prendre à chaque fois le nœud non couvert le plus profond et mettre une caserne chez son grand-parent.",
-  "[NOIP2018] 对称二叉树": "[NOIP2018] Arbre binaire symétrique",
+  "[NOIP 2018 普及组] 对称二叉树": "[NOIP 2018 Junior] Arbre binaire symétrique",
   "对每个点，让左右子树同时往下比较：左的左对右的右，左的右对右的左，权值也要相同。一次比较不超过较小子树的点数，总共 O(n log n)。": "Pour chaque nœud, on descend en même temps dans les sous-arbres gauche et droit et on compare : la gauche de l'un avec la droite de l'autre, et inversement ; les poids doivent aussi être égaux. Une comparaison ne dépasse pas la taille du plus petit sous-arbre, d'où O(n log n) au total.",
-  "三色二叉树（自测）": "Arbre binaire tricolore (pour vous tester)",
   "独立写一遍：先序数字串倒着扫，用栈找到左右孩子。注意只有一个孩子的点，并让最多与最少两个数组同步转移。": "Écrivez-le sans aide : lisez la suite préfixe à l'envers et retrouvez les enfants gauche et droit avec une pile. Attention aux nœuds à un seul enfant, et mettez à jour ensemble les deux tableaux, maximum et minimum."
 }

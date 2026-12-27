@@ -116,7 +116,7 @@ export const PARTS: Part[] = [
       { slug: 'select', title: '选点 / 最大独立集', blurb: '没有上司的舞会', status: 'ready', ...lessonContent('../content/f/TreeSelect.tsx', () => import('../content/f/TreeSelect')) },
       { slug: 'knapsack', title: '树上背包', blurb: '二叉苹果树·选课', status: 'ready', ...lessonContent('../content/f/TreeKnapsack.tsx', () => import('../content/f/TreeKnapsack')) },
       { slug: 'diameter', title: '直径 / 重心 DP', blurb: '过点最长链', status: 'ready', ...lessonContent('../content/f/TreeDiameter.tsx', () => import('../content/f/TreeDiameter')) },
-      { slug: 'cover', title: '覆盖 / 支配 / 染色', blurb: '三状态·染色计数', status: 'ready', ...lessonContent('../content/f/TreeCover.tsx', () => import('../content/f/TreeCover')) },
+      { slug: 'cover', title: '覆盖 / 支配 / 染色', blurb: '三种状态·三色染色', status: 'ready', ...lessonContent('../content/f/TreeCover.tsx', () => import('../content/f/TreeCover')) },
       { slug: 'count', title: '方案数 / 距离统计', blurb: '联合权值·括号树', status: 'ready', ...lessonContent('../content/f/TreeCount.tsx', () => import('../content/f/TreeCount')) },
     ],
   },
@@ -126,7 +126,7 @@ export const PARTS: Part[] = [
     tagline: '状态是一个集合，用二进制整数表示；转移在 mask 间进行。',
     game: { title: '棋盘布阵', content: lazy(() => import('../components/games/BitBoardGame')) },
     types: [
-      { slug: 'board', title: '棋盘 / 轮廓状压', blurb: '互不侵犯·炮兵阵地', status: 'ready', ...lessonContent('../content/g/BitBoard.tsx', () => import('../content/g/BitBoard')) },
+      { slug: 'board', title: '棋盘状压', blurb: '互不侵犯·炮兵阵地', status: 'ready', ...lessonContent('../content/g/BitBoard.tsx', () => import('../content/g/BitBoard')) },
       { slug: 'tsp', title: '集合状压 / TSP', blurb: '最短 Hamilton·吃奶酪', status: 'ready', ...lessonContent('../content/g/BitTSP.tsx', () => import('../content/g/BitTSP')) },
       { slug: 'cover', title: '状压 + 覆盖', blurb: '愤怒的小鸟·宝藏', status: 'ready', ...lessonContent('../content/g/BitCover.tsx', () => import('../content/g/BitCover')) },
       { slug: 'subset', title: '综合技巧', blurb: '枚举子集·计数变形', status: 'ready', ...lessonContent('../content/g/BitSubset.tsx', () => import('../content/g/BitSubset')) },

@@ -1,7 +1,7 @@
 {
   "整排合不到底": "Die Reihe wird nicht zu einer Zahl",
   "一路合到 4": "Geht durch bis zur 4",
-  "卡在中间": "In der Mitte geht nichts mehr",
+  "越滚越大": "Es wird immer größer",
   "一对都没有": "Kein einziges gleiches Paar",
   "248 合并推演": "Demo: 248 verschmelzen",
   "能合出的最大数字是 <1>{{0}}</1>。": "Die größte Zahl, die du erreichen kannst, ist <1>{{0}}</1>."

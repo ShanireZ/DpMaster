@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import { ArrowLeft } from 'lucide-react'
+import { useTheme } from '../theme/ThemeContext'
 import ShaderField from '../components/notfound/ShaderField'
 import GridSolver from '../components/notfound/GridSolver'
 import './notfound.css'
@@ -10,10 +11,11 @@ import './notfound.css'
  * 背景 WebGL 流場 + Canvas DP 填表與斷裂路徑（往返播放：正放填表→斷裂→倒放收回）。
  */
 export default function NotFound() {
+  const { theme } = useTheme()
   return (
     <div className="nf">
-      <ShaderField />
-      <GridSolver />
+      <ShaderField key={theme} theme={theme} />
+      <GridSolver theme={theme} />
 
       <div className="nf__stage">
         <span className="nf__badge">HTTP 404 · Out of Bounds</span>

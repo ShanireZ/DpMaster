@@ -1,6 +1,6 @@
 import { NeutralToneMapping, PCFShadowMap, WebGLRenderer } from 'three'
 import { Studio } from './craft.ts'
-import { readTheme } from './kit.ts'
+import { clamp, readTheme } from './kit.ts'
 import type { SceneFactory, Spot, StageContext, StageScene } from './kit.ts'
 
 /**
@@ -62,6 +62,11 @@ const DRAG_THRESHOLD = 6
 const MIN_RATIO = 0.5
 /** 閒置緩動很慢，每秒 30 格就夠；高更新率的螢幕不必整頁一直滿速重畫。 */
 const IDLE_GAP = 1000 / 30
+/** 這麼久沒有任何操作就停下閒置緩動，省電；最後兩秒慢慢減速，看不出突然定住。 */
+const REST_AFTER = 20_000
+const REST_EASE = 2_000
+/** 讓出主執行緒：啟動分成幾段做，中間仍能回應捲動和點按。 */
+const breathe = () => new Promise<void>((resolve) => setTimeout(resolve, 0))
 const reducedQuery = () => window.matchMedia('(prefers-reduced-motion: reduce)')
 
 class Runtime {
@@ -70,6 +75,8 @@ class Runtime {
   private last = 0
   /** 上一輪只剩閒置緩動。 */
   private resting = false
+  /** 最後一次操作的時間。 */
+  private stirred = performance.now()
   private lost = false
   private readonly renderer: WebGLRenderer
   private readonly studio: Studio
@@ -104,7 +111,15 @@ class Runtime {
       attributeFilter: ['data-theme', 'data-part'],
     })
     reducedQuery().addEventListener('change', () => this.repaint())
-    document.addEventListener('visibilitychange', () => this.request())
+    document.addEventListener('visibilitychange', () => this.stir())
+    for (const type of ['pointermove', 'pointerdown', 'keydown', 'scroll']) {
+      window.addEventListener(type, () => this.stir(), { passive: true, capture: true })
+    }
+  }
+
+  private stir(): void {
+    this.stirred = performance.now()
+    this.request()
   }
 
   private repaint(): void {
@@ -113,6 +128,11 @@ class Runtime {
       view.dirty = true
     }
     this.request()
+  }
+
+  /** 先把反光貼圖做好，之後換色就不必等。 */
+  warm(canvas: HTMLCanvasElement): void {
+    this.studio.room(readTheme(canvas).dark)
   }
 
   /** 換色，並換上同一主題的反光。 */
@@ -138,11 +158,13 @@ class Runtime {
     const gap = this.last ? (now - this.last) / 1000 : 0
     // 停過一陣子再啟動時，不把停頓算進動畫時間。
     const delta = gap > 0 && gap < 0.25 ? Math.min(gap, 0.05) : 1 / 60
+    const left = clamp((this.stirred + REST_AFTER - now) / REST_EASE)
     let again = false
     let resting = true
     for (const view of this.views) {
       if (!view.visible || !view.built || view.width === 0) continue
-      const moving = view.scene.tick(delta)
+      const motion = view.scene.tick(this.resting ? delta * left : delta)
+      const moving = motion === 'idle' && left === 0 ? false : motion
       if (view.pace < 1) this.measure(view, moving ? view.pace : 1)
       if (moving || view.dirty) this.draw(view)
       if (moving) {
@@ -231,10 +253,13 @@ function sharedRuntime(): Runtime | null {
 
 const pixelRatio = () => Math.min(window.innerWidth < 768 ? 1.5 : 2, window.devicePixelRatio || 1)
 
-export function mountStage<P>(options: StageOptions<P>): StageHandle<P> | null {
+export async function mountStage<P>(options: StageOptions<P>): Promise<StageHandle<P> | null> {
   const shared = sharedRuntime()
   const context = options.canvas.getContext('2d')
   if (!shared || !context) return null
+  await breathe()
+  shared.warm(options.canvas)
+  await breathe()
 
   const reduced = reducedQuery()
   let mounted: View | null = null
@@ -247,6 +272,7 @@ export function mountStage<P>(options: StageOptions<P>): StageHandle<P> | null {
     },
   }
   const scene = options.create(stage)
+  await breathe()
   const view: View = {
     options: options as StageOptions<never>,
     scene: scene as StageScene<never>,

@@ -104,6 +104,9 @@ export default function MethodPage() {
             <strong>贪心</strong>每步只留一个选择，很快，但要先证明这样选不会错。DP 居中：保留每个状态的最优结果，再从中比较。
           </p>
           <p>
+            后面会反复用到两个词。每个子问题叫一个<strong>状态</strong>，例如「求 <M>{'F(5)'}</M>」；由更小的状态算出当前状态的规则叫<strong>转移</strong>，<M>{'F(n)=F(n-1)+F(n-2)'}</M> 就是一条转移。
+          </p>
+          <p>
             DP 的工作量 = <strong>状态数 × 每个状态的转移数</strong>。它常把指数降成多项式，但不总是如此：状压 DP 的状态数仍是 <M>{'2^n'}</M>，只是比 <M>{'n!'}</M> 小得多。
           </p>
         </div>
@@ -202,6 +205,13 @@ export default function MethodPage() {
           <MB>{'cnt[s]=\\sum_{s\'\\to s} cnt[s\']'}</MB>
           <p>
             两者形状相同，要求不同。求最优时，同一个方案被考虑两次没有影响；计数时，每个方案必须<strong>恰好对应一条来路</strong>，否则会重复。例如用面值 1 和 2 凑 3，按「最后一枚是几」来数，会把 <M>{'1+2'}</M> 和 <M>{'2+1'}</M> 算成两种；若不计次序，就要按面值一种一种地处理。
+          </p>
+          <p>
+            上面的式子里，每个决策只剩下一个更小的状态。有的决策会把问题<strong>拆成几份</strong>：区间 DP 在分割点拆成左右两段，树形 DP 要合并所有孩子。这时把几个子状态合在一起，再比较各个决策。求最优时通常把它们相加：
+          </p>
+          <MB>{'dp[s]=\\operatorname*{opt}_{d}\\Big(\\,cost(s,d)+\\sum_{t\\in sub(s,d)}dp[t]\\,\\Big)'}</MB>
+          <p>
+            <M>{'d'}</M> 是一种决策，<M>{'sub(s,d)'}</M> 是它拆出来的子状态。计数时，几份互不影响，方案数就<strong>相乘</strong>。
           </p>
         </div>
       </section>
@@ -317,12 +327,11 @@ export default function MethodPage() {
         </section>
       </AnimatedContent>
 
-      <nav className="type-nav">
-        <span />
+      <nav className="type-nav type-nav--single">
         <Link to="/part/a/01" className="next">
-          <span className="dir">开始第一题 →</span>
+          <span className="dir">从第一课开始</span>
           <span className="nm">
-            01 背包 <ArrowRight size={15} style={{ verticalAlign: '-2px' }} />
+            01 背包 <ArrowRight size={22} aria-hidden="true" />
           </span>
         </Link>
       </nav>

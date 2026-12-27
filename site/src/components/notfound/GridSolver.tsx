@@ -1,13 +1,17 @@
 import { useEffect, useRef } from 'react'
+import { ambientLoop } from './ambientLoop.ts'
+
+/** 淺色底上的斷層：暖棕，不用純黑。 */
+const C_GAP_LIGHT = '#6b5436'
 
 /**
  * 404 中景層 · Canvas 2D 的 DP 敘事。
  * 一張 DP 表：填表波沿對角線（無後效性順序）逐格點亮，一條「最優路徑」搶先衝向
  * 畫面中央的斷層；越過斷層邊緣時路徑斷裂、紅叉標記、碎片四散——隱喻「無法到達的狀態」。
  * 指針經過會激起青色漣漪（重新計算的轉移）。配色全部取自 tokens 的 --viz-* 語義色。
- * prefers-reduced-motion 只渲一影格靜止殘局；離屏暫停。replayKey 變化即重掛載重播。
+ * prefers-reduced-motion 只畫一影格靜止殘局。
  */
-export default function GridSolver() {
+export default function GridSolver({ theme }: { theme: 'dark' | 'light' }) {
   const ref = useRef<HTMLCanvasElement>(null)
 
   useEffect(() => {
@@ -21,6 +25,8 @@ export default function GridSolver() {
     const css = getComputedStyle(document.documentElement)
     const tok = (n: string, f: string) => css.getPropertyValue(n).trim() || f
     const C = {
+      gap: theme === 'dark' ? '#000' : C_GAP_LIGHT,
+      gapAlpha: theme === 'dark' ? 0.34 : 0.16,
       cell2: tok('--viz-cell-2', '#201b17'),
       settled: tok('--viz-settled', '#57524b'),
       current: tok('--viz-current', '#ef9f5e'),
@@ -56,10 +62,6 @@ export default function GridSolver() {
       }
     }
     build()
-    requestAnimationFrame(build)
-    const ro = new ResizeObserver(build)
-    ro.observe(canvas)
-    window.addEventListener('resize', build)
 
     const isVoid = (j: number) => j >= vTop && j < vBot
 
@@ -104,22 +106,17 @@ export default function GridSolver() {
     // 往返（yoyo）：正放填表 FORWARD → 斷裂停頓 HOLD → 倒放收回 BACK，來回而非硬重置
     const FORWARD = 3.6, HOLD = 0.9, BACK = 3.0
     const PERIOD = FORWARD + HOLD + BACK
-    let start = performance.now(), last = start, raf = 0, running = true
-    let lastPhase = 0, burst = false
+    let last = 0, lastPhase = 0, burst = false
 
-    const render = (now: number) => {
-      // 每影格內聯自愈：顯示尺寸與當前緩衝不符就重建（不仰賴 RO/resize 事件時序）
+    const render = (clock: number) => {
+      const now = performance.now()
       const rect = canvas.getBoundingClientRect()
       const rw = Math.round(rect.width), rh = Math.round(rect.height)
       if (rw >= 2 && rh >= 2 && (Math.abs(rw - W) > 1 || Math.abs(rh - H) > 1)) build()
-      if (W < 2 || path.length < 2) {
-        raf = requestAnimationFrame(render)
-        return
-      }
-      const dt = Math.min(0.05, (now - last) / 1000)
-      last = now
-      const elapsed = (now - start) / 1000
-      const phase = reduce ? FORWARD : elapsed % PERIOD
+      if (W < 2 || path.length < 2) return
+      const dt = Math.min(0.05, (clock - last) / 1000)
+      last = clock
+      const phase = (clock / 1000) % PERIOD
       if (phase < lastPhase) {
         burst = false
         parts = []
@@ -140,8 +137,8 @@ export default function GridSolver() {
           const x = i * cell + 1.5, y = j * cell + 1.5
           if (isVoid(j)) {
             const d = (j - vTop) / Math.max(1, vBot - vTop)
-            ctx.fillStyle = '#000'
-            ctx.globalAlpha = 0.34 * (1 - Math.abs(d - 0.5) * 1.4)
+            ctx.fillStyle = C.gap
+            ctx.globalAlpha = C.gapAlpha * (1 - Math.abs(d - 0.5) * 1.4)
             ctx.fillRect(x, y, s, s)
             ctx.globalAlpha = 1
             continue
@@ -250,32 +247,14 @@ export default function GridSolver() {
       })
       ctx.globalAlpha = 1
       parts = parts.filter((p) => p.life < p.max)
-
-      if (running && !reduce) raf = requestAnimationFrame(render)
     }
-    raf = requestAnimationFrame(render)
-
-    const onVis = () => {
-      if (document.hidden) {
-        running = false
-        cancelAnimationFrame(raf)
-      } else if (!reduce) {
-        running = true
-        last = performance.now()
-        raf = requestAnimationFrame(render)
-      }
-    }
-    document.addEventListener('visibilitychange', onVis)
+    const stop = ambientLoop(canvas, render, FORWARD * 1000)
 
     return () => {
-      running = false
-      cancelAnimationFrame(raf)
+      stop()
       window.removeEventListener('pointermove', onMove)
-      window.removeEventListener('resize', build)
-      document.removeEventListener('visibilitychange', onVis)
-      ro.disconnect()
     }
-  }, [])
+  }, [theme])
 
   return <canvas ref={ref} className="nf__grid" aria-hidden="true" />
 }

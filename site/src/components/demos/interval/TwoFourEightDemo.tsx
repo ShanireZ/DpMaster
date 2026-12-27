@@ -10,7 +10,7 @@ import { merge248 } from './mergeSolver'
 const EXAMPLES: ConsoleExample<number[]>[] = [
   { name: '整排合不到底', value: [1, 1, 2, 2] },
   { name: '一路合到 4', value: [1, 1, 2, 2, 2] },
-  { name: '卡在中间', value: [2, 1, 1, 3] },
+  { name: '越滚越大', value: [2, 1, 1, 3] },
   { name: '一对都没有', value: [1, 2, 3, 4] },
 ]
 

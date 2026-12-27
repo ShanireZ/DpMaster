@@ -1,5 +1,5 @@
 {
-  "补在两头": "Insert at both ends",
+  "只补在开头": "Insert only at the front",
   "补在中间": "Insert in the middle",
   "已经是回文": "Already a palindrome",
   "原串": "Original",

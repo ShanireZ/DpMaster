@@ -145,6 +145,9 @@ export default function RerootBasic() {
             比如「它到其他所有点的距离之和」。我们要的不是一个全局最优值，而是 <M>{'n'}</M> 个答案。
           </p>
           <p>
+            本课会用到「先算孩子、再算父亲」的树形 DP。还没学过的话，建议先看 <Link to="/part/f/select" style={{ color: 'var(--accent-2)' }}>F 部分·选点 / 最大独立集</Link>。
+          </p>
+          <p>
             最直接的做法是<strong>枚举每个点当根，各自遍历一次</strong>。一次 BFS 或 DFS 花 <M>{'O(n)'}</M>，得到一个点的答案；
             <M>{'n'}</M> 个点都这么做，总共 <M>{'O(n^2)'}</M>。
           </p>
@@ -310,7 +313,7 @@ export default function RerootBasic() {
       <section className="lesson">
         <h2 className="section-title">例题</h2>
 
-        <ExampleCard pid="P3478" name="[POI2008] STA-Station" src="POI 2008" diff="提高+/省选-">
+        <ExampleCard pid="P3478" name="[POI 2008] STA-Station" src="POI 2008" diff="普及+/提高-">
           <Field k="题意">
             给一棵 <M>{'n'}</M> 个点的树，找一个点作根，使<strong>所有点的深度之和最大</strong>，输出这个点。
           </Field>
@@ -327,7 +330,7 @@ export default function RerootBasic() {
           </Field>
         </ExampleCard>
 
-        <ExampleCard pid="P1395" name="会议" src="洛谷原生" diff="普及+/提高">
+        <ExampleCard pid="P1395" name="会议" src="洛谷原生" diff="普及">
           <Field k="题意">
             树上 <M>{'n'}</M> 个点，选一个点开会，使<strong>所有点到它的距离和最小</strong>，输出该点与最小距离和；有多个最优点时取编号最小的。
           </Field>

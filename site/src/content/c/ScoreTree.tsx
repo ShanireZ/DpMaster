@@ -67,58 +67,6 @@ int main()
     return 0;
 }`
 
-const CODE_P1880 = `
-#include <algorithm>
-#include <iostream>
-using namespace std;
-
-const int INF = 0x3f3f3f3f;
-int a[205];                      // 断环为链：a[i] 与 a[i+n] 同值，链长 2n
-int pre[205];                    // 前缀和，sum(l..r) = pre[r] - pre[l-1]
-int f[205][205];                 // 最小合并代价
-int g[205][205];                 // 最大合并代价
-
-int main()
-{
-    int n;
-    cin >> n;
-    for (int i = 1; i <= n; i++)
-    {
-        cin >> a[i];
-        a[i + n] = a[i];         // 复制一倍，接成长度 2n 的链
-    }
-    for (int i = 1; i <= 2 * n; i++)
-    {
-        pre[i] = pre[i - 1] + a[i];
-    }
-
-    for (int len = 2; len <= n; len++)          // 长度只算到 n（一整圈）
-    {
-        for (int l = 1; l + len - 1 <= 2 * n; l++)
-        {
-            int r = l + len - 1;
-            int s = pre[r] - pre[l - 1];        // 最后一次合并的代价
-            f[l][r] = INF;
-            g[l][r] = -INF;
-            for (int k = l; k <= r - 1; k++)    // 枚举分割点 k
-            {
-                f[l][r] = min(f[l][r], f[l][k] + f[k + 1][r] + s);
-                g[l][r] = max(g[l][r], g[l][k] + g[k + 1][r] + s);
-            }
-        }
-    }
-
-    int mn = INF, mx = -INF;
-    for (int i = 1; i <= n; i++)                // 枚举 n 个长度为 n 的窗口
-    {
-        mn = min(mn, f[i][i + n - 1]);
-        mx = max(mx, g[i][i + n - 1]);
-    }
-    cout << mn << endl;                         // 第一行最小，第二行最大
-    cout << mx << endl;
-    return 0;
-}`
-
 export default function ScoreTree() {
   return (
     <>
@@ -306,7 +254,7 @@ for len = 2 … n:
       <section className="lesson">
         <h2 className="section-title">例题</h2>
 
-        <ExampleCard pid="P1040" name="[NOIP2003 提高组] 加分二叉树" src="NOIP2003 提高组" diff="普及+/提高">
+        <ExampleCard pid="P1040" name="[NOIP 2003 提高组] 加分二叉树" src="NOIP2003 提高组" diff="普及+/提高-">
           <Field k="题意">
             <M>{'n'}</M> 个节点（<M>{'n<30'}</M>）的中序是 <M>{'1..n'}</M>，每个节点有不超过 100 的正整数分数。按本页的规则计算加分，求<strong>最大加分</strong>，并输出<strong>前序遍历</strong>。有多棵最优树时，参考代码输出字典序最小的前序。
           </Field>
@@ -324,7 +272,7 @@ for len = 2 … n:
           </Field>
         </ExampleCard>
 
-        <ExampleCard pid="P1880" name="[NOI1995] 石子合并" src="NOI1995" diff="提高+/省选-">
+        <ExampleCard pid="P1880" name="[NOI1995] 石子合并" src="NOI1995" diff="普及+/提高-">
           <Field k="题意">
             <M>{'n'}</M> 堆石子摆成一<strong>环</strong>（<M>{'n\\le100'}</M>），每次合并相邻两堆，代价为两堆之和，直到剩下一堆。分别求<strong>最小</strong>与<strong>最大</strong>总代价。
           </Field>
@@ -335,10 +283,7 @@ for len = 2 … n:
             每堆石子每参与一次合并，就计入代价一次，所以总代价等于 <M>{'\\sum a_i\\times d_i'}</M>，其中 <M>{'d_i'}</M> 是第 <M>{'i'}</M> 堆在合并树里的深度。求最小代价，就是让石子多的堆深度小。
           </Field>
           <Field k="转移与复杂度">
-            枚举分割点，两段相加，再加区间和；断环为链后取所有长度 <M>{'n'}</M> 的窗口，时间 <M>{'O(n^3)'}</M>。推导见<Link to="/part/c/stone" style={{ color: 'var(--accent-2)' }}>石子合并</Link>与<Link to="/part/c/ring" style={{ color: 'var(--accent-2)' }}>环形区间 DP</Link>。
-          </Field>
-          <Field k="参考代码（断环为链，同时求最小与最大）">
-            <CodeBlock code={CODE_P1880} luogu="P1880" />
+            枚举分割点，两段相加，再加区间和；断环为链后取所有长度 <M>{'n'}</M> 的窗口，时间 <M>{'O(n^3)'}</M>。推导见<Link to="/part/c/stone" style={{ color: 'var(--accent-2)' }}>石子合并</Link>，完整代码见<Link to="/part/c/ring" style={{ color: 'var(--accent-2)' }}>环形区间 DP</Link>。
           </Field>
         </ExampleCard>
       </section>
@@ -352,7 +297,7 @@ for len = 2 … n:
         />
         <Exercise
           pid="P1043"
-          name="[NOIP2003 普及组] 数字游戏"
+          name="[NOIP 2003 普及组] 数字游戏"
           hint="先断环为链，再设 dp[l][r][k] 为区间 [l,r] 分成 k 段的最优乘积，枚举最后一段从哪里开始。每段的和按题意取模后在 0 到 9 之间，C++ 要写成 ((x % 10) + 10) % 10。和加分二叉树一样，因子都不为负，两侧各取最优才正确。"
         />
       </section>

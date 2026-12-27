@@ -54,7 +54,6 @@
   "就是带权的最小支配集，三个状态依次是放警卫、被孩子看住、等父亲来看。": "Es justo el conjunto dominante mínimo con pesos; los tres estados son: con guardia, cubierto por un hijo y a la espera del padre.",
   "见上方三条方程；一遍 DFS，$O(n)$。根取 $\\min(dp[root][0],dp[root][1])$。": "Son las tres ecuaciones de arriba, con un DFS, $O(n)$. En la raíz se toma $\\min(dp[root][0],dp[root][1])$.",
   "参考代码（三状态 DFS）": "Código de referencia (DFS con tres estados)",
-  "[ZJOI2006] 三色二叉树": "[ZJOI2006] Árbol binario de tres colores",
   "用一串数字描述二叉树，按上面的规则染三种颜色，求<1>绿点个数的最大值与最小值</1>。": "Una cadena de dígitos describe un árbol binario, que se pinta con tres colores según las reglas de arriba. Halla <1>el máximo y el mínimo de nodos verdes</1>.",
   "读入": "Lectura de datos",
   "数字按<1>先序</1>排列，每个数字是该点的孩子个数 0、1 或 2，后面依次接左右子树。倒着扫描，孩子先于父亲算好并压入栈；轮到父亲时，栈顶是左孩子，再下面一个是右孩子。这样不用建树，也不会因为树太深而爆栈。": "Los dígitos van en <1>preorden</1>: cada uno es el número de hijos del nodo, 0, 1 o 2, y detrás vienen los subárboles izquierdo y derecho. Si recorres la cadena de atrás hacia delante, los hijos se calculan antes que el padre y se meten en una pila; cuando le toca al padre, el tope es el hijo izquierdo y el que está debajo, el derecho. Así no hay que construir el árbol ni se desborda la pila de recursión si es muy profundo.",
@@ -62,8 +61,7 @@
   "参考代码（倒扫先序 + 按颜色 DP）": "Código de referencia (preorden de atrás hacia delante + DP por colores)",
   "[HNOI2003] 消防局的设立": "[HNOI2003] Estaciones de bomberos",
   "看守距离扩大到 2 的支配集。状态要按「最近的消防局有多远」和「还有多远的点没人管」分得更细；也可以贪心，每次取最深的未覆盖点，在它的祖父处设局。": "Un conjunto dominante que cubre hasta distancia 2. Los estados se dividen más, según “a qué distancia está la estación más cercana” y “a qué distancia queda algún nodo sin cubrir”. También sale con un método voraz: toma cada vez el nodo sin cubrir más profundo y pon una estación en su abuelo.",
-  "[NOIP2018] 对称二叉树": "[NOIP2018] Árbol binario simétrico",
+  "[NOIP 2018 普及组] 对称二叉树": "[NOIP 2018 Junior] Árbol binario simétrico",
   "对每个点，让左右子树同时往下比较：左的左对右的右，左的右对右的左，权值也要相同。一次比较不超过较小子树的点数，总共 O(n log n)。": "Para cada nodo, compara a la vez el subárbol izquierdo y el derecho hacia abajo: el izquierdo del izquierdo con el derecho del derecho, y el derecho del izquierdo con el izquierdo del derecho; los pesos también tienen que coincidir. Una comparación no pasa del tamaño del subárbol más pequeño, así que en total es O(n log n).",
-  "三色二叉树（自测）": "Árbol binario de tres colores (para comprobarlo)",
   "独立写一遍：先序数字串倒着扫，用栈找到左右孩子。注意只有一个孩子的点，并让最多与最少两个数组同步转移。": "Escríbelo tú desde cero: recorre la cadena en preorden de atrás hacia delante y usa una pila para encontrar los hijos izquierdo y derecho. Ojo con los nodos de un solo hijo, y haz las transiciones de los arreglos del máximo y del mínimo a la vez."
 }

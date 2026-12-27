@@ -8,6 +8,13 @@ import { LOCALES, localizedPath, SOURCE_LOCALE } from '../i18n/locales.ts'
 
 const OG_IMAGE_PATH = '/og/dpmaster-social.jpg'
 
+/** 公開頁允許引用任意長度的文字與大圖；AI 摘要與精選摘要都受這個值限制。 */
+export function robotsContent(page: PageMeta): string {
+  return page.indexable
+    ? 'index,follow,max-snippet:-1,max-image-preview:large,max-video-preview:-1'
+    : 'noindex,nofollow'
+}
+
 export const ROUTE_HEAD_START = '<!-- dp-route-head:start -->'
 export const ROUTE_HEAD_END = '<!-- dp-route-head:end -->'
 
@@ -71,9 +78,9 @@ export function structuredDataForPage(page: PageMeta, site: SiteConfig): object 
     const pageId = `${page.canonical}#webpage`
     const pageType: string | string[] =
       page.routeKind === 'lesson'
-        ? ['Course', 'LearningResource', 'TechArticle']
+        ? ['LearningResource', 'TechArticle']
         : page.routeKind === 'family'
-          ? 'CollectionPage'
+          ? ['CollectionPage', 'Course']
           : 'WebPage'
     graph.push({
       '@type': pageType,
@@ -83,15 +90,20 @@ export function structuredDataForPage(page: PageMeta, site: SiteConfig): object 
       description: page.description,
       abstract: page.summary,
       inLanguage: LOCALE.lang,
-      isPartOf: { '@id': websiteId },
-      provider: page.routeKind === 'lesson' ? { '@id': publisherId } : undefined,
+      // 一個家族是一門課程，每一課是其中一篇；兩邊用 @id 互相指向。
+      isPartOf: page.routeKind === 'lesson'
+        ? [{ '@id': websiteId }, { '@id': `${siteUrl(site.origin, page.breadcrumbs[1].path)}#webpage` }]
+        : { '@id': websiteId },
+      headline: page.routeKind === 'lesson' ? page.breadcrumbs.at(-1)?.name : undefined,
+      author: page.routeKind === 'lesson' ? { '@id': publisherId } : undefined,
+      about: { '@type': 'Thing', name: '动态规划', sameAs: 'https://en.wikipedia.org/wiki/Dynamic_programming' },
+      provider: page.routeKind === 'family' ? { '@id': publisherId } : undefined,
       publisher: { '@id': publisherId },
       learningResourceType: page.routeKind === 'lesson' ? '课程讲解' : undefined,
       educationalLevel: page.routeKind === 'lesson' ? '算法竞赛学习者' : undefined,
       // 無帳號、無付費牆：對生成式引擎和 Google 的 Course 富結果都是關鍵事實。
       isAccessibleForFree: true,
-      // 課程時長沒有可信來源，因此不宣告 hasCourseInstance / courseWorkload：
-      // Course 富結果的資格換不來編造的數字。
+      // 課程時長沒有可信來源，因此不宣告 hasCourseInstance / courseWorkload。
       ...(page.routeKind === 'lesson'
         ? {
             educationalUse: '自学',
@@ -100,10 +112,6 @@ export function structuredDataForPage(page: PageMeta, site: SiteConfig): object 
         : {}),
       teaches: page.teaches.length > 0 ? page.teaches : undefined,
       dateModified: page.dateModified,
-      reviewedBy: page.reviewedBy ? {
-        '@type': 'Organization',
-        name: page.reviewedBy,
-      } : undefined,
       image: `${site.origin}${OG_IMAGE_PATH}`,
     })
 
@@ -154,7 +162,7 @@ export function renderRouteHead(page: PageMeta, site: SiteConfig): string {
     `    <title>${escapeHtml(page.title)}</title>`,
     `    <meta name="description" content="${escapeHtml(page.description)}" />`,
     `    <meta name="abstract" content="${escapeHtml(page.summary)}" />`,
-    `    <meta name="robots" content="${page.indexable ? 'index,follow' : 'noindex,nofollow'}" />`,
+    `    <meta name="robots" content="${robotsContent(page)}" />`,
   ]
 
   if (page.canonical) {

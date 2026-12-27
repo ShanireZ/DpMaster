@@ -273,7 +273,7 @@ export default function BitTSP() {
         </figure>
         <div className="prose">
           <p>
-            <strong>起点能不能固定？</strong>闭环可以：回路是一个圈，从圈上哪个点开始数，总长都一样，所以固定点 0 不会漏解。开环则要看题意。如果起点也随意，就把每个 <M>{'dp[\\{i\\}][i]'}</M> 都设为 0，再做同样的转移。
+            <strong>起点能不能固定？</strong>闭环可以：回路是一个圈，从圈上哪个点开始数，总长都一样，所以固定点 0 不会漏解。开环则要看题意。如果起点也随意，就把每个 <M>{'dp[\\{i\\}][i]'}</M> 都设为 0，再做同样的转移。这时不含点 0 的集合也有用，代码里的循环要从 <M>{'S=1'}</M> 起每次加 1，不能再每次加 2。
           </p>
         </div>
         <InfoBox kind="warn" title="常见陷阱：回程、方向、能否重复经过">
@@ -284,7 +284,7 @@ export default function BitTSP() {
       <section className="lesson">
         <h2 className="section-title">例题</h2>
 
-        <ExampleCard pid="P10447" name="最短 Hamilton 路径" src="洛谷原生" diff="普及+/提高">
+        <ExampleCard pid="P10447" name="最短 Hamilton 路径" src="洛谷原生" diff="普及+/提高-">
           <Field k="题意">
             给定 <M>{'n'}</M> 个点的带权无向图（<M>{'n\\le 20'}</M>），求从点 <M>{'0'}</M> 到点 <M>{'n-1'}</M>、恰好经过每个点各一次的最短路径长。
           </Field>
@@ -299,7 +299,7 @@ export default function BitTSP() {
           </Field>
         </ExampleCard>
 
-        <ExampleCard pid="P1433" name="吃奶酪" src="洛谷原生" diff="普及+/提高">
+        <ExampleCard pid="P1433" name="吃奶酪" src="洛谷原生" diff="普及+/提高-">
           <Field k="题意">
             平面上有 <M>{'n'}</M> 块奶酪（<M>{'n\\le 15'}</M>），老鼠从原点 <M>{'(0,0)'}</M> 出发，求吃完所有奶酪最少要走多远。
           </Field>
@@ -311,7 +311,7 @@ export default function BitTSP() {
           </Field>
         </ExampleCard>
 
-        <ExampleCard pid="P1171" name="售货员的难题" src="洛谷原生" diff="普及+/提高">
+        <ExampleCard pid="P1171" name="售货员的难题" src="洛谷原生" diff="普及+/提高-">
           <Field k="题意">
             <M>{'n'}</M> 个村庄（<M>{'n\\le 20'}</M>），售货员从 1 号村庄出发，走遍所有村庄再<strong>回到 1 号</strong>。两村之间往返的路程可以不同，求最短总路程。
           </Field>
@@ -326,8 +326,8 @@ export default function BitTSP() {
 
       <section className="lesson exercises">
         <h2 className="section-title">练习</h2>
-        <Exercise pid="P2831" name="[NOIP2016 提高组] 愤怒的小鸟" hint="换个集合含义：S = 已打掉的猪。先算出每条抛物线能打掉哪些猪（压成 mask），转移时选一条线，一次加入一批猪。出手次序不影响结果，所以不需要「停在哪」这一维。见下一课。" />
-        <Exercise pid="P2915" name="[USACO08NOV] Mixed Up Cows G" hint="与 TSP 状态相同：f[S][i] = 用完集合 S、末位是 i 的合法排列数，转移要求相邻编号差大于 K。把「取最小」换成「求和」，每头牛都可以当第一头，所以 f[{i}][i] = 1。" />
+        <Exercise pid="P2831" name="[NOIP 2016 提高组] 愤怒的小鸟" hint="换个集合含义：S = 已打掉的猪。先算出每条抛物线能打掉哪些猪（压成 mask），转移时选一条线，一次加入一批猪。出手次序不影响结果，所以不需要「停在哪」这一维。见下一课。" />
+        <Exercise pid="P2915" name="[USACO08NOV] Mixed Up Cows G" hint="与 TSP 状态相同：f[S][i] = 用完集合 S、末位是 i 的合法排列数，转移要求相邻编号差大于 K。把「取最小」换成「求和」，每头牛都可以当第一头，所以 f[{i}][i] = 1。方案数会超过 int，用 long long。" />
       </section>
 
     </>

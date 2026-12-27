@@ -103,7 +103,7 @@ export function StageCanvas<P>({
         if (!alive) return
         const [runtime, scene] = await Promise.all([import('./runtime.ts'), load()])
         if (!alive) return
-        const handle = runtime.mountStage<P>({
+        const handle = await runtime.mountStage<P>({
           canvas,
           create: scene.default,
           props: latest.current.props,
@@ -117,7 +117,13 @@ export function StageCanvas<P>({
           onMiss: () => latest.current.onMiss?.(),
           onDraw: () => latest.current.onDraw?.(),
         })
+        if (!alive) {
+          handle?.dispose()
+          return
+        }
         handleRef.current = handle
+        // 分段啟動的期間內容可能又換了。
+        handle?.update(latest.current.props)
         if (!handle) latest.current.onStatus('failed')
       } catch {
         // 下載失敗或場景建不起來：平面內容本來就在，維持可用即可。

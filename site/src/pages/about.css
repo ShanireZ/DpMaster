@@ -126,7 +126,7 @@
 
 .about-parts {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: var(--sp-3);
 }
 .about-part {
@@ -252,6 +252,11 @@
 .about-btn--ghost:hover {
   background: var(--surface-2);
   transform: translateY(-2px);
+}
+
+@media (max-width: 1180px) {
+  .about-parts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .about-part:last-child:nth-child(odd) { grid-column: 1 / -1; }
 }
 
 @media (max-width: 620px) {

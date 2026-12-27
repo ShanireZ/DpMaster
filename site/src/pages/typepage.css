@@ -9,7 +9,7 @@
 }
 
 .typepage {
-  --lesson-prose-measure: min(100%, clamp(72ch, 94%, 112ch));
+  --lesson-prose-measure: min(100%, clamp(72ch, 94%, 47em));
 
   min-width: 0;
   max-width: var(--content-max);
@@ -177,6 +177,14 @@
   line-height: 1.6;
   text-wrap: balance;
 }
+.lesson-question__answer {
+  max-width: 46em;
+  margin-top: var(--sp-3);
+  color: var(--text-2);
+  font-size: 16px;
+  line-height: 1.8;
+  text-wrap: pretty;
+}
 
 /* ---- 講解流：開放排版與頁邊註記 ---- */
 .lesson-flow {
@@ -231,6 +239,14 @@
   text-wrap: balance;
 }
 
+.subsection-title {
+  max-width: 24em;
+  margin: var(--sp-8) 0 var(--sp-5);
+  color: var(--text-1);
+  font-size: clamp(20px, 1.8vw, 23px);
+  line-height: 1.35;
+  text-wrap: balance;
+}
 .section-title::before {
   position: absolute;
   top: 0.16em;
@@ -341,6 +357,12 @@
 
 .step:nth-child(odd) {
   border-right: 1px solid var(--border);
+}
+
+/* 步數是單數時，最後一步占滿整列。 */
+.step:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+  border-right: 0;
 }
 
 .step:nth-child(even) {
@@ -510,7 +532,6 @@
 /* ---- 練習：索引軌道 ---- */
 .exercises {
   margin: clamp(var(--sp-6), 6vw, 72px) 0;
-  border-top: 1px solid var(--border-strong);
   counter-reset: exercise-index;
 }
 
@@ -527,6 +548,8 @@
     background var(--t-fast);
   counter-increment: exercise-index;
 }
+
+.section-title + .exercise { border-top: 1px solid var(--border-strong); }
 
 .exercise::before {
   color: color-mix(in srgb, var(--accent-1) 68%, var(--text-3));
@@ -587,6 +610,10 @@
   border-top: 1px solid var(--border-strong);
   border-bottom: 1px solid var(--border-strong);
 }
+
+.type-nav--single { grid-template-columns: minmax(0, 1fr); }
+.type-nav--single a { align-items: flex-end; text-align: right; }
+.type-nav--single .nm { display: flex; align-items: center; gap: var(--sp-2); }
 
 .type-nav a {
   position: relative;

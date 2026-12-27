@@ -44,7 +44,14 @@ interface RenderContext {
   canonical: string
   lastHeadingLevel: number
   words: { figure: string; stop: string }
+  /** 程式碼原樣保留，正文裡只放記號，最後才換回來，才不會被空白整理去掉縮排。 */
+  code: string[]
 }
+
+const CODE_MARK = '\uE000'
+const INDENT_MARK = '\uE001'
+/** 相鄰的行內元素在畫面上靠樣式隔開，純文字裡要補一個空白。 */
+const INLINE_TAGS = new Set(['a', 'b', 'em', 'i', 'small', 'span', 'strong', 'time'])
 
 interface MarkdownRepresentationInput {
   html: string
@@ -62,7 +69,17 @@ function compact(value: string): string {
 }
 
 function renderChildren(element: Element, context: RenderContext): string {
-  return [...element.childNodes].map((child) => renderNode(child, context)).join('')
+  let output = ''
+  let previousInline = false
+  for (const child of element.childNodes) {
+    const text = renderNode(child, context)
+    if (!text) continue
+    const inline = child.nodeType === 1 && INLINE_TAGS.has((child as Element).tagName.toLowerCase())
+    if (inline && previousInline && /\S$/.test(output) && /^\S/.test(text)) output += ' '
+    output += text
+    previousInline = inline
+  }
+  return output
 }
 
 function texFor(element: Element): string {
@@ -102,8 +119,11 @@ function renderList(element: Element, context: RenderContext, ordered: boolean):
   const items = [...element.querySelectorAll(':scope > li')]
   return `\n${items.map((item, index) => {
     const marker = ordered ? `${index + 1}.` : '-'
-    const body = compact(renderChildren(item, context)).replace(/\n+/g, '\n  ')
-    return `${marker} ${body}`
+    // 項目裡的標題和子清單各自成行，縮排對齊項目文字。
+    const lines = renderChildren(item, context).split('\n').map((line) => (
+      line.match(new RegExp(`^${INDENT_MARK}+`))?.[0] ?? '') + compact(line.replaceAll(INDENT_MARK, '')))
+      .filter(Boolean)
+    return `${marker} ${lines.join(`\n${INDENT_MARK.repeat(marker.length + 1)}`)}`
   }).join('\n')}\n\n`
 }
 
@@ -118,6 +138,10 @@ function renderNode(node: Node, context: RenderContext): string {
     || element.hasAttribute('hidden')
     || element.getAttribute('aria-hidden') === 'true'
     || element.classList.contains('lesson-outline')
+    // 提問與回答就是開頭的摘要；家族標籤在標題之前，讀起來像正文。
+    || element.classList.contains('lesson-question')
+    || element.classList.contains('typehead__eyebrow')
+    || element.classList.contains('problems-hero__eyebrow')
   ) return ''
 
   if (element.classList.contains('katex-display')) {
@@ -136,7 +160,8 @@ function renderNode(node: Node, context: RenderContext): string {
   if (tag === 'pre') {
     const code = (element.querySelector('code')?.textContent ?? element.textContent ?? '').trimEnd()
     const language = /#include\s*<|using\s+namespace\s+std/.test(code) ? 'cpp' : ''
-    return `\n\n\`\`\`${language}\n${code}\n\`\`\`\n\n`
+    context.code.push(`\`\`\`${language}\n${code}\n\`\`\``)
+    return `\n\n${CODE_MARK}${context.code.length - 1}${CODE_MARK}\n\n`
   }
   if (/^h[1-6]$/.test(tag)) {
     const sourceLevel = Number(tag[1])
@@ -185,13 +210,18 @@ export function renderMarkdownRepresentation({ html, canonical, summary }: Markd
   const main = document.querySelector('main')
   if (!main) throw new Error(`Prerendered route ${canonical} is missing <main>`)
 
-  const body = renderNode(main, { canonical, lastHeadingLevel: 0, words: wordsFor(document) })
+  const code: string[] = []
+  const body = renderNode(main, { canonical, lastHeadingLevel: 0, words: wordsFor(document), code })
     .replace(/[ \t]+\n/g, '\n')
     .replace(/\n[ \t]+/g, '\n')
     .replace(/\n{3,}/g, '\n\n')
     .trim()
-  const summaryBlock = summary ? `> ${compact(summary)}\n\n` : ''
-  return `${summaryBlock}${body}\n\n---\n\n${originalPageLink(document, canonical)}\n`
+  // 先標題，再摘要，再正文：只讀開頭幾行也知道這頁講什麼、結論是什麼。
+  const withSummary = summary ? body.replace(/^# .+$/m, (title) => `${title}\n\n> ${compact(summary)}`) : body
+  const content = withSummary
+    .replaceAll(INDENT_MARK, ' ')
+    .replace(new RegExp(`${CODE_MARK}(\\d+)${CODE_MARK}`, 'g'), (_, index) => code[Number(index)])
+  return `${content}\n\n---\n\n${originalPageLink(document, canonical)}\n`
 }
 
 export function writeMarkdownRepresentation({

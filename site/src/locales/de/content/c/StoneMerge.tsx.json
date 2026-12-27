@@ -59,7 +59,7 @@
   "把石子数组<1>复制一倍</1>，得到长度 $2n$ 的链，区间长度仍然只算到 $n$，答案取所有 $[i,i+n-1]$ 里的最优值。下面的代码只处理一排石子，用来看清骨架；能通过原题的环形版本在下一节。": "<1>Verdopple</1> das Array der Steinzahlen zu einer Kette der Länge $2n$. Intervalle rechnest du weiterhin nur bis Länge $n$, die Antwort ist das Beste über alle $[i,i+n-1]$. Der Code unten behandelt nur eine Reihe, damit das Grundgerüst gut zu sehen ist. Die Version für den Ring, die bei der Originalaufgabe durchläuft, steht in der nächsten Lektion.",
   "链形时间 $O(n^3)$、空间 $O(n^2)$。": "Für die Reihe: Zeit $O(n^3)$, Speicher $O(n^2)$.",
   "参考代码（链形版本，同时求最小与最大）": "Beispielcode (Reihe, Minimum und Maximum zugleich)",
-  "[NOIP2018 提高组] 铺设道路": "[NOIP2018 Senior] Straße ebnen",
+  "[NOIP 2018 提高组] 铺设道路": "[NOIP 2018 Senior] Straße ebnen",
   "NOIP2018 提高组": "NOIP2018 Senior",
   "一排 $n$ 段道路（$n\\le10^5$），第 $i$ 段深 $d_i$。每天选一段<1>连续区间</1>，要求其中每段深度都大于 0，把它们的深度都减 1。求全部填平的最少天数。": "Eine Straße besteht aus $n$ Abschnitten ($n\\le10^5$), Abschnitt $i$ liegt $d_i$ tief. Jeden Tag wählst du ein <1>zusammenhängendes Intervall</1>, in dem jeder Abschnitt tiefer als 0 liegt, und verringerst die Tiefe überall um 1. Nach wie vielen Tagen ist frühestens alles eben?",
   "为什么放在这里": "Warum steht das hier?",

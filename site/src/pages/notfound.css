@@ -5,8 +5,8 @@
 
 .nf {
   position: relative;
-  min-height: calc(100dvh - var(--topbar-h) - var(--sp-7));
-  margin: calc(var(--sp-7) * -1) calc(var(--content-px, 24px) * -1) calc(var(--sp-7) * -1);
+  min-height: calc(100dvh - var(--topbar-h));
+  margin: calc(var(--content-pt) * -1) calc(var(--content-px) * -1) calc(var(--content-pb) * -1);
   display: grid;
   place-items: center;
   overflow: hidden;

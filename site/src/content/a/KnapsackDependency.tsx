@@ -16,6 +16,7 @@ using namespace std;
 int mw[65], mv[65];             // 主件的费用、价值(=价格×重要度)
 int aw[65][3], av[65][3];       // 每个主件的附件(至多 2 个)：费用、价值
 int cnt[65];                    // 每个主件挂了几个附件
+bool isMain[65];                // 第 i 件是不是主件
 long long f[32005];             // f[j]：花费不超过 j 时的最大 价格×重要度 之和
 
 int main()
@@ -28,6 +29,7 @@ int main()
         cin >> v >> p >> q;     // v=价格, p=重要度(1~5), q=0 主件 / 否则=所属主件编号
         if (q == 0)             // 是主件
         {
+            isMain[i] = true;
             mw[i] = v;
             mv[i] = v * p;
         }
@@ -41,9 +43,10 @@ int main()
 
     for (int i = 1; i <= m; i++)    // 逐个主件，当作「一组」
     {
-        if (mw[i] == 0) continue;   // i 是附件，跳过（题目中价格都大于 0）
+        if (!isMain[i]) continue;   // i 是附件，跳过
         for (int j = n; j >= mw[i]; j--)    // ★逆推：每组至多选一个组合
         {
+            long long best = f[j];          // 整组都不选
             // 枚举本主件的合法组合(含主件)，对附件的每个子集取一遍
             for (int s = 0; s < (1 << cnt[i]); s++)
             {
@@ -55,8 +58,9 @@ int main()
                         val += av[i][k];
                     }
                 if (j >= w)
-                    f[j] = max(f[j], f[j - w] + val);
+                    best = max(best, f[j - w] + val);
             }
+            f[j] = best;                    // 比完整组才写回
         }
     }
 
@@ -230,7 +234,7 @@ export default function KnapsackDependency() {
       <section className="lesson">
         <h2 className="section-title">例题</h2>
 
-        <ExampleCard pid="P1064" name="[NOIP2006 提高组] 金明的预算方案" src="NOIP2006 提高组" diff="提高+/省选-">
+        <ExampleCard pid="P1064" name="[NOIP 2006 提高组] 金明的预算方案" src="NOIP2006 提高组" diff="普及+/提高-">
           <Field k="题意">
             总钱数 <M>{'n'}</M>，<M>{'m'}</M> 件物品，每件给出价格 <M>{'v'}</M>、重要度 <M>{'p(1\\sim5)'}</M>、以及归属 <M>{'q'}</M>（<M>{'q=0'}</M> 为主件，否则表示它是第 <M>{'q'}</M> 号主件的附件）。每个主件<strong>至多 2 个附件</strong>，选附件必先选其主件。求 <M>{'\\sum v\\times p'}</M> 的最大值。
           </Field>
@@ -248,7 +252,7 @@ export default function KnapsackDependency() {
           </Field>
         </ExampleCard>
 
-        <ExampleCard pid="P2014" name="[CTSC1997] 选课" src="CTSC1997（洛谷原生 P）" diff="提高+/省选-">
+        <ExampleCard pid="P2014" name="[CTSC1997] 选课" src="CTSC1997（洛谷原生 P）" diff="普及+/提高-">
           <Field k="题意">
             <M>{'n'}</M> 门课，每门有学分，部分课有<strong>唯一先修课</strong>（选它必先选先修）。先修关系把课程连成<strong>森林</strong>。选 <M>{'m'}</M> 门课，求最大学分和。
           </Field>
@@ -268,7 +272,7 @@ export default function KnapsackDependency() {
         </p>
         <Exercise
           pid="P1064"
-          name="[NOIP2006 提高组] 金明的预算方案"
+          name="[NOIP 2006 提高组] 金明的预算方案"
           hint="先按枚举组合的写法完成，价值是价格乘重要度。再改用数组 h 的写法重做一遍：先强制选主件，再对附件做 01 逆推，两种写法答案应相同。"
         />
         <Exercise

@@ -59,7 +59,7 @@
   "把石子数组<1>复制一倍</1>，得到长度 $2n$ 的链，区间长度仍然只算到 $n$，答案取所有 $[i,i+n-1]$ 里的最优值。下面的代码只处理一排石子，用来看清骨架；能通过原题的环形版本在下一节。": "On ajoute <1>une copie</1> du tableau des pierres pour obtenir une ligne de longueur $2n$, sans dépasser la longueur $n$ pour les intervalles ; la réponse est le meilleur de tous les $[i,i+n-1]$. Le code ci-dessous ne traite que des pierres en ligne, pour bien voir le squelette ; la version en anneau, qui résout l'énoncé d'origine, est dans la leçon suivante.",
   "链形时间 $O(n^3)$、空间 $O(n^2)$。": "En ligne : temps $O(n^3)$, mémoire $O(n^2)$.",
   "参考代码（链形版本，同时求最小与最大）": "Code de référence (version en ligne, minimum et maximum ensemble)",
-  "[NOIP2018 提高组] 铺设道路": "[NOIP2018 Senior] Remblayer la route",
+  "[NOIP 2018 提高组] 铺设道路": "[NOIP 2018 Senior] Remblayer la route",
   "NOIP2018 提高组": "NOIP2018 Senior",
   "一排 $n$ 段道路（$n\\le10^5$），第 $i$ 段深 $d_i$。每天选一段<1>连续区间</1>，要求其中每段深度都大于 0，把它们的深度都减 1。求全部填平的最少天数。": "Une route est faite de $n$ tronçons consécutifs ($n\\le10^5$), le tronçon $i$ ayant une profondeur $d_i$. Chaque jour, on choisit <1>un intervalle contigu</1> dont tous les tronçons ont une profondeur supérieure à 0, et on réduit leur profondeur de 1. Trouvez le nombre minimal de jours pour tout combler.",
   "为什么放在这里": "Pourquoi ce problème est ici",

@@ -120,67 +120,6 @@ int main()
     return 0;
 }`
 
-const CODE_P1364 = `
-#include <iostream>
-#include <vector>
-#include <algorithm>
-using namespace std;
-typedef long long ll;
-
-const int N = 105;
-int n;
-ll c[N];
-vector<int> g[N];
-ll sz[N], f[N], W;
-
-void dfs1(int u, int fa, ll dep)
-{
-    sz[u] = c[u];
-    f[1] += c[u] * dep;
-    for (int v : g[u])
-    {
-        if (v == fa) continue;
-        dfs1(v, u, dep + 1);
-        sz[u] += sz[v];
-    }
-}
-
-void dfs2(int u, int fa)
-{
-    for (int v : g[u])
-    {
-        if (v == fa) continue;
-        f[v] = f[u] + (W - 2 * sz[v]);   // 求和型换根：直接加变化量
-        dfs2(v, u);
-    }
-}
-
-int main()
-{
-    cin >> n;
-    for (int i = 1; i <= n; i++)
-    {
-        int l, r;
-        cin >> c[i] >> l >> r;
-        W += c[i];
-        if (l)
-        {
-            g[i].push_back(l);
-            g[l].push_back(i);
-        }
-        if (r)
-        {
-            g[i].push_back(r);
-            g[r].push_back(i);
-        }
-    }
-    dfs1(1, 0, 0);
-    dfs2(1, 0);
-
-    cout << *min_element(f + 1, f + n + 1) << endl;   // 逐点统计后取最小
-    return 0;
-}`
-
 export default function RerootCenter() {
   return (
     <>
@@ -326,7 +265,7 @@ export default function RerootCenter() {
       <section className="lesson">
         <h2 className="section-title">例题</h2>
 
-        <ExampleCard pid="P1099" name="[NOIP2007 提高组] 树网的核" src="NOIP 2007" diff="提高+/省选-">
+        <ExampleCard pid="P1099" name="[NOIP 2007 提高组] 树网的核" src="NOIP 2007" diff="提高">
           <Field k="题意">
             在树的某条<strong>直径</strong>上取一段长度不超过 <M>{'s'}</M> 的路径（「核」，可以只有一个点），使<strong>全树各点到它的最大距离最小</strong>，输出这个最小值。
           </Field>
@@ -345,17 +284,14 @@ export default function RerootCenter() {
           </Field>
         </ExampleCard>
 
-        <ExampleCard pid="P1364" name="医院设置" src="洛谷原生" diff="普及/提高-">
+        <ExampleCard pid="P1364" name="医院设置" src="洛谷原生" diff="普及">
           <Field k="题意">带居民数的树，选一点设医院，使「人数 × 距离」之和最小。</Field>
           <Field k="为什么再选它">
             拿它和偏心距对照：同样是每个点一个答案，这里的合并方式是<strong>求和</strong>，可以直接加变化量，不需要最长、次长两条链。
             它求的是<strong>带权重心</strong>，不是中心。
           </Field>
           <Field k="转移 · 复杂度">
-            <M>{'f[v]=f[u]+(W-2\\,\\mathrm{sz}[v])'}</M>，两遍 DFS，<M>{'O(n)'}</M>。
-          </Field>
-          <Field k="参考代码（求和型换根）">
-            <CodeBlock code={CODE_P1364} luogu="P1364" />
+            <M>{'f[v]=f[u]+(W-2\\,\\mathrm{sz}[v])'}</M>，两遍 DFS，<M>{'O(n)'}</M>。完整代码见 <Link to="/part/e/distsum" style={{ color: 'var(--accent-2)' }}>距离和换根</Link>。
           </Field>
         </ExampleCard>
       </section>
@@ -364,11 +300,11 @@ export default function RerootCenter() {
         <h2 className="section-title">练习</h2>
         <Exercise
           pid="P3574"
-          name="[POI2014] FAR-FarmCraft"
+          name="[POI 2014] FAR-FarmCraft"
           hint="拔高，固定根，不用换根：从 1 出发走遍全树，使最晚完成安装的时间最小。每棵子树记完成时间 f 与走一圈的时间 t，再用交换论证证明孩子应按 f − t 从大到小访问。"
         />
         <Exercise pid="P1364" name="医院设置" hint="先写 O(n²) 暴力，再写 O(n) 换根，用随机小数据对拍。" />
-        <Exercise pid="P1099" name="[NOIP2007 提高组] 树网的核" hint="自测：n≤300，可以先枚举直径上的所有路段，逐个计算最大距离，再与滑动窗口的结果对拍。" />
+        <Exercise pid="P1099" name="[NOIP 2007 提高组] 树网的核" hint="自测：n≤300，可以先枚举直径上的所有路段，逐个计算最大距离，再与滑动窗口的结果对拍。" />
       </section>
 
     </>

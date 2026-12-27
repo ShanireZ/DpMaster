@@ -7,6 +7,68 @@ import { ExampleCard, Field, Exercise } from '../../components/ui/ProblemBits'
 import { Diagram } from '../../components/stage/diagrams/Diagram.tsx'
 import { InOutFigure, TwoPassFigure } from './RerootArt'
 
+const CODE_BLOCKS = `
+#include <iostream>
+#include <vector>
+using namespace std;
+typedef long long ll;
+
+const int N = 100005;
+int n;
+ll M;                         // 模数，不一定是质数
+vector<int> g[N];
+ll down[N], up[N];            // 子树内含 u 的连通块数；子树外含父亲的连通块数
+
+void dfs1(int u, int fa)
+{
+    down[u] = 1;
+    for (int v : g[u])
+    {
+        if (v == fa) continue;
+        dfs1(v, u);
+        down[u] = down[u] * (down[v] + 1) % M;   // 每个孩子：不带它，或带上它的一种块
+    }
+}
+
+void dfs2(int u, int fa)
+{
+    vector<int> son;
+    for (int v : g[u])
+        if (v != fa) son.push_back(v);
+
+    int m = son.size();
+    vector<ll> pre(m + 1, 1), suf(m + 1, 1);     // 空的前后缀是 1
+    for (int i = 0; i < m; i++)
+        pre[i + 1] = pre[i] * (down[son[i]] + 1) % M;
+    for (int i = m - 1; i >= 0; i--)
+        suf[i] = suf[i + 1] * (down[son[i]] + 1) % M;
+
+    for (int i = 0; i < m; i++)
+    {
+        int v = son[i];
+        up[v] = (up[u] + 1) * pre[i] % M * suf[i + 1] % M;   // ★跳过 v 自己那一份
+        dfs2(v, u);
+    }
+}
+
+int main()
+{
+    cin >> n >> M;
+    for (int i = 1; i < n; i++)
+    {
+        int a, b;
+        cin >> a >> b;
+        g[a].push_back(b);
+        g[b].push_back(a);
+    }
+
+    dfs1(1, 0);
+    dfs2(1, 0);                                  // 根没有子树外，up[1] = 0
+    for (int i = 1; i <= n; i++)
+        cout << down[i] * (up[i] + 1) % M << endl;
+    return 0;
+}`
+
 const CODE_P3047 = `
 #include <iostream>
 #include <vector>
@@ -200,6 +262,25 @@ export default function RerootInOut() {
             空的前后缀取单位元，乘法是 1，加法是 0。<M>{'u'}</M> 自己和它的父亲方向另外合并进去。每个孩子只多做常数次合并，全树仍是 <M>{'O(n)'}</M> 次。
           </p>
         </div>
+        <h3 className="subsection-title">一个必须用前后缀的例子</h3>
+        <div className="prose">
+          <p>
+            对每个点 <M>{'v'}</M>，求<strong>含 <M>{'v'}</M> 的连通块</strong>有多少个，答案对 <M>{'M'}</M> 取模，<M>{'M'}</M> 不一定是质数。
+            设 <M>{'\\mathrm{down}[u]'}</M> 为子树内含 <M>{'u'}</M> 的连通块数。每个孩子要么不带，要么带上它的一种块，所以 <M>{'\\mathrm{down}[u]=\\prod_c(\\mathrm{down}[c]+1)'}</M>。
+          </p>
+          <p>
+            设 <M>{'\\mathrm{up}[v]'}</M> 为 <M>{'v'}</M> 的子树外、含父亲 <M>{'u'}</M> 的连通块数。它是 <M>{'u'}</M> 的父亲方向，乘上 <M>{'v'}</M> 的所有兄弟，正好要跳过 <M>{'v'}</M> 自己：
+          </p>
+          <MB>{'\\mathrm{up}[v]=(\\mathrm{up}[u]+1)\\prod_{c\\ne v}(\\mathrm{down}[c]+1),\\qquad \\mathrm{ans}[v]=\\mathrm{down}[v]\\,(\\mathrm{up}[v]+1)'}</MB>
+          <p>
+            取一棵 5 个点的树：1 连着 2、3、4，3 再连着 5，根取 1。<M>{'\\mathrm{down}[2]=\\mathrm{down}[4]=\\mathrm{down}[5]=1'}</M>，<M>{'\\mathrm{down}[3]=2'}</M>，三个孩子的因子是 <M>{'2,3,2'}</M>，<M>{'\\mathrm{down}[1]=12'}</M>。
+            对点 3，前缀积是 2，后缀积是 2，<M>{'\\mathrm{up}[3]=1\\times2\\times2=4'}</M>，答案是 <M>{'2\\times(4+1)=10'}</M>。
+          </p>
+          <p>
+            若 <M>{'M=3'}</M>，<M>{'\\mathrm{down}[1]'}</M> 与点 3 的因子取模后都是 0，想用除法去掉它，就成了 <M>{'0\\div0'}</M>。前后缀只做乘法，得到 <M>{'10\\bmod3=1'}</M>，没有这个问题。
+          </p>
+        </div>
+        <CodeBlock title="前后缀换根 · 含每个点的连通块数" code={CODE_BLOCKS} />
       </section>
 
       <section className="lesson">
@@ -285,7 +366,7 @@ export default function RerootInOut() {
       <section className="lesson">
         <h2 className="section-title">例题</h2>
 
-        <ExampleCard pid="P3047" name="[USACO12FEB] Nearby Cows G" src="USACO 2012" diff="提高+/省选-">
+        <ExampleCard pid="P3047" name="[USACO12FEB] Nearby Cows G" src="USACO 2012" diff="普及+/提高-">
           <Field k="题意">
             树上每点有点权，给定 <M>{'k'}</M>，对<strong>每个点</strong>求与它距离不超过 <M>{'k'}</M> 的所有点（含自己）的点权和。
           </Field>
@@ -301,7 +382,7 @@ export default function RerootInOut() {
           </Field>
         </ExampleCard>
 
-        <ExampleCard pid="P1395" name="会议" src="洛谷原生" diff="普及+/提高">
+        <ExampleCard pid="P1395" name="会议" src="洛谷原生" diff="普及">
           <Field k="题意">树上选一点，使所有点到它的距离和最小。</Field>
           <Field k="换个视角">
             把每点距离和写成 <M>{'f[u]=\\mathrm{down}[u]+\\mathrm{up}[u]'}</M>。把 <M>{'\\mathrm{up}[v]'}</M> 的式子代入，
@@ -320,11 +401,11 @@ export default function RerootInOut() {
         <h2 className="section-title">练习</h2>
         <Exercise
           pid="P6419"
-          name="[COCI2014-2015#1] Kamp"
+          name="[COCI 2014/2015 #1] Kamp"
           hint="拔高：对每个起点，求把所有人送回家的最短时间。先算走遍所有必经边再回到起点的往返路程，送完最后一人不必返回，所以减去到最远一家的距离；两部分都要换根。"
         />
         <Exercise pid="P1395" name="会议" hint="用 down 与 up 重写一遍，再和第一课的写法对拍，两份程序的输出应当一致。" />
-        <Exercise pid="P3478" name="[POI2008] STA-Station" hint="深度和最大：同样拆成 down + up。n≤10⁶，记得把递归改成 BFS 序。" />
+        <Exercise pid="P3478" name="[POI 2008] STA-Station" hint="深度和最大：同样拆成 down + up。n≤10⁶，记得把递归改成 BFS 序。" />
       </section>
 
     </>

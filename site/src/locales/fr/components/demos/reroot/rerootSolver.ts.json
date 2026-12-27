@@ -1,8 +1,8 @@
 {
   "先固定节点 <b>{{0}}</b> 为根：第一遍后序求子树，第二遍沿边 O(1) 换根。": "On fixe d'abord le nœud <b>{{0}}</b> comme racine. Le premier parcours, postfixe, calcule les sous-arbres ; le second change de racine le long de chaque arête, en O(1).",
   "\\text{固定根}={{0}}": "\\text{racine fixe}={{0}}",
-  "<b>第一遍 · 后序</b>：结算节点 <b>{{0}}</b>，子树权重 sz=<b>{{1}}</b>，子树内距离和 down=<b>{{2}}</b>。": "<b>Parcours 1 · postfixe</b> : on termine le nœud <b>{{0}}</b>. Poids du sous-arbre sz=<b>{{1}}</b>, somme des distances dans le sous-arbre down=<b>{{2}}</b>.",
+  "<b>第一遍 · 后序</b>：结算节点 <b>{{0}}</b>，子树点数 sz=<b>{{1}}</b>，子树内各点到它的距离和是 <b>{{2}}</b>。": "<b>Parcours 1 · postfixe</b> : on termine le nœud <b>{{0}}</b>. Taille du sous-arbre sz=<b>{{1}}</b>, somme des distances des nœuds du sous-arbre jusqu'à lui <b>{{2}}</b>.",
   "固定根的距离和 f[{{0}}]=<b>{{1}}</b>，作为换根起点。": "La somme des distances de la racine fixe, f[{{0}}]=<b>{{1}}</b>, sert de point de départ au changement de racine.",
-  "<b>第二遍 · 换根</b>：从 {{0}} 移到 <b>{{1}}</b>，系数 W−2·sz=<b>{{2}}</b>，得到 f=<b>{{3}}</b>。": "<b>Parcours 2 · changement de racine</b> : on passe de {{0}} à <b>{{1}}</b>. Le coefficient W−2·sz vaut <b>{{2}}</b>, donc f=<b>{{3}}</b>.",
+  "<b>第二遍 · 换根</b>：从 {{0}} 移到 <b>{{1}}</b>，变化量 n−2·sz=<b>{{2}}</b>，得到 f=<b>{{3}}</b>。": "<b>Parcours 2 · changement de racine</b> : on passe de {{0}} à <b>{{1}}</b>. La variation n−2·sz vaut <b>{{2}}</b>, donc f=<b>{{3}}</b>.",
   "两遍扫描结束，最小距离和是节点 <b>{{0}}</b> 的 <b>{{1}}</b>。": "Les deux parcours sont finis. La plus petite somme des distances est <b>{{1}}</b>, au nœud <b>{{0}}</b>."
 }

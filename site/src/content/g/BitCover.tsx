@@ -272,7 +272,7 @@ export default function BitCover() {
       <section className="lesson">
         <h2 className="section-title">例题</h2>
 
-        <ExampleCard pid="P2831" name="[NOIP2016 提高组] 愤怒的小鸟" src="NOIP2016" diff="提高+/省选-">
+        <ExampleCard pid="P2831" name="[NOIP 2016 提高组] 愤怒的小鸟" src="NOIP2016" diff="提高">
           <Field k="题意">
             平面上有 <M>{'n'}</M> 只猪（<M>{'n\\le 18'}</M>），每只小鸟沿一条过原点、开口朝下的抛物线飞行，打掉线上所有的猪，求最少要几只小鸟。
           </Field>
@@ -290,7 +290,7 @@ export default function BitCover() {
           </Field>
         </ExampleCard>
 
-        <ExampleCard pid="P3959" name="[NOIP2017 提高组] 宝藏" src="NOIP2017" diff="提高+/省选-">
+        <ExampleCard pid="P3959" name="[NOIP 2017 提高组] 宝藏" src="NOIP2017" diff="省选/NOI-">
           <Field k="题意">
             <M>{'n'}</M> 个点、<M>{'m'}</M> 条带权边（<M>{'n\\le 12'}</M>），选一点为根建生成树，一条边的代价 = 边长 × 它的<strong>层数</strong>，求最小总代价。
           </Field>

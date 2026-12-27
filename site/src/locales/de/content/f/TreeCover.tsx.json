@@ -54,7 +54,6 @@
   "就是带权的最小支配集，三个状态依次是放警卫、被孩子看住、等父亲来看。": "Das ist genau die kleinste gewichtete dominierende Menge. Die drei Zustände sind: Wache, von einem Kind geschützt, wartet auf den Elternknoten.",
   "见上方三条方程；一遍 DFS，$O(n)$。根取 $\\min(dp[root][0],dp[root][1])$。": "Siehe die drei Gleichungen oben, ein DFS, $O(n)$. An der Wurzel nimmst du $\\min(dp[root][0],dp[root][1])$.",
   "参考代码（三状态 DFS）": "Beispielcode (DFS mit drei Zuständen)",
-  "[ZJOI2006] 三色二叉树": "[ZJOI2006] Dreifarbiger Binärbaum",
   "用一串数字描述二叉树，按上面的规则染三种颜色，求<1>绿点个数的最大值与最小值</1>。": "Eine Ziffernfolge beschreibt einen Binärbaum, gefärbt wird mit drei Farben nach den Regeln oben. Gesucht sind <1>die größte und die kleinste Anzahl grüner Knoten</1>.",
   "读入": "Einlesen",
   "数字按<1>先序</1>排列，每个数字是该点的孩子个数 0、1 或 2，后面依次接左右子树。倒着扫描，孩子先于父亲算好并压入栈；轮到父亲时，栈顶是左孩子，再下面一个是右孩子。这样不用建树，也不会因为树太深而爆栈。": "Die Ziffern stehen in <1>Preorder</1>. Jede ist die Anzahl der Kinder des Knotens, also 0, 1 oder 2, danach folgen linker und rechter Teilbaum. Lies die Folge rückwärts: Dann sind die Kinder vor den Eltern fertig und liegen auf dem Stack. Ist der Elternknoten dran, liegt oben das linke Kind und darunter das rechte. So musst du keinen Baum aufbauen, und auch ein sehr tiefer Baum führt nicht zum Stack Overflow.",
@@ -62,8 +61,7 @@
   "参考代码（倒扫先序 + 按颜色 DP）": "Beispielcode (Preorder rückwärts + DP nach Farben)",
   "[HNOI2003] 消防局的设立": "[HNOI2003] Standorte für Feuerwachen",
   "看守距离扩大到 2 的支配集。状态要按「最近的消防局有多远」和「还有多远的点没人管」分得更细；也可以贪心，每次取最深的未覆盖点，在它的祖父处设局。": "Dominierende Menge mit Reichweite 2. Die Zustände müssen feiner unterscheiden, „wie weit die nächste Feuerwache entfernt ist“ und „wie weit der entfernteste unversorgte Knoten ist“. Es geht auch mit Greedy: Nimm jedes Mal den tiefsten unversorgten Knoten und baue bei seinem Großelternknoten.",
-  "[NOIP2018] 对称二叉树": "[NOIP2018] Symmetrischer Binärbaum",
+  "[NOIP 2018 普及组] 对称二叉树": "[NOIP 2018 Junior] Symmetrischer Binärbaum",
   "对每个点，让左右子树同时往下比较：左的左对右的右，左的右对右的左，权值也要相同。一次比较不超过较小子树的点数，总共 O(n log n)。": "Vergleiche für jeden Knoten linken und rechten Teilbaum gleichzeitig nach unten: links-links mit rechts-rechts und links-rechts mit rechts-links, auch die Gewichte müssen gleich sein. Ein Vergleich braucht höchstens so viele Schritte, wie der kleinere Teilbaum Knoten hat, insgesamt O(n log n).",
-  "三色二叉树（自测）": "Dreifarbiger Binärbaum (Selbsttest)",
   "独立写一遍：先序数字串倒着扫，用栈找到左右孩子。注意只有一个孩子的点，并让最多与最少两个数组同步转移。": "Schreib es einmal selbst: Lies die Preorder-Ziffernfolge rückwärts und finde linkes und rechtes Kind mit einem Stack. Achte auf Knoten mit nur einem Kind und führe die Arrays für Maximum und Minimum parallel."
 }

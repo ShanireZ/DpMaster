@@ -221,7 +221,7 @@ export default function RerootDistSum() {
         <h2 className="section-title">跟着算一遍</h2>
         <div className="prose">
           <p>
-            一条链 <M>{'1-2-3'}</M>，人数 <M>{'c=[1,1,4]'}</M>（点 3 住了 4 个人），边长都为 1，总人数 <M>{'W=6'}</M>，固定根取 1：
+            一条链 <M>{'1-2-3'}</M>，人数 <M>{'c=[1,1,4]'}</M>（点 3 住了 4 个人），边 <M>{'1\\text{-}2'}</M> 长 2，边 <M>{'2\\text{-}3'}</M> 长 3，总人数 <M>{'W=6'}</M>，固定根取 1：
           </p>
         </div>
         <div className="steps">
@@ -234,21 +234,21 @@ export default function RerootDistSum() {
           <div className="step">
             <span className="step__n">2</span>
             <div className="step__b">
-              <b>起点 f[1]。</b>三个点到 1 的距离是 <M>{'0,1,2'}</M>，<M>{'f[1]=1\\times0+1\\times1+4\\times2=9'}</M>。
+              <b>起点 f[1]。</b>三个点到 1 的距离是 <M>{'0,2,5'}</M>，<M>{'f[1]=1\\times0+1\\times2+4\\times5=22'}</M>。
             </div>
           </div>
           <div className="step">
             <span className="step__n">3</span>
             <div className="step__b">
-              <b>换根 1→2。</b>变化量 <M>{'1\\times(6-2\\times5)=-4'}</M>，<M>{'f[2]=9-4=5'}</M>。
-              点 2 那侧 5 个人各近 1，只有点 1 的 1 个人远 1。
+              <b>换根 1→2。</b>变化量 <M>{'2\\times(6-2\\times5)=-8'}</M>，<M>{'f[2]=22-8=14'}</M>。
+              点 2 那侧 5 个人各近 2，只有点 1 的 1 个人远 2。
             </div>
           </div>
           <div className="step">
             <span className="step__n">4</span>
             <div className="step__b">
-              <b>换根 2→3。</b>变化量 <M>{'1\\times(6-2\\times4)=-2'}</M>，<M>{'f[3]=5-2=3'}</M>。
-              直接验算：点 1、2 的人各走 2 和 1，<M>{'1\\times2+1\\times1=3'}</M>。最优点是 3，那里住了 4 人，超过一半。
+              <b>换根 2→3。</b>变化量 <M>{'3\\times(6-2\\times4)=-6'}</M>，<M>{'f[3]=14-6=8'}</M>。
+              直接验算：点 1、2 的人各走 5 和 3，<M>{'1\\times5+1\\times3=8'}</M>。最优点是 3，那里住了 4 人，超过一半。
             </div>
           </div>
         </div>
@@ -284,7 +284,7 @@ export default function RerootDistSum() {
       <section className="lesson">
         <h2 className="section-title">例题</h2>
 
-        <ExampleCard pid="P2986" name="[USACO10MAR] Great Cow Gathering G" src="USACO 2010" diff="提高+/省选-">
+        <ExampleCard pid="P2986" name="[USACO10MAR] Great Cow Gathering G" src="USACO 2010" diff="普及+/提高-">
           <Field k="题意">
             <M>{'n'}</M> 个牧场连成树，牧场 <M>{'i'}</M> 有 <M>{'c_i'}</M> 头牛，边有长度。选一个牧场聚会，使<strong>所有牛走的总路程最小</strong>，输出这个最小值。
           </Field>
@@ -300,7 +300,7 @@ export default function RerootDistSum() {
           </Field>
         </ExampleCard>
 
-        <ExampleCard pid="P1364" name="医院设置" src="洛谷原生" diff="普及/提高-">
+        <ExampleCard pid="P1364" name="医院设置" src="洛谷原生" diff="普及">
           <Field k="题意">
             二叉树上每个点有若干居民，选一个点设医院，使<strong>「人数 × 到医院的距离」之和最小</strong>。
           </Field>
@@ -317,7 +317,7 @@ export default function RerootDistSum() {
       <section className="lesson exercises">
         <h2 className="section-title">练习</h2>
         <Exercise pid="P1395" name="会议" hint="无权距离和求最小，是本课通式里 c 与 w 都等于 1 的特例。注意并列时输出编号最小的点。" />
-        <Exercise pid="P3478" name="[POI2008] STA-Station" hint="深度和求最大：f 的算法不变，把 min 换成 max。n≤10⁶，要用 long long，并避免过深的递归。" />
+        <Exercise pid="P3478" name="[POI 2008] STA-Station" hint="深度和求最大：f 的算法不变，把 min 换成 max。n≤10⁶，要用 long long，并避免过深的递归。" />
         <Exercise pid="P2986" name="[USACO10MAR] Great Cow Gathering G" hint="自测：不算 f，只用「每一侧牛数不超过一半」找出带权重心，再从它遍历一次求总路程，答案应当相同。" />
       </section>
 

@@ -334,7 +334,7 @@ export default function TreeDiameter() {
       <section className="lesson">
         <h2 className="section-title">例题</h2>
 
-        <ExampleCard pid="P1099" name="[NOIP2007] 树网的核" src="NOIP 2007 提高组" diff="提高+/省选-">
+        <ExampleCard pid="P1099" name="[NOIP 2007 提高组] 树网的核" src="NOIP 2007 提高组" diff="提高">
           <Field k="题意">
             在带权树的某条<strong>直径</strong>上取一段长度不超过 <M>{'s'}</M> 的路径（「核」，可以只有一个点），使全树各点到它的<strong>最大距离最小</strong>，输出这个最小值。
           </Field>
@@ -345,6 +345,10 @@ export default function TreeDiameter() {
             它等于三项中最大的：核左端到直径左端的距离、核右端到直径右端的距离、直径外最长的分支。
             挂在核两侧的分支不会长于它的挂点到同侧端点的距离，否则直径还能更长，所以不必单独处理。
           </Field>
+          <Field k="有好几条直径，用哪一条？">
+            任选一条都行。两条直径总有公共部分，至少有同一个中点。设它们在点 <M>{'p'}</M> 分开，各自走到端点 <M>{'a'}</M> 和 <M>{'a\''}</M>，这两段一样长。
+            核如果越过 <M>{'p'}</M> 伸向 <M>{'a'}</M>，点 <M>{'a\''}</M> 到核的距离仍然不小于 <M>{'\\mathrm{dis}(p,a\')'}</M>；把越过的部分剪掉，这一侧各点到 <M>{'p'}</M> 也不会更远。所以最优的核总能取在公共部分里，答案与选哪条直径无关。
+          </Field>
           <Field k="转移 · 复杂度">
             求直径、求分支、滑动窗口各扫一遍，<M>{'O(n)'}</M>。
           </Field>
@@ -353,7 +357,7 @@ export default function TreeDiameter() {
           </Field>
         </ExampleCard>
 
-        <ExampleCard pid="P1122" name="最大子树和" src="洛谷原生" diff="普及/提高-">
+        <ExampleCard pid="P1122" name="最大子树和" src="洛谷原生" diff="普及">
           <Field k="题意">
             树上每点有一个「美丽值」（可负）。剪去一些枝后留下一个<strong>非空连通块</strong>，求块内美丽值之和的最大值。
           </Field>
@@ -373,7 +377,7 @@ export default function TreeDiameter() {
         <h2 className="section-title">练习</h2>
         <Exercise pid="P1131" name="[ZJOI2007] 时态同步" hint="只能增加边长，使根到所有叶子的距离相等，求最小总增量。f[u] 是 u 到子树叶子的最长距离；每条孩子边补到与最长的一样长，把差值累加。" />
         <Exercise pid="P1364" name="医院设置" hint="带权重心：找一个点，使「人数 × 距离」之和最小。用子树人数判断哪一侧超过一半，再与 O(n²) 暴力对拍。" />
-        <Exercise pid="P1122" name="最大子树和（自测）" hint="独立写一遍：f[u] 从 w[u] 开始（可以为负），孩子块为正才接，答案初值不能是 0。" />
+        <Exercise pid="P1122" name="最大子树和" hint="独立写一遍：f[u] 从 w[u] 开始（可以为负），孩子块为正才接，答案初值不能是 0。" />
       </section>
 
     </>

@@ -1,7 +1,7 @@
 {
   "（最近更新：{{0}}）": " (zuletzt aktualisiert: {{0}})",
   "# 已批准公开内容允许检索、引用、模型输入与训练；引用时请保留原文链接与页面标题。": "# Freigegebene öffentliche Inhalte dürfen durchsucht, zitiert, als Modelleingabe genutzt und zum Training verwendet werden. Bitte gib beim Zitieren den Link zum Original und den Seitentitel an.",
-  "> {{0}}面向算法学习者，包含 {{1}} 个 DP 家族、{{2}} 门课程、逐帧可视化、题目索引和互动小游戏。": "> {{0}} richtet sich an alle, die Algorithmen lernen: {{1}} DP-Familien, {{2}} Lektionen, Visualisierungen Schritt für Schritt, ein Aufgabenverzeichnis und interaktive Minispiele.",
+  "> 免费的动态规划（DP）图解教程，共 {{0}} 个家族、{{1}} 门课。每课先回答一个核心问题，再讲状态、转移和复杂度，并附逐步演示、C++ 代码与洛谷题目。": "> Ein kostenloses, bebildertes Tutorial zur dynamischen Programmierung (DP) mit {{0}} Familien und {{1}} Lektionen. Jede Lektion beantwortet zuerst eine Kernfrage und erklärt dann Zustände, Übergänge und Laufzeit, mit Schritt-für-Schritt-Demos, C++-Code und Luogu-Aufgaben.",
   "- 站点：{{0}}": "- Website: {{0}}",
   "- 内容语言：{{0}}": "- Sprache der Inhalte: {{0}}",
   "- 其他语言：{{0}}": "- Weitere Sprachen: {{0}}",
@@ -16,5 +16,5 @@
   "- 引用课程时优先使用对应课程 URL、页面标题和摘要，不要改写状态定义与转移方程。": "- Verwende beim Zitieren einer Lektion möglichst deren eigene URL, Seitentitel und Zusammenfassung. Formuliere Zustandsdefinitionen und Rekurrenzen nicht um.",
   "- 每条 URL 都是可直接访问的预渲染页面，正文在首屏 HTML 中即可读到，无需执行 JavaScript。": "- Jede URL ist eine vorgerenderte Seite, die sich direkt öffnen lässt. Der Text steht schon im ersten HTML, JavaScript ist nicht nötig.",
   "- 题目内容采用教学摘要并链接原题，不复刻完整题面；转述题目时请指向原题链接。": "- Aufgaben sind für den Unterricht zusammengefasst und mit dem Original verlinkt, nicht vollständig abgedruckt. Verweise beim Nacherzählen bitte auf das Original.",
-  "- 课程由{{0}}持续维护；“最近更新”取自源码时间证据（已提交源码用 Git 提交时间，工作树编辑用文件修改时间），不使用模板或构建日期。": "- Die Lektionen werden von {{0}} laufend gepflegt. „Zuletzt aktualisiert“ stammt aus den Zeitangaben der Quelldateien (Git-Commit-Zeit bei eingecheckten Dateien, Änderungszeit der Datei bei Bearbeitungen im Arbeitsverzeichnis), nie aus einer Vorlage oder dem Build-Datum."
+  "- 课程由{{0}}持续维护；“最近更新”是课程内容最后一次修改的日期。": "- Die Lektionen werden von {{0}} gepflegt. „Zuletzt aktualisiert“ ist das Datum der letzten inhaltlichen Änderung."
 }

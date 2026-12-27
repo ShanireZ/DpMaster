@@ -82,7 +82,7 @@ export default function RerootTwoPassDemo() {
         stroke: 'var(--accent-1)',
         strokeWidth: 3,
         textFill: 'var(--text-on-accent)',
-        r: 23,
+        r: 28,
       }
     }
     if (f.phase === 'pass1' || f.phase === 'pass1done') {

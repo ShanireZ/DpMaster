@@ -440,5 +440,31 @@
         "output": "1"
       }
     ]
+  },
+  {
+    "file": "content/b/StateMachine.tsx",
+    "code": "CODE_ROB",
+    "cases": [
+      {
+        "input": "4\n1 2 3 1\n",
+        "output": "4"
+      },
+      {
+        "input": "2\n5 3\n",
+        "output": "5"
+      },
+      {
+        "input": "3\n2 3 2\n",
+        "output": "4"
+      },
+      {
+        "input": "1\n7\n",
+        "output": "7"
+      },
+      {
+        "input": "12\n10 30 4 12 20 1 2 26 17 3 11 18\n",
+        "output": "97"
+      }
+    ]
   }
 ]

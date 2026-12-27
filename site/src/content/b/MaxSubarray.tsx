@@ -184,7 +184,7 @@ export default function MaxSubarray() {
         <h2 className="section-title">状态与转移：接续，还是另起</h2>
         <div className="prose">
           <p>
-            和 <Link to="/part/b/lis" style={{ color: 'var(--accent-2)' }}>LIS</Link> 一样，最优段落在哪里事先不知道，就先<strong>固定它的结尾</strong>。
+            最优段落在哪里事先不知道，就先<strong>固定它的结尾</strong>，下一课的 <Link to="/part/b/lis" style={{ color: 'var(--accent-2)' }}>LIS</Link> 也这样做。
             设 <M>{'dp[i]'}</M> 表示<strong>以 <M>{'a_i'}</M> 为最后一个元素</strong>的最大子段和，<M>{'a_i'}</M> 必须选。每个子段都有唯一的结尾，所以按结尾分成 <M>{'n'}</M> 类，不重不漏。
           </p>
         </div>
@@ -335,7 +335,7 @@ export default function MaxSubarray() {
           </Field>
         </ExampleCard>
 
-        <ExampleCard pid="P2642" name="双子序列最大和" src="洛谷原生" diff="普及+/提高">
+        <ExampleCard pid="P2642" name="最大双子段和" src="洛谷原生" diff="普及">
           <Field k="题意">
             在序列中选<strong>两段非空</strong>的子段，两段之间<strong>至少隔一个数</strong>，使两段和最大，输出这个最大值。
           </Field>
@@ -351,7 +351,7 @@ export default function MaxSubarray() {
           </Field>
         </ExampleCard>
 
-        <ExampleCard pid="P1121" name="环状最大两段子段和" src="洛谷原生" diff="提高+/省选-">
+        <ExampleCard pid="P1121" name="环状最大两段子段和" src="洛谷原生" diff="普及+/提高-">
           <Field k="题意">
             序列<strong>首尾相接成环</strong>，选<strong>两段不重叠、非空</strong>的子段（可以跨首尾），求两段和的最大值。
           </Field>

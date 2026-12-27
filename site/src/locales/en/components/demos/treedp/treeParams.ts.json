@@ -9,7 +9,7 @@
   "星形取最大两个": "Star: take the top two",
   "根加一片叶子": "Root and its leaves",
   "根太贵": "Root too expensive",
-  "链上隔两个放": "Chain: one guard every three",
+  "链上隔一个放": "Every other node on a chain",
   "星形只守中间": "Star: guard only the center",
   "两个中间点": "Two middle nodes",
   "星形，全靠中间": "Star: all through the center",

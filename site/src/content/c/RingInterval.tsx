@@ -284,7 +284,7 @@ ans = min(dp[i][i+n-1])  for i = 1 … n`}
       <section className="lesson">
         <h2 className="section-title">例题</h2>
 
-        <ExampleCard pid="P1880" name="[NOI1995] 石子合并" src="NOI1995" diff="提高+/省选-">
+        <ExampleCard pid="P1880" name="[NOI1995] 石子合并" src="NOI1995" diff="普及+/提高-">
           <Field k="题意">
             <M>{'n'}</M> 堆石子摆成一<strong>环</strong>（<M>{'n\\le100'}</M>），每次合并相邻两堆，代价为两堆之和，直到剩下一堆。分别求<strong>最小</strong>与<strong>最大</strong>总代价。
           </Field>
@@ -302,7 +302,7 @@ ans = min(dp[i][i+n-1])  for i = 1 … n`}
           </Field>
         </ExampleCard>
 
-        <ExampleCard pid="P1063" name="[NOIP2006 提高组] 能量项链" src="NOIP2006 提高组" diff="普及+/提高">
+        <ExampleCard pid="P1063" name="[NOIP 2006 提高组] 能量项链" src="NOIP2006 提高组" diff="普及+/提高-">
           <Field k="题意">
             <M>{'n'}</M> 颗珠子串成一<strong>环</strong>（<M>{'4\\le n\\le100'}</M>），每颗珠有头、尾两个正整数标记，前一颗的尾标记等于后一颗的头标记。把头尾为 <M>{'(x,y)'}</M> 与 <M>{'(y,z)'}</M> 的相邻两颗合成 <M>{'(x,z)'}</M>，释放能量 <M>{'x\\cdot y\\cdot z'}</M>。求合成一颗时释放的<strong>最大总能量</strong>。
           </Field>
@@ -330,7 +330,7 @@ ans = min(dp[i][i+n-1])  for i = 1 … n`}
         <h2 className="section-title">练习</h2>
         <Exercise
           pid="P1043"
-          name="[NOIP2003 普及组] 数字游戏"
+          name="[NOIP 2003 普及组] 数字游戏"
           hint="环上的数分成 m 段时有 m 处断开，任选其中一处剪开就成了链。复制一倍后，设 dp[l][r][t] 为区间 [l,r] 分成 t 段的最优乘积，枚举最后一段从哪里开始，再对 n 个窗口取最优。每段的和要写成 ((x % 10) + 10) % 10，因为题目规定取模结果不为负，而 C++ 的 % 会给出负数。这样所有因子都不小于 0，最大与最小两张表互不干扰。"
         />
         <Exercise

@@ -387,7 +387,7 @@ export default function LCS() {
       <section className="lesson">
         <h2 className="section-title">例题</h2>
 
-        <ExampleCard pid="P1439" name="【模板】最长公共子序列" src="洛谷原生" diff="提高+/省选-">
+        <ExampleCard pid="P1439" name="两个排列的最长公共子序列" src="洛谷原生" diff="普及+/提高-">
           <Field k="题意">
             给定 <M>{'1\\dots n'}</M> 的<strong>两个排列</strong>，求它们的最长公共子序列长度，<M>{'n\\le 10^5'}</M>。
           </Field>
@@ -402,7 +402,7 @@ export default function LCS() {
           </Field>
         </ExampleCard>
 
-        <ExampleCard pid="P4303" name="[AHOI2006] 基因匹配" src="AHOI2006" diff="提高+/省选-">
+        <ExampleCard pid="P4303" name="[AHOI2006] 基因匹配" src="AHOI2006" diff="提高">
           <Field k="题意">
             两串基因序列，每串长 <M>{'5n'}</M>，且 <M>{'1\\dots n'}</M> 每种基因在<strong>每串里恰好出现 5 次</strong>。求两串的最长公共子序列长度。
           </Field>
@@ -418,7 +418,7 @@ export default function LCS() {
           </Field>
         </ExampleCard>
 
-        <ExampleCard pid="P2516" name="[HAOI2010] 最长公共子序列" src="洛谷原生" diff="提高+/省选-">
+        <ExampleCard pid="P2516" name="[HAOI2010] 最长公共子序列" src="HAOI2010" diff="普及+/提高-">
           <Field k="题意">
             给定两串大写字母，每串以一个句点结束。求它们的 LCS <strong>长度</strong>，以及<strong>方案数</strong>，对 <M>{'10^8'}</M> 取模。这里按<strong>选取的位置</strong>区分方案：拼出的字符串相同，但在任一串中选的位置不同，算不同方案。
           </Field>
@@ -445,12 +445,12 @@ export default function LCS() {
         <h2 className="section-title">练习</h2>
         <Exercise
           pid="P2837"
-          name="晚餐队列安排 Dining Cows"
+          name="[USACO08FEB] Dining Cows B"
           hint="牛的次序不能动，只能改卡片上的编号 1 或 2，最后要让相同编号连在一起，先 1 后 2。没被改的牛组成一条不降子序列，所以答案 = 总数 − 最长不降子序列的长度。也可以枚举分界点，数出左边的 2 和右边的 1。"
         />
         <Exercise
           pid="P1279"
-          name="字串距离"
+          name="[CHCI 2002 National Competition #2 Seniors] 字串距离"
           hint="把 LCS 的「配上或跳过」加上代价：两个字符对齐，代价是它们的差；一个字符与空格对齐，代价是 K。求总代价最小，三种来源取最小值。详细讲解见编辑距离一课。"
         />
       </section>

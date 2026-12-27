@@ -14,9 +14,9 @@ interface RouteExpectation {
 const routes: RouteExpectation[] = [
   {
     path: '/',
-    title: 'DP大师 · DP Master',
+    title: 'DP大师 · 动态规划图解教程',
     description:
-      'DP大师面向算法学习者，用精讲、逐帧可视化、题目索引和小游戏讲清状态定义、转移顺序与模型迁移。',
+      '免费的动态规划图解教程：7 个家族、37 门课，逐步演示状态、转移和计算顺序，附 C++ 代码与洛谷题目，无需注册。',
     ogType: 'website',
     currentLabel: '首页',
   },
@@ -24,7 +24,7 @@ const routes: RouteExpectation[] = [
     path: '/part/a',
     title: '背包 DP · DP大师',
     description:
-      '背包 DP：容量受限下的取舍：物品件数属性决定了背包的谱系。通过 9 门系统课程、逐帧演示和互动游戏建立完整知识谱系。',
+      '背包 DP 教程，共 9 门课：01 背包、完全背包、多重背包、分组背包、混合背包、二维费用背包、有依赖的背包、背包综合变形、辨析：分数背包=贪心。容量受限下的取舍：物品件数属性决定了背包的谱系。每门都有逐步演示和配套题目。',
     ogType: 'website',
     currentLabel: '背包 DP',
   },
@@ -32,13 +32,13 @@ const routes: RouteExpectation[] = [
     path: '/part/a/01',
     title: '01 背包 · 背包 DP · DP大师',
     description:
-      '01 背包是DP大师「背包 DP」家族课程：取或不取·一维逆推·恰好装满。通过状态定义、转移推导、可编辑演示和配套题目掌握这一类 DP。',
+      '01 背包每件最多取一次。f[j] 要用上一件物品算出的 f[j−w]：容量从大到小更新时，它还没被改写；从小到大更新，就会把同一件物品取好几次。',
     ogType: 'article',
     currentLabel: '01 背包',
   },
   {
     path: '/method',
-    title: '通用方法论 · DP大师',
+    title: '动态规划通用方法论 · DP大师',
     description:
       '用状态设计、转移方程、计算顺序、空间优化和调试清单，建立可复用的动态规划解题方法。',
     ogType: 'website',
@@ -48,7 +48,7 @@ const routes: RouteExpectation[] = [
     path: '/part/g/plug',
     title: '插头 DP · 状压 DP · DP大师',
     description:
-      '插头 DP是DP大师「状压 DP」家族课程：轮廓线连通性。通过状态定义、转移推导、可编辑演示和配套题目掌握这一类 DP。',
+      '插头 DP 一格一格推进，只记轮廓线上每个位置有没有线、是左括号还是右括号。括号配对表示哪两个线头相连，整条轮廓线就能压成一个整数。',
     ogType: 'article',
     currentLabel: '插头 DP',
   },
@@ -110,7 +110,7 @@ async function assertRoute(
   expect(structuredTypes).toContain('WebSite')
   expect(structuredTypes).toContain(
     route.ogType === 'article'
-      ? 'Course'
+      ? 'LearningResource'
       : route.path.startsWith('/part/')
         ? 'CollectionPage'
         : 'WebPage',
@@ -160,7 +160,7 @@ test('direct lesson response contains prerendered HTML before JavaScript hydrati
   expect(html).toContain('<h1')
   expect(html).toContain('01 背包')
   expect(html).toContain('<link rel="canonical" href="https://dp.round1.cc/part/a/01"')
-  expect(html).toContain('"@type":["Course","LearningResource","TechArticle"]')
+  expect(html).toContain('"@type":["LearningResource","TechArticle"]')
   expect(html).toContain('data-dp-route-css')
   expect(html).not.toContain('<!--$?-->')
   expect(html).not.toContain('id="S:')

@@ -61,11 +61,13 @@
   "三种常见错误": "Three common mistakes",
   "<1>完全件写成逆推</1>：每种最多取一件，答案可能偏小。<2>01 件写成正推</2>：同一件被取多次，答案可能偏大。<3>多重件没有拆分</3>：直接正推会超出件数上限，只逆推一遍又最多取一件。": "<1>Unbounded items going backward</1>: each is taken at most once, so the answer may be too small. <2>0/1 items going forward</2>: the same item is taken several times, so the answer may be too large. <3>Bounded items without splitting</3>: going forward directly breaks the count limit, and a single backward pass takes at most one copy.",
   "樱花": "Cherry Blossoms",
+  "普及": "Junior",
   "给定赏花的起止时刻，算出总时长 $T$ 作为容量。$n$ 种樱花各有观赏耗时 $w_i$、美观度 $v_i$ 和可观赏次数 $P_i$（0 表示不限次数），求 $T$ 时间内的最大总美观度。": "Given the start and end times of a cherry blossom visit, compute the total time $T$ and use it as the capacity. There are $n$ kinds of cherry trees, each with viewing time $w_i$, beauty $v_i$ and the number of times $P_i$ it can be viewed (0 means unlimited). Find the maximum total beauty within time $T$.",
   "每种樱花是一种物品，耗时是重量，美观度是价值，次数规则由 $P_i$ 决定，三类都可能出现。": "Each kind of cherry tree is an item: viewing time is the weight, beauty is the value, and $P_i$ sets the count rule. All three kinds can appear.",
   "读入 $P_i$ 就知道走哪条分支，正好练习上面的两分支写法。参考代码先处理所有无限件，把有限件的包攒到最后再逆推。这样做是对的，因为次序不影响答案。": "Once you read $P_i$ you know which branch to take, so this is good practice for the two-branch version above. The reference code processes all the unlimited items first and saves the bundles of the limited ones for a backward pass at the end. That's fine, because the order doesn't affect the answer.",
   "无限件正推，有限件拆分后逐包逆推。设 $n_0$ 是无限件的种数，时间 $O\\!\\big(T\\cdot(n_0+\\sum_{P_i>0}\\log (P_i+1))\\big)$，空间 $O(T+\\sum\\log P_i)$。": "Unlimited items go forward; limited items are split and go backward bundle by bundle. Let $n_0$ be the number of unlimited kinds. Time $O\\!\\big(T\\cdot(n_0+\\sum_{P_i>0}\\log (P_i+1))\\big)$, space $O(T+\\sum\\log P_i)$.",
   "参考代码（两分支写法）": "Reference code (two branches)",
+  "提高": "Senior",
   "商品价格 $T$。你手上第 $i$ 种硬币有<1>有限枚</1>；店家找零的硬币<2>无限枚</2>。你付出若干、店家找回若干，求这笔交易<3>经手硬币总数最少</3>。": "An item costs $T$. You have a <1>limited number</1> of each coin kind $i$; the shop has <2>unlimited</2> coins for change. You pay some coins and the shop gives some back. Find the <3>smallest total number of coins that change hands</3>.",
   "对应关系（两个背包合成）": "Mapping (two knapsacks combined)",
   "<1>付款端</1>：自己的硬币有限，是<2>多重背包</2>，$p[j]$ 表示恰好付出 $j$ 元的最少枚数。<3>找零端</3>：店家的硬币无限，是<4>完全背包</4>，$q[j]$ 表示恰好找回 $j$ 元的最少枚数。两者都是「恰好」，所以 $p[0]=q[0]=0$，其余初值为 $+\\infty$。付出 $j$ 元就要找回 $j-T$ 元，答案是 $\\min_{j\\ge T}\\big(p[j]+q[j-T]\\big)$。代码里的 <5>fpay</5>、<6>fchg</6> 就是 $p$、$q$。": "<1>Paying</1>: your coins are limited, so it's a <2>bounded knapsack</2>, where $p[j]$ is the fewest coins to pay exactly $j$ yuan. <3>Change</3>: the shop's coins are unlimited, so it's an <4>unbounded knapsack</4>, where $q[j]$ is the fewest coins to give back exactly $j$ yuan. Both are \"exactly\", so $p[0]=q[0]=0$ and everything else starts at $+\\infty$. If you pay $j$ yuan you get $j-T$ yuan back, so the answer is $\\min_{j\\ge T}\\big(p[j]+q[j-T]\\big)$. In the code, <5>fpay</5> and <6>fchg</6> are $p$ and $q$.",
@@ -78,7 +80,7 @@
   "参考代码（付款多重 + 找零完全）": "Reference code (bounded for paying + unbounded for change)",
   "直接考「三类物品混在一起」的题不多。下面两道分别练无限件和有限件，做完再回头写 P1833。": "Not many problems directly test all three kinds of items mixed together. The two below practice unlimited and limited items separately. Do them first, then come back and write P1833.",
   "无限件分支：每种草药可采无限次，f[j]=max(f[j],f[j−w]+v)，j 从 w 正推到 T。数组要开到 10⁷，答案会超过 int，用 long long。": "The unlimited branch: each herb can be picked any number of times, f[j]=max(f[j],f[j−w]+v), with j going forward from w to T. The array needs 10⁷ cells, and the answer doesn't fit in an int, so use long long.",
-  "[NOIP2012 普及组] 摆花": "[NOIP2012 Junior] Arranging Flowers",
+  "[NOIP 2012 普及组] 摆花": "[NOIP 2012 Junior] Arranging Flowers",
   "有限件分支的计数版：f[j] 表示前几种花恰好摆 j 盆的方案数，每种不超过 a_i 盆，把 max 换成累加。不能用二进制拆分，应枚举件数或用前缀和。": "A counting version of the limited branch: f[j] is the number of ways to place exactly j pots using the first few kinds of flowers, with at most a_i pots of each, and max becomes a sum. Binary splitting doesn't work here, so enumerate the count or use prefix sums.",
   "回到 <1>A 部分页的「装包大师」</1>，试着给每件宝物指定一种件数规则，再说出它该逆推、正推还是先拆分。": "Go back to <1>Pack Master on the Part A page</1>, give each treasure one of the count rules, and say whether it should go backward, go forward or be split first."
 }

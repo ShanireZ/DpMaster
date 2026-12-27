@@ -174,6 +174,18 @@ export default function BitSubset() {
         <InfoBox kind="key" title="3ⁿ 能算多大">
           <M>{'3^{12}\\approx 5.3\\times10^5'}</M>，<M>{'3^{16}\\approx 4.3\\times10^7'}</M>，<M>{'3^{18}\\approx 3.9\\times10^8'}</M>，<M>{'3^{20}\\approx 3.5\\times10^9'}</M>。所以枚举子集的 DP 通常配 <M>{'n\\le 16'}</M> 左右，比 <M>{'2^n\\cdot n'}</M> 的 DP 能处理的元素少几个；空间仍是 <M>{'O(2^n)'}</M>。如果只是要对每个 <M>{'S'}</M> 求「所有子集的值之和」，不必枚举子集，逐位做前缀和（高维前缀和）只需 <M>{'O(2^n\\cdot n)'}</M>。
         </InfoBox>
+        <h3 className="subsection-title">高维前缀和：每次只放开一位</h3>
+        <div className="prose">
+          <p>
+            设每个集合有一个值 <M>{'a[S]'}</M>，要对所有 <M>{'S'}</M> 求 <M>{'g[S]=\\sum_{T\\subseteq S}a[T]'}</M>。先令 <M>{'g=a'}</M>，再从第 0 位到第 <M>{'n-1'}</M> 位逐位处理：对每个含第 <M>{'i'}</M> 位的 <M>{'S'}</M>，做 <code>g[S] += g[S ^ (1 &lt;&lt; i)]</code>。
+          </p>
+          <p>
+            处理完前几位时，<M>{'g[S]'}</M> 是这样一些子集的和：只有这几位可以比 <M>{'S'}</M> 少，其余各位与 <M>{'S'}</M> 相同。再放开第 <M>{'i'}</M> 位，子集分成含 <M>{'i'}</M> 与不含 <M>{'i'}</M> 两类，正好是上面两个数相加，不重不漏。
+          </p>
+          <p>
+            例如 <M>{'n=2'}</M>，<M>{'a[00],a[01],a[10],a[11]=1,2,3,4'}</M>。处理第 0 位后是 <M>{'1,3,3,7'}</M>，处理第 1 位后是 <M>{'1,3,4,10'}</M>，最后的 10 就是四个数之和。
+          </p>
+        </div>
       </section>
 
       <section className="lesson">
@@ -210,7 +222,7 @@ export default function BitSubset() {
       <section className="lesson">
         <h2 className="section-title">例题</h2>
 
-        <ExampleCard pid="P4163" name="[SCOI2007] 排列" src="SCOI2007" diff="普及+/提高">
+        <ExampleCard pid="P4163" name="[SCOI2007] 排列" src="SCOI2007" diff="提高">
           <Field k="题意">
             给一个不超过 10 位的数字串和整数 <M>{'d'}</M>（<M>{'d\\le 1000'}</M>），求这些数字的不同排列中，<strong>能被 <M>{'d'}</M> 整除</strong>的有多少个，多组数据。
           </Field>
@@ -225,7 +237,7 @@ export default function BitSubset() {
           </Field>
         </ExampleCard>
 
-        <ExampleCard pid="P3959" name="[NOIP2017 提高组] 宝藏" src="NOIP2017" diff="提高+/省选-">
+        <ExampleCard pid="P3959" name="[NOIP 2017 提高组] 宝藏" src="NOIP2017" diff="省选/NOI-">
           <Field k="题意">
             <M>{'n'}</M> 个点、<M>{'m'}</M> 条带权边（<M>{'n\\le 12'}</M>），选一点为根建生成树，一条边的代价 = 边长 × 它的层数，求最小总代价。
           </Field>
@@ -240,9 +252,9 @@ export default function BitSubset() {
 
       <section className="lesson exercises">
         <h2 className="section-title">练习</h2>
-        <Exercise pid="P2831" name="[NOIP2016 提高组] 愤怒的小鸟" hint="换一种写法：先标出哪些猪的集合能用一条抛物线打掉，再套用本课的划分 DP，把所有猪分成最少的组。3¹⁸ 约 3.9 亿，每组数据都这样算会超时；比较它和上一课 O(2ⁿ·n) 的写法，体会「选择」太多时为什么要先筛选。" />
-        <Exercise pid="P2915" name="[USACO08NOV] Mixed Up Cows G" hint="掩码加一维做计数的另一例：f[S][i] = 用完集合 S、末位是 i 的合法排列数，附加的一维是「末位是谁」。每次接上一头与末位编号差大于 K 的牛。" />
-        <Exercise pid="P3959" name="[NOIP2017 提高组] 宝藏" hint="不看代码自己写一遍：rest = full ^ S，枚举 rest 的非空子集作为新的一层。先想好 dep 从几开始、乘的是 dep 还是 dep−1，再预处理每个点接到 S 的最短边。" />
+        <Exercise pid="P2831" name="[NOIP 2016 提高组] 愤怒的小鸟" hint="换一种写法：先标出哪些猪的集合能用一条抛物线打掉，再套用本课的划分 DP，把所有猪分成最少的组。3¹⁸ 约 3.9 亿，每组数据都这样算会超时；比较它和上一课 O(2ⁿ·n) 的写法，体会「选择」太多时为什么要先筛选。" />
+        <Exercise pid="P2915" name="[USACO08NOV] Mixed Up Cows G" hint="掩码加一维做计数的另一例：f[S][i] = 用完集合 S、末位是 i 的合法排列数，附加的一维是「末位是谁」。每次接上一头与末位编号差大于 K 的牛。方案数最多 16!，约 2×10¹³，要用 long long。" />
+        <Exercise pid="P3959" name="[NOIP 2017 提高组] 宝藏" hint="不看代码自己写一遍：rest = full ^ S，枚举 rest 的非空子集作为新的一层。先想好 dep 从几开始、乘的是 dep 还是 dep−1，再预处理每个点接到 S 的最短边。" />
       </section>
 
     </>

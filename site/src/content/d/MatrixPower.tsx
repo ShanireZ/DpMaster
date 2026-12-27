@@ -383,7 +383,7 @@ return res`}
       <section className="lesson">
         <h2 className="section-title">例题</h2>
 
-        <ExampleCard pid="P1962" name="斐波那契数列" src="洛谷原生" diff="普及+/提高">
+        <ExampleCard pid="P1962" name="斐波那契数列" src="洛谷原生" diff="普及+/提高-">
           <Field k="题意">
             求斐波那契数列第 <M>{'n'}</M> 项除以 <M>{'10^9+7'}</M> 的余数，<M>{'F(1)=F(2)=1'}</M>，<M>{'1\\le n<2^{63}'}</M>。
           </Field>
@@ -398,7 +398,7 @@ return res`}
           </Field>
         </ExampleCard>
 
-        <ExampleCard pid="P3390" name="【模板】矩阵快速幂" src="洛谷原生" diff="普及+/提高">
+        <ExampleCard pid="P3390" name="【模板】矩阵快速幂" src="洛谷原生" diff="普及+/提高-">
           <Field k="题意">
             给 <M>{'n\\times n'}</M> 的矩阵 <M>{'A'}</M> 和指数 <M>{'k'}</M>（<M>{'n\\le100'}</M>，<M>{'0\\le k\\le10^{12}'}</M>），求 <M>{'A^k'}</M> 的每个元素除以 <M>{'10^9+7'}</M> 的余数。
           </Field>
@@ -413,7 +413,7 @@ return res`}
           </Field>
         </ExampleCard>
 
-        <ExampleCard pid="P1939" name="【模板】矩阵加速（数列）" src="洛谷原生" diff="普及+/提高">
+        <ExampleCard pid="P1939" name="矩阵加速（数列）" src="洛谷原生" diff="普及+/提高-">
           <Field k="题意">
             <M>{'a[1]=a[2]=a[3]=1'}</M>，<M>{'x\\ge4'}</M> 时 <M>{'a[x]=a[x-1]+a[x-3]'}</M>。有 <M>{'T\\le100'}</M> 组询问，每组求 <M>{'a[n]'}</M> 除以 <M>{'10^9+7'}</M> 的余数，<M>{'n\\le2\\times10^9'}</M>。
           </Field>

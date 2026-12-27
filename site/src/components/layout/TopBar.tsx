@@ -1,3 +1,4 @@
+import type { RefObject } from 'react'
 import { Link, NavLink, useLocation, useMatch } from 'react-router-dom'
 import { Menu, Moon, Sun, X } from 'lucide-react'
 import { useTheme } from '../../theme/ThemeContext'
@@ -8,9 +9,11 @@ import LanguageSwitch from './LanguageSwitch.tsx'
 export default function TopBar({
   onHamburger,
   mobileOpen,
+  hamburgerRef,
 }: {
   onHamburger: () => void
   mobileOpen: boolean
+  hamburgerRef: RefObject<HTMLButtonElement | null>
 }) {
   const { theme, toggle } = useTheme()
   const location = useLocation()
@@ -19,12 +22,13 @@ export default function TopBar({
   const slug = match?.params['*']
   const part = pid ? getPart(pid) : undefined
   const type = part && slug ? part.types.find((t) => t.slug === slug) : undefined
-  const currentLabel = getPageMeta(location.pathname).title.split(' · ')[0]
+  const currentLabel = getPageMeta(location.pathname).breadcrumbs.at(-1)?.name
   const isHome = location.pathname === '/'
 
   return (
     <header className={`topbar${isHome ? ' topbar--home' : ''}${mobileOpen ? ' topbar--menu-open' : ''}`}>
       <button
+        ref={hamburgerRef}
         type="button"
         className="icon-btn hamburger"
         onClick={onHamburger}

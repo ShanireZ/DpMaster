@@ -73,7 +73,7 @@
   "指数要用 $\\texttt{long long}$。元素可能是负数，C++ 对负数取模的结果也可能是负数，所以读入时先化成非负。$k=0$ 时答案是单位矩阵。": "L'exposant doit être en $\\texttt{long long}$. Les coefficients peuvent être négatifs, et en C++ le modulo d'un nombre négatif peut l'être aussi : rendez-les positifs ou nuls dès la lecture. Pour $k=0$, la réponse est la matrice identité.",
   "时间 $O(n^3\\log k)$：最多 40 轮，每轮至多两次 $10^6$ 级别的矩阵乘法，约 $8\\times10^7$ 次运算。": "Temps $O(n^3\\log k)$ : au plus 40 tours, avec au plus deux produits de matrices de l'ordre de $10^6$ opérations chacun, soit environ $8\\times10^7$ opérations.",
   "参考代码（通用 n×n 快速幂）": "Code de référence (exponentiation rapide n×n générale)",
-  "【模板】矩阵加速（数列）": "[Problème type] Accélérer une suite avec une matrice",
+  "矩阵加速（数列）": "Accélération matricielle (suite)",
   "$a[1]=a[2]=a[3]=1$，$x\\ge4$ 时 $a[x]=a[x-1]+a[x-3]$。有 $T\\le100$ 组询问，每组求 $a[n]$ 除以 $10^9+7$ 的余数，$n\\le2\\times10^9$。": "$a[1]=a[2]=a[3]=1$, et $a[x]=a[x-1]+a[x-3]$ pour $x\\ge4$. Il y a $T\\le100$ requêtes ; pour chacune, trouvez le reste de la division de $a[n]$ par $10^9+7$, avec $n\\le2\\times10^9$.",
   "用上一节构造的 $3\\times3$ 矩阵。$n\\le3$ 直接输出 1；否则求 $M^{n-3}$，乘以竖着写的初始状态 $(a[3],a[2],a[1])$。三项都是 1，所以答案就是第一行三个数的和。": "On utilise la matrice $3\\times3$ construite dans la section précédente. Si $n\\le3$, on affiche directement 1 ; sinon, on calcule $M^{n-3}$ et on la multiplie par l'état initial écrit en colonne, $(a[3],a[2],a[1])$. Les trois termes valent 1, la réponse est donc la somme des trois nombres de la première ligne.",
   "每组 $O(3^3\\log n)$，共 $O(T\\cdot3^3\\log n)$。": "$O(3^3\\log n)$ par requête, soit $O(T\\cdot3^3\\log n)$ au total.",

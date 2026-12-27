@@ -294,7 +294,7 @@ export default function EditDistance() {
       <section className="lesson">
         <h2 className="section-title">例题</h2>
 
-        <ExampleCard pid="P2758" name="编辑距离" src="洛谷原生" diff="普及/提高-">
+        <ExampleCard pid="P2758" name="编辑距离" src="洛谷原生" diff="普及">
           <Field k="题意">
             给两个字符串 <M>{'A'}</M>、<M>{'B'}</M>，每次可对 <M>{'A'}</M> 删一个、插一个或改一个字符，求把 <M>{'A'}</M> 变成 <M>{'B'}</M> 的最少操作次数。
           </Field>
@@ -309,7 +309,7 @@ export default function EditDistance() {
           </Field>
         </ExampleCard>
 
-        <ExampleCard pid="P1279" name="字串距离" src="洛谷原生" diff="普及+/提高">
+        <ExampleCard pid="P1279" name="[CHCI 2002 National Competition #2 Seniors] 字串距离" src="CHCI 2002" diff="普及">
           <Field k="题意">
             给两个串和一个整数 <M>{'k'}</M>。可以在两串的任意位置加空格，使它们等长，再逐位配对。两字符配对的代价是 ASCII 差 <M>{'|A_i-B_j|'}</M>，字符与空格配对的代价是 <M>{'k'}</M>。求最小总代价。
           </Field>
@@ -329,8 +329,8 @@ export default function EditDistance() {
         <h2 className="section-title">练习</h2>
         <Exercise
           pid="P1032"
-          name="[NOIP2002 提高组] 字串变换"
-          hint="规则是把一个子串换成另一个子串，替换后还可能再被替换，没有「前缀对前缀」这样的子问题，所以编辑距离的 DP 用不上。改用 BFS：每个状态是一个字符串，逐层扩展并去重。从 A 和 B 两头同时搜，能少扩展很多状态。"
+          name="[NOIP 2002 提高组] 字串变换"
+          hint="规则是把一个子串换成另一个子串，替换后还可能再被替换，没有「前缀对前缀」这样的子问题，所以编辑距离的 DP 用不上。改用 BFS：每个状态是一个字符串，逐层扩展并去重。从 A 和 B 两头同时搜，能少扩展很多状态。题目限定 10 步以内，搜到第 10 层还没变成 B，就输出 NO ANSWER!。洛谷在题名里注明它「疑似错题」，个别数据可能有争议。"
         />
       </section>
 

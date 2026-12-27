@@ -1,8 +1,8 @@
 {
   "先固定节点 <b>{{0}}</b> 为根：第一遍后序求子树，第二遍沿边 O(1) 换根。": "Zuerst ist Knoten <b>{{0}}</b> die feste Wurzel. Der erste Durchlauf berechnet die Teilbäume in Postorder, der zweite verschiebt die Wurzel entlang jeder Kante in O(1).",
   "\\text{固定根}={{0}}": "\\text{feste Wurzel}={{0}}",
-  "<b>第一遍 · 后序</b>：结算节点 <b>{{0}}</b>，子树权重 sz=<b>{{1}}</b>，子树内距离和 down=<b>{{2}}</b>。": "<b>Durchlauf 1 · Postorder</b>: Knoten <b>{{0}}</b> wird abgeschlossen, Teilbaumgewicht sz=<b>{{1}}</b>, Distanzsumme im Teilbaum down=<b>{{2}}</b>.",
+  "<b>第一遍 · 后序</b>：结算节点 <b>{{0}}</b>，子树点数 sz=<b>{{1}}</b>，子树内各点到它的距离和是 <b>{{2}}</b>。": "<b>Durchlauf 1 · Postorder</b>: Knoten <b>{{0}}</b> wird abgeschlossen, Teilbaumgröße sz=<b>{{1}}</b>, Distanzsumme der Teilbaumknoten zu ihm <b>{{2}}</b>.",
   "固定根的距离和 f[{{0}}]=<b>{{1}}</b>，作为换根起点。": "Die Distanzsumme der festen Wurzel ist f[{{0}}]=<b>{{1}}</b>. Von hier aus beginnt das Rerooting.",
-  "<b>第二遍 · 换根</b>：从 {{0}} 移到 <b>{{1}}</b>，系数 W−2·sz=<b>{{2}}</b>，得到 f=<b>{{3}}</b>。": "<b>Durchlauf 2 · Rerooting</b>: Von {{0}} nach <b>{{1}}</b>, die Änderung W−2·sz ist <b>{{2}}</b>, das ergibt f=<b>{{3}}</b>.",
+  "<b>第二遍 · 换根</b>：从 {{0}} 移到 <b>{{1}}</b>，变化量 n−2·sz=<b>{{2}}</b>，得到 f=<b>{{3}}</b>。": "<b>Durchlauf 2 · Rerooting</b>: Von {{0}} nach <b>{{1}}</b>, die Änderung n−2·sz ist <b>{{2}}</b>, das ergibt f=<b>{{3}}</b>.",
   "两遍扫描结束，最小距离和是节点 <b>{{0}}</b> 的 <b>{{1}}</b>。": "Beide Durchläufe sind fertig. Knoten <b>{{0}}</b> hat die kleinste Distanzsumme: <b>{{1}}</b>."
 }

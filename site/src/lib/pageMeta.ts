@@ -1,7 +1,7 @@
 import { BRAND, SITE, SITE_ORIGIN } from '../config/site.ts'
 import { siteUrl } from '../i18n/locale.ts'
 import type { SiteConfig } from '../config/site.ts'
-import { getLesson, getPart } from '../data/catalog.ts'
+import { getLesson, getPart, PARTS } from '../data/catalog.ts'
 import { getLessonEditorial } from '../data/editorial.ts'
 import { ROUTE_LAST_MODIFIED } from '../data/routeLastModified.ts'
 
@@ -33,23 +33,25 @@ export function secondName(name: string, subtitle: string): string | undefined {
   return subtitle === name ? undefined : subtitle
 }
 
+const LESSON_COUNT = PARTS.reduce((sum, part) => sum + part.types.filter((type) => type.status === 'ready').length, 0)
+
 const HOME_DESCRIPTION =
-  'DP大师面向算法学习者，用精讲、逐帧可视化、题目索引和小游戏讲清状态定义、转移顺序与模型迁移。'
+  `免费的动态规划图解教程：${PARTS.length} 个家族、${LESSON_COUNT} 门课，逐步演示状态、转移和计算顺序，附 C++ 代码与洛谷题目，无需注册。`
 
 const STATIC_META: Record<
   string,
   { title: string; description: string; breadcrumb: string }
 > = {
   '/method': {
-    title: `通用方法论 · ${BRAND.name}`,
+    title: `动态规划通用方法论 · ${BRAND.name}`,
     description:
       '用状态设计、转移方程、计算顺序、空间优化和调试清单，建立可复用的动态规划解题方法。',
     breadcrumb: '通用方法论',
   },
   '/problems': {
-    title: `题目索引 · ${BRAND.name}`,
+    title: `动态规划题目索引 · ${BRAND.name}`,
     description:
-      '按 DP 家族、课程、难度和关键词检索教程中的例题与练习，快速定位对应的洛谷题目和学习路径。',
+      '动态规划题单：按家族、课程、难度或关键词，查找教程里的例题与练习，直达对应的洛谷题目和课程。',
     breadcrumb: '题目索引',
   },
 }
@@ -113,7 +115,7 @@ export function getPageMeta(
     return meta(
       site,
       '/',
-      `${BRAND.name} · ${secondName(BRAND.name, BRAND.subtitle) ?? '动态规划'}`,
+      `${BRAND.name} · 动态规划图解教程`,
       HOME_DESCRIPTION,
       'home',
       [{ name: '首页', path: '/' }],
@@ -162,11 +164,13 @@ export function getPageMeta(
   if (familyMatch) {
     const part = getPart(familyMatch[1])
     if (part) {
+      const description =
+        `${part.title} 教程，共 ${part.types.length} 门课：${part.types.map((type) => type.title).join('、')}。${part.tagline}每门都有逐步演示和配套题目。`
       return meta(
         site,
         path,
         `${part.title} · ${BRAND.name}`,
-        `${part.title}：${part.tagline}通过 ${part.types.length} 门系统课程、逐帧演示和互动游戏建立完整知识谱系。`,
+        description,
         'family',
         [
           { name: '首页', path: '/' },
@@ -174,8 +178,6 @@ export function getPageMeta(
         ],
         'website',
         {
-          summary:
-            `${part.tagline}本部分有 ${part.types.length} 门课：${part.types.map((type) => type.title).join('、')}，每门都有逐步演示和配套题目。`,
           teaches: part.types.map((type) => type.title),
           dateModified: lastModified,
         },
@@ -192,7 +194,7 @@ export function getPageMeta(
         site,
         path,
         `${lesson.type.title} · ${lesson.part.title} · ${BRAND.name}`,
-        `${lesson.type.title}是${BRAND.name}「${lesson.part.title}」家族课程：${lesson.type.blurb}。通过状态定义、转移推导、可编辑演示和配套题目掌握这一类 DP。`,
+        editorial.answer,
         'lesson',
         [
           { name: '首页', path: '/' },

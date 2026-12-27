@@ -3,7 +3,7 @@ import { useLocation } from 'react-router-dom'
 import { BRAND, SITE } from '../../config/site.ts'
 import { LOCALE, siteUrl } from '../../i18n/locale.ts'
 import { getPageMeta } from '../../lib/pageMeta.ts'
-import { languageAlternates, structuredDataForPage } from '../../lib/seoHead.ts'
+import { languageAlternates, robotsContent, structuredDataForPage } from '../../lib/seoHead.ts'
 
 function upsertMeta(attribute: 'name' | 'property', key: string, content: string): void {
   let element = document.head.querySelector<HTMLMetaElement>(`meta[${attribute}="${key}"]`)
@@ -58,7 +58,7 @@ export function RouteMeta() {
     document.title = page.title
     upsertMeta('name', 'description', page.description)
     upsertMeta('name', 'abstract', page.summary)
-    upsertMeta('name', 'robots', page.indexable ? 'index,follow' : 'noindex,nofollow')
+    upsertMeta('name', 'robots', robotsContent(page))
     syncCanonical(page.canonical)
     syncAlternates(page.canonical ? languageAlternates(page.path, site.origin) : [])
     upsertMeta('property', 'og:title', page.title)

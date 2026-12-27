@@ -1,8 +1,8 @@
 {
   "先固定节点 <b>{{0}}</b> 为根：第一遍后序求子树，第二遍沿边 O(1) 换根。": "Primero se fija el nodo <b>{{0}}</b> como raíz. El primer recorrido, en postorden, resuelve los subárboles; el segundo cambia la raíz arista por arista, en O(1).",
   "\\text{固定根}={{0}}": "\\text{raíz fija}={{0}}",
-  "<b>第一遍 · 后序</b>：结算节点 <b>{{0}}</b>，子树权重 sz=<b>{{1}}</b>，子树内距离和 down=<b>{{2}}</b>。": "<b>Primer recorrido · postorden</b>: se cierra el nodo <b>{{0}}</b>, con peso del subárbol sz=<b>{{1}}</b> y suma de distancias dentro del subárbol down=<b>{{2}}</b>.",
+  "<b>第一遍 · 后序</b>：结算节点 <b>{{0}}</b>，子树点数 sz=<b>{{1}}</b>，子树内各点到它的距离和是 <b>{{2}}</b>。": "<b>Primer recorrido · postorden</b>: se cierra el nodo <b>{{0}}</b>, con tamaño del subárbol sz=<b>{{1}}</b> y suma de distancias de sus nodos hasta él <b>{{2}}</b>.",
   "固定根的距离和 f[{{0}}]=<b>{{1}}</b>，作为换根起点。": "La suma de distancias de la raíz fija, f[{{0}}]=<b>{{1}}</b>, es el punto de partida para cambiar la raíz.",
-  "<b>第二遍 · 换根</b>：从 {{0}} 移到 <b>{{1}}</b>，系数 W−2·sz=<b>{{2}}</b>，得到 f=<b>{{3}}</b>。": "<b>Segundo recorrido · cambio de raíz</b>: de {{0}} a <b>{{1}}</b>. El cambio es W−2·sz=<b>{{2}}</b> y queda f=<b>{{3}}</b>.",
+  "<b>第二遍 · 换根</b>：从 {{0}} 移到 <b>{{1}}</b>，变化量 n−2·sz=<b>{{2}}</b>，得到 f=<b>{{3}}</b>。": "<b>Segundo recorrido · cambio de raíz</b>: de {{0}} a <b>{{1}}</b>. El cambio es n−2·sz=<b>{{2}}</b> y queda f=<b>{{3}}</b>.",
   "两遍扫描结束，最小距离和是节点 <b>{{0}}</b> 的 <b>{{1}}</b>。": "Terminaron los dos recorridos. La suma de distancias mínima es la del nodo <b>{{0}}</b>: <b>{{1}}</b>."
 }

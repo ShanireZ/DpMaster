@@ -270,7 +270,7 @@ export default function TreeCount() {
       <section className="lesson">
         <h2 className="section-title">例题</h2>
 
-        <ExampleCard pid="P1351" name="[NOIP2014] 联合权值" src="NOIP 2014 提高组" diff="普及+/提高">
+        <ExampleCard pid="P1351" name="[NOIP 2014 提高组] 联合权值" src="NOIP 2014 提高组" diff="普及">
           <Field k="题意">
             无根树每点有权 <M>{'w_i'}</M>。距离恰为 2 的<strong>有序</strong>点对 <M>{'(u,v)'}</M> 产生联合权值 <M>{'w_u\\cdot w_v'}</M>。求其中的<strong>最大值</strong>，以及<strong>总和</strong>对 10007 取模的结果。
           </Field>
@@ -285,7 +285,7 @@ export default function TreeCount() {
           </Field>
         </ExampleCard>
 
-        <ExampleCard pid="P5658" name="[CSP-S2019] 括号树" src="CSP-S 2019" diff="提高+/省选-">
+        <ExampleCard pid="P5658" name="[CSP-S 2019] 括号树" src="CSP-S 2019" diff="普及+/提高-">
           <Field k="题意">
             <M>{'n'}</M> 个点的树，1 号是根，每点标 <M>{'('}</M> 或 <M>{')'}</M>。设 <M>{'k_u'}</M> 是根到 u 的串里合法括号子串的个数，输出所有 <M>{'u\\cdot k_u'}</M> 的<strong>异或和</strong>。
           </Field>
@@ -304,9 +304,9 @@ export default function TreeCount() {
 
       <section className="lesson exercises">
         <h2 className="section-title">练习</h2>
-        <Exercise pid="P2585" name="[ZJOI2006] 三色二叉树（计数向）" hint="把求绿点的最值改成数合法染色的方案：两个孩子的方案数相乘，再对合法的颜色组合相加。只有一个孩子时，只枚举这个孩子的颜色。" />
+        <Exercise pid="P2585" name="[ZJOI2006] 三色二叉树" hint="把求绿点的最值改成数合法染色的方案：两个孩子的方案数相乘，再对合法的颜色组合相加。只有一个孩子时，只枚举这个孩子的颜色。" />
         <Exercise pid="P1131" name="[ZJOI2007] 时态同步" hint="累加型：f[u] 是 u 到子树叶子的最长距离，每条孩子边补到与最长的一样长，把所有差值加进答案，结果要用 long long。" />
-        <Exercise pid="P1352" name="没有上司的舞会（回顾）" hint="原题求最大快乐值。写完后改成数「合法的邀请方案有多少种」，对照看 max 与加法、加法与乘法怎样互换。" />
+        <Exercise pid="P1352" name="没有上司的舞会" hint="原题求最大快乐值。写完后改成数「合法的邀请方案有多少种」，对照看 max 与加法、加法与乘法怎样互换。" />
       </section>
 
     </>

@@ -343,7 +343,7 @@ export default function BitBoard() {
       <section className="lesson">
         <h2 className="section-title">例题</h2>
 
-        <ExampleCard pid="P1896" name="[SCOI2005] 互不侵犯" src="SCOI2005" diff="普及+/提高">
+        <ExampleCard pid="P1896" name="[SCOI2005] 互不侵犯" src="SCOI2005" diff="提高">
           <Field k="题意">
             <M>{'N\\times N'}</M> 棋盘放 <M>{'K'}</M> 个王，王攻击周围 8 格，求两两互不攻击的方案数（<M>{'N\\le 9'}</M>）。
           </Field>
@@ -358,7 +358,7 @@ export default function BitBoard() {
           </Field>
         </ExampleCard>
 
-        <ExampleCard pid="P1879" name="[USACO06NOV] Corn Fields G" src="USACO 2006" diff="普及+/提高">
+        <ExampleCard pid="P1879" name="[USACO06NOV] Corn Fields G" src="USACO 2006" diff="普及+/提高-">
           <Field k="题意">
             <M>{'M\\times N'}</M> 田地，部分格<strong>贫瘠不可种</strong>，上下左右相邻的格不能都种，求种植方案数（一块都不种也算一种），对 <M>{'10^8'}</M> 取模。
           </Field>
@@ -370,7 +370,7 @@ export default function BitBoard() {
           </Field>
         </ExampleCard>
 
-        <ExampleCard pid="P2704" name="[NOI2001] 炮兵阵地" src="NOI2001" diff="提高+/省选-">
+        <ExampleCard pid="P2704" name="[NOI2001] 炮兵阵地" src="NOI2001" diff="提高">
           <Field k="题意">
             <M>{'N\\times M'}</M> 地图（<M>{'N\\le 100,\\ M\\le 10'}</M>），山地不可驻扎；炮兵沿上下左右各攻击<strong>两格</strong>，求互不攻击时最多能驻扎多少炮兵。
           </Field>
@@ -386,7 +386,7 @@ export default function BitBoard() {
       <section className="lesson exercises">
         <h2 className="section-title">练习</h2>
         <Exercise pid="P2622" name="关灯问题 II" hint="把灯的开关状态压成 mask。一个按钮对每盏灯的作用是「关掉」「打开」或「不变」，所以新状态是先删去一批位，再加上一批位，不是异或。求从全亮到全灭的最少次数：每次代价都是 1，状态之间又可能绕回来，用 BFS 而不是按 mask 递推。" />
-        <Exercise pid="P2915" name="[USACO08NOV] Mixed Up Cows G" hint="排列型状压：f[S][i] = 用完集合 S 的奶牛、末位是 i 的合法排列数，转移要求相邻两头的编号差大于 K。状态的形状和下一课的 TSP 相同。" />
+        <Exercise pid="P2915" name="[USACO08NOV] Mixed Up Cows G" hint="排列型状压：f[S][i] = 用完集合 S 的奶牛、末位是 i 的合法排列数，转移要求相邻两头的编号差大于 K。状态的形状和下一课的 TSP 相同。方案数会超过 int，用 long long。" />
         <Exercise pid="P3694" name="邦邦的大合唱站队" hint="从队首开始，一个乐队接一个乐队地排好。f[S] = S 中的乐队占满最前面一段时，最少要出列多少人。枚举最后排的乐队，它占的区间由 S 里的总人数决定，用前缀和数出区间里本来就对的人。" />
       </section>
 

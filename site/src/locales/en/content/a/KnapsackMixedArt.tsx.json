@@ -3,7 +3,7 @@
   "无限件": "Unlimited",
   "有限件": "Limited",
   "同一个背包": "Same knapsack",
-  "容量 W=9": "Capacity W=9",
+  "容量 W=8": "Capacity W=8",
   "01（至多一件）": "0/1 (at most one)",
   "逆推一遍": "One backward pass",
   "完全（无限件）": "Unbounded (no limit)",

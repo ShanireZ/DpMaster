@@ -12,7 +12,7 @@ import { randomWord } from './palindromeParams.ts'
 import { palindromeInsert } from './palindromeSolver'
 
 const EXAMPLES: ConsoleExample<string>[] = [
-  { name: '补在两头', value: 'google' },
+  { name: '只补在开头', value: 'google' },
   { name: '补在中间', value: 'abcda' },
   { name: '只差一个字', value: 'raceca' },
   { name: '已经是回文', value: 'noon' },

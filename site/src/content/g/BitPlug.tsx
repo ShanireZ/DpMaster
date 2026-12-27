@@ -287,6 +287,44 @@ export default function BitPlug() {
             </div>
           </div>
         </div>
+        <h3 className="subsection-title">再看一次合并：3×4 的空网格</h3>
+        <div className="prose">
+          <p>
+            上面的网格太小，没有出现合并。换成 3 行 4 列，轮廓线有 5 个位置，跟着其中一种画法走：先在第 1 行画出并排的两段线，再在第 2 行把它们接起来。
+          </p>
+        </div>
+        <div className="steps">
+          <div className="step">
+            <span className="step__n">1</span>
+            <div className="step__b">
+              <b>第 1 行：</b>第 1、2 列一段，第 3、4 列一段，线头都朝下，得 <code>( ) ( ) ·</code>。换行后是 <code>· ( ) ( )</code>。
+            </div>
+          </div>
+          <div className="step">
+            <span className="step__n">2</span>
+            <div className="step__b">
+              <b>第 2 行第 1、2 列：</b>第 1 列的左括号往下，得 <code>( · ) ( )</code>；第 2 列的右括号往右，还在位置 2，状态不变。
+            </div>
+          </div>
+          <div className="step">
+            <span className="step__n">3</span>
+            <div className="step__b">
+              <b>第 2 行第 3 列：</b>左插头是右括号，上插头是左括号，正是 <M>{'(2,1)'}</M>，合并。两个位置都变成 0，得 <code>( · · · )</code>，剩下的两头本来就配好了。
+            </div>
+          </div>
+          <div className="step">
+            <span className="step__n">4</span>
+            <div className="step__b">
+              <b>第 2 行第 4 列：</b>上插头往下，得 <code>( · · ) ·</code>，换行后是 <code>· ( · · )</code>。
+            </div>
+          </div>
+          <div className="step">
+            <span className="step__n">✓</span>
+            <div className="step__b">
+              <b>第 3 行：</b>左括号一路往右，到第 4 列与右括号相遇，这是最后一格，闭合。另一种画法是把它上下翻转，所以 3×4 的答案是 2。
+            </div>
+          </div>
+        </div>
         <div className="prose">
           <p>
             <strong>为什么不重不漏？</strong>一种合法的画法，在每个格子里用哪两条边是确定的，所以它只对应一串转移，恰好被数一次。反过来，一串走到最后的转移，让每个空格恰好连着两条边，画出来的只能是一个或几个圈；而每个圈画完时都要做一次「闭合」，闭合只允许发生在最后一格，所以只有一个圈。
@@ -308,7 +346,7 @@ export default function BitPlug() {
       <section className="lesson">
         <h2 className="section-title">例题</h2>
 
-        <ExampleCard pid="P5056" name="【模板】插头 DP" src="洛谷原生" diff="省选/NOI-">
+        <ExampleCard pid="P5056" name="【模板】插头 DP" src="洛谷原生" diff="NOI/NOI+/CTS">
           <Field k="题意">
             给 <M>{'n\\times m'}</M> 网格（<M>{'n,m\\le 12'}</M>，含障碍），求经过所有<strong>空格</strong>恰好一次的<strong>单条闭合回路</strong>有多少种。
           </Field>
@@ -334,8 +372,8 @@ export default function BitPlug() {
             本站只收洛谷原生题，而插头 DP 的经典题多数在其他评测平台，所以这里以 <strong>P5056</strong> 为主，另配一道棋盘状压作对照。
           </p>
         </div>
-        <Exercise pid="P5056" name="【模板】插头 DP（反复精练）" hint="先自己写出九种 (p,q) 组合各走哪条转移，再动手写代码。用本课的演示核对小网格：3×4 空网格是 2 种，4×4 是 6 种，3×3 是 0 种。" />
-        <Exercise pid="P2704" name="[NOI2001] 炮兵阵地（对照回顾）" hint="它不是插头 DP。比较两者的状态：炮兵的约束只看固定的几格，记最近两行的占用情况就够；单回路的约束是整体连通，必须记轮廓线上的配对。" />
+        <Exercise pid="P5056" name="【模板】插头 DP" hint="先自己写出九种 (p,q) 组合各走哪条转移，再动手写代码。用本课的演示核对小网格：3×4 空网格是 2 种，4×4 是 6 种，3×3 是 0 种。" />
+        <Exercise pid="P2704" name="[NOI2001] 炮兵阵地" hint="它不是插头 DP。比较两者的状态：炮兵的约束只看固定的几格，记最近两行的占用情况就够；单回路的约束是整体连通，必须记轮廓线上的配对。" />
       </section>
 
     </>

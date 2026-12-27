@@ -301,7 +301,11 @@ for len = 2 … n:
           </p>
           <p>
             <strong>括号匹配。</strong>求最长的合法括号子序列。<M>{'s_i'}</M> 与 <M>{'s_j'}</M> 能配对时，可以取 <M>{'dp[i+1][j-1]+2'}</M>，但<strong>还必须枚举分割点</strong>。看 <M>{'\\texttt{()()}'}</M>：首尾能配对，里层 <M>{'\\texttt{)(}'}</M> 是 0，只得 2；从中间分开，两边各 2，得 4。
-            合法括号串可以由几段并排组成，首尾不一定互相配对，所以无论两端能否配对，都要考虑 <M>{'\\max_k(dp[i][k]+dp[k+1][j])'}</M>，时间 <M>{'O(n^3)'}</M>。
+            合法括号串可以由几段并排组成，首尾不一定互相配对，所以无论两端能否配对，都要考虑分割点：
+          </p>
+          <MB>{'dp[i][j]=\\max\\begin{cases}\\displaystyle\\max_{i\\le k<j}\\big(dp[i][k]+dp[k+1][j]\\big)\\\\ dp[i+1][j-1]+2 & s_i\\text{ 与 }s_j\\text{ 能配对}\\end{cases}'}</MB>
+          <p>
+            边界是 <M>{'dp[i][i]=0'}</M>，因为单个括号配不成对，这一点与回文的 1 不同；空区间也是 0。按长度由短到长计算，时间 <M>{'O(n^3)'}</M>。
           </p>
           <p>
             <strong>涂色。</strong>每次把一段连续格子刷成一种颜色，后刷的盖住先刷的。两端同色时可以省一笔，两端异色时枚举分割点。下面的例题 P4170 给出证明。
@@ -312,7 +316,7 @@ for len = 2 … n:
       <section className="lesson">
         <h2 className="section-title">例题</h2>
 
-        <ExampleCard pid="P1435" name="[IOI2000] 回文字串" src="IOI2000" diff="普及/提高-">
+        <ExampleCard pid="P1435" name="[IOI 2000] 回文字串" src="IOI2000" diff="普及">
           <Field k="题意">
             给一个字符串，每次可以在任意位置插入一个字符，求把它变成回文串的<strong>最少插入次数</strong>。区分大小写。
           </Field>
@@ -330,7 +334,7 @@ for len = 2 … n:
           </Field>
         </ExampleCard>
 
-        <ExampleCard pid="P4170" name="[CQOI2007] 涂色" src="CQOI2007" diff="普及+/提高">
+        <ExampleCard pid="P4170" name="[CQOI2007] 涂色" src="CQOI2007" diff="提高+/省选-">
           <Field k="题意">
             一段木板有 <M>{'n'}</M> 格（<M>{'n\\le50'}</M>），每格有目标颜色。每次把一段<strong>连续区间</strong>刷成同一种颜色，后刷的盖住先刷的。求刷出目标的最少次数。
           </Field>

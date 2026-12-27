@@ -20,8 +20,8 @@ test('lesson JSX produces the complete public problem corpus', () => {
   assert.equal(result.status, 0, result.stderr || result.stdout)
 
   const report: ProblemReport = JSON.parse(result.stdout)
-  assert.equal(report.total, 175)
-  assert.equal(report.unique, 116)
+  assert.equal(report.total, 176)
+  assert.equal(report.unique, 117)
   assert.equal(report.examples + report.exercises, report.total)
   assert.equal(Object.hasOwn(report.problems[0], 'sourcePath'), false)
   assert.ok(

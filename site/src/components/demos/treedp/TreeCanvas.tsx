@@ -32,7 +32,7 @@ export function TreeCanvas({
   edgeActive,
   width = 600,
   rowH = 96,
-  radius = 22,
+  radius = 27,
   ariaLabel = '有根树',
 }: TreeCanvasProps) {
   const padX = 44
@@ -77,9 +77,9 @@ export function TreeCanvas({
               strokeWidth={p.strokeWidth ?? 1.6}
             />
             <text
-              y={p.sub && p.sub.length ? -3 : 5}
+              y={p.sub?.length ? (p.sub.length > 1 ? -8 : -3) : 5}
               textAnchor="middle"
-              fontSize="14"
+              fontSize="15"
               fontWeight="700"
               fill={p.textColor ?? 'var(--text-1)'}
             >
@@ -88,9 +88,9 @@ export function TreeCanvas({
             {p.sub?.map((s, k) => (
               <text
                 key={k}
-                y={9 + k * 11}
+                y={(p.sub!.length > 1 ? 6 : 12) + k * 12}
                 textAnchor="middle"
-                fontSize="9"
+                fontSize="11"
                 className="mono"
                 fill={p.textColor ?? 'var(--text-3)'}
               >

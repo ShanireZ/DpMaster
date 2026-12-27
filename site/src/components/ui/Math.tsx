@@ -1,3 +1,5 @@
+import { useEffect, useMemo, useRef, useState } from 'react'
+import type { CSSProperties } from 'react'
 import katex from 'katex'
 
 // 直接用 katex 繪製，繞開 react-katex（其 3.1 與 katex 0.17 不相容，會把 \max\big 當字面文字）。
@@ -13,6 +15,58 @@ export const M = ({ children }: { children: string }) => (
   <span className={children.length <= SHORT ? 'math-short' : undefined} dangerouslySetInnerHTML={{ __html: render(children, false) }} />
 )
 
-export const MB = ({ children }: { children: string }) => (
-  <div className="mathblock" dangerouslySetInnerHTML={{ __html: render(children, true) }} />
-)
+/** 窄螢幕上最多縮到這個比例；再小就看不清上下標，改成左右滑動。 */
+const SMALLEST = 0.76
+
+export function MB({ children }: { children: string }) {
+  const ref = useRef<HTMLDivElement>(null)
+  // 物件要固定：每次都給新的，React 會重寫整條公式，正在觀察的元素就被換掉。
+  const html = useMemo(() => ({ __html: render(children, true) }), [children])
+  const [scale, setScale] = useState(1)
+  const [scrolls, setScrolls] = useState(false)
+  const [edges, setEdges] = useState({ start: false, end: false })
+
+  const updateEdges = () => {
+    const box = ref.current!
+    const start = box.scrollLeft > 1
+    const end = box.scrollLeft < box.scrollWidth - box.clientWidth - 1
+    setEdges((now) => (now.start === start && now.end === end ? now : { start, end }))
+  }
+
+  useEffect(() => {
+    const box = ref.current!
+    const formula = box.querySelector<HTMLElement>('.katex-html')
+    if (!formula) return
+    const observer = new ResizeObserver(() => {
+      // 捲出畫面的段落不排版，量到的是 0；保留上次的結果。
+      if (formula.offsetWidth === 0) return
+      // 公式的寬度與字級成正比，除以目前的比例就是原本的寬度。
+      const drawn = Number(box.style.getPropertyValue('--fit')) || 1
+      const fit = Math.min(1, Math.floor((box.clientWidth * drawn * 100) / formula.offsetWidth) / 100)
+      setScale(Math.max(SMALLEST, fit))
+      setScrolls(fit < SMALLEST)
+      updateEdges()
+    })
+    observer.observe(box)
+    observer.observe(formula)
+    return () => observer.disconnect()
+  }, [children])
+
+  // 縮小之後才知道還有沒有被遮住。
+  useEffect(updateEdges, [scale])
+
+  return (
+    <div
+      ref={ref}
+      className="mathblock"
+      style={scale < 1 ? { '--fit': scale } as CSSProperties : undefined}
+      data-more-start={edges.start || undefined}
+      data-more-end={edges.end || undefined}
+      tabIndex={scrolls ? 0 : undefined}
+      role={scrolls ? 'group' : undefined}
+      aria-label={scrolls ? '公式，可以左右滑动' : undefined}
+      onScroll={updateEdges}
+      dangerouslySetInnerHTML={html}
+    />
+  )
+}

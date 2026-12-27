@@ -64,15 +64,15 @@ using namespace std;
 const int N = 1505;
 vector<int> g[N];
 int f[N][2];                  // f[u][0]：u 不放兵；f[u][1]：u 放兵
-bool hasFa[N];
 
-void dfs(int u)
+void dfs(int u, int fa)       // fa 是从哪个点走来的，不再走回去
 {
     f[u][0] = 0;
     f[u][1] = 1;              // u 放兵：先记 1 个
     for (int v : g[u])
     {
-        dfs(v);
+        if (v == fa) continue;
+        dfs(v, u);
         f[u][0] += f[v][1];   // ★u 不放：边 u-v 只能靠 v 看守
         f[u][1] += min(f[v][0], f[v][1]); // u 放了：v 放不放都行
     }
@@ -92,16 +92,13 @@ int main()
             int v;
             cin >> v;
             v++;
-            g[u].push_back(v);
-            hasFa[v] = true;
+            g[u].push_back(v);    // ★边没有方向，两头都要记
+            g[v].push_back(u);
         }
     }
 
-    int root = 1;
-    while (hasFa[root]) root++;
-
-    dfs(root);
-    cout << min(f[root][0], f[root][1]) << endl;
+    dfs(1, 0);                // 谁当根都行，答案一样
+    cout << min(f[1][0], f[1][1]) << endl;
     return 0;
 }`
 
@@ -211,6 +208,10 @@ export default function TreeSelect() {
             </div>
           </div>
         </div>
+        <InfoBox kind="warn" title="树很深时，递归会爆栈">
+          树形 DP 常写成递归，层数等于树的深度。一条有几十万个点的链，在默认只有 1 到 8 MB 的栈上就可能崩溃。
+          这时可以放宽栈的限制，或者先求 BFS 序，再倒着扫一遍代替递归，写法见 <Link to="/part/e/basic" style={{ color: 'var(--accent-2)' }}>E 部分·换根基础模型</Link>。
+        </InfoBox>
         <div className="prose">
           <p>
             <strong>怎样找回选了谁？</strong>从根往下再走一遍。上司选了，这个人就不能选；上司没选，就比较 <M>{'f[u][1]'}</M> 与 <M>{'f[u][0]'}</M>，取较大的那种情况。
@@ -266,7 +267,7 @@ export default function TreeSelect() {
       <section className="lesson">
         <h2 className="section-title">例题</h2>
 
-        <ExampleCard pid="P1352" name="没有上司的舞会" src="洛谷原生" diff="普及/提高-">
+        <ExampleCard pid="P1352" name="没有上司的舞会" src="洛谷原生" diff="普及">
           <Field k="题意">
             <M>{'n'}</M> 名职员构成一棵树，每人有快乐值 <M>{'r_i'}</M>（可能为负）。直接上司来了，下属就不来。求到场者快乐值之和的最大值。
           </Field>
@@ -282,7 +283,7 @@ export default function TreeSelect() {
           </Field>
         </ExampleCard>
 
-        <ExampleCard pid="P2016" name="战略游戏" src="SEERC 2000" diff="普及/提高-">
+        <ExampleCard pid="P2016" name="[SEERC 2000] 战略游戏" src="SEERC 2000" diff="普及">
           <Field k="题意">
             在树的节点上放士兵，每个士兵能看守<strong>与它相连的所有边</strong>。求看守全部边所需的<strong>最少士兵数</strong>。
           </Field>
@@ -302,7 +303,7 @@ export default function TreeSelect() {
         <h2 className="section-title">练习</h2>
         <Exercise pid="P2458" name="[SDOI2006] 保安站岗" hint="最小支配集：除了选与不选，还要区分「已被孩子看住」与「等父亲来看」，共三个状态。在「覆盖 / 支配 / 染色」一课详细讲。" />
         <Exercise pid="P1122" name="最大子树和" hint="f[u] 是以 u 为最高点的连通块的最大权值和。孩子的贡献为正才接上，即 max(0, f[c])；答案对所有 u 取最大。" />
-        <Exercise pid="P1352" name="没有上司的舞会（自测）" hint="不看代码独立写一遍：建树、找根、后序 DFS 填 f[u][0/1]。写完再加一步，输出具体请了哪些人。" />
+        <Exercise pid="P1352" name="没有上司的舞会" hint="不看代码独立写一遍：建树、找根、后序 DFS 填 f[u][0/1]。写完再加一步，输出具体请了哪些人。" />
       </section>
 
     </>

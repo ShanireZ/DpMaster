@@ -35,7 +35,7 @@ export const CHAIN_EXAMPLES: ConsoleExample<WeightedTree>[] = [
 export const GUARD_EXAMPLES: ConsoleExample<WeightedTree>[] = [
   { name: '根加一片叶子', value: { parents: shapeOf('tail'), weights: [5, 3, 4, 6, 2] } },
   { name: '根太贵', value: { parents: shapeOf('tail'), weights: [20, 3, 2, 2, 9] } },
-  { name: '链上隔两个放', value: { parents: shapeOf('chain'), weights: [4, 2, 5, 2, 4] } },
+  { name: '链上隔一个放', value: { parents: shapeOf('chain'), weights: [4, 2, 5, 2, 4] } },
   { name: '星形只守中间', value: { parents: shapeOf('star'), weights: [6, 2, 3, 2, 4, 3] } },
 ]
 

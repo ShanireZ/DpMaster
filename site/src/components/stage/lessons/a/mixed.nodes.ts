@@ -5,7 +5,7 @@ import type { StageNode } from '../../nodeKit.ts'
 
 export const DATA: { items: MixedKnapsackItem[]; capacity: number; trace: number } = {
   items: [{ kind: '01', w: 2, v: 3 }, { kind: 'complete', w: 3, v: 4 }, { kind: 'multiple', w: 4, v: 5, m: 2 }],
-  capacity: 9,
+  capacity: 8,
   /** 兩次快照畫到 f[8]。 */
   trace: 8,
 }

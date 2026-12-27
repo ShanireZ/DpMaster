@@ -9,6 +9,7 @@ import { FamilyLessonPlate } from '../components/art/FamilyArtSlots.tsx'
 import { hasFamilyArt } from '../components/art/familyArtRegistry.ts'
 import { useStaticLessonContents } from '../app/StaticLessonContent.ts'
 import { scheduleHashScroll } from '../lib/hashNavigation.ts'
+import { titleUnits } from '../lib/titleUnits.ts'
 import { HeroStage } from '../components/stage/HeroStage.tsx'
 import { lessonSceneLabel, loadLessonScene, type LoadHero } from '../components/stage/heroScenes.ts'
 import './typepage.css'
@@ -36,17 +37,6 @@ function headingId(label: string, index: number): string {
 
 type TitleStyle = CSSProperties & {
   '--title-units': number
-}
-
-function getTitleVisualUnits(title: string): number {
-  const units = Array.from(title).reduce((sum, character) => {
-    if (/\s/u.test(character)) return sum + 0.35
-    if (/[A-Za-z0-9]/u.test(character)) return sum + 0.62
-    if (/[:/=()]/u.test(character)) return sum + 0.45
-    return sum + 1
-  }, 0)
-
-  return Number(units.toFixed(2))
 }
 
 function OutlineLinks({
@@ -96,7 +86,7 @@ export default function TypePage() {
     ? getLessonNeighbors(pid, slug)
     : { previous: undefined, next: undefined }
   const titleStyle = type
-    ? { '--title-units': getTitleVisualUnits(type.title) } as TitleStyle
+    ? { '--title-units': titleUnits(type.title) } as TitleStyle
     : undefined
   useEffect(() => {
     if (!path) return
@@ -210,7 +200,12 @@ export default function TypePage() {
                 {!hasFamilyArt(part.id) && <span className="typehead__art-code">{part.code}</span>}
               </div>
             </div>
-            {editorial && <p className="lesson-question">{editorial.question}</p>}
+            {editorial && (
+              <div className="lesson-question">
+                <p>{editorial.question}</p>
+                <p className="lesson-question__answer">{editorial.answer}</p>
+              </div>
+            )}
             <details className="lesson-outline lesson-outline--mobile">
               <summary><ListTree size={15} /> 本课目录 · {outline.length} 节</summary>
               <OutlineLinks items={outline} activeId={activeId} />

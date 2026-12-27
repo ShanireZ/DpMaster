@@ -72,7 +72,8 @@ export function readCatalog(locale: string): Map<string, string> {
 /** 依目前的原始碼重排目錄：跟著訊息搬家，並丟掉原始碼裡已經沒有的句子。 */
 export function writeCatalog(locale: string, catalog: ReadonlyMap<string, string>, source: SourceMessages): void {
   const root = join(CATALOG_ROOT, locale)
-  rmSync(root, { recursive: true, force: true })
+  // 先寫完再刪多餘的檔案：先清空整個目錄的話，中途一失敗就會丟掉還沒提交的譯文。
+  const written = new Set<string>()
   for (const [file, messages] of source.byFile) {
     const entries = messages
       .filter((message) => catalog.has(message.text))
@@ -81,5 +82,9 @@ export function writeCatalog(locale: string, catalog: ReadonlyMap<string, string
     const path = join(root, `${file}.json`)
     mkdirSync(dirname(path), { recursive: true })
     writeFileSync(path, `${JSON.stringify(Object.fromEntries(entries), null, 2)}\n`, 'utf8')
+    written.add(path)
+  }
+  for (const file of globSync('**/*.json', { cwd: root })) {
+    if (!written.has(join(root, file))) rmSync(join(root, file))
   }
 }

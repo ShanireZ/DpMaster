@@ -63,7 +63,7 @@ test('a route writes its Markdown representation only under the internal asset p
     })
 
     assert.equal(relative, '_representations/markdown/part/a/01.md')
-    assert.match(readFileSync(join(outDir, relative), 'utf8'), /^> 摘要\n\n# 01 背包/m)
+    assert.match(readFileSync(join(outDir, relative), 'utf8'), /^# 01 背包\n\n> 摘要\n\n正文/)
   } finally {
     rmSync(outDir, { recursive: true, force: true })
   }
@@ -82,6 +82,26 @@ test('the Markdown projection normalizes skipped HTML heading levels', () => {
   assert.match(markdown, /^## 步骤$/m)
   assert.match(markdown, /^### 状态$/m)
   assert.doesNotMatch(markdown, /^####/m)
+})
+
+test('code keeps its indentation, nested lists keep their level, and neighbours stay apart', () => {
+  const markdown = renderMarkdownRepresentation({
+    html: `<main>
+      <span class="problems-hero__eyebrow">题库</span>
+      <h1>01 背包</h1>
+      <div class="lesson-question"><p>为什么要倒着更新？</p><p>因为每件只能取一次。</p></div>
+      <pre><code>for (int i = 1; i &lt;= n; i++) {\n  for (int j = W; j &gt;= w[i]; j--)\n    f[j] = 0;\n}</code></pre>
+      <ul><li>状态<ul><li>容量</li></ul></li></ul>
+      <p><span>入门</span><span>P1048</span></p>
+    </main>`,
+    canonical: 'https://dp.round1.cc/part/a/01',
+    summary: '为什么要倒着更新？因为每件只能取一次。',
+  })
+  assert.match(markdown, /^# 01 背包\n\n> 为什么要倒着更新？因为每件只能取一次。\n/)
+  assert.equal(markdown.split('为什么要倒着更新').length, 2)
+  assert.match(markdown, /\n {2}for \(int j = W; j >= w\[i\]; j--\)\n {4}f\[j\] = 0;\n/)
+  assert.match(markdown, /^- 状态\n {2}- 容量$/m)
+  assert.match(markdown, /入门 P1048/)
 })
 
 test('the wording around a page follows the language of the page', () => {

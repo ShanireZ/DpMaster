@@ -102,7 +102,18 @@ ul, ol { padding-left: 1.4em; }
 
 .katex { font-size: 1.05em; }
 .math-short { white-space: nowrap; }
-.katex-display { margin: var(--sp-4) 0; overflow-x: auto; overflow-y: hidden; padding: 2px 0; }
+.mathblock { --fade-start: 0px; --fade-end: 0px; margin: var(--sp-4) 0; overflow: auto hidden; }
+.mathblock[data-more-start] { --fade-start: 36px; }
+.mathblock[data-more-end] { --fade-end: 36px; }
+/* 還有內容被遮住的那一側淡出，看得出可以滑動。 */
+.mathblock:is([data-more-start], [data-more-end]) {
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 var(--fade-start) calc(100% - var(--fade-end)), transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 var(--fade-start) calc(100% - var(--fade-end)), transparent);
+}
+.mathblock:focus-visible { outline: 2px solid var(--accent-2); outline-offset: 2px; }
+.mathblock .katex-display { margin: 0; padding: 2px 0; font-size: calc(var(--fit, 1) * 1em); }
+/* 寬度等於公式本身，才量得出要縮多少。 */
+.mathblock .katex-html { width: max-content; margin-inline: auto; }
 
 /* 圖標：細描邊，去掉 Lucide 預設過粗的線 */
 svg.lucide { stroke-width: 1.7; }

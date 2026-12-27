@@ -8,6 +8,46 @@ import { ExampleCard, Field, Exercise } from '../../components/ui/ProblemBits'
 import { Diagram } from '../../components/stage/diagrams/Diagram.tsx'
 import { OperatorSwapFigure, CountBuildFigure, UndoFigure } from './KnapsackVariantArt'
 
+const CODE_PLAN = `
+#include <iostream>
+#include <vector>
+using namespace std;
+
+int w[105], v[105];
+int f[10005];
+bool take[105][10005];         // take[i][j]：前 i 件、容量 j 时，取了第 i 件
+
+int main()
+{
+    int n, m;                  // 物品数、容量
+    cin >> n >> m;
+    for (int i = 1; i <= n; i++)
+        cin >> w[i] >> v[i];
+
+    for (int i = 1; i <= n; i++)
+        for (int j = m; j >= w[i]; j--)
+            if (f[j - w[i]] + v[i] > f[j])
+            {
+                f[j] = f[j - w[i]] + v[i];
+                take[i][j] = true;      // ★记下这一步取了
+            }
+
+    vector<int> chosen;
+    int j = m;
+    for (int i = n; i >= 1; i--)        // ★从最后一件往回找
+        if (take[i][j])
+        {
+            chosen.push_back(i);
+            j -= w[i];
+        }
+
+    cout << f[m] << endl;               // 第一行：最大价值
+    for (int k = (int)chosen.size() - 1; k >= 0; k--)
+        cout << chosen[k] << " ";       // 第二行：选了哪几件
+    cout << endl;
+    return 0;
+}`
+
 const CODE_P1164 = `
 #include <iostream>
 using namespace std;
@@ -110,7 +150,7 @@ export default function KnapsackVariant() {
         <InfoBox kind="warn" title="计数要求分类不重叠">
           求最大值时，同一个方案被考虑两次不影响结果；计数时就会多算。所以多重背包的二进制拆分不能用于计数，完全背包计数时物品要放在外层循环，否则数到的是有先后次序的排列。
         </InfoBox>
-        <h3 className="section-title">恰好，还是不超过</h3>
+        <h3 className="subsection-title">恰好，还是不超过</h3>
         <div className="prose">
           <p>
             转移完全相同，差别只在初值，也就是一件物品都没有时的情形：
@@ -201,8 +241,8 @@ export default function KnapsackVariant() {
           </p>
         </div>
         <InfoBox kind="warn" title="撤销什么时候有效">
-          撤销靠的是<strong>减法能抵消加法</strong>，所以只适用于计数，取模后也成立，但减完要加上模数再取模，避免负数。
-          <M>{'\\max'}</M> 和逻辑或没有逆运算：知道 <M>{'\\max(a,b)=5'}</M> 和 <M>{'b=5'}</M>，推不出 <M>{'a'}</M>。这时可以预先算好前缀和后缀两组背包再合并；只问可行性时，也可以改成计数再撤销。
+          撤销靠的是<strong>减法能抵消加法</strong>，所以只适用于计数，取模后也成立，但减完要加上模数再取模，避免负数。不取模时，要先确认方案数不会超出类型的范围。
+          <M>{'\\max'}</M> 和逻辑或没有逆运算：知道 <M>{'\\max(a,b)=5'}</M> 和 <M>{'b=5'}</M>，推不出 <M>{'a'}</M>。这时可以预先算好前缀和后缀两组背包再合并；只问可行性时，也可以改成计数再撤销。计数通常要取模，这时结果是 0 不一定表示凑不出，也可能是方案数恰好是模数的倍数；换成大质数作模数，误判的机会就很小。
         </InfoBox>
       </section>
 
@@ -222,33 +262,9 @@ export default function KnapsackVariant() {
           <p>
             题目要求输出选了哪几件时，一维数组不够用，因为前面各行已经被覆盖。需要保留<strong>每一件是否被取</strong>的记录。做法是在 01 背包里多开一个布尔数组 <M>{'take'}</M>，初始全为假：
           </p>
-          <pre
-            className="mono"
-            style={{
-              margin: 'var(--sp-4) 0',
-              padding: 'var(--sp-4)',
-              borderRadius: 'var(--r-2)',
-              background: 'var(--surface-2)',
-              border: '1px solid var(--border)',
-              fontSize: '13.5px',
-              lineHeight: 1.7,
-              color: 'var(--text-1)',
-              overflowX: 'auto',
-              whiteSpace: 'pre',
-            }}
-          >
-{`for i = 1 … n:
-  for j = m downto w[i]:
-    if f[j − w[i]] + v[i] > f[j]:
-      f[j] = f[j − w[i]] + v[i]
-      take[i][j] = true          // 前 i 件、容量 j 时取了第 i 件
-
-j = m
-for i = n downto 1:              // 从最后一件往回找
-  if take[i][j]:
-    选中第 i 件
-    j = j − w[i]`}
-          </pre>
+        </div>
+        <CodeBlock title="01 背包 · 找回选了哪几件" code={CODE_PLAN} />
+        <div className="prose">
           <p>
             往回走时，<M>{'take[i][j]'}</M> 为真，说明前 <M>{'i'}</M> 件、容量 <M>{'j'}</M> 的最优方案取了第 <M>{'i'}</M> 件，剩下的就是前 <M>{'i-1'}</M> 件、容量 <M>{'j-w_i'}</M> 的最优方案；为假则直接看第 <M>{'i-1'}</M> 件。空间 <M>{'O(nm)'}</M>，每格只需 1 位。
           </p>
@@ -282,7 +298,7 @@ for i = n downto 1:              // 从最后一件往回找
           </Field>
         </ExampleCard>
 
-        <ExampleCard pid="P4141" name="消失之物" src="洛谷原生" diff="提高+/省选-">
+        <ExampleCard pid="P4141" name="消失之物" src="洛谷原生" diff="普及">
           <Field k="题意">
             <M>{'n'}</M> 个物品各有体积 <M>{'w_i'}</M>。对每个 <M>{'i'}</M>，求「第 <M>{'i'}</M> 件消失后，用其余物品恰好凑出体积 <M>{'j'}</M>（<M>{'1\\le j\\le m'}</M>）」的方案数。
           </Field>
@@ -305,7 +321,7 @@ for i = n downto 1:              // 从最后一件往回找
         <h2 className="section-title">练习</h2>
         <Exercise
           pid="P2347"
-          name="[NOIP1996 提高组] 砝码称重"
+          name="[NOIP 1996 提高组] 砝码称重"
           hint="f[j] 表示能否恰好称出重量 j，f[0] 为真，用逻辑或合并两条路。每种砝码个数有限，逐个逆推，最后数有多少个大于 0 的 j 为真。"
         />
         <Exercise
@@ -315,7 +331,7 @@ for i = n downto 1:              // 从最后一件往回找
         />
         <Exercise
           pid="P1077"
-          name="[NOIP2012 普及组] 摆花"
+          name="[NOIP 2012 普及组] 摆花"
           hint="f[j] 表示恰好摆 j 盆的方案数，第 i 种花取 0 到 a_i 盆。枚举盆数是 O(n·m·a)，用前缀和可以降到 O(n·m)。按题目要求取模。"
         />
       </section>

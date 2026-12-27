@@ -16,6 +16,8 @@ export default function Shell() {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false)
   const location = useLocation()
   const mainRef = useRef<HTMLElement>(null)
+  const sidebarRef = useRef<HTMLElement>(null)
+  const hamburgerRef = useRef<HTMLButtonElement>(null)
   const previousPath = useRef<string | undefined>(undefined)
   const match = useMatch('/part/:pid/*')
   const pid = match?.params.pid
@@ -57,6 +59,25 @@ export default function Shell() {
     return cancelHashScroll
   }, [location.hash, location.pathname])
 
+  // 手機選單打開時：焦點進選單、背後的頁面不能操作；Esc 關閉並把焦點還給按鈕。
+  useEffect(() => {
+    if (!mobileOpen) return
+    sidebarRef.current?.focus({ preventScroll: true })
+    const close = () => setMobileOpen(false)
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return
+      close()
+      hamburgerRef.current?.focus()
+    }
+    const desktop = window.matchMedia('(min-width: 1025px)')
+    window.addEventListener('keydown', onKeyDown)
+    desktop.addEventListener('change', close)
+    return () => {
+      window.removeEventListener('keydown', onKeyDown)
+      desktop.removeEventListener('change', close)
+    }
+  }, [mobileOpen])
+
   const toggleSidebar = () => {
     setSidebarCollapsed((collapsed) => {
       const next = !collapsed
@@ -75,7 +96,7 @@ export default function Shell() {
         跳到主要内容
       </a>
       <div className={`shell${sidebarCollapsed ? ' shell--sidebar-collapsed' : ''}`}>
-        <aside id="site-sidebar" className={`sidebar${mobileOpen ? ' mobile-open' : ''}`}>
+        <aside id="site-sidebar" ref={sidebarRef} tabIndex={-1} className={`sidebar${mobileOpen ? ' mobile-open' : ''}`}>
           <Sidebar onNavigate={() => setMobileOpen(false)} />
         </aside>
         <button
@@ -97,15 +118,15 @@ export default function Shell() {
           tabIndex={mobileOpen ? 0 : -1}
         />
         <div className="main">
-          <TopBar onHamburger={() => setMobileOpen((open) => !open)} mobileOpen={mobileOpen} />
-          <main id="main-content" ref={mainRef} className="content" tabIndex={-1}>
+          <TopBar hamburgerRef={hamburgerRef} onHamburger={() => setMobileOpen((open) => !open)} mobileOpen={mobileOpen} />
+          <main id="main-content" ref={mainRef} className="content" tabIndex={-1} inert={mobileOpen}>
             <RouteStage />
           </main>
         </div>
         <p className="route-announcer" role="status" aria-live="polite" aria-atomic="true">
           已进入 {routeMeta.title}
         </p>
-        <FeedbackWidget />
+        <div inert={mobileOpen}><FeedbackWidget /></div>
       </div>
     </>
   )

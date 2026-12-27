@@ -28,6 +28,7 @@ const SET_OUTSIDE_CSS = new Map([
   ['--atlas-clip-left', 'components/art/PolyLessonPlate.tsx inline style'],
   ['--linear-plate-arrow', 'components/art/LinearFamilyArt.tsx inline style'],
   ['--nav-family', 'components/layout/Sidebar.tsx inline style'],
+  ['--fit', 'components/ui/Math.tsx inline style'],
   ['--pg', 'pages/MethodPage.tsx inline style'],
   ['--title-units', 'pages/TypePage.tsx inline style'],
   ['--stage-cell', 'components/stage/StageTable.tsx inline style'],

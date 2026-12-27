@@ -203,6 +203,13 @@ export default function TreeKnapsack() {
             </div>
           </div>
         </div>
+        <div className="prose">
+          <p>
+            <strong>怎样找回留了哪些枝？</strong>并入孩子 <M>{'c'}</M> 时，另外记下 <M>{'\\mathrm{pick}[c][j]'}</M>：<M>{'f[u][j]'}</M> 取到最大时，分给 <M>{'c'}</M> 几条。
+            最后从根和 <M>{'j=Q'}</M> 开始，按<strong>与并入相反的次序</strong>看每个孩子：<M>{'t=\\mathrm{pick}[c][j]'}</M>，若 <M>{'t\\ge1'}</M>，就留下通向 <M>{'c'}</M> 的枝，带着 <M>{'t-1'}</M> 进入 <M>{'c'}</M>；然后 <M>{'j'}</M> 减去 <M>{'t'}</M>，再看前一个孩子。
+            上例从 <M>{'j=3'}</M> 开始：先看孩子 3，<M>{'t=1'}</M>，剩 2 条；再看孩子 2，<M>{'t=2'}</M>，留下 1–2，带着 1 条进入节点 2，那里留下的是 2–5。
+          </p>
+        </div>
         <div className="pointer-cue">
           <MousePointerClick size={18} />
           下面的演示画出这棵苹果树，点任意节点看它的<strong>小背包表 <M>{'f[u][j]'}</M></strong>。改每条枝上的苹果，或改保留的枝数 <M>{'Q'}</M>，所有表都会重算。
@@ -266,7 +273,7 @@ export default function TreeKnapsack() {
       <section className="lesson">
         <h2 className="section-title">例题</h2>
 
-        <ExampleCard pid="P2015" name="二叉苹果树" src="洛谷原生" diff="普及+/提高">
+        <ExampleCard pid="P2015" name="二叉苹果树" src="洛谷原生" diff="普及+/提高-">
           <Field k="题意">
             一棵有 <M>{'n'}</M> 个节点的<strong>二叉</strong>苹果树，1 号是根，每条枝上有若干苹果。只保留 <M>{'Q'}</M> 条枝，保留的枝必须与根连通，求最多保留多少苹果。
           </Field>
@@ -281,7 +288,7 @@ export default function TreeKnapsack() {
           </Field>
         </ExampleCard>
 
-        <ExampleCard pid="P2014" name="[CTSC1997] 选课" src="CTSC 1997" diff="提高+/省选-">
+        <ExampleCard pid="P2014" name="[CTSC1997] 选课" src="CTSC 1997" diff="普及+/提高-">
           <Field k="题意">
             <M>{'n'}</M> 门课，每门有学分，至多有一门直接先修课（0 表示没有）。选 <M>{'m'}</M> 门使学分最大，选一门课之前必须选它的先修课。
           </Field>
@@ -299,9 +306,9 @@ export default function TreeKnapsack() {
 
       <section className="lesson exercises">
         <h2 className="section-title">练习</h2>
-        <Exercise pid="P1273" name="有线电视网" hint="叶子是用户，愿意付费；每条边有转播成本。f[u][j] 是 u 子树里服务 j 个用户的最大净收益，可能为负，初值要设成 −∞。答案是使 f[1][j] ≥ 0 的最大 j。" />
-        <Exercise pid="P3177" name="[HAOI2015] 树上染色" hint="拔高：染 k 个黑点，f[u][j] 表示 u 子树里有 j 个黑点。逐条边算贡献：边权 ×（两侧黑点数之积 + 两侧白点数之积）。" />
-        <Exercise pid="P1064" name="[NOIP2006] 金明的预算方案" hint="每个主件至多带两个附件，依赖只有一层。可以把「主件 + 附件的子集」列成一组物品做分组背包，相当于深度为 1 的树上背包。" />
+        <Exercise pid="P1273" name="[CHCI 2002 Final Exam #2] 有线电视网" hint="叶子是用户，愿意付费；每条边有转播成本。f[u][j] 是 u 子树里服务 j 个用户的最大净收益，可能为负，初值要设成 −∞。答案是使 f[1][j] ≥ 0 的最大 j。" />
+        <Exercise pid="P3177" name="[HAOI2015] 树上染色" hint="拔高：染 k 个黑点，使同色点对的距离之和最大。一条边会被两端分居两侧的同色点对各经过一次，所以可以逐条边算贡献。f[u][j] 表示 u 子树里有 j 个黑点；若孩子 c 的子树有 sz 个点、t 个黑点，边 u–c 的贡献是边权 × [t(k−t) + (sz−t)(n−k−sz+t)]，前一项是黑点对，后一项是白点对。" />
+        <Exercise pid="P1064" name="[NOIP 2006 提高组] 金明的预算方案" hint="每个主件至多带两个附件，依赖只有一层。可以把「主件 + 附件的子集」列成一组物品做分组背包，相当于深度为 1 的树上背包。" />
       </section>
 
     </>

@@ -1,8 +1,8 @@
 {
   "先固定节点 <b>{{0}}</b> 为根：第一遍后序求子树，第二遍沿边 O(1) 换根。": "Fix node <b>{{0}}</b> as the root first. The first pass computes subtrees in postorder, and the second reroots along each edge in O(1).",
   "\\text{固定根}={{0}}": "\\text{fixed root}={{0}}",
-  "<b>第一遍 · 后序</b>：结算节点 <b>{{0}}</b>，子树权重 sz=<b>{{1}}</b>，子树内距离和 down=<b>{{2}}</b>。": "<b>Pass 1 · postorder</b>: finish node <b>{{0}}</b>, with subtree weight sz=<b>{{1}}</b> and distance sum inside the subtree down=<b>{{2}}</b>.",
+  "<b>第一遍 · 后序</b>：结算节点 <b>{{0}}</b>，子树点数 sz=<b>{{1}}</b>，子树内各点到它的距离和是 <b>{{2}}</b>。": "<b>Pass 1 · postorder</b>: finish node <b>{{0}}</b>, with subtree size sz=<b>{{1}}</b> and <b>{{2}}</b> as the sum of distances from its subtree's nodes to it.",
   "固定根的距离和 f[{{0}}]=<b>{{1}}</b>，作为换根起点。": "The fixed root's distance sum f[{{0}}]=<b>{{1}}</b> is the starting point for rerooting.",
-  "<b>第二遍 · 换根</b>：从 {{0}} 移到 <b>{{1}}</b>，系数 W−2·sz=<b>{{2}}</b>，得到 f=<b>{{3}}</b>。": "<b>Pass 2 · rerooting</b>: move from {{0}} to <b>{{1}}</b>. The change is W−2·sz=<b>{{2}}</b>, which gives f=<b>{{3}}</b>.",
+  "<b>第二遍 · 换根</b>：从 {{0}} 移到 <b>{{1}}</b>，变化量 n−2·sz=<b>{{2}}</b>，得到 f=<b>{{3}}</b>。": "<b>Pass 2 · rerooting</b>: move from {{0}} to <b>{{1}}</b>. The change is n−2·sz=<b>{{2}}</b>, which gives f=<b>{{3}}</b>.",
   "两遍扫描结束，最小距离和是节点 <b>{{0}}</b> 的 <b>{{1}}</b>。": "Both passes are done. The smallest distance sum is <b>{{1}}</b>, at node <b>{{0}}</b>."
 }

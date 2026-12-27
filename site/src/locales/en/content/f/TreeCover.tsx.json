@@ -54,7 +54,6 @@
   "就是带权的最小支配集，三个状态依次是放警卫、被孩子看住、等父亲来看。": "This is the minimum-weight dominating set. The three states are, in order, a guard here, covered by a child, and waiting for the parent.",
   "见上方三条方程；一遍 DFS，$O(n)$。根取 $\\min(dp[root][0],dp[root][1])$。": "Use the three equations above, one DFS, $O(n)$. At the root take $\\min(dp[root][0],dp[root][1])$.",
   "参考代码（三状态 DFS）": "Reference code (three-state DFS)",
-  "[ZJOI2006] 三色二叉树": "[ZJOI2006] Three-Colored Binary Tree",
   "用一串数字描述二叉树，按上面的规则染三种颜色，求<1>绿点个数的最大值与最小值</1>。": "A string of digits describes a binary tree. Color it with three colors by the rules above and find <1>the largest and smallest numbers of green nodes</1>.",
   "读入": "Reading the input",
   "数字按<1>先序</1>排列，每个数字是该点的孩子个数 0、1 或 2，后面依次接左右子树。倒着扫描，孩子先于父亲算好并压入栈；轮到父亲时，栈顶是左孩子，再下面一个是右孩子。这样不用建树，也不会因为树太深而爆栈。": "The digits are in <1>preorder</1>. Each one is the node's number of children, 0, 1 or 2, followed by its left and right subtrees. Scan backward, so children are finished before their parent and pushed onto the stack. When you reach a parent, the top of the stack is its left child and the next one is its right child. You don't have to build the tree, and a very deep tree can't overflow the stack.",
@@ -62,8 +61,7 @@
   "参考代码（倒扫先序 + 按颜色 DP）": "Reference code (backward preorder scan + DP by color)",
   "[HNOI2003] 消防局的设立": "[HNOI2003] Placing Fire Stations",
   "看守距离扩大到 2 的支配集。状态要按「最近的消防局有多远」和「还有多远的点没人管」分得更细；也可以贪心，每次取最深的未覆盖点，在它的祖父处设局。": "A dominating set with range 2. The states have to be split further, by \"how far the nearest fire station is\" and \"how far away the farthest uncovered node is\". A greedy works too: take the deepest uncovered node each time and put a station at its grandparent.",
-  "[NOIP2018] 对称二叉树": "[NOIP2018] Symmetric Binary Tree",
+  "[NOIP 2018 普及组] 对称二叉树": "[NOIP 2018 Junior] Symmetric Binary Tree",
   "对每个点，让左右子树同时往下比较：左的左对右的右，左的右对右的左，权值也要相同。一次比较不超过较小子树的点数，总共 O(n log n)。": "For each node, compare the left and right subtrees while going down both at once: left's left against right's right, and left's right against right's left, with equal weights. One comparison takes no more steps than the size of the smaller subtree, so the total is O(n log n).",
-  "三色二叉树（自测）": "Three-Colored Binary Tree (self-test)",
   "独立写一遍：先序数字串倒着扫，用栈找到左右孩子。注意只有一个孩子的点，并让最多与最少两个数组同步转移。": "Write it again on your own: scan the preorder digits backward and use a stack to find the left and right children. Watch out for nodes with only one child, and update the two arrays, most and fewest, together."
 }

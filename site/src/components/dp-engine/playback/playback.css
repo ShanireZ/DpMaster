@@ -55,6 +55,11 @@
   font-weight: 700;
 }
 
+.playback .playback__primary:hover:not(:disabled) {
+  border-color: var(--accent-1);
+  background: color-mix(in srgb, var(--accent-1) 88%, var(--text-1));
+}
+
 .playback--full .playback__primary {
   min-width: 86px;
 }

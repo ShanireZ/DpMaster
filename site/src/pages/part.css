@@ -460,7 +460,8 @@
   }
 
   .partcover h1 {
-    font-size: clamp(52px, 15vw, 78px);
+    --title-room: calc(100vw - 2 * var(--content-px));
+    font-size: min(clamp(52px, 15vw, 78px), calc(var(--title-room) / var(--title-units)));
   }
 
   .partcover__art {
@@ -889,7 +890,7 @@
   }
 
   .partpage[data-part-id='a'] .partcover h1 {
-    font-size: clamp(54px, 17vw, 76px);
+    font-size: min(clamp(54px, 17vw, 76px), calc(var(--title-room) / var(--title-units)));
   }
 
   .partpage[data-part-id='a'] .partcover__tag {
@@ -1239,7 +1240,7 @@
   }
 
   .partpage[data-part-id='b'] .partcover h1 {
-    font-size: clamp(54px, 17vw, 76px);
+    font-size: min(clamp(54px, 17vw, 76px), calc(var(--title-room) / var(--title-units)));
   }
 
   .partpage[data-part-id='b'] .partcover__tag {

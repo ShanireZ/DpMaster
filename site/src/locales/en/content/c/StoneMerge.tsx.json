@@ -59,7 +59,7 @@
   "把石子数组<1>复制一倍</1>，得到长度 $2n$ 的链，区间长度仍然只算到 $n$，答案取所有 $[i,i+n-1]$ 里的最优值。下面的代码只处理一排石子，用来看清骨架；能通过原题的环形版本在下一节。": "Append <1>a copy</1> of the stone array to get a line of length $2n$, still going only up to interval length $n$. The answer is the best value over all $[i,i+n-1]$. The code below only handles stones in a row, so you can see the skeleton clearly. The circular version that passes the original problem is in the next lesson.",
   "链形时间 $O(n^3)$、空间 $O(n^2)$。": "For a row, the time is $O(n^3)$ and the space is $O(n^2)$.",
   "参考代码（链形版本，同时求最小与最大）": "Reference code (row version, smallest and largest together)",
-  "[NOIP2018 提高组] 铺设道路": "[NOIP2018 Senior] Paving the Road",
+  "[NOIP 2018 提高组] 铺设道路": "[NOIP 2018 Senior] Paving the Road",
   "NOIP2018 提高组": "NOIP2018 Senior",
   "一排 $n$ 段道路（$n\\le10^5$），第 $i$ 段深 $d_i$。每天选一段<1>连续区间</1>，要求其中每段深度都大于 0，把它们的深度都减 1。求全部填平的最少天数。": "A road has $n$ sections in a row ($n\\le10^5$), and section $i$ is $d_i$ deep. Each day you choose <1>a contiguous interval</1> in which every section still has depth greater than 0, and reduce all of their depths by 1. Find the fewest days needed to fill everything in.",
   "为什么放在这里": "Why it's here",

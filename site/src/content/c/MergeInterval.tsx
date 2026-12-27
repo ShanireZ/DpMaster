@@ -9,6 +9,37 @@ import { ExampleCard, Field, Exercise } from '../../components/ui/ProblemBits'
 import { Diagram } from '../../components/stage/diagrams/Diagram.tsx'
 import { TakeEndsSetupFigure, ShrinkTransitionFigure, Merge248Figure } from './MergeIntervalArt'
 
+const CODE_ENDS = `
+#include <algorithm>
+#include <iostream>
+using namespace std;
+
+int a[2005];
+int dp[2005][2005];               // dp[l][r]：只剩 [l,r] 时，先行动的人净胜多少分
+
+int main()
+{
+    int n, sum = 0;
+    cin >> n;
+    for (int i = 1; i <= n; i++)
+    {
+        cin >> a[i];
+        sum += a[i];
+        dp[i][i] = a[i];          // 只剩一个数，拿走它
+    }
+
+    for (int len = 2; len <= n; len++)
+        for (int l = 1; l + len - 1 <= n; l++)
+        {
+            int r = l + len - 1;
+            dp[l][r] = max(a[l] - dp[l + 1][r], a[r] - dp[l][r - 1]);   // ★取左或取右
+        }
+
+    int first = (sum + dp[1][n]) / 2;           // 先手得分
+    cout << first << " " << sum - first << endl;
+    return 0;
+}`
+
 const CODE_P3146 = `
 #include <algorithm>
 #include <iostream>
@@ -170,6 +201,7 @@ export default function MergeInterval() {
             要知道<strong>怎么拿</strong>，从 <M>{'[1,n]'}</M> 开始看哪一端取到了最大值，拿走它，再到剩下的区间里重复。
           </p>
         </div>
+        <CodeBlock title="两端取数 · 先手与后手的得分" code={CODE_ENDS} />
         <InfoBox kind="key" title="两类拆法">
           <strong>枚举分割点：</strong>最后一步把两段合起来，每个状态试 <M>{'O(n)'}</M> 个位置，总共 <M>{'O(n^3)'}</M>。
           <br />
@@ -284,7 +316,7 @@ export default function MergeInterval() {
       <section className="lesson">
         <h2 className="section-title">例题</h2>
 
-        <ExampleCard pid="P3146" name="[USACO16OPEN] 248 G" src="USACO2016" diff="普及+/提高">
+        <ExampleCard pid="P3146" name="[USACO16OPEN] 248 G" src="USACO2016" diff="普及+/提高-">
           <Field k="题意">
             一排 <M>{'n'}</M> 个数（<M>{'2\\le n\\le248'}</M>，<M>{'1\\le a_i\\le 40'}</M>）。每次可把<strong>相邻且相等</strong>的两个数并成一个比原来大 1 的数。求能得到的<strong>最大的数</strong>。
           </Field>
@@ -302,7 +334,7 @@ export default function MergeInterval() {
           </Field>
         </ExampleCard>
 
-        <ExampleCard pid="P1436" name="棋盘分割" src="NOI1999" diff="提高+/省选-">
+        <ExampleCard pid="P1436" name="棋盘分割" src="NOI1999" diff="普及+/提高-">
           <Field k="题意">
             <M>{'8\\times8'}</M> 棋盘的每格有分值。每次沿格线把当前矩形切成两块，<strong>留下一块，只对另一块继续切</strong>。切 <M>{'n-1'}</M> 刀得到 <M>{'n'}</M> 块矩形。设各块总分为 <M>{'x_1,\\ldots,x_n'}</M>，求 <M>{'\\sum x_i^2'}</M> 的最小值。
           </Field>
@@ -332,7 +364,7 @@ export default function MergeInterval() {
         <h2 className="section-title">练习</h2>
         <Exercise
           pid="P2858"
-          name="[USACO06FEB] Treats for the Cows G/S 奶牛零食"
+          name="[USACO06FEB] Treats for the Cows G/S"
           hint="每天从两端取一个，第 t 天取出的价值乘以 t。设 dp[l][r] 为区间 [l,r] 还没取时，从现在到取完的最大收入。此时已经取走 n-(r-l+1) 个，所以今天是第 t = n-(r-l) 天，天数由区间长度决定，不用另开一维。取左得 a[l]×t + dp[l+1][r]，取右同理。这里没有对手，用加号。"
         />
         <Exercise
@@ -342,7 +374,7 @@ export default function MergeInterval() {
         />
         <Exercise
           pid="P2196"
-          name="[NOIP1996 提高组] 挖地雷"
+          name="[NOIP 1996 提高组] 挖地雷"
           hint="这题不是区间 DP，放在这里作对比：能走到哪里由通道决定，不要求连续。通道只从编号小的通向编号大的，设 dp[i] 为以第 i 个地窖结尾的最多地雷数，等于能走到 i 的 dp[j] 的最大值加 a[i]，没有前驱就是 a[i]。记下前驱，最后倒推出路线。"
         />
       </section>

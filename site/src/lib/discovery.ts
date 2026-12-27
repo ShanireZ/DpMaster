@@ -43,6 +43,7 @@ const AI_CRAWLERS = Object.freeze([
 interface RouteSummary {
   path: string
   url: string | null
+  name: string
   title: string
   summary: string
   type: string
@@ -60,8 +61,8 @@ function llmsSection(
     `## ${heading}`,
     '',
     ...entries.map((entry) => (
-      `- [${entry.title}](${entry.url}): ${entry.summary}`
-      + (entry.lastModified ? `（最近更新：${entry.lastModified}）` : '')
+      `- [${entry.name}](${entry.url}): ${entry.summary}`
+      + (entry.lastModified ? `（最近更新：${entry.lastModified.slice(0, 10)}）` : '')
     )),
     '',
   ]
@@ -76,6 +77,7 @@ export function generateDiscoveryFiles(
     return {
       path,
       url: page.canonical,
+      name: path === '/' ? BRAND.name : page.breadcrumbs[page.breadcrumbs.length - 1].name,
       title: page.title,
       summary: page.summary,
       type: page.routeKind,
@@ -112,10 +114,12 @@ export function generateDiscoveryFiles(
 
   const robots = [
     'User-agent: *',
+    `Content-Signal: ${CONTENT_SIGNAL_HEADER}`,
     'Allow: /',
     '',
     '# 已批准公开内容允许检索、引用、模型输入与训练；引用时请保留原文链接与页面标题。',
     ...AI_CRAWLERS.map((agent) => `User-agent: ${agent}`),
+    `Content-Signal: ${CONTENT_SIGNAL_HEADER}`,
     'Allow: /',
     '',
     `Sitemap: ${site.origin}/sitemap.xml`,
@@ -126,7 +130,7 @@ export function generateDiscoveryFiles(
   const llms = [
     `# ${BRAND.name}`,
     '',
-    `> ${BRAND.name}面向算法学习者，包含 ${PARTS.length} 个 DP 家族、${readyLessonCount} 门课程、逐帧可视化、题目索引和互动小游戏。`,
+    `> 免费的动态规划（DP）图解教程，共 ${PARTS.length} 个家族、${readyLessonCount} 门课。每课先回答一个核心问题，再讲状态、转移和复杂度，并附逐步演示、C++ 代码与洛谷题目。`,
     '',
     `- 站点：${siteUrl(site.origin, '/')}`,
     `- 内容语言：${LOCALE.lang}`,
@@ -158,7 +162,7 @@ export function generateDiscoveryFiles(
     '- 引用课程时优先使用对应课程 URL、页面标题和摘要，不要改写状态定义与转移方程。',
     '- 每条 URL 都是可直接访问的预渲染页面，正文在首屏 HTML 中即可读到，无需执行 JavaScript。',
     '- 题目内容采用教学摘要并链接原题，不复刻完整题面；转述题目时请指向原题链接。',
-    `- 课程由${BRAND.owner}持续维护；“最近更新”取自源码时间证据（已提交源码用 Git 提交时间，工作树编辑用文件修改时间），不使用模板或构建日期。`,
+    `- 课程由${BRAND.owner}持续维护；“最近更新”是课程内容最后一次修改的日期。`,
     '',
   ].join('\n')
 

@@ -8,6 +8,30 @@ import { ExampleCard, Field, Exercise } from '../../components/ui/ProblemBits'
 import { Diagram } from '../../components/stage/diagrams/Diagram.tsx'
 import { SetupFigure, TransitionFigure, StockFigure } from './StateMachineArt'
 
+const CODE_ROB = `
+#include <algorithm>
+#include <iostream>
+using namespace std;
+
+int main()
+{
+    int n;
+    cin >> n;
+
+    long long skip = 0, take = 0;        // 不选、选上一个数时的最大和
+    for (int i = 1; i <= n; i++)
+    {
+        long long a;
+        cin >> a;
+        long long oldSkip = skip;        // ★先存旧值，下面两行都要用到上一个位置
+        skip = max(skip, take);
+        take = oldSkip + a;
+    }
+
+    cout << max(skip, take) << endl;
+    return 0;
+}`
+
 const CODE_P2196 = `
 #include <algorithm>
 #include <iostream>
@@ -67,7 +91,7 @@ const CODE_P4310 = `
 using namespace std;
 
 int n, ans;
-int f[31];                       // f[b]：最后一个数的第 b 位为 1 的合法子序列，最长多长
+int f[30];                       // f[b]：最后一个数的第 b 位为 1 的合法子序列，最长多长
 
 int main()
 {
@@ -78,7 +102,7 @@ int main()
         cin >> x;
 
         int best = 0;                    // x 能接在谁后面：看 x 所有为 1 的位，取最大
-        for (int b = 0; b < 31; b++)
+        for (int b = 0; b < 30; b++)
         {
             if (x >> b & 1)
             {
@@ -87,7 +111,7 @@ int main()
         }
 
         int cur = best + 1;              // 把 x 接上去
-        for (int b = 0; b < 31; b++)     // 读完再写：更新 x 所有为 1 的位
+        for (int b = 0; b < 30; b++)     // 读完再写：更新 x 所有为 1 的位
         {
             if (x >> b & 1)
             {
@@ -101,7 +125,7 @@ int main()
     cout << ans << endl;
     return 0;
 }
-// TAG: 线性DP 按位记状态 O(31n)`
+// TAG: 线性DP 按位记状态 O(30n)`
 
 export default function StateMachine() {
   return (
@@ -110,7 +134,7 @@ export default function StateMachine() {
         <h2 className="section-title">一个位置，几种处境</h2>
         <div className="prose">
           <p>
-            前几课里，每个位置 <M>{'i'}</M> 只记一个数 <M>{'dp[i]'}</M>。但有些问题里，走到同一个位置时可能处在<strong>几种不同的处境</strong>，后面能做的事也不同：
+            最大子段和与 LIS 里，每个位置 <M>{'i'}</M> 只记一个数 <M>{'dp[i]'}</M>。但有些问题里，走到同一个位置时可能处在<strong>几种不同的处境</strong>，后面能做的事也不同：
             手上<strong>有没有股票</strong>，第 <M>{'i'}</M> 个数<strong>选了没有</strong>，机器<strong>停在哪一档</strong>。
             这时给每个位置加上<strong>状态</strong> <M>{'s'}</M>，用 <M>{'dp[i][s]'}</M> 分别记录，再写清楚状态之间怎样转移，这就是<strong>状态机 DP</strong>。
           </p>
@@ -203,6 +227,14 @@ export default function StateMachine() {
             </div>
           </div>
         </div>
+        <h3 className="subsection-title">写成程序</h3>
+        <div className="prose">
+          <p>
+            转移只看上一个位置，用两个变量就够：<code>skip</code> 是 <M>{'dp[i][0]'}</M>，<code>take</code> 是 <M>{'dp[i][1]'}</M>。
+            要注意<strong>先存旧值</strong>。更新 <code>take</code> 用的是上一个位置的 <code>skip</code>，如果 <code>skip</code> 已经改掉，就读到了新值。例如 <M>{'a=[5,3]'}</M>，不存旧值会得到 8，等于把相邻的两个数都选了，正确答案是 5。
+          </p>
+        </div>
+        <CodeBlock title="选数 · 两个状态滚动" code={CODE_ROB} />
         <div className="pointer-cue">
           <MousePointerClick size={18} />
           下面的演示把两个状态逐格填满，并标出每一格来自上一位置的哪个状态。可以改数组、加删元素，或换一个例子。
@@ -273,7 +305,7 @@ export default function StateMachine() {
       <section className="lesson">
         <h2 className="section-title">例题</h2>
 
-        <ExampleCard pid="P2196" name="[NOIP1996 提高组] 挖地雷" src="NOIP1996 提高" diff="普及/提高-">
+        <ExampleCard pid="P2196" name="[NOIP 1996 提高组] 挖地雷" src="NOIP1996 提高" diff="普及">
           <Field k="题意">
             <M>{'n'}</M> 个地窖各有若干地雷，给出哪些地窖间有地道（只能从<strong>编号小</strong>走向<strong>编号大</strong>）。从任一地窖出发一路挖下去，求最多地雷数，并输出<strong>具体路径</strong>。
           </Field>
@@ -288,24 +320,24 @@ export default function StateMachine() {
           </Field>
         </ExampleCard>
 
-        <ExampleCard pid="P4310" name="绝世好题" src="洛谷原生" diff="普及+/提高">
+        <ExampleCard pid="P4310" name="绝世好题" src="洛谷原生" diff="普及+/提高-">
           <Field k="题意">
             给长度 <M>{'n'}</M> 的序列，求最长子序列 <M>{'b'}</M>，使相邻两项<strong>按位与不为 0</strong>（<M>{'b_i\\ \\&\\ b_{i-1}\\neq 0'}</M>，即至少共享一个为 1 的二进制位）。
           </Field>
           <Field k="状态设计（按二进制位记）">
             像 LIS 那样对每个 <M>{'i'}</M> 向左扫所有 <M>{'j'}</M> 是 <M>{'O(n^2)'}</M>，会超时。注意<strong>能不能接</strong>只看两个数有没有公共的 1，与具体是哪个数无关。
-            所以设 <M>{'f[b]'}</M> 为：<strong>最后一个数的第 <M>{'b'}</M> 位为 1</strong> 的合法子序列，最长有多长。数值不超过 <M>{'10^9'}</M>，只需第 0 到第 30 位，共 31 个状态。这些状态可以重叠，求最大值时没有关系。
+            所以设 <M>{'f[b]'}</M> 为：<strong>最后一个数的第 <M>{'b'}</M> 位为 1</strong> 的合法子序列，最长有多长。数值不超过 <M>{'10^9'}</M>，小于 <M>{'2^{30}'}</M>，只需第 0 到第 29 位，共 30 个状态。这些状态可以重叠，求最大值时没有关系。
           </Field>
           <Field k="转移 · 复杂度">
             处理 <M>{'a_i'}</M> 时，先在它所有为 1 的位里取最大：<M>{'\\mathit{cur}=1+\\max_{\\,b:\\ a_i\\ \\&\\ 2^b\\neq 0}f[b]'}</M>；全部读完后，再把这些位都更新成 <M>{'\\max(f[b],\\mathit{cur})'}</M>。
-            边读边写会把 <M>{'a_i'}</M> 接到自己后面。例如第一个数是 3，两个二进制位都是 1，边读边写会把长度错算成 2。时间 <M>{'O(31n)'}</M>，空间只要 31 个数。
+            边读边写会把 <M>{'a_i'}</M> 接到自己后面。例如第一个数是 3，两个二进制位都是 1，边读边写会把长度错算成 2。时间 <M>{'O(30n)'}</M>，空间只要 30 个数。
           </Field>
           <Field k="参考代码（按位记状态）">
             <CodeBlock code={CODE_P4310} luogu="P4310" />
           </Field>
         </ExampleCard>
 
-        <ExampleCard pid="P2569" name="[SCOI2010] 股票交易" src="SCOI2010" diff="省选/NOI-">
+        <ExampleCard pid="P2569" name="[SCOI2010] 股票交易" src="SCOI2010" diff="提高">
           <Field k="题意">
             <M>{'T'}</M> 天，每天给出买入价 <M>{'ap_i'}</M>、卖出价 <M>{'bp_i'}</M> 及单日买入上限 <M>{'as_i'}</M>、卖出上限 <M>{'bs_i'}</M>；任意时刻持股不超过 <M>{'\\max P'}</M>；<strong>两次交易之间必须间隔 <M>{'W'}</M> 天</strong>（冷却）。求最大收益。
           </Field>

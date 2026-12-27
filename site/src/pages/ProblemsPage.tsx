@@ -19,11 +19,12 @@ const KINDS: { k: 'all' | 'example' | 'exercise'; label: string }[] = [
 const DIFFICULTY_TIERS: ReadonlyArray<readonly [difficulty: string, tier: string]> = [
   ['入门', 't1'],
   ['普及-', 't2'],
-  ['普及/提高-', 't3'],
-  ['普及+/提高', 't3'],
+  ['普及', 't2'],
+  ['普及+/提高-', 't3'],
+  ['提高', 't3'],
   ['提高+/省选-', 't4'],
   ['省选/NOI-', 't4'],
-  ['NOI/NOI+/CTSC', 't4'],
+  ['NOI/NOI+/CTS', 't4'],
 ]
 
 function diffTier(difficulty: string): string {

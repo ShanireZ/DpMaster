@@ -1,7 +1,7 @@
 {
   "（最近更新：{{0}}）": " (last updated: {{0}})",
   "# 已批准公开内容允许检索、引用、模型输入与训练；引用时请保留原文链接与页面标题。": "# Approved public content may be searched, quoted, used as model input, and used for training. When quoting, please keep the link to the original and the page title.",
-  "> {{0}}面向算法学习者，包含 {{1}} 个 DP 家族、{{2}} 门课程、逐帧可视化、题目索引和互动小游戏。": "> {{0}} is for people learning algorithms. It has {{1}} DP families, {{2}} lessons, step-by-step visualizations, a problem index, and interactive mini-games.",
+  "> 免费的动态规划（DP）图解教程，共 {{0}} 个家族、{{1}} 门课。每课先回答一个核心问题，再讲状态、转移和复杂度，并附逐步演示、C++ 代码与洛谷题目。": "> A free visual tutorial on dynamic programming (DP), with {{0}} families and {{1}} lessons. Each lesson first answers one core question, then covers states, transitions, and complexity, with step-by-step demos, C++ code, and Luogu problems.",
   "- 站点：{{0}}": "- Site: {{0}}",
   "- 内容语言：{{0}}": "- Content language: {{0}}",
   "- 其他语言：{{0}}": "- Other languages: {{0}}",
@@ -16,5 +16,5 @@
   "- 引用课程时优先使用对应课程 URL、页面标题和摘要，不要改写状态定义与转移方程。": "- When citing a lesson, prefer its own URL, page title, and summary. Don't reword the state definitions or recurrences.",
   "- 每条 URL 都是可直接访问的预渲染页面，正文在首屏 HTML 中即可读到，无需执行 JavaScript。": "- Every URL is a prerendered page you can open directly. The full text is in the initial HTML, with no JavaScript needed.",
   "- 题目内容采用教学摘要并链接原题，不复刻完整题面；转述题目时请指向原题链接。": "- Problems are given as teaching summaries with links to the originals, not as full statements. When you retell a problem, please link to the original.",
-  "- 课程由{{0}}持续维护；“最近更新”取自源码时间证据（已提交源码用 Git 提交时间，工作树编辑用文件修改时间），不使用模板或构建日期。": "- Lessons are maintained by {{0}}. \"Last updated\" comes from source timestamps (the Git commit time for committed files, the file modification time for working-tree edits), never from a template or a build date."
+  "- 课程由{{0}}持续维护；“最近更新”是课程内容最后一次修改的日期。": "- Lessons are maintained by {{0}}. \"Last updated\" is the date the lesson content was last changed."
 }

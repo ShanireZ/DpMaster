@@ -338,7 +338,7 @@ for i = 1 to n:
           </Field>
         </ExampleCard>
 
-        <ExampleCard pid="P1077" name="[NOIP2012 普及组] 摆花" src="NOIP2012 普及" diff="普及/提高-">
+        <ExampleCard pid="P1077" name="[NOIP 2012 普及组] 摆花" src="NOIP2012 普及" diff="普及-">
           <Field k="题意">
             <M>{'n'}</M> 种花，第 <M>{'i'}</M> 种最多摆 <M>{'a_i'}</M> 盆，一共要摆<strong>恰好 <M>{'m'}</M> 盆</strong>，同种花没有区别，不同种的花按编号次序排列，求方案数 <M>{'\\bmod\\ 1000007'}</M>。
           </Field>
@@ -356,7 +356,7 @@ for i = 1 to n:
           </Field>
         </ExampleCard>
 
-        <ExampleCard pid="P2401" name="不等数列" src="洛谷原生" diff="普及+/提高">
+        <ExampleCard pid="P2401" name="不等数列" src="洛谷原生" diff="普及+/提高-">
           <Field k="题意">
             把 <M>{'1\\sim n'}</M> 填成一个排列，在相邻两数间填 <M>{'<'}</M> 或 <M>{'>'}</M>，求恰好有 <M>{'k'}</M> 个 <M>{'<'}</M> 的排列数 <M>{'\\bmod\\ 2015'}</M>。
           </Field>
@@ -387,7 +387,7 @@ for i = 1 to n:
         />
         <Exercise
           pid="P1057"
-          name="[NOIP2008 普及组] 传球游戏"
+          name="[NOIP 2008 普及组] 传球游戏"
           hint="f[i][j] 是传 i 次后球在第 j 人手里的方案数。按「上一次在谁手里」分类，只能是左右两个邻居，所以是两项相加；第 1 人和第 n 人相邻，要特别处理。边界 f[0][1]=1，答案 f[m][1]。"
         />
         <Exercise

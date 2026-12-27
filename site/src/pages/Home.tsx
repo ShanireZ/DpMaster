@@ -79,6 +79,8 @@ export default function Home() {
               <span className="home-hero__line">
                 <span data-home-line>把 DP 变成</span>
               </span>
+              {/* 兩行各自成塊；沒有空白的話，讀純文字的搜尋引擎會把兩行黏成一個詞。 */}
+              {' '}
               <span className="home-hero__line">
                 <span data-home-line>看得见的推演</span>
               </span>

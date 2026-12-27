@@ -179,7 +179,7 @@ export default function KnapsackMixed() {
             <strong>多重件先拆再逆推</strong>：把 <M>{'m'}</M> 件拆成 <M>{'1,2,4,\\dots'}</M> 和余数几个包，每包当作一件 01 物品。拆分保证 0 到 <M>{'m'}</M> 件都能凑出，逆推保证每包至多用一次。
           </p>
         </div>
-        <h3 className="section-title">为什么可以混着处理，次序也不影响答案</h3>
+        <h3 className="subsection-title">为什么可以混着处理，次序也不影响答案</h3>
         <div className="prose">
           <p>
             不管走哪条分支，处理完一种物品后，数组都从旧值 <M>{'f'}</M> 变成
@@ -296,7 +296,7 @@ export default function KnapsackMixed() {
       <section className="lesson">
         <h2 className="section-title">例题</h2>
 
-        <ExampleCard pid="P1833" name="樱花" src="洛谷原生" diff="普及/提高-">
+        <ExampleCard pid="P1833" name="樱花" src="洛谷原生" diff="普及">
           <Field k="题意">
             给定赏花的起止时刻，算出总时长 <M>{'T'}</M> 作为容量。<M>{'n'}</M> 种樱花各有观赏耗时 <M>{'w_i'}</M>、美观度 <M>{'v_i'}</M> 和可观赏次数 <M>{'P_i'}</M>（0 表示不限次数），求 <M>{'T'}</M> 时间内的最大总美观度。
           </Field>
@@ -314,7 +314,7 @@ export default function KnapsackMixed() {
           </Field>
         </ExampleCard>
 
-        <ExampleCard pid="P2851" name="[USACO2006 Dec] The Fewest Coins S" src="USACO 2006" diff="提高+/省选-">
+        <ExampleCard pid="P2851" name="[USACO06DEC] The Fewest Coins G" src="USACO 2006" diff="提高">
           <Field k="题意">
             商品价格 <M>{'T'}</M>。你手上第 <M>{'i'}</M> 种硬币有<strong>有限枚</strong>；店家找零的硬币<strong>无限枚</strong>。你付出若干、店家找回若干，求这笔交易<strong>经手硬币总数最少</strong>。
           </Field>
@@ -355,7 +355,7 @@ export default function KnapsackMixed() {
         />
         <Exercise
           pid="P1077"
-          name="[NOIP2012 普及组] 摆花"
+          name="[NOIP 2012 普及组] 摆花"
           hint="有限件分支的计数版：f[j] 表示前几种花恰好摆 j 盆的方案数，每种不超过 a_i 盆，把 max 换成累加。不能用二进制拆分，应枚举件数或用前缀和。"
         />
       </section>

@@ -8,20 +8,22 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#0b0a09" />
     <script>
-      try {
-        var dpTheme = localStorage.getItem('dp-master-theme') === 'light' ? 'light' : 'dark';
-        document.documentElement.dataset.theme = dpTheme;
-        document.querySelector('meta[name="theme-color"]').content =
-          dpTheme === 'light' ? '#f4f1ea' : '#0b0a09';
-      } catch {}
+      var dpTheme;
+      try { dpTheme = localStorage.getItem('dp-master-theme'); } catch {}
+      if (dpTheme !== 'light' && dpTheme !== 'dark') {
+        dpTheme = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+      }
+      document.documentElement.dataset.theme = dpTheme;
+      document.querySelector('meta[name="theme-color"]').content =
+        dpTheme === 'light' ? '#f4f1ea' : '#0b0a09';
       var dpPart = location.pathname.match(/^(?:\/[a-z-]+)?\/part\/([a-g])(?:\/|$)/);
       if (dpPart) document.documentElement.dataset.part = dpPart[1];
     </script>
     <!-- dp-route-head:start -->
-    <title>DP大师 · DP Master</title>
-    <meta name="description" content="DP大师面向算法学习者，用精讲、逐帧可视化、题目索引和小游戏讲清状态定义、转移顺序与模型迁移。" />
-    <meta name="abstract" content="DP大师面向算法学习者，用精讲、逐帧可视化、题目索引和小游戏讲清状态定义、转移顺序与模型迁移。" />
-    <meta name="robots" content="index,follow" />
+    <title>DP大师 · 动态规划图解教程</title>
+    <meta name="description" content="免费的动态规划图解教程：7 个家族、37 门课，逐步演示状态、转移和计算顺序，附 C++ 代码与洛谷题目，无需注册。" />
+    <meta name="abstract" content="免费的动态规划图解教程：7 个家族、37 门课，逐步演示状态、转移和计算顺序，附 C++ 代码与洛谷题目，无需注册。" />
+    <meta name="robots" content="index,follow,max-snippet:-1,max-image-preview:large,max-video-preview:-1" />
     <link rel="canonical" href="https://dp.round1.cc/" />
     <link rel="alternate" hreflang="zh-Hans" href="https://dp.round1.cc/" />
     <link rel="alternate" hreflang="zh-Hant-TW" href="https://dp.round1.cc/zh-tw" />
@@ -32,8 +34,8 @@
     <link rel="alternate" hreflang="de" href="https://dp.round1.cc/de" />
     <link rel="alternate" hreflang="es" href="https://dp.round1.cc/es" />
     <link rel="alternate" hreflang="x-default" href="https://dp.round1.cc/" />
-    <meta property="og:title" content="DP大师 · DP Master" />
-    <meta property="og:description" content="DP大师面向算法学习者，用精讲、逐帧可视化、题目索引和小游戏讲清状态定义、转移顺序与模型迁移。" />
+    <meta property="og:title" content="DP大师 · 动态规划图解教程" />
+    <meta property="og:description" content="免费的动态规划图解教程：7 个家族、37 门课，逐步演示状态、转移和计算顺序，附 C++ 代码与洛谷题目，无需注册。" />
     <meta property="og:url" content="https://dp.round1.cc/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="DP大师" />
@@ -43,10 +45,10 @@
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="DP大师动态规划状态空间与信标视觉" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="DP大师 · DP Master" />
-    <meta name="twitter:description" content="DP大师面向算法学习者，用精讲、逐帧可视化、题目索引和小游戏讲清状态定义、转移顺序与模型迁移。" />
+    <meta name="twitter:title" content="DP大师 · 动态规划图解教程" />
+    <meta name="twitter:description" content="免费的动态规划图解教程：7 个家族、37 门课，逐步演示状态、转移和计算顺序，附 C++ 代码与洛谷题目，无需注册。" />
     <meta name="twitter:image" content="https://dp.round1.cc/og/dpmaster-social.jpg" />
-    <script id="dp-structured-data" type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://dp.round1.cc/#publisher","name":"AzureL蔚澜算法","url":"https://dp.round1.cc","logo":"https://dp.round1.cc/favicon.svg","brand":{"@type":"Brand","name":"DP大师"}},{"@type":"WebSite","@id":"https://dp.round1.cc/#website","name":"DP大师","alternateName":"DP Master","url":"https://dp.round1.cc/","description":"DP大师用精讲、逐帧可视化、题目索引和小游戏讲清动态规划。","inLanguage":"zh-Hans","publisher":{"@id":"https://dp.round1.cc/#publisher"},"potentialAction":{"@type":"SearchAction","target":{"@type":"EntryPoint","urlTemplate":"https://dp.round1.cc/problems?q={search_term_string}"},"query-input":"required name=search_term_string"}},{"@type":"WebPage","@id":"https://dp.round1.cc/#webpage","url":"https://dp.round1.cc/","name":"DP大师 · DP Master","description":"DP大师面向算法学习者，用精讲、逐帧可视化、题目索引和小游戏讲清状态定义、转移顺序与模型迁移。","abstract":"DP大师面向算法学习者，用精讲、逐帧可视化、题目索引和小游戏讲清状态定义、转移顺序与模型迁移。","inLanguage":"zh-Hans","isPartOf":{"@id":"https://dp.round1.cc/#website"},"publisher":{"@id":"https://dp.round1.cc/#publisher"},"isAccessibleForFree":true,"dateModified":"2026-12-26T09:48:51.999Z","image":"https://dp.round1.cc/og/dpmaster-social.jpg"}]}</script>
+    <script id="dp-structured-data" type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://dp.round1.cc/#publisher","name":"AzureL蔚澜算法","url":"https://dp.round1.cc","logo":"https://dp.round1.cc/favicon.svg","brand":{"@type":"Brand","name":"DP大师"}},{"@type":"WebSite","@id":"https://dp.round1.cc/#website","name":"DP大师","alternateName":"DP Master","url":"https://dp.round1.cc/","description":"DP大师用精讲、逐帧可视化、题目索引和小游戏讲清动态规划。","inLanguage":"zh-Hans","publisher":{"@id":"https://dp.round1.cc/#publisher"},"potentialAction":{"@type":"SearchAction","target":{"@type":"EntryPoint","urlTemplate":"https://dp.round1.cc/problems?q={search_term_string}"},"query-input":"required name=search_term_string"}},{"@type":"WebPage","@id":"https://dp.round1.cc/#webpage","url":"https://dp.round1.cc/","name":"DP大师 · 动态规划图解教程","description":"免费的动态规划图解教程：7 个家族、37 门课，逐步演示状态、转移和计算顺序，附 C++ 代码与洛谷题目，无需注册。","abstract":"免费的动态规划图解教程：7 个家族、37 门课，逐步演示状态、转移和计算顺序，附 C++ 代码与洛谷题目，无需注册。","inLanguage":"zh-Hans","isPartOf":{"@id":"https://dp.round1.cc/#website"},"about":{"@type":"Thing","name":"动态规划","sameAs":"https://en.wikipedia.org/wiki/Dynamic_programming"},"publisher":{"@id":"https://dp.round1.cc/#publisher"},"isAccessibleForFree":true,"dateModified":"2026-12-27T01:51:53.190Z","image":"https://dp.round1.cc/og/dpmaster-social.jpg"}]}</script>
 <!-- dp-route-head:end -->
   </head>
   <body>

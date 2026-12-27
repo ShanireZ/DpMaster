@@ -11,13 +11,14 @@ import { GroupSetupFigure, GroupTransitionFigure, GroupLoopOrderFigure } from '.
 
 const CODE_P1757 = `
 #include <iostream>
+#include <vector>
 #include <algorithm>
 using namespace std;
 
-int w[3405], v[3405], g[3405]; // 重量、价值、所在组号
+const int MAXG = 10005;        // 组号上限，按题目范围开大一点
+int w[3405], v[3405];          // 重量、价值
 int f[3405];                   // f[j]：容量不超过 j 的最大价值
-int idx[105][3405], cnt[105];  // 每组归集：idx[组][第几件] = 物品下标
-int mx;                        // 出现过的最大组号
+vector<int> group[MAXG];       // group[t]：第 t 组有哪几件物品
 
 int main()
 {
@@ -25,19 +26,20 @@ int main()
     cin >> m >> n;
     for (int i = 1; i <= n; i++)
     {
-        cin >> w[i] >> v[i] >> g[i];
-        idx[g[i]][++cnt[g[i]]] = i;      // 把第 i 件挂到它所在的组
-        mx = max(mx, g[i]);
+        int c;
+        cin >> w[i] >> v[i] >> c;
+        group[c].push_back(i);           // 把第 i 件挂到它所在的组
     }
 
-    for (int t = 1; t <= mx; t++)               // ★外层：逐组
+    for (int t = 0; t < MAXG; t++)              // ★外层：逐组，空组什么也不做
         for (int j = m; j >= 0; j--)            // ★中层：容量逆推（在组内物品之外）
-            for (int k = 1; k <= cnt[t]; k++)   // ★内层：枚举本组每一件
-            {
-                int i = idx[t][k];
+        {
+            int best = f[j];                    // 不选本组
+            for (int i : group[t])              // ★内层：枚举本组每一件
                 if (j >= w[i])
-                    f[j] = max(f[j], f[j - w[i]] + v[i]);
-            }
+                    best = max(best, f[j - w[i]] + v[i]);
+            f[j] = best;                        // 全部比完才写回，重量为 0 也只选一件
+        }
 
     cout << f[m] << endl;
     return 0;
@@ -61,7 +63,7 @@ export default function KnapsackGroup() {
         </figure>
         <div className="prose">
           <p>
-            不能把 4 件物品直接交给 01 背包：它会同时拿走组 1 的两件，重 5、价值 7，而这违反了规则。01 背包的状态里没有「组」。
+            不能把 4 件物品直接交给 01 背包。把容量改成 5 就能看出来：01 背包会同时拿走组 1 的两件，重 5、价值 7，这违反了规则；守规则时最多只有 6，比如 <M>{'(3,4)'}</M> 加 <M>{'(2,2)'}</M>。01 背包的状态里没有「组」。
           </p>
           <p>
             枚举每组选哪一件也不行：<M>{'G'}</M> 组、每组 <M>{'c'}</M> 件，加上「不选」，共有 <M>{'(c+1)^G'}</M> 种搭配。
@@ -223,7 +225,7 @@ export default function KnapsackGroup() {
         </div>
         <InfoBox kind="warn" title="次序是：组，容量逆推，组内物品">
           容量放到<strong>最里层</strong>，同组会选出多件，答案可能偏大。容量放到<strong>最外层</strong>并逆推也不对：算 <M>{'f[j]'}</M> 时，所有更小的容量都还是初值 0，结果整个背包只装得下一件，答案可能偏小；开头的例子会得到 5，而不是 8。
-          如果有重量为 0 的物品，<M>{'f[j-w]'}</M> 就是当前格自己，可能已经含有同组物品，应先把旧值存下来再比较。
+          如果有重量为 0 的物品，<M>{'f[j-w]'}</M> 就是当前格自己，可能已经含有同组物品。所以先用一个临时变量比完整组，再写回 <M>{'f[j]'}</M>，例题代码就是这样写的。
         </InfoBox>
       </section>
 
@@ -257,7 +259,7 @@ export default function KnapsackGroup() {
       <section className="lesson">
         <h2 className="section-title">例题</h2>
 
-        <ExampleCard pid="P1757" name="通天之分组背包" src="洛谷原生" diff="普及/提高-">
+        <ExampleCard pid="P1757" name="通天之分组背包" src="洛谷原生" diff="普及-">
           <Field k="题意">
             背包容量 <M>{'m'}</M>，<M>{'n'}</M> 件物品，每件给出重量 <M>{'a_i'}</M>、价值 <M>{'b_i'}</M> 和<strong>所在组号</strong> <M>{'c_i'}</M>。同一组至多取一件，求最大价值。
           </Field>
@@ -265,14 +267,14 @@ export default function KnapsackGroup() {
             这是分组背包的<strong>模板题</strong>：读入后按组号归类，直接写三重循环。组号不一定按顺序给出，所以要先归类再做 DP。
           </Field>
           <Field k="转移 · 复杂度">
-            <M>{'f[j]=\\max(f[j],\\ f[j-a_i]+b_i)'}</M>，外层枚举组，中层 <M>{'j'}</M> 逆推，内层枚举组内物品；时间 <M>{'O(nm)'}</M>。
+            <M>{'f[j]=\\max(f[j],\\ f[j-a_i]+b_i)'}</M>，外层枚举组，中层 <M>{'j'}</M> 逆推，内层枚举组内物品，比完整组再写回；时间 <M>{'O(nm)'}</M>。
           </Field>
           <Field k="参考代码（三重循环）">
             <CodeBlock code={CODE_P1757} luogu="P1757" />
           </Field>
         </ExampleCard>
 
-        <ExampleCard pid="P5322" name="[BJOI2019] 排兵布阵" src="BJOI2019" diff="提高+/省选-">
+        <ExampleCard pid="P5322" name="[BJOI2019] 排兵布阵" src="BJOI2019" diff="普及+/提高-">
           <Field k="题意">
             有 <M>{'S'}</M> 位对手、<M>{'n'}</M> 座城池，你有 <M>{'m'}</M> 名士兵。你只能用同一套兵力分配与每位对手比较。在第 <M>{'i'}</M> 座城，你的兵力<strong>严格大于</strong>某位对手兵力的 2 倍，就从这位对手得到 <M>{'i'}</M> 分。求最高总分。
           </Field>
@@ -296,7 +298,7 @@ export default function KnapsackGroup() {
         </p>
         <Exercise
           pid="P1064"
-          name="[NOIP2006 提高组] 金明的预算方案"
+          name="[NOIP 2006 提高组] 金明的预算方案"
           hint="每个主件连同它的附件是一组，组内物品是所有合法搭配：只买主件、主件加附件 1、主件加附件 2、主件加两个附件。每组至多选一种搭配。"
         />
         <Exercise

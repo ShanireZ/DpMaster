@@ -9,7 +9,7 @@
 .rr__stage svg {
   display: block;
   width: 100%;
-  min-width: 460px;
+  min-width: 560px;
   height: auto;
 }
 /* 節點圓過渡（換輸入/換影格時的柔和變化，僅 fill/stroke，非 opacity 起步） */

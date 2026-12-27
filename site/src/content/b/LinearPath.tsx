@@ -316,7 +316,7 @@ export default function LinearPath() {
       <section className="lesson">
         <h2 className="section-title">例题</h2>
 
-        <ExampleCard pid="P1216" name="[USACO1.5][IOI1994] 数字三角形 Number Triangles" src="IOI1994" diff="普及-">
+        <ExampleCard pid="P1216" name="[IOI 1994 / USACO1.5] 数字三角形 Number Triangles" src="IOI1994" diff="普及-">
           <Field k="题意">
             给一座 <M>{'n'}</M> 行的数字三角形，从顶到底、每步走向正下方或右下方，求路径上数字之和的最大值。
           </Field>
@@ -331,7 +331,7 @@ export default function LinearPath() {
           </Field>
         </ExampleCard>
 
-        <ExampleCard pid="P1002" name="[NOIP2002 普及组] 过河卒" src="NOIP2002 普及组" diff="普及-">
+        <ExampleCard pid="P1002" name="[NOIP 2002 普及组] 过河卒" src="NOIP2002 普及组" diff="普及-">
           <Field k="题意">
             卒从 <M>{'(0,0)'}</M> 只走右 / 下到达 <M>{'(n,m)'}</M>，棋盘上一匹马的<strong>所在点与 8 个可跳到的点</strong>都不能经过，求不同路径条数。
           </Field>
@@ -347,7 +347,7 @@ export default function LinearPath() {
           </Field>
         </ExampleCard>
 
-        <ExampleCard pid="P1004" name="[NOIP2000 提高组] 方格取数" src="NOIP2000 提高组" diff="普及/提高-">
+        <ExampleCard pid="P1004" name="[NOIP 2000 提高组] 方格取数" src="NOIP2000 提高组" diff="普及+/提高-">
           <Field k="题意">
             <M>{'n\\times n'}</M> 方格中部分格有数字，从左上角走到右下角（只走右 / 下）<strong>两次</strong>，取走沿途数字（同一格数字只算一次），求两条路径数字和的最大值。
           </Field>
@@ -380,7 +380,7 @@ export default function LinearPath() {
         />
         <Exercise
           pid="P1057"
-          name="[NOIP2008 普及组] 传球游戏"
+          name="[NOIP 2008 普及组] 传球游戏"
           hint="f[i][j] 表示传了 i 次之后，球在第 j 人手里的方案数。球只能来自左右两个邻居，所以 f[i][j] = f[i−1][左边的人] + f[i−1][右边的人]，注意围成一圈时第 1 人和第 n 人相邻。边界 f[0][1]=1，答案 f[m][1]。"
         />
       </section>

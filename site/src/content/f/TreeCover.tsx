@@ -281,7 +281,7 @@ export default function TreeCover() {
       <section className="lesson">
         <h2 className="section-title">例题</h2>
 
-        <ExampleCard pid="P2458" name="[SDOI2006] 保安站岗" src="SDOI 2006" diff="提高+/省选-">
+        <ExampleCard pid="P2458" name="[SDOI2006] 保安站岗" src="SDOI 2006" diff="普及+/提高-">
           <Field k="题意">
             树上每点放保安有造价 <M>{'c_i'}</M>，保安可看守<strong>自己与相邻点</strong>。求看守全部点的<strong>最小造价</strong>。
           </Field>
@@ -296,7 +296,7 @@ export default function TreeCover() {
           </Field>
         </ExampleCard>
 
-        <ExampleCard pid="P2585" name="[ZJOI2006] 三色二叉树" src="ZJOI 2006" diff="提高+/省选-">
+        <ExampleCard pid="P2585" name="[ZJOI2006] 三色二叉树" src="ZJOI 2006" diff="普及+/提高-">
           <Field k="题意">
             用一串数字描述二叉树，按上面的规则染三种颜色，求<strong>绿点个数的最大值与最小值</strong>。
           </Field>
@@ -316,8 +316,8 @@ export default function TreeCover() {
       <section className="lesson exercises">
         <h2 className="section-title">练习</h2>
         <Exercise pid="P2279" name="[HNOI2003] 消防局的设立" hint="看守距离扩大到 2 的支配集。状态要按「最近的消防局有多远」和「还有多远的点没人管」分得更细；也可以贪心，每次取最深的未覆盖点，在它的祖父处设局。" />
-        <Exercise pid="P5018" name="[NOIP2018] 对称二叉树" hint="对每个点，让左右子树同时往下比较：左的左对右的右，左的右对右的左，权值也要相同。一次比较不超过较小子树的点数，总共 O(n log n)。" />
-        <Exercise pid="P2585" name="三色二叉树（自测）" hint="独立写一遍：先序数字串倒着扫，用栈找到左右孩子。注意只有一个孩子的点，并让最多与最少两个数组同步转移。" />
+        <Exercise pid="P5018" name="[NOIP 2018 普及组] 对称二叉树" hint="对每个点，让左右子树同时往下比较：左的左对右的右，左的右对右的左，权值也要相同。一次比较不超过较小子树的点数，总共 O(n log n)。" />
+        <Exercise pid="P2585" name="[ZJOI2006] 三色二叉树" hint="独立写一遍：先序数字串倒着扫，用栈找到左右孩子。注意只有一个孩子的点，并让最多与最少两个数组同步转移。" />
       </section>
 
     </>

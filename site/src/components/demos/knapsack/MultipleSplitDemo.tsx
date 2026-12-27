@@ -33,7 +33,7 @@ function pick(m: number, want: number): number[] {
 const example = (name: string, m: number, want: number): ConsoleExample<Params> => ({ name, value: { m, picked: pick(m, want) } })
 const EXAMPLES = [
   example('13 件凑出 9', 13, 9),
-  example('15 件刚好是 2 的幂', 15, 10),
+  example('15 件没有余数包', 15, 10),
   example('余数包不可少', 20, 20),
   example('最少的两包', 3, 2),
 ]

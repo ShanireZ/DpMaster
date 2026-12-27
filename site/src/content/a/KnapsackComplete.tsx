@@ -278,7 +278,7 @@ export default function KnapsackComplete() {
       <section className="lesson">
         <h2 className="section-title">例题</h2>
 
-        <ExampleCard pid="P1616" name="疯狂的采药" src="洛谷原生" diff="普及/提高-">
+        <ExampleCard pid="P1616" name="疯狂的采药" src="洛谷原生" diff="普及-">
           <Field k="题意">
             与 P1048 采药同型，但每株草药可采<strong>无限次</strong>。求 <M>{'T'}</M> 时间内最大价值。
           </Field>
@@ -296,7 +296,7 @@ export default function KnapsackComplete() {
           </Field>
         </ExampleCard>
 
-        <ExampleCard pid="P5662" name="[CSP-J2019] 纪念品" src="CSP-J 2019" diff="普及+/提高">
+        <ExampleCard pid="P5662" name="[CSP-J 2019] 纪念品" src="CSP-J 2019" diff="普及+/提高-">
           <Field k="题意">
             <M>{'T'}</M> 天、<M>{'n'}</M> 种纪念品，每天可无限量买卖。用初始金币 <M>{'m'}</M>，问 <M>{'T'}</M> 天后最多有多少金币。
           </Field>
@@ -312,7 +312,7 @@ export default function KnapsackComplete() {
           </Field>
         </ExampleCard>
 
-        <ExampleCard pid="P5020" name="[NOIP2018 提高组] 货币系统" src="NOIP2018 提高" diff="提高+/省选-">
+        <ExampleCard pid="P5020" name="[NOIP 2018 提高组] 货币系统" src="NOIP2018 提高" diff="普及+/提高-">
           <Field k="题意">
             给定 <M>{'n'}</M> 种面值的货币系统，求一个<strong>面值种数最少</strong>的等价系统（能表示的金额集合完全相同）。
           </Field>

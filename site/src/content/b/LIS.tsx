@@ -318,7 +318,7 @@ export default function LIS() {
           </Field>
         </ExampleCard>
 
-        <ExampleCard pid="P1020" name="[NOIP1999 提高组] 导弹拦截" src="NOIP1999 提高" diff="提高+/省选-">
+        <ExampleCard pid="P1020" name="[NOIP 1999 提高组] 导弹拦截" src="NOIP1999 提高" diff="普及+/提高-">
           <Field k="题意">
             一套拦截系统首发不限高度，此后每发不能高于前一发。给出依次飞来的导弹高度，求：① 一套系统最多拦几发；② 最少几套系统才能全拦。
           </Field>
@@ -342,7 +342,7 @@ export default function LIS() {
           </Field>
         </ExampleCard>
 
-        <ExampleCard pid="P1091" name="[NOIP2004 提高组] 合唱队形" src="NOIP2004 提高" diff="普及/提高-">
+        <ExampleCard pid="P1091" name="[NOIP 2004 提高组] 合唱队形" src="NOIP2004 提高" diff="普及-">
           <Field k="题意">
             <M>{'n'}</M> 名同学各有身高，要求出列若干人后，剩下的队形<strong>先严格升、后严格降</strong>。峰顶也可以在队首或队尾。求最少出列多少人。
           </Field>
@@ -368,7 +368,7 @@ export default function LIS() {
         />
         <Exercise
           pid="P1439"
-          name="【模板】最长公共子序列"
+          name="两个排列的最长公共子序列"
           hint="两个排列的最长公共子序列：先记下每个值在 a 里的位置，再把 b 的每个值换成这个位置，新序列的 LIS 长度就是答案，用 O(n log n) 二分。证明见最长公共子序列一课。"
         />
         <Exercise

@@ -9,7 +9,7 @@
 .td__stage svg {
   display: block;
   width: 100%;
-  min-width: 460px;
+  min-width: 560px;
   height: auto;
 }
 .td__stage g.node circle {

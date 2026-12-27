@@ -59,7 +59,7 @@
   "把石子数组<1>复制一倍</1>，得到长度 $2n$ 的链，区间长度仍然只算到 $n$，答案取所有 $[i,i+n-1]$ 里的最优值。下面的代码只处理一排石子，用来看清骨架；能通过原题的环形版本在下一节。": "<1>Duplica</1> el arreglo de montones y tendrás una fila de longitud $2n$; la longitud de los intervalos sigue llegando solo a $n$, y la respuesta es lo mejor entre todos los $[i,i+n-1]$. El código de abajo solo resuelve una fila, para que se vea claro el esqueleto; la versión en círculo, que pasa el problema original, está en la lección siguiente.",
   "链形时间 $O(n^3)$、空间 $O(n^2)$。": "En fila, tiempo $O(n^3)$ y memoria $O(n^2)$.",
   "参考代码（链形版本，同时求最小与最大）": "Código de referencia (en fila, mínimo y máximo a la vez)",
-  "[NOIP2018 提高组] 铺设道路": "[NOIP2018 Senior] Pavimentar la carretera",
+  "[NOIP 2018 提高组] 铺设道路": "[NOIP 2018 Senior] Pavimentar la carretera",
   "NOIP2018 提高组": "NOIP2018 Senior",
   "一排 $n$ 段道路（$n\\le10^5$），第 $i$ 段深 $d_i$。每天选一段<1>连续区间</1>，要求其中每段深度都大于 0，把它们的深度都减 1。求全部填平的最少天数。": "Una carretera tiene $n$ tramos en fila ($n\\le10^5$), y el tramo $i$ tiene un hoyo de profundidad $d_i$. Cada día eliges <1>un intervalo contiguo</1> en el que todas las profundidades sean mayores que 0 y le restas 1 a cada una. Halla el mínimo de días para rellenarlo todo.",
   "为什么放在这里": "Por qué está aquí",

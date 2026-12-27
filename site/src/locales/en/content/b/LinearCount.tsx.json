@@ -82,7 +82,7 @@
   "参考代码（逐个插入 · 排列计数）": "Reference code (one-at-a-time insertion · counting permutations)",
   "[HAOI2009] 逆序对数列": "[HAOI2009] Inversion Sequences",
   "设 dp[i][j] 为 1 到 i 的排列中恰有 j 个逆序对的个数。把最大的数 i 插进去，它后面有 t 个数，就多出 t 个逆序对，t 从 0 到 i−1，所以 dp[i][j] 等于 dp[i−1][j−t] 对所有 t 求和。用前缀和把这个求和降到 O(1)，总时间 O(nk)。注意题目要求取模，减法后要加回模数。": "Let dp[i][j] be the number of permutations of 1 to i with exactly j inversions. Insert the largest number i: if t numbers come after it, it adds t inversions, where t runs from 0 to i−1. So dp[i][j] is the sum of dp[i−1][j−t] over all t. Prefix sums bring that sum down to O(1), for O(nk) total time. The problem asks for a modulo, so remember to add the modulus back after subtracting.",
-  "[NOIP2008 普及组] 传球游戏": "[NOIP2008 Junior] Ball Passing Game",
+  "[NOIP 2008 普及组] 传球游戏": "[NOIP 2008 Junior] Ball Passing Game",
   "f[i][j] 是传 i 次后球在第 j 人手里的方案数。按「上一次在谁手里」分类，只能是左右两个邻居，所以是两项相加；第 1 人和第 n 人相邻，要特别处理。边界 f[0][1]=1，答案 f[m][1]。": "f[i][j] is the number of ways for player j to have the ball after i passes. Split by \"who had it just before\": it can only be the left or right neighbor, so you add two terms. Player 1 and player n are neighbors, so handle them separately. The base case is f[0][1]=1 and the answer is f[m][1].",
   "自然数的拆分问题": "Splitting a Natural Number",
   "这题要输出每一种拆法，所以用 DFS：每次选的数不小于上一个，就不会重复，也正好按字典序输出。题目要求每个数都小于 n，不能只写 n 自己，所以拆法的个数是 dp[n][n−1]，可以用它检查输出的行数。": "This problem wants every partition printed, so use DFS. If each number you pick is no smaller than the previous one, you never repeat a partition, and they come out in lexicographic order too. Every number has to be less than n, so n by itself isn't allowed. That makes the number of partitions dp[n][n−1], which you can use to check how many lines you print."

@@ -97,7 +97,7 @@ test('nothing in the shipped site still points at a retired domain or region', a
 
 test('all families and lessons derive branded metadata from the catalog', () => {
   const home = getPageMeta('/', SITE)
-  assert.equal(home.title, 'DP大师 · DP Master')
+  assert.equal(home.title, 'DP大师 · 动态规划图解教程')
   assert.doesNotMatch(home.description, /动态规划交互式教程/)
 
   for (const part of PARTS) {
@@ -117,6 +117,20 @@ test('all families and lessons derive branded metadata from the catalog', () => 
       assert.equal(lesson.breadcrumbs.length, 3)
     }
   }
+})
+
+test('every lesson opens with a direct answer that search results and AI answers can quote', () => {
+  const lessons = PARTS.flatMap((part) => part.types.filter((entry) => entry.status === 'ready').map((type) => (
+    getPageMeta(`/part/${part.id}/${type.slug}`, SITE))))
+  for (const lesson of lessons) {
+    // 摘要是「問題？回答」；描述只放回答，開頭就是結論。
+    assert.ok(lesson.summary.endsWith(lesson.description), lesson.path)
+    assert.match(lesson.summary, /^[^？]+？/, lesson.path)
+    assert.ok(lesson.description.length >= 40 && lesson.description.length <= 120, `${lesson.path} ${lesson.description.length}`)
+  }
+  const pages = PUBLIC_PATHS.map((path) => getPageMeta(path, SITE))
+  assert.equal(new Set(pages.map((page) => page.description)).size, pages.length)
+  assert.equal(new Set(pages.map((page) => page.title)).size, pages.length)
 })
 
 test('unknown routes are explicitly non-indexable and have no canonical alternates', () => {
@@ -205,6 +219,8 @@ test('discovery files expose the 47 approved URLs and real summaries', async () 
     assert.ok(robots.includes(`User-agent: ${agent}` + NEWLINE), agent)
   }
   assert.doesNotMatch(robots, /^Disallow:/m)
+  // 內容用途宣告要寫在每個 User-agent 組裡才算數。
+  assert.equal((robots.match(/^Content-Signal: search=yes, ai-train=yes, ai-input=yes$/gm) || []).length, 2)
 
   assert.equal(routeSummaries.routes.length, 47)
   assert.equal(routeSummaries.brand, 'DP大师')
@@ -252,7 +268,7 @@ test('static HTML gives crawlers complete homepage metadata before React runs', 
   assert.match(html, /<html lang="zh-Hans">/)
   assert.match(html, /<meta name="description" content="[^"]{30,}"/)
   assert.match(html, /<meta name="abstract" content="[^"]{30,}"/)
-  assert.match(html, /<meta name="robots" content="index,follow"/)
+  assert.match(html, /<meta name="robots" content="index,follow,max-snippet:-1,max-image-preview:large,max-video-preview:-1"/)
   assert.match(html, /<link rel="canonical" href="https:\/\/dp\.round1\.cc\/"/)
   for (const property of ['og:title', 'og:description', 'og:url', 'og:type', 'og:site_name']) {
     assert.match(html, new RegExp(`<meta property="${property}" content="[^"]+"`))

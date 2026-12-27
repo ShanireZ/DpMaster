@@ -256,7 +256,7 @@ export default function KnapsackCost2D() {
       <section className="lesson">
         <h2 className="section-title">例题</h2>
 
-        <ExampleCard pid="P1855" name="榨取 kkksc03" src="洛谷原生" diff="普及-">
+        <ExampleCard pid="P1855" name="榨取kkksc03" src="洛谷原生" diff="普及-">
           <Field k="题意">
             有 <M>{'n'}</M> 个愿望，你有 <M>{'M'}</M> 元钱与 <M>{'T'}</M> 单位时间。实现第 <M>{'i'}</M> 个愿望要花 <M>{'m_i'}</M> 元、<M>{'t_i'}</M> 时间。求在钱和时间都不超限的前提下，<strong>最多能实现几个愿望</strong>。
           </Field>
@@ -274,7 +274,7 @@ export default function KnapsackCost2D() {
           </Field>
         </ExampleCard>
 
-        <ExampleCard pid="P1507" name="NASA 的食物计划" src="洛谷原生" diff="普及/提高-">
+        <ExampleCard pid="P1507" name="NASA的食物计划" src="洛谷原生" diff="普及-">
           <Field k="题意">
             飞船有<strong>体积</strong>上限 <M>{'H'}</M> 和<strong>质量</strong>上限 <M>{'T'}</M>。有 <M>{'n'}</M> 种食物，第 <M>{'i'}</M> 种占体积 <M>{'h_i'}</M>、质量 <M>{'t_i'}</M>，提供卡路里 <M>{'c_i'}</M>，每种最多带一份。求携带食物的<strong>最大卡路里</strong>。
           </Field>
@@ -300,12 +300,12 @@ export default function KnapsackCost2D() {
         </p>
         <Exercise
           pid="P1509"
-          name="找啊找啊找 GF"
+          name="找啊找啊找朋友"
           hint="钱和人品是两种费用。每格存两个量：最多人数，以及达到该人数的最少时间。转移时先比人数，人数多的更优；人数相同，再比时间，时间少的更优。"
         />
         <Exercise
           pid="P1855"
-          name="榨取 kkksc03"
+          name="榨取kkksc03"
           hint="钱和时间两种费用，每个愿望的价值是 1。三层循环依次是逐个愿望、钱逆推、时间逆推，答案是 dp[M][T]。"
         />
       </section>

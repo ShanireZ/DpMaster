@@ -137,7 +137,7 @@ export default function Knapsack01() {
             计算第 <M>{'i'}</M> 行只用到第 <M>{'i-1'}</M> 行，所以从第 1 行算到第 <M>{'n'}</M> 行即可。
           </p>
         </div>
-        <h3 className="section-title">为什么这个方程是对的</h3>
+        <h3 className="subsection-title">为什么这个方程是对的</h3>
         <div className="prose">
           <p>
             <strong>不重不漏。</strong>任何一种合法选法，要么含第 <M>{'i'}</M> 件，要么不含，恰好落在两条路中的一条。
@@ -191,7 +191,7 @@ export default function Knapsack01() {
             </div>
           </div>
         </div>
-        <h3 className="section-title">把选了哪几件找回来</h3>
+        <h3 className="subsection-title">把选了哪几件找回来</h3>
         <div className="prose">
           <p>
             表里只有价值，选法要从答案格<strong>往回走</strong>。站在 <M>{'(i,j)'}</M>：若 <M>{'f[i][j]=f[i-1][j]'}</M>，说明不取第 <M>{'i'}</M> 件也能达到最优，走到 <M>{'(i-1,j)'}</M>；否则一定取了它，记下 <M>{'i'}</M>，走到 <M>{'(i-1,j-w_i)'}</M>。
@@ -310,7 +310,7 @@ export default function Knapsack01() {
       <section className="lesson">
         <h2 className="section-title">例题</h2>
 
-        <ExampleCard pid="P1048" name="采药" src="NOIP2005 普及组" diff="普及-">
+        <ExampleCard pid="P1048" name="[NOIP 2005 普及组] 采药" src="NOIP2005 普及组" diff="普及-">
           <Field k="题意">
             给定总时间 <M>{'T'}</M> 与 <M>{'M'}</M> 株草药，每株耗时 <M>{'t_i'}</M>、价值 <M>{'v_i'}</M>，每株至多采一次。求 <M>{'T'}</M> 时间内最大总价值。
           </Field>
@@ -323,7 +323,7 @@ export default function Knapsack01() {
           </Field>
         </ExampleCard>
 
-        <ExampleCard pid="P2871" name="[USACO07DEC] Charm Bracelet S" src="USACO 2007" diff="普及/提高-">
+        <ExampleCard pid="P2871" name="[USACO07DEC] Charm Bracelet S" src="USACO 2007" diff="普及-">
           <Field k="题意">
             <M>{'N'}</M> 个饰品，每个重量 <M>{'W_i'}</M>、魅力 <M>{'D_i'}</M>，背包承重 <M>{'M'}</M>，求最大魅力和。
           </Field>
@@ -353,7 +353,7 @@ export default function Knapsack01() {
 
       <section className="lesson exercises">
         <h2 className="section-title">练习</h2>
-        <Exercise pid="P1049" name="[NOIP2001 普及组] 装箱问题" hint="把体积同时当作重量和价值，做一次 01 背包，最小剩余空间 = 容量 − 最大能装的体积。也可以用布尔数组记录每个体积能否恰好凑出。" />
+        <Exercise pid="P1049" name="[NOIP 2001 普及组] 装箱问题" hint="把体积同时当作重量和价值，做一次 01 背包，最小剩余空间 = 容量 − 最大能装的体积。也可以用布尔数组记录每个体积能否恰好凑出。" />
         <Exercise pid="P1417" name="烹调方案" hint="食材的收益随完成时间下降，先后顺序会影响总和。比较相邻两种食材 x、y：当 c_x·b_y < c_y·b_x 时，x 应排在 y 前面。按此排序后做 01 背包，f[j] 表示恰好用时 j，最后对所有 j 取最大值。" />
         <Exercise pid="P1466" name="[USACO2.2] 集合 Subset Sums" hint="总和 n(n+1)/2 为奇数时答案是 0。否则用 1..n 做计数背包，求恰好凑出总和一半的方案数；两个子集不分先后，最后除以 2。" />
       </section>

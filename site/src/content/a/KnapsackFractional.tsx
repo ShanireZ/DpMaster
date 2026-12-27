@@ -8,6 +8,45 @@ import { ExampleCard, Field, Exercise } from '../../components/ui/ProblemBits'
 import { Diagram } from '../../components/stage/diagrams/Diagram.tsx'
 import { DivisibleFigure, GreedyFillFigure, ExchangeFigure } from './KnapsackFractionalArt'
 
+const CODE_P2240 = `
+#include <iostream>
+#include <iomanip>
+#include <algorithm>
+using namespace std;
+
+struct Pile            // 一堆金币：重量 m、价值 v
+{
+    int m, v;
+};
+
+Pile a[105];
+
+bool cmp(const Pile &x, const Pile &y)
+{
+    return x.v * y.m > y.v * x.m;       // ★比较 v/m，改写成乘法，不做除法
+}
+
+int main()
+{
+    int n, t;                           // 堆数、背包承重
+    cin >> n >> t;
+    for (int i = 1; i <= n; i++)
+        cin >> a[i].m >> a[i].v;
+
+    sort(a + 1, a + n + 1, cmp);
+
+    double ans = 0;
+    for (int i = 1; i <= n && t > 0; i++)
+    {
+        int cut = min(t, a[i].m);       // ★装得下就整堆装，装不下就切下一部分
+        ans += 1.0 * a[i].v * cut / a[i].m;
+        t -= cut;
+    }
+
+    cout << fixed << setprecision(2) << ans << endl;
+    return 0;
+}`
+
 const CODE_P1208 = `
 #include <iostream>
 #include <algorithm>
@@ -198,6 +237,21 @@ export default function KnapsackFractional() {
 
       <section className="lesson">
         <h2 className="section-title">例题</h2>
+
+        <ExampleCard pid="P2240" name="【深基12.例1】部分背包问题" src="洛谷原生" diff="普及-">
+          <Field k="题意">
+            有 <M>{'n'}</M> 堆金币，第 <M>{'i'}</M> 堆重 <M>{'m_i'}</M>、价值 <M>{'v_i'}</M>，每堆都可以任意分割。背包最多装重量 <M>{'T'}</M>，求能带走的<strong>最大价值</strong>，保留两位小数。
+          </Field>
+          <Field k="为什么选它">
+            它就是本课的<strong>模板题</strong>：按 <M>{'v_i/m_i'}</M> 从高到低装，最后一堆切开。
+          </Field>
+          <Field k="思路 · 复杂度">
+            第 <M>{'i'}</M> 堆装 <M>{'c=\\min(t,m_i)'}</M>，得到价值 <M>{'v_i\\cdot c/m_i'}</M>，其中 <M>{'t'}</M> 是剩下的承重。排序后扫一遍，时间 <M>{'O(n\\log n)'}</M>。只有最后的价值会出现小数，排序时用乘法比较，不受误差影响。
+          </Field>
+          <Field k="参考代码（按单位价值降序贪心）">
+            <CodeBlock code={CODE_P2240} luogu="P2240" />
+          </Field>
+        </ExampleCard>
 
         <ExampleCard pid="P1208" name="[USACO1.3] 混合牛奶 Mixing Milk" src="USACO 原生" diff="普及-">
           <Field k="题意">

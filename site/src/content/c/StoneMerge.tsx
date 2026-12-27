@@ -288,7 +288,7 @@ export default function StoneMerge() {
       <section className="lesson">
         <h2 className="section-title">例题</h2>
 
-        <ExampleCard pid="P1880" name="[NOI1995] 石子合并" src="NOI1995" diff="提高+/省选-">
+        <ExampleCard pid="P1880" name="[NOI1995] 石子合并" src="NOI1995" diff="普及+/提高-">
           <Field k="题意">
             <M>{'n'}</M> 堆石子摆成一<strong>圈</strong>（<M>{'n\\le100'}</M>），每次合并相邻两堆，代价为两堆之和，直到剩下一堆。分别求<strong>最小</strong>与<strong>最大</strong>总代价。
           </Field>
@@ -306,7 +306,7 @@ export default function StoneMerge() {
           </Field>
         </ExampleCard>
 
-        <ExampleCard pid="P5019" name="[NOIP2018 提高组] 铺设道路" src="NOIP2018 提高组" diff="普及/提高-">
+        <ExampleCard pid="P5019" name="[NOIP 2018 提高组] 铺设道路" src="NOIP2018 提高组" diff="普及">
           <Field k="题意">
             一排 <M>{'n'}</M> 段道路（<M>{'n\\le10^5'}</M>），第 <M>{'i'}</M> 段深 <M>{'d_i'}</M>。每天选一段<strong>连续区间</strong>，要求其中每段深度都大于 0，把它们的深度都减 1。求全部填平的最少天数。
           </Field>
@@ -338,7 +338,7 @@ export default function StoneMerge() {
         />
         <Exercise
           pid="P1043"
-          name="[NOIP2003 普及组] 数字游戏"
+          name="[NOIP 2003 普及组] 数字游戏"
           hint="把环上的数分成 m 段，每段的和对 10 取模后相乘，求最大值与最小值。先把环复制一倍成链，再设 dp[l][r][k] 为区间 [l,r] 分成 k 段的最优乘积，枚举最后一段从哪里开始。题目规定取模结果是 0 到 9，而 C++ 对负数取模会得到负数，要写成 ((x % 10) + 10) % 10。这样所有因子都不小于 0，最大与最小可以各自独立计算。"
         />
       </section>

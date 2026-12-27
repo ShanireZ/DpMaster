@@ -89,7 +89,7 @@ export function rerootFrames(tree: BuiltTree, result: RerootResult): RerootFrame
       szKnown: szKnown.slice(),
       distKnown: distKnown.slice(),
       rootHighlight: result.fixedRoot,
-      caption: `<b>第一遍 · 后序</b>：结算节点 <b>${event.node + 1}</b>，子树权重 sz=<b>${event.subtreeWeight}</b>，子树内距离和 down=<b>${event.down}</b>。`,
+      caption: `<b>第一遍 · 后序</b>：结算节点 <b>${event.node + 1}</b>，子树点数 sz=<b>${event.subtreeWeight}</b>，子树内各点到它的距离和是 <b>${event.down}</b>。`,
       formula: `\\mathrm{sz}[${event.node + 1}]=${event.subtreeWeight}`,
     })
   }
@@ -114,7 +114,7 @@ export function rerootFrames(tree: BuiltTree, result: RerootResult): RerootFrame
       szKnown: szKnown.slice(),
       distKnown: distKnown.slice(),
       rootHighlight: event.node,
-      caption: `<b>第二遍 · 换根</b>：从 ${event.parent + 1} 移到 <b>${event.node + 1}</b>，系数 W−2·sz=<b>${event.coefficient}</b>，得到 f=<b>${event.distance}</b>。`,
+      caption: `<b>第二遍 · 换根</b>：从 ${event.parent + 1} 移到 <b>${event.node + 1}</b>，变化量 n−2·sz=<b>${event.coefficient}</b>，得到 f=<b>${event.distance}</b>。`,
       formula: `f[${event.node + 1}]=f[${event.parent + 1}]+(${event.coefficient})=${event.distance}`,
     })
   }

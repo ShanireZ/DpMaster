@@ -291,7 +291,7 @@ export default function KnapsackMultiple() {
           </p>
         </div>
 
-        <h3 className="section-title">跟着算一遍：按余数链维护滑动窗口</h3>
+        <h3 className="subsection-title">跟着算一遍：按余数链维护滑动窗口</h3>
         <div className="prose">
           <p>
             处理物品 <M>{'(w,v,m)=(2,3,2)'}</M>，容量上限 8。只看余数 <M>{'r=0'}</M> 的链；旧数组 <M>{'g'}</M> 在容量 <M>{'0,2,4,6,8'}</M> 上的值依次是 <M>{'0,4,5,7,8'}</M>。
@@ -337,7 +337,7 @@ export default function KnapsackMultiple() {
       <section className="lesson">
         <h2 className="section-title">例题</h2>
 
-        <ExampleCard pid="P2347" name="[NOIP1996 提高组] 砝码称重" src="NOIP1996 提高" diff="普及/提高-">
+        <ExampleCard pid="P2347" name="[NOIP 1996 提高组] 砝码称重" src="NOIP1996 提高" diff="普及-">
           <Field k="题意">
             有 6 种重量（<M>{'1,2,3,5,10,20'}</M>）的砝码，各给定数量，问用它们能称出多少种<strong>不同的重量</strong>（重量 <M>{'>0'}</M>）。
           </Field>
@@ -355,7 +355,7 @@ export default function KnapsackMultiple() {
           </Field>
         </ExampleCard>
 
-        <ExampleCard pid="P1776" name="宝物筛选" src="NOI导刊2010" diff="提高+/省选-">
+        <ExampleCard pid="P1776" name="宝物筛选" src="NOI导刊2010" diff="普及+/提高-">
           <Field k="题意">
             <M>{'n'}</M> 种宝物，第 <M>{'i'}</M> 种价值 <M>{'v_i'}</M>、重量 <M>{'w_i'}</M>、数量 <M>{'m_i'}</M>，背包承重 <M>{'W'}</M>，求最大总价值。
           </Field>
@@ -373,8 +373,8 @@ export default function KnapsackMultiple() {
 
       <section className="lesson exercises">
         <h2 className="section-title">练习</h2>
-        <Exercise pid="P6771" name="[USACO05DEC] Space Elevator 太空电梯" hint="每种方块有件数上限，还有允许的最大高度。先按最大高度从小到大排序，再逐种做多重背包的可行性判断，更新时只考虑不超过该种最大高度的 j。" />
-        <Exercise pid="P1077" name="[NOIP2012 普及组] 摆花" hint="有限件求方案数：f[j] 表示用前几种花恰好摆 j 盆的方案数，每种不超过 a_i 盆。这是计数题，不能用二进制拆分；直接枚举件数即可，也可以用前缀和省掉这层枚举。" />
+        <Exercise pid="P6771" name="[USACO05MAR] Space Elevator 太空电梯" hint="每种方块有件数上限，还有允许的最大高度。先按最大高度从小到大排序，再逐种做多重背包的可行性判断，更新时只考虑不超过该种最大高度的 j。" />
+        <Exercise pid="P1077" name="[NOIP 2012 普及组] 摆花" hint="有限件求方案数：f[j] 表示用前几种花恰好摆 j 盆的方案数，每种不超过 a_i 盆。这是计数题，不能用二进制拆分；直接枚举件数即可，也可以用前缀和省掉这层枚举。" />
         <Exercise pid="P1833" name="樱花" hint="每种樱花可看一次、有限次或无限次，是混合背包。有限次的先做二进制拆分再逆推，无限次的按完全背包正推。" />
       </section>
 

@@ -1,4 +1,5 @@
 import { lazy, Suspense } from 'react'
+import type { CSSProperties } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { ArrowRight, FlaskConical } from 'lucide-react'
 import PartGlyph from '../components/PartGlyph'
@@ -9,6 +10,7 @@ import {
 import { DeferredGame } from '../components/games/runtime/DeferredGame'
 import AnimatedContent from '../components/motion/AnimatedContent'
 import { getPart } from '../data/catalog'
+import { titleUnits } from '../lib/titleUnits.ts'
 import { HeroStage } from '../components/stage/HeroStage.tsx'
 import { loadFamilyScene } from '../components/stage/heroScenes.ts'
 import './part.css'
@@ -41,7 +43,7 @@ export default function PartPage() {
           <div className="partcover__frame">
             <div className="partcover__copy">
               <span className="partcover__code" aria-hidden="true">{part.code}</span>
-              <h1>{part.title}</h1>
+              <h1 style={{ '--title-units': titleUnits(part.title) } as CSSProperties}>{part.title}</h1>
               <p className="partcover__tag">{part.tagline}</p>
               <div className="partcover__actions">
                 {firstLesson && (

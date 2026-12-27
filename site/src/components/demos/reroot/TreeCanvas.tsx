@@ -66,7 +66,7 @@ export function TreeCanvas({
     }
   })
 
-  const R = 21
+  const R = 25
 
   return (
     <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={ariaLabel}>
@@ -96,7 +96,7 @@ export function TreeCanvas({
               key={`el${i}`}
               x={(e.cx + e.px2) / 2 + 11}
               y={(e.cy + e.py2) / 2 + 4}
-              fontSize="11"
+              fontSize="13"
               className="mono"
               fill="var(--text-3)"
             >
@@ -124,14 +124,14 @@ export function TreeCanvas({
             <text
               y={sub ? -3 : 5}
               textAnchor="middle"
-              fontSize="14"
+              fontSize="15"
               fontWeight="700"
               fill={st.textFill}
             >
               {nd.id + 1}
             </text>
             {sub && (
-              <text y="13" textAnchor="middle" fontSize="9.5" className="mono" fill={st.textFill}>
+              <text y="13" textAnchor="middle" fontSize="11.5" className="mono" fill={st.textFill}>
                 {sub}
               </text>
             )}

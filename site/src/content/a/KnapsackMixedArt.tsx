@@ -38,7 +38,7 @@ export function MixedSetupFigure() {
         />
         <path d="M72 10 Q72 -8 100 -8 Q128 -8 128 10" fill="none" stroke="var(--accent-2)" strokeWidth="2.5" />
         <text x="100" y="60" textAnchor="middle" fontSize="14" fill="var(--text-1)">同一个背包</text>
-        <text x="100" y="86" textAnchor="middle" fontSize="15" className="mono" fill="var(--accent-1)">容量 W=9</text>
+        <text x="100" y="86" textAnchor="middle" fontSize="15" className="mono" fill="var(--accent-1)">容量 W=8</text>
       </g>
     </svg>
   )
