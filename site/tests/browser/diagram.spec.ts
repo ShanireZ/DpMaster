@@ -123,29 +123,37 @@ test('a diagram waits for its reader, plays once and rests', async ({ page }) =>
   await page.goto('/part/a/01')
   const last = (id: string) => find(page, id).locator('.diagram__tag[data-node="3"]')
   const canvas = find(page, 'a/decision').locator('.stage-canvas')
-  const frame = () => canvas.evaluate((element: HTMLCanvasElement) => {
+  // 記住現在的畫面；之後看最多差多少。同一張圖重畫，顯示卡偶爾會有幾個像素差 1，不算變了。
+  const read = (keep: boolean) => canvas.evaluate((element: HTMLCanvasElement, keep) => {
     const copy = document.createElement('canvas')
     copy.width = element.width
     copy.height = element.height
     const context = copy.getContext('2d', { willReadFrequently: true })!
     context.drawImage(element, 0, 0)
-    return context.getImageData(0, 0, copy.width, copy.height).data.reduce((hash, value) => (Math.imul(hash, 31) + value) | 0, 0)
-  })
+    const { data } = context.getImageData(0, 0, copy.width, copy.height)
+    const store = window as unknown as { kept: Uint8ClampedArray }
+    if (keep) store.kept = data
+    if (store.kept.length !== data.length) return 255
+    return data.reduce((most, value, index) => Math.max(most, Math.abs(value - store.kept[index])), 0)
+  }, keep)
+  const remember = () => read(true)
+  const change = () => read(false)
+  const SAME = 2
   await show(page, 'a/decision')
   await expect(last('a/decision')).toBeVisible()
-  const first = await frame()
-  await expect.poll(frame).not.toBe(first)
+  await remember()
+  await expect.poll(change).toBeGreaterThan(SAME)
   await page.waitForTimeout(6500)
-  const rested = await frame()
+  await remember()
   await page.waitForTimeout(900)
-  expect(await frame()).toBe(rested)
+  expect(await change()).toBeLessThanOrEqual(SAME)
   // 捲走再回來不重播，只有角落的按鈕會。
   await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }))
   await page.waitForTimeout(300)
   await show(page, 'a/decision')
   await page.waitForTimeout(400)
-  expect(await frame()).toBe(rested)
+  expect(await change()).toBeLessThanOrEqual(SAME)
   await find(page, 'a/decision').getByRole('button', { name: '重播动画' }).click()
   await page.waitForTimeout(700)
-  expect(await frame()).not.toBe(rested)
+  expect(await change()).toBeGreaterThan(SAME)
 })
