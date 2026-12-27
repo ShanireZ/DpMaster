@@ -42,7 +42,7 @@ A mature type page should usually have:
 
 Use existing UI components and classes:
 
-* `section.lesson` and `h2.section-title`.
+* `section.lesson` and `h2.section-title`; `h3.subsection-title` inside a section.
 * `.prose` for readable lesson text.
 * `figure.figure` with a live `Diagram` around an SVG illustration, which stays as the fallback. The caption, the diagram, and its `label` must state the same numbers.
 * `.steps` and `.step` for hand calculation.
@@ -68,12 +68,13 @@ When adding or changing a type:
 
 1. Place the lesson implementation under `site/src/content/<part>/`.
 2. Register its metadata and literal lazy import once in `site/src/data/catalog.ts`.
-3. Keep example/exercise metadata as literal props on lesson `ExampleCard` / `Exercise` entries.
-4. Run `pnpm content:generate` to refresh generated `site/src/data/problems.ts`.
-5. Give every `CODE_*` program 3–6 input/output cases in `site/scripts/cpp-samples/<part>.json`. The outputs come from an independent brute force, not from the program itself. `pnpm test` compiles and runs them wherever `g++` is installed.
-6. Translate the new or changed text into every catalog ([internationalization](internationalization.md)).
-7. Add or update any demo solvers under `site/src/components/demos/<topic>/`, and the page top and diagrams under `site/src/components/stage/lessons/<part>/` (see the [visualization engine contract](visualization-engine.md#diagrams)).
-8. Run `pnpm verify` from `site/`.
+3. Give the lesson a question and a direct answer in `site/src/data/editorial.ts`. The answer opens the page and is the description that search results and AI answers quote, so it must stand alone in 40–120 characters.
+4. Keep example/exercise metadata as literal props on lesson `ExampleCard` / `Exercise` entries.
+5. Run `pnpm content:generate` to refresh generated `site/src/data/problems.ts`.
+6. Give every `CODE_*` program 3–6 input/output cases in `site/scripts/cpp-samples/<part>.json`. The outputs come from an independent brute force, not from the program itself. `pnpm test` compiles and runs them wherever `g++` is installed.
+7. Translate the new or changed text into every catalog ([internationalization](internationalization.md)).
+8. Add or update any demo solvers under `site/src/components/demos/<topic>/`, and the page top and diagrams under `site/src/components/stage/lessons/<part>/` (see the [visualization engine contract](visualization-engine.md#diagrams)).
+9. Run `pnpm verify` from `site/`.
 
 # Lesson Hero Art
 

@@ -21,10 +21,10 @@ Contest labels such as USACO, NOIP, NOI, POI, SCOI, or CSP do not by themselves 
 
 The current `site/src/data/problems.ts` index has:
 
-* 175 total problem slots.
-* 84 example slots.
+* 176 total problem slots.
+* 85 example slots.
 * 91 exercise slots.
-* 116 unique problem IDs.
+* 117 unique problem IDs.
 
 The index is derived from implemented content pages and should be updated whenever examples or exercises change.
 
@@ -51,5 +51,7 @@ Do not silently add these without fresh review:
 Historical notes also rejected `P2701`, but the current implemented D/Grid lesson uses it as a maximum-square exercise. Treat current content as authoritative, and re-check the problem fit only if D/Grid is revised.
 
 # Difficulty Caveat
+
+Luogu grades problems on eight levels: 入门, 普及-, 普及, 普及+/提高-, 提高, 提高+/省选-, 省选/NOI-, and NOI/NOI+/CTS; ungraded problems show 暂无评定. Stored labels were checked against it on 2026-12-27.
 
 Luogu difficulty labels can drift and are rendered client-side. Treat stored difficulty strings as helpful labels, not legal truth. Re-check difficulty during major content refreshes.
