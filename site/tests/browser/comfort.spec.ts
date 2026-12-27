@@ -81,6 +81,26 @@ for (const scheme of ['light', 'dark'] as const) {
   })
 }
 
+test('formulas settle on one size instead of shaking the page', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  for (const path of ['/part/f/cover', '/part/a/cost2d', '/part/g/tsp']) {
+    await page.goto(path)
+    // 一次全部排版，才量得到每一條。
+    await page.addStyleTag({ content: '* { content-visibility: visible !important }' })
+    await expect.poll(() => page.locator('.mathblock[style*="--fit"]').count(), path).toBeGreaterThan(0)
+    await page.evaluate(() => document.fonts.ready)
+    await page.waitForTimeout(500)
+    const changes = await page.evaluate(async () => {
+      let count = 0
+      const watch = new MutationObserver((records) => { count += records.length })
+      for (const block of document.querySelectorAll('.mathblock')) watch.observe(block, { attributeFilter: ['style'] })
+      await new Promise((resolve) => setTimeout(resolve, 700))
+      return count
+    })
+    expect(changes, path).toBe(0)
+  }
+})
+
 test('a formula too wide for a phone scrolls, fades on the hidden side and takes the keyboard', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 800 })
   await page.goto('/part/a/01')

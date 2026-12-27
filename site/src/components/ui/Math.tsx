@@ -37,12 +37,17 @@ export function MB({ children }: { children: string }) {
     const box = ref.current!
     const formula = box.querySelector<HTMLElement>('.katex-html')
     if (!formula) return
+    let natural = 0
     const observer = new ResizeObserver(() => {
       // 捲出畫面的段落不排版，量到的是 0；保留上次的結果。
       if (formula.offsetWidth === 0) return
-      // 公式的寬度與字級成正比，除以目前的比例就是原本的寬度。
+      // 除以目前的比例就是原本的寬度，但字寬會取整，每種比例推回來都差一點。
+      // 所以只在變寬時更新：比例只會往下收，不會在兩個值之間來回跳、讓整頁抖動。
+      // 差到一成以上是換了字型，重新量起。
       const drawn = Number(box.style.getPropertyValue('--fit')) || 1
-      const fit = Math.min(1, Math.floor((box.clientWidth * drawn * 100) / formula.offsetWidth) / 100)
+      const width = formula.offsetWidth / drawn
+      if (width > natural || width < natural * 0.9) natural = width
+      const fit = Math.min(1, Math.floor((box.clientWidth * 100) / natural) / 100)
       setScale(Math.max(SMALLEST, fit))
       setScrolls(fit < SMALLEST)
       updateEdges()
