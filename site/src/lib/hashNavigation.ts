@@ -1,4 +1,6 @@
 const DEFAULT_ANCHOR_GAP = 24
+/** 定時校正結束後，再盯著頁面高度這麼久；慢速網路上的遊戲和圖解要幾秒才載完。 */
+const SETTLE_WINDOW = 10_000
 
 function hashTarget(hash: string): HTMLElement | null {
   if (!hash || hash === '#') return null
@@ -50,6 +52,7 @@ export function scheduleHashScroll(
   let secondFrame = 0
   let cancelled = false
   const timers: number[] = []
+  let heightObserver: ResizeObserver | undefined
   const cancelOnInput = () => cancel()
   const inputEvents = ['keydown', 'pointerdown', 'touchstart', 'wheel'] as const
 
@@ -69,9 +72,17 @@ export function scheduleHashScroll(
   correctionDelays.forEach((delay, index) => {
     timers.push(window.setTimeout(() => {
       correctPosition()
-      if (index === correctionDelays.length - 1) removeInputListeners()
+      if (index === correctionDelays.length - 1) followHeight()
     }, delay))
   })
+
+  // 靠近頁尾的目標，要等下方的內容載入、頁面夠長才到得了定位點；瀏覽器的捲動錨定補不了這種。
+  function followHeight() {
+    heightObserver = new ResizeObserver(correctPosition)
+    heightObserver.observe(document.body)
+    timers.push(window.setTimeout(cancel, SETTLE_WINDOW))
+  }
+
   for (const eventName of inputEvents) {
     window.addEventListener(eventName, cancelOnInput, { passive: true })
   }
@@ -82,6 +93,7 @@ export function scheduleHashScroll(
     window.cancelAnimationFrame(firstFrame)
     if (secondFrame) window.cancelAnimationFrame(secondFrame)
     timers.forEach((timer) => window.clearTimeout(timer))
+    heightObserver?.disconnect()
     removeInputListeners()
   }
 

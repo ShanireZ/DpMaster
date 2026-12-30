@@ -17,7 +17,7 @@ async function expectTargetAligned(page: Page, selector: string): Promise<void> 
       page.locator('.topbar').evaluate((topbar) => topbar.getBoundingClientRect().bottom),
     ])
     return Math.abs(targetTop - topbarBottom - 24)
-  }, { timeout: 4_000 }).toBeLessThanOrEqual(2)
+  }).toBeLessThanOrEqual(2)
 }
 
 for (const route of representativeLessons) {
@@ -71,6 +71,35 @@ test('mobile outline and ordinary page fragments use the same sticky-header offs
   await page.goto('/part/a#partlab-title')
   await expectTargetAligned(page, '#partlab-title')
 })
+
+// 遊戲在頁面最底下、接近時才載入：載入前頁面不夠長，標題到不了定位點。
+for (const reader of ['waits', 'scrolls away'] as const) {
+  test(`a link to the game ${reader === 'waits' ? 'lands on its title once the late game makes the page long enough' : 'leaves a reader who scrolled away alone'}`, async ({ page }) => {
+    const { promise: hold, resolve: release } = Promise.withResolvers<void>()
+    await page.route(/\/assets\/PackMasterGame-[^/]+\.js$/u, async (route) => {
+      await hold
+      await route.continue()
+    })
+    await page.setViewportSize({ width: 390, height: 844 })
+    await page.goto('/part/a#partlab-title')
+    const game = page.locator('.deferred-game')
+    await expect(game).toHaveAttribute('aria-busy', 'false')
+    // 等固定時間的校正（120、500 毫秒）都過去。
+    await page.waitForTimeout(1_000)
+    const height = await game.evaluate((element) => element.clientHeight)
+    if (reader === 'scrolls away') {
+      await page.mouse.move(195, 400)
+      await page.mouse.wheel(0, -300)
+      await page.waitForTimeout(500)
+    }
+    const before = await page.evaluate(() => window.scrollY)
+    release()
+    await expect.poll(() => game.evaluate((element) => element.clientHeight)).toBeGreaterThan(height)
+    if (reader === 'waits') return expectTargetAligned(page, '#partlab-title')
+    await page.waitForTimeout(500)
+    expect(await page.evaluate(() => window.scrollY)).toBe(before)
+  })
+}
 
 test('cross-page navigation resets scroll immediately instead of animating from the old page', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 })
