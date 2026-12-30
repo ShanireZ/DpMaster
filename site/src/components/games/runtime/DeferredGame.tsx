@@ -17,8 +17,9 @@ export function DeferredGame({ children, label }: { children: ReactNode; label: 
     const root = rootRef.current
     if (!root) return
     const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (!entry.isIntersecting) return
+      (entries) => {
+        // 用網址直接跳到遊戲時，「還沒靠近」和「靠近了」會併成一批送來，不能只看第一筆。
+        if (!entries.some((entry) => entry.isIntersecting)) return
         setReady(true)
         observer.disconnect()
       },
